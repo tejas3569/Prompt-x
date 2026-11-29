@@ -64,8 +64,14 @@ export async function GET(request: Request) {
   const { data, error } = await query;
 
   if (error) {
+    const missingTable =
+      error.message?.includes("does not exist") || error.code === "42P01";
     return NextResponse.json(
-      { error: "Failed to load prompt history." },
+      {
+        error: missingTable
+          ? "Database table 'prompts' does not exist yet. Run supabase/schema.sql in your Supabase SQL Editor."
+          : `Failed to load prompt history: ${error.message}`,
+      },
       { status: 500 }
     );
   }
@@ -123,8 +129,14 @@ export async function POST(request: Request) {
     .single();
 
   if (error) {
+    const missingTable =
+      error.message?.includes("does not exist") || error.code === "42P01";
     return NextResponse.json(
-      { error: "Failed to save prompt." },
+      {
+        error: missingTable
+          ? "Database table 'prompts' does not exist yet. Run supabase/schema.sql in your Supabase SQL Editor."
+          : `Failed to save prompt: ${error.message}`,
+      },
       { status: 500 }
     );
   }

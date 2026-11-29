@@ -29,6 +29,7 @@ export default function DashboardPage() {
   const { user, authLoading, supabaseEnabled, toast } = useApp();
   const [prompts, setPrompts] = useState<SavedPromptRecord[]>([]);
   const [fetchingPrompts, setFetchingPrompts] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "saved" | "favorites">("all");
   const [category, setCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -41,17 +42,31 @@ export default function DashboardPage() {
 
     let cancelled = false;
     fetch("/api/prompts?limit=100")
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("Load failed"))))
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(
+            (data as { error?: string }).error || `Failed (${res.status})`
+          );
+        }
+        return data;
+      })
       .then((data) => {
         if (!cancelled) {
+          setLoadError(null);
           setPrompts((data.prompts ?? []) as SavedPromptRecord[]);
           setFetchingPrompts(false);
         }
       })
-      .catch(() => {
+      .catch((err) => {
         if (!cancelled) {
+          const msg =
+            err instanceof Error
+              ? err.message
+              : "Unable to load prompt library.";
+          setLoadError(msg);
           setFetchingPrompts(false);
-          toast("Unable to load prompt library.", "error");
+          toast(msg, "error");
         }
       });
 
@@ -316,7 +331,16 @@ export default function DashboardPage() {
       </div>
 
       {/* Prompt List */}
-      {loading ? (
+      {loadError ? (
+        <Card className="p-6 border-rose-500/35 bg-rose-500/10 space-y-2">
+          <h2 className="text-base font-semibold text-rose-600 dark:text-rose-300">
+            Unable to load prompt library
+          </h2>
+          <p className="text-sm text-ink-secondary leading-relaxed">
+            {loadError}
+          </p>
+        </Card>
+      ) : loading ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Skeleton className="h-52 rounded-2xl" />
           <Skeleton className="h-52 rounded-2xl" />
