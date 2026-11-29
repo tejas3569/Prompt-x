@@ -40,7 +40,7 @@ export const anthropicProvider: AIProvider = {
         system: input.systemPrompt,
         messages: [{ role: "user", content: input.userPrompt }],
       }),
-      signal: AbortSignal.timeout(35_000),
+      signal: AbortSignal.timeout(55_000),
     });
 
     if (!response.ok) {

@@ -29,6 +29,19 @@ export const geminiProvider: AIProvider = {
       model
     )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
+    const isGemini3 = model.toLowerCase().startsWith("gemini-3");
+    const generationConfig: Record<string, unknown> = {
+      temperature: input.temperature,
+      maxOutputTokens: Math.max(input.maxTokens, 2048),
+      responseMimeType: "application/json",
+    };
+
+    if (isGemini3) {
+      generationConfig.thinkingConfig = {
+        thinkingLevel: "LOW",
+      };
+    }
+
     const response = await fetch(url, {
       method: "POST",
       headers: {
@@ -44,13 +57,9 @@ export const geminiProvider: AIProvider = {
             parts: [{ text: input.userPrompt }],
           },
         ],
-        generationConfig: {
-          temperature: input.temperature,
-          maxOutputTokens: input.maxTokens,
-          responseMimeType: "application/json",
-        },
+        generationConfig,
       }),
-      signal: AbortSignal.timeout(35_000),
+      signal: AbortSignal.timeout(55_000),
     });
 
     if (!response.ok) {
@@ -62,12 +71,17 @@ export const geminiProvider: AIProvider = {
 
     const data = (await response.json()) as {
       candidates?: Array<{
-        content?: { parts?: Array<{ text?: string }> };
+        content?: { parts?: Array<{ text?: string; thought?: boolean }> };
       }>;
       usageMetadata?: { totalTokenCount?: number };
     };
 
-    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    const parts = data.candidates?.[0]?.content?.parts ?? [];
+    const rawText =
+      parts
+        .filter((part) => !part.thought && typeof part.text === "string")
+        .map((part) => part.text)
+        .join("") || parts[0]?.text;
     if (!rawText) {
       throw new Error("Google Gemini returned an empty completion.");
     }

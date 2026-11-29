@@ -42,7 +42,7 @@ export const deepseekProvider: AIProvider = {
           { role: "user", content: input.userPrompt },
         ],
       }),
-      signal: AbortSignal.timeout(35_000),
+      signal: AbortSignal.timeout(55_000),
     });
 
     if (!response.ok) {

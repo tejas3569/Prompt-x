@@ -4,6 +4,8 @@ import { checkRateLimit } from "@/lib/security/rate-limit";
 import { EnhanceRequestSchema, getClientIp } from "@/lib/security/validation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
+export const maxDuration = 60;
+
 export async function POST(request: Request) {
   let body: unknown;
   try {
