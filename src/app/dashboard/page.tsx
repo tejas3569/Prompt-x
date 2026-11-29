@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   ArrowUpRight,
   Bookmark,
@@ -367,8 +368,16 @@ export default function DashboardPage() {
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {filteredPrompts.map((item) => (
-            <Card key={item.id} className="flex flex-col justify-between p-5 space-y-4">
+          {filteredPrompts.map((item, idx) => (
+            <motion.div
+              key={item.id}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, delay: Math.min(idx * 0.04, 0.24) }}
+              whileHover={{ y: -3 }}
+              className="h-full"
+            >
+              <Card className="h-full flex flex-col justify-between p-5 space-y-4 shadow-lg shadow-black/5 dark:shadow-black/30 hover:border-border-strong transition-colors">
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -489,6 +498,7 @@ export default function DashboardPage() {
                 </Link>
               </div>
             </Card>
+            </motion.div>
           ))}
         </div>
       )}

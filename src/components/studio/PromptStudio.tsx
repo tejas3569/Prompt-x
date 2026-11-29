@@ -463,9 +463,12 @@ export function PromptStudio() {
       {/* Main Split-Screen Workspace */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         {/* LEFT COLUMN: Original Idea & Controls */}
-        <section
+        <motion.section
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           aria-label="Prompt configuration and input"
-          className="lg:col-span-5 rounded-2xl border border-border-subtle bg-surface p-4 sm:p-5 space-y-5 shadow-sm"
+          className="lg:col-span-5 rounded-2xl border border-border-strong bg-surface p-4 sm:p-5 space-y-5 shadow-xl shadow-black/5 dark:shadow-black/40 ring-1 ring-inset ring-white/40 dark:ring-white/[0.04]"
         >
           {/* Workflow Toggle */}
           <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-elevated p-1 border border-border-subtle">
@@ -729,52 +732,70 @@ export function PromptStudio() {
             <Sparkles className="h-4 w-4" />
             {workflowType === "improve" ? "Improve Prompt" : "Enhance Prompt"}
           </Button>
-        </section>
+        </motion.section>
 
         {/* RIGHT COLUMN: Editable Enhanced Output & Analysis */}
-        <section
+        <motion.section
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
           aria-label="Enhanced prompt output"
-          className="lg:col-span-7 rounded-2xl border border-border-subtle bg-surface p-4 sm:p-5 space-y-4 shadow-sm min-h-[540px] flex flex-col"
+          className="lg:col-span-7 rounded-2xl border border-border-strong bg-surface p-4 sm:p-5 space-y-4 shadow-xl shadow-black/5 dark:shadow-black/40 ring-1 ring-inset ring-white/40 dark:ring-white/[0.04] min-h-[540px] flex flex-col"
         >
           {/* Output Header & Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border-subtle">
             <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setActiveTab("prompt")}
-                className={cn(
-                  "rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
-                  activeTab === "prompt"
-                    ? "bg-elevated text-ink"
-                    : "text-ink-secondary hover:text-ink"
-                )}
-              >
-                Enhanced Prompt
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("improvements")}
-                disabled={!result}
-                className={cn(
-                  "rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer disabled:opacity-40",
-                  activeTab === "improvements"
-                    ? "bg-elevated text-ink"
-                    : "text-ink-secondary hover:text-ink"
-                )}
-              >
-                Why It Improved {result ? `(${result.improvements.length})` : ""}
-              </button>
+              {(
+                [
+                  { id: "prompt", label: "Enhanced Prompt", disabled: false },
+                  {
+                    id: "improvements",
+                    label: `Why It Improved${result ? ` (${result.improvements.length})` : ""}`,
+                    disabled: !result,
+                  },
+                ] as const
+              ).map((tabItem) => {
+                const active = activeTab === tabItem.id;
+                return (
+                  <button
+                    key={tabItem.id}
+                    type="button"
+                    onClick={() => setActiveTab(tabItem.id)}
+                    disabled={tabItem.disabled}
+                    className={cn(
+                      "relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer disabled:opacity-40",
+                      active ? "text-ink" : "text-ink-secondary hover:text-ink"
+                    )}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="studio-tab-bg"
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="absolute inset-0 rounded-lg bg-elevated -z-10"
+                      />
+                    )}
+                    {tabItem.label}
+                  </button>
+                );
+              })}
               {result && result.alternatives.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setActiveTab("alternatives")}
                   className={cn(
-                    "rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
+                    "relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
                     activeTab === "alternatives"
-                      ? "bg-elevated text-ink"
+                      ? "text-ink"
                       : "text-ink-secondary hover:text-ink"
                   )}
                 >
+                  {activeTab === "alternatives" && (
+                    <motion.span
+                      layoutId="studio-tab-bg"
+                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-0 rounded-lg bg-elevated -z-10"
+                    />
+                  )}
                   Alternatives ({result.alternatives.length})
                 </button>
               )}
@@ -1059,7 +1080,7 @@ export function PromptStudio() {
               )}
             </div>
           )}
-        </section>
+        </motion.section>
       </div>
     </div>
   );

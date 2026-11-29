@@ -7,38 +7,47 @@ import {
   HeroPromptLauncher,
 } from "@/components/landing/LandingSections";
 import { Badge } from "@/components/ui/Badge";
+import { FadeIn } from "@/components/ui/MotionPrimitives";
 
 export default function HomePage() {
   return (
     <div className="flex flex-col">
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border-subtle bg-grid-subtle">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 text-center">
-          <Badge variant="outline" className="mb-5">
-            <Sparkles className="h-3.5 w-3.5" />
-            AI-Powered Prompt Engineering Workspace
-          </Badge>
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-22 lg:px-8 text-center">
+          <FadeIn y={10}>
+            <Badge variant="outline" className="mb-5">
+              <Sparkles className="h-3.5 w-3.5" />
+              AI-Powered Prompt Engineering Workspace
+            </Badge>
+          </FadeIn>
 
-          <h1 className="mx-auto max-w-4xl text-4xl font-bold tracking-tight text-ink sm:text-5xl lg:text-6xl leading-[1.08]">
-            Your Ideas Deserve{" "}
-            <span className="underline decoration-border-strong decoration-2 underline-offset-8">
-              Better Prompts.
-            </span>
-          </h1>
+          <FadeIn y={14} delay={0.05}>
+            <h1 className="mx-auto max-w-4xl text-4xl font-bold tracking-tight text-ink sm:text-5xl lg:text-6xl leading-[1.08]">
+              Your Ideas Deserve{" "}
+              <span className="underline decoration-border-strong decoration-2 underline-offset-8">
+                Better Prompts.
+              </span>
+            </h1>
+          </FadeIn>
 
-          <p className="mx-auto mt-5 max-w-2xl text-base sm:text-lg text-ink-secondary leading-relaxed">
-            Transform simple thoughts into powerful, structured AI prompts with the
-            help of intelligent prompt engineering.
-          </p>
+          <FadeIn y={14} delay={0.1}>
+            <p className="mx-auto mt-5 max-w-2xl text-base sm:text-lg text-ink-secondary leading-relaxed">
+              Transform simple thoughts into powerful, structured AI prompts with the
+              help of intelligent prompt engineering.
+            </p>
+          </FadeIn>
 
-          <div className="mt-9">
+          <FadeIn y={18} delay={0.15} className="mt-9">
             <HeroPromptLauncher />
-          </div>
+          </FadeIn>
 
-          <p className="mt-4 text-xs text-ink-muted">
-            No account required to try · Works with ChatGPT, Gemini, Claude, DeepSeek,
-            Copilot & Grok
-          </p>
+          <FadeIn y={8} delay={0.22}>
+            <p className="mt-4 text-xs text-ink-muted">
+              No account required to try · Works with ChatGPT, Gemini, Claude, DeepSeek,
+              Copilot & Grok
+            </p>
+          </FadeIn>
         </div>
       </section>
 

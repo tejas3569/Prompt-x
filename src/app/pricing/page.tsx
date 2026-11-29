@@ -4,6 +4,7 @@ import { Check, Clock, Info, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { StaggerCard, StaggerContainer } from "@/components/ui/MotionPrimitives";
 
 export const metadata = {
   title: "Pricing & Roadmap — PromptX AI",
@@ -109,16 +110,16 @@ export default function PricingPage() {
         </span>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <StaggerContainer className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {TIERS.map((tier) => (
-          <Card
-            key={tier.name}
-            className={
-              tier.highlighted
-                ? "p-6 sm:p-7 border-border-strong shadow-md flex flex-col justify-between"
-                : "p-6 sm:p-7 flex flex-col justify-between"
-            }
-          >
+          <StaggerCard key={tier.name} className="h-full">
+            <Card
+              className={
+                tier.highlighted
+                  ? "h-full p-6 sm:p-7 border-border-strong shadow-xl shadow-black/8 dark:shadow-black/40 flex flex-col justify-between"
+                  : "h-full p-6 sm:p-7 shadow-md flex flex-col justify-between"
+              }
+            >
             <div className="space-y-5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-xl font-bold text-ink">{tier.name}</h2>
@@ -176,8 +177,9 @@ export default function PricingPage() {
               </Link>
             </div>
           </Card>
+          </StaggerCard>
         ))}
-      </div>
+      </StaggerContainer>
     </div>
   );
 }

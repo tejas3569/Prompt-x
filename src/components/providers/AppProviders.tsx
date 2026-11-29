@@ -8,7 +8,7 @@ import React, {
   useState,
 } from "react";
 import type { User } from "@supabase/supabase-js";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -170,9 +170,10 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         toast,
       }}
     >
-      {children}
+      <MotionConfig reducedMotion="user">
+        {children}
 
-      {/* Toast Portal */}
+        {/* Toast Portal */}
       <div
         aria-live="polite"
         className="pointer-events-none fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0"
@@ -209,6 +210,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
           ))}
         </AnimatePresence>
       </div>
+      </MotionConfig>
     </AppContext.Provider>
   );
 }
