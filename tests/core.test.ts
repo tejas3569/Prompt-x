@@ -6,6 +6,7 @@ import {
 } from "../src/lib/ai/prompt-architect.ts";
 import { geminiProvider } from "../src/lib/ai/providers/gemini.ts";
 import { getProviderStatus } from "../src/lib/ai/registry.ts";
+import { normalizeSupabaseUrl } from "../src/lib/supabase/config.ts";
 import {
   AI_PLATFORMS,
   ENHANCEMENT_MODES,
@@ -281,4 +282,16 @@ test("geminiProvider fails fast on non-retryable 400 region block", async () => 
     if (prevKey !== undefined) process.env.GEMINI_API_KEY = prevKey;
     else delete process.env.GEMINI_API_KEY;
   }
+});
+
+test("normalizeSupabaseUrl strips accidental /rest/v1 paths", () => {
+  assert.equal(
+    normalizeSupabaseUrl("https://abcdefg.supabase.co/rest/v1"),
+    "https://abcdefg.supabase.co"
+  );
+  assert.equal(
+    normalizeSupabaseUrl("https://abcdefg.supabase.co/"),
+    "https://abcdefg.supabase.co"
+  );
+  assert.equal(normalizeSupabaseUrl("not-a-url"), null);
 });
