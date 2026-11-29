@@ -4,6 +4,7 @@ import {
   buildArchitectPrompts,
   parseStructuredAIOutput,
 } from "../src/lib/ai/prompt-architect.ts";
+import { geminiProvider } from "../src/lib/ai/providers/gemini.ts";
 import { getProviderStatus } from "../src/lib/ai/registry.ts";
 import {
   AI_PLATFORMS,
@@ -167,5 +168,117 @@ test("getProviderStatus reports unconfigured clearly when keys are absent", () =
     if (prevGemini) process.env.GEMINI_API_KEY = prevGemini;
     if (prevAnthropic) process.env.ANTHROPIC_API_KEY = prevAnthropic;
     if (prevDeepseek) process.env.DEEPSEEK_API_KEY = prevDeepseek;
+  }
+});
+
+test("geminiProvider falls back via discovered model when primary times out", async () => {
+  const prevKey = process.env.GEMINI_API_KEY;
+  const prevModel = process.env.GEMINI_MODEL;
+  const origFetch = globalThis.fetch;
+
+  process.env.GEMINI_API_KEY = "test-gemini-key";
+  process.env.GEMINI_MODEL = "gemini-3.8-flash";
+
+  const calledUrls: string[] = [];
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const url = String(input);
+    calledUrls.push(url);
+
+    if (url.includes("models/gemini-3.8-flash:generateContent")) {
+      throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+    }
+
+    if (url.includes("/v1beta/models?")) {
+      return new Response(
+        JSON.stringify({
+          models: [
+            {
+              name: "models/gemini-3.5-flash-lite",
+              supportedGenerationMethods: ["generateContent"],
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    if (url.includes("models/gemini-3.5-flash-lite:generateContent")) {
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  { thought: true, text: "internal thoughts" },
+                  { text: '{"title":"Ok","enhancedPrompt":"## Role\\nAct as dev"}' },
+                ],
+              },
+            },
+          ],
+          usageMetadata: { totalTokenCount: 42 },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    return new Response("Not found", { status: 404 });
+  }) as typeof fetch;
+
+  try {
+    const result = await geminiProvider.complete({
+      systemPrompt: "sys",
+      userPrompt: "usr",
+      temperature: 0.3,
+      maxTokens: 1200,
+    });
+    assert.equal(result.model, "gemini-3.5-flash-lite");
+    assert.equal(result.totalTokens, 42);
+    assert.ok(result.rawText.includes("enhancedPrompt"));
+    assert.ok(calledUrls.some((u) => u.includes("gemini-3.8-flash")));
+    assert.ok(calledUrls.some((u) => u.includes("gemini-3.5-flash-lite")));
+  } finally {
+    globalThis.fetch = origFetch;
+    if (prevKey !== undefined) process.env.GEMINI_API_KEY = prevKey;
+    else delete process.env.GEMINI_API_KEY;
+    if (prevModel !== undefined) process.env.GEMINI_MODEL = prevModel;
+    else delete process.env.GEMINI_MODEL;
+  }
+});
+
+test("geminiProvider fails fast on non-retryable 400 region block", async () => {
+  const prevKey = process.env.GEMINI_API_KEY;
+  const origFetch = globalThis.fetch;
+  process.env.GEMINI_API_KEY = "test-gemini-key";
+
+  let fetchCalls = 0;
+  globalThis.fetch = (async () => {
+    fetchCalls += 1;
+    return new Response(
+      JSON.stringify({
+        error: {
+          code: 400,
+          message: "User location is not supported for the API use.",
+        },
+      }),
+      { status: 400 }
+    );
+  }) as typeof fetch;
+
+  try {
+    await assert.rejects(
+      () =>
+        geminiProvider.complete({
+          systemPrompt: "sys",
+          userPrompt: "usr",
+          temperature: 0.3,
+          maxTokens: 1200,
+        }),
+      /User location is not supported/
+    );
+    assert.equal(fetchCalls, 1);
+  } finally {
+    globalThis.fetch = origFetch;
+    if (prevKey !== undefined) process.env.GEMINI_API_KEY = prevKey;
+    else delete process.env.GEMINI_API_KEY;
   }
 });
