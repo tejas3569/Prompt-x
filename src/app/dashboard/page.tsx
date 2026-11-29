@@ -285,21 +285,31 @@ export default function DashboardPage() {
               { id: "saved", label: `Saved (${stats.saved})` },
               { id: "favorites", label: `Favorites (${stats.favorites})` },
             ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setFilter(tab.id)}
-              className={cn(
-                "rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer border",
-                filter === tab.id
-                  ? "bg-elevated text-ink border-border-strong"
-                  : "text-ink-secondary hover:bg-elevated border-transparent"
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
+          ).map((tab) => {
+            const active = filter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilter(tab.id)}
+                className={cn(
+                  "relative z-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer border",
+                  active
+                    ? "text-ink border-border-strong"
+                    : "text-ink-secondary hover:bg-elevated border-transparent"
+                )}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="dashboard-filter-pill"
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute inset-0 rounded-xl bg-elevated -z-10"
+                  />
+                )}
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">

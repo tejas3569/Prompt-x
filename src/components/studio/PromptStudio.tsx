@@ -476,12 +476,19 @@ export function PromptStudio() {
               type="button"
               onClick={() => setWorkflowType("create")}
               className={cn(
-                "rounded-lg py-2 px-3 text-xs sm:text-sm font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5",
+                "relative z-0 rounded-lg py-2 px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-1.5",
                 workflowType === "create"
-                  ? "bg-surface text-ink shadow-sm"
+                  ? "text-ink"
                   : "text-ink-secondary hover:text-ink"
               )}
             >
+              {workflowType === "create" && (
+                <motion.span
+                  layoutId="studio-workflow-pill"
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 rounded-lg bg-surface shadow-sm -z-10"
+                />
+              )}
               <Sparkles className="h-3.5 w-3.5 text-ink" />
               Enhance Idea
             </button>
@@ -489,12 +496,19 @@ export function PromptStudio() {
               type="button"
               onClick={() => setWorkflowType("improve")}
               className={cn(
-                "rounded-lg py-2 px-3 text-xs sm:text-sm font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5",
+                "relative z-0 rounded-lg py-2 px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-1.5",
                 workflowType === "improve"
-                  ? "bg-surface text-ink shadow-sm"
+                  ? "text-ink"
                   : "text-ink-secondary hover:text-ink"
               )}
             >
+              {workflowType === "improve" && (
+                <motion.span
+                  layoutId="studio-workflow-pill"
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 rounded-lg bg-surface shadow-sm -z-10"
+                />
+              )}
               <Wand2 className="h-3.5 w-3.5 text-ink" />
               Improve Draft
             </button>
@@ -623,24 +637,34 @@ export function PromptStudio() {
               Output Detail Level
             </span>
             <div className="grid grid-cols-3 gap-2">
-              {OUTPUT_DETAIL_LEVELS.map((level) => (
-                <button
-                  key={level.id}
-                  type="button"
-                  onClick={() => setDetailLevel(level.id)}
-                  className={cn(
-                    "rounded-xl border p-2.5 text-left transition-all cursor-pointer",
-                    detailLevel === level.id
-                      ? "border-border-strong bg-elevated text-ink"
-                      : "border-border-subtle bg-elevated/30 text-ink-secondary hover:text-ink"
-                  )}
-                >
-                  <div className="text-xs font-semibold">{level.label}</div>
-                  <div className="text-[11px] text-ink-muted mt-0.5 leading-tight">
-                    {level.description}
-                  </div>
-                </button>
-              ))}
+              {OUTPUT_DETAIL_LEVELS.map((level) => {
+                const selected = detailLevel === level.id;
+                return (
+                  <button
+                    key={level.id}
+                    type="button"
+                    onClick={() => setDetailLevel(level.id)}
+                    className={cn(
+                      "relative z-0 rounded-xl border p-2.5 text-left transition-colors cursor-pointer",
+                      selected
+                        ? "border-border-strong text-ink"
+                        : "border-border-subtle bg-elevated/30 text-ink-secondary hover:text-ink"
+                    )}
+                  >
+                    {selected && (
+                      <motion.span
+                        layoutId="studio-detail-pill"
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="absolute inset-0 rounded-xl bg-elevated -z-10"
+                      />
+                    )}
+                    <div className="text-xs font-semibold">{level.label}</div>
+                    <div className="text-[11px] text-ink-muted mt-0.5 leading-tight">
+                      {level.description}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -870,50 +894,81 @@ export function PromptStudio() {
           )}
 
           {/* Loading State */}
-          {loading && (
-            <div className="flex-1 flex flex-col justify-center space-y-5 py-10 px-2">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-elevated text-ink">
-                  <Sparkles className="h-5 w-5 animate-pulse" />
+          <AnimatePresence mode="wait">
+            {loading && (
+              <motion.div
+                key="studio-loading"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+                className="flex-1 flex flex-col justify-center space-y-5 py-10 px-2"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-elevated text-ink">
+                    <Sparkles className="h-5 w-5 animate-pulse" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-ink">
+                      Engineering your prompt...
+                    </p>
+                    <AnimatePresence mode="wait">
+                      <motion.p
+                        key={loadingStageIndex}
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.2 }}
+                        className="text-xs text-ink-secondary"
+                      >
+                        {LOADING_STAGES[loadingStageIndex]}
+                      </motion.p>
+                    </AnimatePresence>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm font-semibold text-ink">
-                    Engineering your prompt...
-                  </p>
-                  <p className="text-xs text-ink-secondary">
-                    {LOADING_STAGES[loadingStageIndex]}
-                  </p>
+                <div className="space-y-3">
+                  <Skeleton className="h-5 w-1/3" />
+                  <Skeleton className="h-24 w-full" />
+                  <Skeleton className="h-4 w-5/6" />
+                  <Skeleton className="h-32 w-full" />
                 </div>
-              </div>
-              <div className="space-y-3">
-                <Skeleton className="h-5 w-1/3" />
-                <Skeleton className="h-24 w-full" />
-                <Skeleton className="h-4 w-5/6" />
-                <Skeleton className="h-32 w-full" />
-              </div>
-            </div>
-          )}
+              </motion.div>
+            )}
 
-          {/* Empty State */}
-          {!loading && !result && !errorBanner && (
-            <div className="flex-1 flex flex-col items-center justify-center text-center px-6 py-12">
-              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border-subtle bg-elevated text-ink">
-                <Layers className="h-7 w-7" />
-              </div>
-              <h2 className="text-base sm:text-lg font-semibold text-ink">
-                Your engineered prompt will appear here
-              </h2>
-              <p className="mt-2 max-w-md text-sm text-ink-secondary leading-relaxed">
-                Enter an idea on the left, choose an enhancement mode and target AI
-                platform, then click <strong>Enhance Prompt</strong>. You can edit,
-                regenerate, copy, save, or export the output.
-              </p>
-            </div>
-          )}
+            {/* Empty State */}
+            {!loading && !result && !errorBanner && (
+              <motion.div
+                key="studio-empty"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="flex-1 flex flex-col items-center justify-center text-center px-6 py-12"
+              >
+                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border-subtle bg-elevated text-ink">
+                  <Layers className="h-7 w-7" />
+                </div>
+                <h2 className="text-base sm:text-lg font-semibold text-ink">
+                  Your engineered prompt will appear here
+                </h2>
+                <p className="mt-2 max-w-md text-sm text-ink-secondary leading-relaxed">
+                  Enter an idea on the left, choose an enhancement mode and target AI
+                  platform, then click <strong>Enhance Prompt</strong>. You can edit,
+                  regenerate, copy, save, or export the output.
+                </p>
+              </motion.div>
+            )}
 
-          {/* Result Tabs */}
-          {!loading && result && (
-            <div className="flex-1 flex flex-col gap-4">
+            {/* Result Tabs */}
+            {!loading && result && (
+              <motion.div
+                key="studio-result"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                className="flex-1 flex flex-col gap-4"
+              >
               {/* Detected Intent Banner */}
               <div className="rounded-xl border border-border-subtle bg-elevated/60 px-3.5 py-2.5 flex items-start gap-2.5">
                 <Info className="h-4 w-4 text-ink-muted shrink-0 mt-0.5" />
@@ -1078,8 +1133,9 @@ export function PromptStudio() {
                   ))}
                 </div>
               )}
-            </div>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.section>
       </div>
     </div>

@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   Check,
@@ -200,12 +201,17 @@ export default function AuthPage() {
               setStatusMessage(null);
             }}
             className={cn(
-              "rounded-lg py-2 text-sm font-medium transition-colors cursor-pointer",
-              tab === "login"
-                ? "bg-surface text-ink shadow-sm"
-                : "text-ink-secondary hover:text-ink"
+              "relative z-0 rounded-lg py-2 text-sm font-medium transition-colors cursor-pointer",
+              tab === "login" ? "text-ink" : "text-ink-secondary hover:text-ink"
             )}
           >
+            {tab === "login" && (
+              <motion.span
+                layoutId="auth-tab-pill"
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0 rounded-lg bg-surface shadow-sm -z-10"
+              />
+            )}
             Login
           </button>
           <button
@@ -215,27 +221,43 @@ export default function AuthPage() {
               setStatusMessage(null);
             }}
             className={cn(
-              "rounded-lg py-2 text-sm font-medium transition-colors cursor-pointer",
-              tab === "signup"
-                ? "bg-surface text-ink shadow-sm"
-                : "text-ink-secondary hover:text-ink"
+              "relative z-0 rounded-lg py-2 text-sm font-medium transition-colors cursor-pointer",
+              tab === "signup" ? "text-ink" : "text-ink-secondary hover:text-ink"
             )}
           >
+            {tab === "signup" && (
+              <motion.span
+                layoutId="auth-tab-pill"
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0 rounded-lg bg-surface shadow-sm -z-10"
+              />
+            )}
             Sign Up
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {tab === "signup" && (
-            <Input
-              label="Full Name"
-              type="text"
-              placeholder="Alex Rivera"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              required
-            />
-          )}
+          <AnimatePresence initial={false}>
+            {tab === "signup" && (
+              <motion.div
+                key="auth-fullname"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden"
+              >
+                <Input
+                  label="Full Name"
+                  type="text"
+                  placeholder="Alex Rivera"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  required
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <Input
             label="Email Address"
@@ -282,8 +304,17 @@ export default function AuthPage() {
               </button>
             </div>
 
-            {tab === "signup" && (
-              <div className="rounded-xl border border-border-subtle bg-elevated/40 p-3 space-y-2">
+            <AnimatePresence initial={false}>
+              {tab === "signup" && (
+                <motion.div
+                  key="auth-password-rules"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="overflow-hidden"
+                >
+                  <div className="rounded-xl border border-border-subtle bg-elevated/40 p-3 space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="inline-flex items-center gap-1.5 font-medium text-ink-secondary">
                     <ShieldCheck className="h-3.5 w-3.5 text-ink-muted" />
@@ -345,7 +376,9 @@ export default function AuthPage() {
                   ))}
                 </div>
               </div>
-            )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {statusMessage && (
