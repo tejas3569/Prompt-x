@@ -27,6 +27,16 @@ export function FadeIn({
   );
 }
 
+export function WindowDots() {
+  return (
+    <div className="flex items-center gap-1.5" aria-hidden="true">
+      <span className="h-2.5 w-2.5 rounded-full bg-rose-500/85 ring-1 ring-black/10 dark:ring-white/10" />
+      <span className="h-2.5 w-2.5 rounded-full bg-amber-400/90 ring-1 ring-black/10 dark:ring-white/10" />
+      <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/85 ring-1 ring-black/10 dark:ring-white/10" />
+    </div>
+  );
+}
+
 export function FloatingWindow({
   children,
   className,
@@ -52,11 +62,7 @@ export function FloatingWindow({
       {(title || badge || rightSlot) && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-elevated/60 px-4 py-2.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex items-center gap-1.5" aria-hidden="true">
-              <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
-              <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
-              <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
-            </div>
+            <WindowDots />
             {title && (
               <span className="text-xs font-medium text-ink-secondary tracking-tight">
                 {title}

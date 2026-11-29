@@ -26,6 +26,7 @@ import { useApp } from "@/components/providers/AppProviders";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
+import { WindowDots } from "@/components/ui/MotionPrimitives";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
   AI_PLATFORMS,
@@ -471,6 +472,17 @@ export function PromptStudio() {
           aria-label="Prompt configuration and input"
           className="lg:col-span-5 rounded-2xl border border-border-strong bg-surface p-4 sm:p-5 space-y-5 shadow-xl shadow-black/5 dark:shadow-black/40 ring-1 ring-inset ring-white/40 dark:ring-white/[0.04]"
         >
+          <div className="flex items-center justify-between border-b border-border-subtle pb-3 -mt-1">
+            <div className="flex items-center gap-2.5">
+              <WindowDots />
+              <span className="text-xs font-medium text-ink-secondary">
+                Input &amp; Configuration
+              </span>
+            </div>
+            <span className="text-[11px] font-mono text-ink-muted">
+              {workflowType === "improve" ? "Audit Mode" : "Architect Mode"}
+            </span>
+          </div>
           {/* Workflow Toggle */}
           <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-elevated p-1 border border-border-subtle">
             <button
@@ -769,7 +781,10 @@ export function PromptStudio() {
         >
           {/* Output Header & Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border-subtle">
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="hidden sm:flex items-center pr-1">
+                <WindowDots />
+              </div>
               {(
                 [
                   { id: "prompt", label: "Enhanced Prompt", disabled: false },

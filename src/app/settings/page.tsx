@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { Monitor, Moon, Save, Shield, Sun, User as UserIcon } from "lucide-react";
 import { useApp, type ThemeMode } from "@/components/providers/AppProviders";
 import { Badge } from "@/components/ui/Badge";
@@ -14,6 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/Card";
 import { Input, Select } from "@/components/ui/FormControls";
+import { FadeIn } from "@/components/ui/MotionPrimitives";
 import {
   AI_PLATFORMS,
   ENHANCEMENT_MODES,
@@ -113,52 +115,63 @@ export default function SettingsPage() {
 
       <form onSubmit={handleSaveSettings} className="space-y-6">
         {/* Theme Settings */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Sun className="h-4 w-4 text-ink-muted" />
-              Theme Appearance
-            </CardTitle>
-            <CardDescription>
-              Choose between deep navy dark mode, crisp light mode, or follow your OS.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-3 gap-3">
-              {(
-                [
-                  { id: "dark", label: "Dark", icon: Moon },
-                  { id: "light", label: "Light", icon: Sun },
-                  { id: "system", label: "System", icon: Monitor },
-                ] as const
-              ).map((opt) => {
-                const Icon = opt.icon;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => {
-                      setTheme(opt.id);
-                      toast(`Switched theme to ${opt.label}.`, "info");
-                    }}
-                    className={cn(
-                      "flex items-center justify-center gap-2 rounded-xl border p-3 text-sm font-medium transition-all cursor-pointer",
-                      theme === opt.id
-                        ? "border-border-strong bg-elevated text-ink"
-                        : "border-border-subtle bg-elevated/30 text-ink-secondary hover:text-ink"
-                    )}
-                  >
-                    <Icon className="h-4 w-4" />
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
+        <FadeIn delay={0.04}>
+          <Card className="shadow-lg shadow-black/5 dark:shadow-black/30">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Sun className="h-4 w-4 text-ink-muted" />
+                Theme Appearance
+              </CardTitle>
+              <CardDescription>
+                Choose between sleek charcoal dark mode, crisp light mode, or follow your OS.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-3 gap-3">
+                {(
+                  [
+                    { id: "dark", label: "Dark", icon: Moon },
+                    { id: "light", label: "Light", icon: Sun },
+                    { id: "system", label: "System", icon: Monitor },
+                  ] as const
+                ).map((opt) => {
+                  const Icon = opt.icon;
+                  const active = theme === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        setTheme(opt.id);
+                        toast(`Switched theme to ${opt.label}.`, "info");
+                      }}
+                      className={cn(
+                        "relative z-0 flex items-center justify-center gap-2 rounded-xl border p-3 text-sm font-medium transition-colors cursor-pointer",
+                        active
+                          ? "border-border-strong text-ink"
+                          : "border-border-subtle bg-elevated/30 text-ink-secondary hover:text-ink"
+                      )}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="settings-theme-pill"
+                          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                          className="absolute inset-0 rounded-xl bg-elevated -z-10"
+                        />
+                      )}
+                      <Icon className="h-4 w-4" />
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        </FadeIn>
 
         {/* Profile Settings */}
-        <Card>
+        <FadeIn delay={0.08}>
+          <Card className="shadow-lg shadow-black/5 dark:shadow-black/30">
           <CardHeader>
             <div className="flex items-center justify-between gap-2">
               <CardTitle className="flex items-center gap-2">
@@ -253,9 +266,11 @@ export default function SettingsPage() {
             )}
           </CardContent>
         </Card>
+        </FadeIn>
 
         {/* Privacy Controls */}
-        <Card>
+        <FadeIn delay={0.12}>
+        <Card className="shadow-lg shadow-black/5 dark:shadow-black/30">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Shield className="h-4 w-4 text-ink-muted" />
@@ -297,6 +312,7 @@ export default function SettingsPage() {
             </p>
           </CardContent>
         </Card>
+        </FadeIn>
 
         {user && (
           <div className="flex justify-end">

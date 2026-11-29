@@ -20,6 +20,7 @@ import { useApp } from "@/components/providers/AppProviders";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/FormControls";
+import { FloatingWindow } from "@/components/ui/MotionPrimitives";
 import { validateStrongPassword } from "@/lib/security/validation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils/cn";
@@ -192,7 +193,8 @@ export default function AuthPage() {
         </div>
       )}
 
-      <Card className="p-6 space-y-5">
+      <FloatingWindow title="PromptX Account" animateIn={false}>
+        <div className="p-6 space-y-5">
         <div className="grid grid-cols-2 gap-1 rounded-xl bg-elevated p-1 border border-border-subtle">
           <button
             type="button"
@@ -412,7 +414,8 @@ export default function AuthPage() {
             Try Prompt Studio free
           </Link>
         </p>
-      </Card>
+        </div>
+      </FloatingWindow>
     </div>
   );
 }

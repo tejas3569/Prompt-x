@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Select } from "@/components/ui/FormControls";
+import { FadeIn, StaggerCard, StaggerContainer } from "@/components/ui/MotionPrimitives";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { PROMPT_CATEGORIES } from "@/lib/constants/prompt-config";
 import { cn } from "@/lib/utils/cn";
@@ -218,66 +219,75 @@ export default function DashboardPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
-              Total Enhanced
-            </p>
-            <CardTitle className="text-2xl sm:text-3xl font-bold">
-              {stats.total}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xs text-ink-secondary">Recorded in your workspace</p>
-          </CardContent>
-        </Card>
+      <StaggerContainer className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StaggerCard>
+          <Card className="h-full shadow-md shadow-black/5 dark:shadow-black/25">
+            <CardHeader className="pb-2">
+              <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
+                Total Enhanced
+              </p>
+              <CardTitle className="text-2xl sm:text-3xl font-bold">
+                {stats.total}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-xs text-ink-secondary">Recorded in your workspace</p>
+            </CardContent>
+          </Card>
+        </StaggerCard>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
-              Saved Prompts
-            </p>
-            <CardTitle className="text-2xl sm:text-3xl font-bold">
-              {stats.saved}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xs text-ink-secondary">Bookmarked for reuse</p>
-          </CardContent>
-        </Card>
+        <StaggerCard>
+          <Card className="h-full shadow-md shadow-black/5 dark:shadow-black/25">
+            <CardHeader className="pb-2">
+              <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
+                Saved Prompts
+              </p>
+              <CardTitle className="text-2xl sm:text-3xl font-bold">
+                {stats.saved}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-xs text-ink-secondary">Bookmarked for reuse</p>
+            </CardContent>
+          </Card>
+        </StaggerCard>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
-              Favorites
-            </p>
-            <CardTitle className="text-2xl sm:text-3xl font-bold">
-              {stats.favorites}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xs text-ink-secondary">Top-performing prompts</p>
-          </CardContent>
-        </Card>
+        <StaggerCard>
+          <Card className="h-full shadow-md shadow-black/5 dark:shadow-black/25">
+            <CardHeader className="pb-2">
+              <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
+                Favorites
+              </p>
+              <CardTitle className="text-2xl sm:text-3xl font-bold">
+                {stats.favorites}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-xs text-ink-secondary">Top-performing prompts</p>
+            </CardContent>
+          </Card>
+        </StaggerCard>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
-              Categories Used
-            </p>
-            <CardTitle className="text-2xl sm:text-3xl font-bold">
-              {stats.categories}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xs text-ink-secondary">Across {PROMPT_CATEGORIES.length} domains</p>
-          </CardContent>
-        </Card>
-      </div>
+        <StaggerCard>
+          <Card className="h-full shadow-md shadow-black/5 dark:shadow-black/25">
+            <CardHeader className="pb-2">
+              <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
+                Categories Used
+              </p>
+              <CardTitle className="text-2xl sm:text-3xl font-bold">
+                {stats.categories}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-xs text-ink-secondary">Across {PROMPT_CATEGORIES.length} domains</p>
+            </CardContent>
+          </Card>
+        </StaggerCard>
+      </StaggerContainer>
 
       {/* Filters */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface p-4 md:flex-row md:items-center md:justify-between">
+      <FadeIn delay={0.08}>
+        <div className="flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface p-4 md:flex-row md:items-center md:justify-between shadow-md shadow-black/5 dark:shadow-black/25">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -339,7 +349,8 @@ export default function DashboardPage() {
             </Select>
           </div>
         </div>
-      </div>
+        </div>
+      </FadeIn>
 
       {/* Prompt List */}
       {loadError ? (
