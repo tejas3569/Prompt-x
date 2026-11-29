@@ -25,19 +25,23 @@ create table if not exists public.profiles (
 
 alter table public.profiles enable row level security;
 
+drop policy if exists "Users can view own profile" on public.profiles;
 create policy "Users can view own profile"
   on public.profiles for select
   using (auth.uid() = id);
 
+drop policy if exists "Users can insert own profile" on public.profiles;
 create policy "Users can insert own profile"
   on public.profiles for insert
   with check (auth.uid() = id);
 
+drop policy if exists "Users can update own profile" on public.profiles;
 create policy "Users can update own profile"
   on public.profiles for update
   using (auth.uid() = id)
   with check (auth.uid() = id);
 
+drop policy if exists "Users can delete own profile" on public.profiles;
 create policy "Users can delete own profile"
   on public.profiles for delete
   using (auth.uid() = id);
@@ -67,19 +71,23 @@ create table if not exists public.prompts (
 
 alter table public.prompts enable row level security;
 
+drop policy if exists "Users can view own prompts" on public.prompts;
 create policy "Users can view own prompts"
   on public.prompts for select
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can insert own prompts" on public.prompts;
 create policy "Users can insert own prompts"
   on public.prompts for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can update own prompts" on public.prompts;
 create policy "Users can update own prompts"
   on public.prompts for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can delete own prompts" on public.prompts;
 create policy "Users can delete own prompts"
   on public.prompts for delete
   using (auth.uid() = user_id);
