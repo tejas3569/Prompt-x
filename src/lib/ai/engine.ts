@@ -70,7 +70,8 @@ export const enhancePromptWithAI: EnhancePromptHandler = async (
     // Avoid leaking sensitive credentials in error messages
     const safeMsg = rawMsg
       .replace(/sk-[a-zA-Z0-9_-]+/g, "[REDACTED]")
-      .replace(/AIza[a-zA-Z0-9_-]+/g, "[REDACTED]");
+      .replace(/AIza[a-zA-Z0-9_-]+/g, "[REDACTED]")
+      .replace(/AQ\.[a-zA-Z0-9_-]+/g, "[REDACTED]");
 
     return {
       ok: false,

@@ -32,7 +32,7 @@ import type { EnhancePromptResponse, EnhancementMode } from "@/types/prompt";
 const SUPPORTED_PLATFORMS = [
   { name: "Universal AI", tag: "Default" },
   { name: "ChatGPT", tag: "GPT-4o / o-series" },
-  { name: "Google Gemini", tag: "Gemini 2.5" },
+  { name: "Google Gemini", tag: "Gemini 3.8" },
   { name: "Claude", tag: "Anthropic" },
   { name: "DeepSeek", tag: "Reasoning & Code" },
   { name: "Microsoft Copilot", tag: "Workplace" },

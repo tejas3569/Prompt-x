@@ -51,7 +51,7 @@ PromptX AI transforms simple ideas, rough notes, or underperforming drafts into 
 | `OPENAI_MODEL` | Optional | Default: `gpt-4o-mini` |
 | `OPENAI_BASE_URL` | Optional | Default: `https://api.openai.com/v1` (supports OpenRouter, Groq, Azure, Ollama) |
 | `GEMINI_API_KEY` | One AI key required | Google Gemini API key |
-| `GEMINI_MODEL` | Optional | Default: `gemini-2.5-flash` |
+| `GEMINI_MODEL` | Optional | Default: `gemini-3.8-flash` |
 | `ANTHROPIC_API_KEY` | One AI key required | Anthropic Claude API key |
 | `ANTHROPIC_MODEL` | Optional | Default: `claude-3-5-haiku-latest` |
 | `DEEPSEEK_API_KEY` | One AI key required | DeepSeek API key |
