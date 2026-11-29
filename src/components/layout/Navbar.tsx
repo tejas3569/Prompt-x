@@ -45,7 +45,7 @@ export function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-lg"
+          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-lg"
           aria-label="PromptX AI Home"
         >
           <BrandLogo />
@@ -100,7 +100,7 @@ export function Navbar() {
                 href="/dashboard"
                 className="inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary hover:text-ink hover:border-border-strong transition-colors"
               >
-                <UserIcon className="h-3.5 w-3.5 text-indigo-500" />
+                <UserIcon className="h-3.5 w-3.5 text-ink-muted" />
                 <span className="max-w-[140px] truncate">
                   {user.user_metadata?.full_name || user.email}
                 </span>
@@ -182,12 +182,12 @@ export function Navbar() {
                         : "text-ink-secondary hover:bg-elevated/60 hover:text-ink"
                     )}
                   >
-                    {link.href === "/studio" && <Sparkles className="h-4 w-4 text-indigo-500" />}
+                    {link.href === "/studio" && <Sparkles className="h-4 w-4 text-ink-secondary" />}
                     {link.href === "/dashboard" && (
-                      <LayoutDashboard className="h-4 w-4 text-indigo-500" />
+                      <LayoutDashboard className="h-4 w-4 text-ink-secondary" />
                     )}
                     {link.href === "/settings" && (
-                      <Settings className="h-4 w-4 text-indigo-500" />
+                      <Settings className="h-4 w-4 text-ink-secondary" />
                     )}
                     {link.label}
                   </Link>

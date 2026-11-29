@@ -27,7 +27,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           id={inputId}
           className={cn(
-            "w-full h-10 rounded-xl border border-border-subtle bg-elevated/60 px-3.5 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-indigo-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-indigo-500/25 disabled:opacity-50",
+            "w-full h-10 rounded-xl border border-border-subtle bg-elevated/60 px-3.5 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-border-strong focus:bg-surface focus:outline-none focus:ring-2 focus:ring-zinc-500/25 disabled:opacity-50",
             error && "border-rose-500 focus:border-rose-500 focus:ring-rose-500/25",
             className
           )}
@@ -70,7 +70,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           ref={ref}
           id={textareaId}
           className={cn(
-            "w-full rounded-xl border border-border-subtle bg-elevated/60 p-3.5 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-indigo-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-indigo-500/25 disabled:opacity-50 leading-relaxed",
+            "w-full rounded-xl border border-border-subtle bg-elevated/60 p-3.5 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-border-strong focus:bg-surface focus:outline-none focus:ring-2 focus:ring-zinc-500/25 disabled:opacity-50 leading-relaxed",
             error && "border-rose-500 focus:border-rose-500 focus:ring-rose-500/25",
             className
           )}
@@ -112,7 +112,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           ref={ref}
           id={selectId}
           className={cn(
-            "w-full h-10 rounded-xl border border-border-subtle bg-elevated/60 px-3 text-sm text-ink transition-colors focus:border-indigo-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-indigo-500/25 disabled:opacity-50 cursor-pointer",
+            "w-full h-10 rounded-xl border border-border-subtle bg-elevated/60 px-3 text-sm text-ink transition-colors focus:border-border-strong focus:bg-surface focus:outline-none focus:ring-2 focus:ring-zinc-500/25 disabled:opacity-50 cursor-pointer",
             className
           )}
           {...props}

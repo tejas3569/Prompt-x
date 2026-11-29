@@ -183,7 +183,7 @@ export default function AuthPage() {
             <code className="font-mono text-ink">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}
             to <code className="font-mono text-ink">.env.local</code>. Meanwhile, you
             can{" "}
-            <Link href="/studio" className="text-indigo-500 underline font-medium">
+            <Link href="/studio" className="text-blue-600 dark:text-blue-400 underline font-medium">
               use Prompt Studio as a guest
             </Link>
             .
@@ -266,7 +266,7 @@ export default function AuthPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full h-10 rounded-xl border border-border-subtle bg-elevated/60 pl-3.5 pr-10 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-indigo-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
+                className="w-full h-10 rounded-xl border border-border-subtle bg-elevated/60 pl-3.5 pr-10 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-border-strong focus:bg-surface focus:outline-none focus:ring-2 focus:ring-zinc-500/25"
               />
               <button
                 type="button"
@@ -286,7 +286,7 @@ export default function AuthPage() {
               <div className="rounded-xl border border-border-subtle bg-elevated/40 p-3 space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="inline-flex items-center gap-1.5 font-medium text-ink-secondary">
-                    <ShieldCheck className="h-3.5 w-3.5 text-indigo-500" />
+                    <ShieldCheck className="h-3.5 w-3.5 text-ink-muted" />
                     Strong Password Requirements
                   </span>
                   <span
@@ -375,7 +375,7 @@ export default function AuthPage() {
 
         <p className="text-center text-xs text-ink-muted pt-1 border-t border-border-subtle">
           Want to test before registering?{" "}
-          <Link href="/studio" className="text-indigo-500 hover:underline font-medium">
+          <Link href="/studio" className="text-blue-600 dark:text-blue-400 hover:underline font-medium">
             Try Prompt Studio free
           </Link>
         </p>

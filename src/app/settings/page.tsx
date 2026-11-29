@@ -116,7 +116,7 @@ export default function SettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Sun className="h-4 w-4 text-indigo-500" />
+              <Sun className="h-4 w-4 text-ink-muted" />
               Theme Appearance
             </CardTitle>
             <CardDescription>
@@ -144,8 +144,8 @@ export default function SettingsPage() {
                     className={cn(
                       "flex items-center justify-center gap-2 rounded-xl border p-3 text-sm font-medium transition-all cursor-pointer",
                       theme === opt.id
-                        ? "border-indigo-500/50 bg-indigo-500/12 text-ink"
-                        : "border-border-subtle bg-elevated/40 text-ink-secondary hover:text-ink"
+                        ? "border-border-strong bg-elevated text-ink"
+                        : "border-border-subtle bg-elevated/30 text-ink-secondary hover:text-ink"
                     )}
                   >
                     <Icon className="h-4 w-4" />
@@ -162,7 +162,7 @@ export default function SettingsPage() {
           <CardHeader>
             <div className="flex items-center justify-between gap-2">
               <CardTitle className="flex items-center gap-2">
-                <UserIcon className="h-4 w-4 text-indigo-500" />
+                <UserIcon className="h-4 w-4 text-ink-muted" />
                 Profile & Account Preferences
               </CardTitle>
               {!user && <Badge variant="outline">Guest Session</Badge>}
@@ -258,7 +258,7 @@ export default function SettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Shield className="h-4 w-4 text-indigo-500" />
+              <Shield className="h-4 w-4 text-ink-muted" />
               Privacy Controls
             </CardTitle>
             <CardDescription>
@@ -272,7 +272,7 @@ export default function SettingsPage() {
                 checked={saveHistoryEnabled}
                 onChange={(e) => setSaveHistoryEnabled(e.target.checked)}
                 disabled={!user}
-                className="mt-1 h-4 w-4 rounded border-border-strong accent-indigo-600"
+                className="mt-1 h-4 w-4 rounded border-border-strong accent-blue-600"
               />
               <div>
                 <div className="text-sm font-medium text-ink">
@@ -290,7 +290,7 @@ export default function SettingsPage() {
               Row Level Security ensures only your authenticated account can read or
               delete your saved prompts. You can delete any individual prompt anytime
               from the{" "}
-              <Link href="/dashboard" className="text-indigo-500 hover:underline">
+              <Link href="/dashboard" className="text-blue-600 dark:text-blue-400 hover:underline">
                 Dashboard
               </Link>
               .

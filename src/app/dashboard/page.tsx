@@ -163,7 +163,7 @@ export default function DashboardPage() {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
         <Card className="p-8 text-center space-y-5">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/12 text-indigo-500">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-border-subtle bg-elevated text-ink">
             <Lock className="h-7 w-7" />
           </div>
           <div className="space-y-2">
@@ -290,10 +290,10 @@ export default function DashboardPage() {
               type="button"
               onClick={() => setFilter(tab.id)}
               className={cn(
-                "rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer",
+                "rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer border",
                 filter === tab.id
-                  ? "bg-indigo-600/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30"
-                  : "text-ink-secondary hover:bg-elevated border border-transparent"
+                  ? "bg-elevated text-ink border-border-strong"
+                  : "text-ink-secondary hover:bg-elevated border-transparent"
               )}
             >
               {tab.label}
@@ -310,7 +310,7 @@ export default function DashboardPage() {
               placeholder="Search titles or content..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-10 w-full sm:w-64 rounded-xl border border-border-subtle bg-elevated/60 pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted focus:border-indigo-500 focus:outline-none"
+              className="h-10 w-full sm:w-64 rounded-xl border border-border-subtle bg-elevated/60 pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted focus:border-border-strong focus:outline-none"
             />
           </div>
           <div className="w-full sm:w-48">
@@ -390,12 +390,12 @@ export default function DashboardPage() {
                         void handleToggleFlags(item, !item.is_saved, item.is_favorite)
                       }
                       aria-label={item.is_saved ? "Unsave prompt" : "Save prompt"}
-                      className="rounded-lg p-1.5 text-ink-muted hover:text-indigo-500 hover:bg-elevated transition-colors cursor-pointer"
+                      className="rounded-lg p-1.5 text-ink-muted hover:text-ink hover:bg-elevated transition-colors cursor-pointer"
                     >
                       <Bookmark
                         className={cn(
                           "h-4 w-4",
-                          item.is_saved && "fill-indigo-500 text-indigo-500"
+                          item.is_saved && "fill-ink text-ink"
                         )}
                       />
                     </button>

@@ -100,8 +100,8 @@ export default function PricingPage() {
         </p>
       </div>
 
-      <div className="mx-auto max-w-3xl rounded-2xl border border-indigo-500/25 bg-indigo-500/8 px-4 py-3.5 flex items-start gap-3 text-xs sm:text-sm text-ink-secondary">
-        <Info className="h-4 w-4 text-indigo-500 shrink-0 mt-0.5" />
+      <div className="mx-auto max-w-3xl rounded-2xl border border-border-strong bg-surface px-4 py-3.5 flex items-start gap-3 text-xs sm:text-sm text-ink-secondary">
+        <Info className="h-4 w-4 text-ink-muted shrink-0 mt-0.5" />
         <span>
           Items marked <strong className="text-ink">Implemented</strong> work live
           today. Items marked <strong className="text-ink">Planned</strong> are
@@ -115,7 +115,7 @@ export default function PricingPage() {
             key={tier.name}
             className={
               tier.highlighted
-                ? "p-6 sm:p-7 border-indigo-500/45 shadow-xl shadow-indigo-950/15 flex flex-col justify-between"
+                ? "p-6 sm:p-7 border-border-strong shadow-md flex flex-col justify-between"
                 : "p-6 sm:p-7 flex flex-col justify-between"
             }
           >

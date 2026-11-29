@@ -190,7 +190,7 @@ export function HeroPromptLauncher() {
     <div className="mx-auto max-w-3xl w-full">
       <form
         onSubmit={handleQuickEnhance}
-        className="rounded-2xl border border-border-strong bg-surface/90 p-3 sm:p-4 shadow-2xl shadow-indigo-950/20 backdrop-blur-xl"
+        className="rounded-2xl border border-border-strong bg-surface p-3 sm:p-4 shadow-xl"
       >
         <label htmlFor="hero-prompt-input" className="sr-only">
           Enter your rough idea or prompt
@@ -212,10 +212,10 @@ export function HeroPromptLauncher() {
                 type="button"
                 onClick={() => setMode(m.id)}
                 className={cn(
-                  "rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
+                  "rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer border",
                   mode === m.id
-                    ? "bg-indigo-600/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30"
-                    : "text-ink-secondary hover:bg-elevated border border-transparent"
+                    ? "bg-elevated text-ink border-border-strong"
+                    : "text-ink-secondary hover:bg-elevated border-transparent"
                 )}
               >
                 {m.shortLabel}
@@ -271,7 +271,7 @@ export function HeroPromptLauncher() {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Badge variant="accent">{result.title}</Badge>
+                    <Badge variant="default">{result.title}</Badge>
                     <span className="text-xs text-ink-muted">
                       via {result.provider} ({result.model})
                     </span>
@@ -283,7 +283,7 @@ export function HeroPromptLauncher() {
                       ) : (
                         <Copy className="h-3.5 w-3.5" />
                       )}
-                      {copied ? "Copied" : "Copy"}
+                      {copied ? "Copied!" : "Copy to Clipboard"}
                     </Button>
                     <Button size="sm" variant="outline" onClick={handleOpenInStudio}>
                       Edit in Studio
@@ -303,15 +303,26 @@ export function HeroPromptLauncher() {
 }
 
 export function BeforeAfterShowcase() {
+  const { toast } = useApp();
   const [selectedId, setSelectedId] = useState(SHOWCASE_EXAMPLES[0].id);
+  const [copiedShowcase, setCopiedShowcase] = useState(false);
   const current =
     SHOWCASE_EXAMPLES.find((ex) => ex.id === selectedId) ?? SHOWCASE_EXAMPLES[0];
+
+  const handleCopyShowcase = async () => {
+    const ok = await copyTextToClipboard(current.enhancedOutput);
+    if (ok) {
+      setCopiedShowcase(true);
+      toast("Example prompt copied to clipboard.", "success");
+      setTimeout(() => setCopiedShowcase(false), 1800);
+    }
+  };
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
       <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end mb-8">
         <div>
-          <Badge variant="accent" className="mb-3">
+          <Badge variant="outline" className="mb-3">
             Before & After Transformation
           </Badge>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
@@ -332,7 +343,7 @@ export function BeforeAfterShowcase() {
               className={cn(
                 "rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer border",
                 selectedId === ex.id
-                  ? "border-indigo-500/40 bg-indigo-500/12 text-indigo-600 dark:text-indigo-300"
+                  ? "border-border-strong bg-elevated text-ink"
                   : "border-border-subtle bg-surface text-ink-secondary hover:text-ink"
               )}
             >
@@ -365,7 +376,7 @@ export function BeforeAfterShowcase() {
           </div>
 
           <div className="mt-6 pt-4 border-t border-border-subtle space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-500">
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
               Engineered Upgrades
             </p>
             <ul className="space-y-1.5">
@@ -383,19 +394,29 @@ export function BeforeAfterShowcase() {
         </div>
 
         {/* After */}
-        <div className="lg:col-span-8 rounded-2xl border border-indigo-500/30 bg-surface p-5 sm:p-6 shadow-lg shadow-indigo-950/10">
+        <div className="lg:col-span-8 rounded-2xl border border-border-strong bg-surface p-5 sm:p-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-2">
-              <Badge variant="accent">Enhanced Output</Badge>
-              <Badge variant="default">Mode: {current.mode}</Badge>
+              <Badge variant="default">Enhanced Output</Badge>
+              <Badge variant="outline">Mode: {current.mode}</Badge>
             </div>
-            <Link
-              href={`/studio?idea=${encodeURIComponent(current.rawInput)}&mode=${current.mode}`}
-              className="text-xs font-medium text-indigo-500 hover:text-indigo-400 inline-flex items-center gap-1"
-            >
-              Try this in Studio
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            <div className="flex items-center gap-3">
+              <Button size="sm" variant="secondary" onClick={handleCopyShowcase}>
+                {copiedShowcase ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-500" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+                {copiedShowcase ? "Copied!" : "Copy to Clipboard"}
+              </Button>
+              <Link
+                href={`/studio?idea=${encodeURIComponent(current.rawInput)}&mode=${current.mode}`}
+                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
+              >
+                Try this in Studio
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
           <pre className="max-h-[420px] overflow-y-auto whitespace-pre-wrap rounded-xl border border-border-subtle bg-elevated/60 p-4 font-mono text-xs sm:text-[13px] text-ink leading-relaxed">
             {current.enhancedOutput}
@@ -436,7 +457,7 @@ export function FeaturesAndHowItWorks() {
       {/* Features */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-10">
-          <Badge variant="accent" className="mb-3">
+          <Badge variant="outline" className="mb-3">
             Built For Real Workflows
           </Badge>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
@@ -456,7 +477,7 @@ export function FeaturesAndHowItWorks() {
                 key={feature.title}
                 className="rounded-2xl border border-border-subtle bg-surface p-6 transition-colors hover:border-border-strong"
               >
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/12 text-indigo-500">
+                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-elevated text-ink">
                   <Icon className="h-5 w-5" />
                 </div>
                 <h3 className="text-base font-semibold text-ink">
@@ -489,7 +510,7 @@ export function FeaturesAndHowItWorks() {
                 key={item.step}
                 className="relative rounded-2xl border border-border-subtle bg-surface p-6"
               >
-                <span className="font-mono text-xs font-bold text-indigo-500">
+                <span className="font-mono text-xs font-bold text-ink-muted">
                   STEP {item.step}
                 </span>
                 <h3 className="mt-2 text-lg font-semibold text-ink">
@@ -564,8 +585,8 @@ export function FAQSection() {
       </div>
 
       {/* Bottom CTA */}
-      <div className="mt-14 rounded-3xl border border-indigo-500/25 bg-gradient-to-br from-indigo-600/12 via-surface to-violet-600/12 p-8 sm:p-10 text-center">
-        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-600/15 text-indigo-500">
+      <div className="mt-14 rounded-3xl border border-border-strong bg-surface p-8 sm:p-10 text-center shadow-sm">
+        <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-border-subtle bg-elevated text-ink">
           <Lock className="h-5 w-5" />
         </div>
         <h3 className="text-xl sm:text-2xl font-bold text-ink">

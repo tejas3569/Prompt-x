@@ -7,8 +7,7 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 
 const BADGE_VARIANTS: Record<NonNullable<BadgeProps["variant"]>, string> = {
   default: "bg-elevated text-ink-secondary border border-border-subtle",
-  accent:
-    "bg-indigo-500/12 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25",
+  accent: "bg-elevated text-ink border border-border-strong",
   success:
     "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25",
   warning:

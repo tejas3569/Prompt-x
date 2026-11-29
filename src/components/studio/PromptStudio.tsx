@@ -479,7 +479,7 @@ export function PromptStudio() {
                   : "text-ink-secondary hover:text-ink"
               )}
             >
-              <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
+              <Sparkles className="h-3.5 w-3.5 text-ink" />
               Enhance Idea
             </button>
             <button
@@ -492,7 +492,7 @@ export function PromptStudio() {
                   : "text-ink-secondary hover:text-ink"
               )}
             >
-              <Wand2 className="h-3.5 w-3.5 text-violet-500" />
+              <Wand2 className="h-3.5 w-3.5 text-ink" />
               Improve Draft
             </button>
           </div>
@@ -555,7 +555,7 @@ export function PromptStudio() {
                   ? "Paste your existing prompt here. PromptX AI will audit gaps, sharpen structure, and strengthen constraints..."
                   : 'Describe what you want the AI to accomplish (e.g., "Make a portfolio website" or "Design a customer churn analysis plan")...'
               }
-              className="w-full rounded-xl border border-border-subtle bg-elevated/60 p-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-indigo-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-indigo-500/25 leading-relaxed resize-y min-h-[150px]"
+              className="w-full rounded-xl border border-border-subtle bg-elevated/60 p-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-border-strong focus:bg-surface focus:outline-none focus:ring-2 focus:ring-zinc-500/25 leading-relaxed resize-y min-h-[150px]"
             />
             <p className="text-[11px] text-ink-muted">
               Tip: Press <kbd className="rounded bg-elevated px-1.5 py-0.5 font-mono text-[10px] border border-border-subtle">Ctrl/Cmd + Enter</kbd> to enhance.
@@ -601,7 +601,7 @@ export function PromptStudio() {
               id="studio-mode-select"
               value={mode}
               onChange={(e) => setMode(e.target.value as EnhancementMode)}
-              className="w-full h-10 rounded-xl border border-border-subtle bg-elevated/60 px-3 text-sm text-ink focus:border-indigo-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-indigo-500/25 cursor-pointer"
+              className="w-full h-10 rounded-xl border border-border-subtle bg-elevated/60 px-3 text-sm text-ink focus:border-border-strong focus:bg-surface focus:outline-none focus:ring-2 focus:ring-zinc-500/25 cursor-pointer"
             >
               {ENHANCEMENT_MODES.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -628,8 +628,8 @@ export function PromptStudio() {
                   className={cn(
                     "rounded-xl border p-2.5 text-left transition-all cursor-pointer",
                     detailLevel === level.id
-                      ? "border-indigo-500/50 bg-indigo-500/12 text-ink"
-                      : "border-border-subtle bg-elevated/40 text-ink-secondary hover:text-ink"
+                      ? "border-border-strong bg-elevated text-ink"
+                      : "border-border-subtle bg-elevated/30 text-ink-secondary hover:text-ink"
                   )}
                 >
                   <div className="text-xs font-semibold">{level.label}</div>
@@ -650,7 +650,7 @@ export function PromptStudio() {
               className="flex w-full items-center justify-between px-3.5 py-2.5 text-xs font-medium text-ink-secondary hover:text-ink cursor-pointer"
             >
               <span className="inline-flex items-center gap-2">
-                <SlidersHorizontal className="h-3.5 w-3.5 text-indigo-500" />
+                <SlidersHorizontal className="h-3.5 w-3.5 text-ink-muted" />
                 Advanced Customization
               </span>
               <ChevronDown
@@ -707,7 +707,7 @@ export function PromptStudio() {
                         type="checkbox"
                         checked={generateAlternatives}
                         onChange={(e) => setGenerateAlternatives(e.target.checked)}
-                        className="h-4 w-4 rounded border-border-strong accent-indigo-600"
+                        className="h-4 w-4 rounded border-border-strong accent-blue-600"
                       />
                       <span className="text-xs text-ink-secondary">
                         Also generate 2 alternative prompt versions
@@ -782,13 +782,13 @@ export function PromptStudio() {
 
             {result && !loading && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <Button size="sm" variant="secondary" onClick={handleCopy}>
+                <Button size="sm" variant="primary" onClick={handleCopy}>
                   {copied ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    <Check className="h-3.5 w-3.5" />
                   ) : (
                     <Copy className="h-3.5 w-3.5" />
                   )}
-                  {copied ? "Copied" : "Copy"}
+                  {copied ? "Copied!" : "Copy to Clipboard"}
                 </Button>
 
                 <Button
@@ -811,7 +811,7 @@ export function PromptStudio() {
                   <Bookmark
                     className={cn(
                       "h-3.5 w-3.5",
-                      isSaved && "fill-indigo-500 text-indigo-500"
+                      isSaved && "fill-ink text-ink"
                     )}
                   />
                   {isSaved ? "Saved" : "Save"}
@@ -852,7 +852,7 @@ export function PromptStudio() {
           {loading && (
             <div className="flex-1 flex flex-col justify-center space-y-5 py-10 px-2">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-500">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-elevated text-ink">
                   <Sparkles className="h-5 w-5 animate-pulse" />
                 </div>
                 <div>
@@ -876,7 +876,7 @@ export function PromptStudio() {
           {/* Empty State */}
           {!loading && !result && !errorBanner && (
             <div className="flex-1 flex flex-col items-center justify-center text-center px-6 py-12">
-              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border-subtle bg-elevated text-indigo-500">
+              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border-subtle bg-elevated text-ink">
                 <Layers className="h-7 w-7" />
               </div>
               <h2 className="text-base sm:text-lg font-semibold text-ink">
@@ -894,8 +894,8 @@ export function PromptStudio() {
           {!loading && result && (
             <div className="flex-1 flex flex-col gap-4">
               {/* Detected Intent Banner */}
-              <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/8 px-3.5 py-2.5 flex items-start gap-2.5">
-                <Info className="h-4 w-4 text-indigo-500 shrink-0 mt-0.5" />
+              <div className="rounded-xl border border-border-subtle bg-elevated/60 px-3.5 py-2.5 flex items-start gap-2.5">
+                <Info className="h-4 w-4 text-ink-muted shrink-0 mt-0.5" />
                 <div className="text-xs text-ink-secondary leading-relaxed">
                   <span className="font-semibold text-ink">Detected Intent: </span>
                   {result.detectedIntent}
@@ -910,7 +910,7 @@ export function PromptStudio() {
                       aria-label="Prompt title"
                       value={editableTitle}
                       onChange={(e) => setEditableTitle(e.target.value)}
-                      className="text-sm font-semibold text-ink bg-transparent border-b border-transparent focus:border-indigo-500 focus:outline-none py-0.5 flex-1 min-w-[200px]"
+                      className="text-sm font-semibold text-ink bg-transparent border-b border-transparent focus:border-border-strong focus:outline-none py-0.5 flex-1 min-w-[200px]"
                     />
                     <div className="flex items-center gap-2 text-[11px] font-mono text-ink-muted">
                       <span>{outputWordCount} words</span>
@@ -919,13 +919,15 @@ export function PromptStudio() {
                     </div>
                   </div>
 
-                  <textarea
-                    aria-label="Editable enhanced prompt"
-                    value={editablePrompt}
-                    onChange={(e) => setEditablePrompt(e.target.value)}
-                    rows={16}
-                    className="w-full flex-1 min-h-[340px] rounded-xl border border-border-subtle bg-elevated/55 p-4 font-mono text-xs sm:text-[13px] text-ink leading-relaxed focus:border-indigo-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-indigo-500/25 resize-y"
-                  />
+                  <div className="relative flex-1 flex flex-col">
+                    <textarea
+                      aria-label="Editable enhanced prompt"
+                      value={editablePrompt}
+                      onChange={(e) => setEditablePrompt(e.target.value)}
+                      rows={16}
+                      className="w-full flex-1 min-h-[340px] rounded-xl border border-border-subtle bg-elevated/55 p-4 font-mono text-xs sm:text-[13px] text-ink leading-relaxed focus:border-border-strong focus:bg-surface focus:outline-none focus:ring-2 focus:ring-zinc-500/25 resize-y"
+                    />
+                  </div>
 
                   {/* Export & Metadata Footer */}
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -933,7 +935,15 @@ export function PromptStudio() {
                       <Badge variant="outline">{result.provider}</Badge>
                       <span className="font-mono">{result.model}</span>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button size="sm" variant="secondary" onClick={handleCopy}>
+                        {copied ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-500" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                        {copied ? "Copied!" : "Copy to Clipboard"}
+                      </Button>
                       <Button
                         size="sm"
                         variant="outline"

@@ -10,7 +10,7 @@ export function BrandLogo({
 }) {
   return (
     <div className={cn("inline-flex items-center gap-2.5", className)}>
-      <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25 ring-1 ring-white/15">
+      <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-canvas shadow-sm ring-1 ring-border-subtle">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -38,7 +38,7 @@ export function BrandLogo({
       </div>
       <div className="flex flex-col leading-none">
         <span className="text-base font-bold tracking-tight text-ink">
-          PromptX <span className="text-indigo-500">AI</span>
+          PromptX <span className="text-blue-600 dark:text-blue-500">AI</span>
         </span>
         {showTagline && (
           <span className="text-[11px] font-medium text-ink-muted mt-0.5">
