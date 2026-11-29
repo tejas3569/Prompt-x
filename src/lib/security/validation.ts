@@ -122,3 +122,69 @@ export function getClientIp(request: Request): string {
   const realIp = request.headers.get("x-real-ip")?.trim();
   return realIp || "local-client";
 }
+
+export interface PasswordCheckResult {
+  valid: boolean;
+  checks: {
+    minLength: boolean;
+    uppercase: boolean;
+    lowercase: boolean;
+    number: boolean;
+    special: boolean;
+    notCommon: boolean;
+  };
+  error: string | null;
+}
+
+const COMMON_WEAK_PASSWORDS = new Set([
+  "123456",
+  "12345678",
+  "123456789",
+  "1234567890",
+  "password",
+  "password123",
+  "qwerty",
+  "qwerty123",
+  "abc123",
+  "admin123",
+  "letmein",
+  "welcome123",
+]);
+
+export function validateStrongPassword(password: string): PasswordCheckResult {
+  const minLength = password.length >= 8 && password.length <= 128;
+  const uppercase = /[A-Z]/.test(password);
+  const lowercase = /[a-z]/.test(password);
+  const number = /[0-9]/.test(password);
+  const special = /[^A-Za-z0-9]/.test(password);
+  const notCommon = !COMMON_WEAK_PASSWORDS.has(password.trim().toLowerCase());
+
+  const valid =
+    minLength && uppercase && lowercase && number && special && notCommon;
+
+  let error: string | null = null;
+  if (!notCommon) {
+    error = "That password is too common. Choose a unique strong password.";
+  } else if (!minLength) {
+    error = "Password must be at least 8 characters long.";
+  } else if (!uppercase || !lowercase) {
+    error = "Password must include both uppercase and lowercase letters.";
+  } else if (!number) {
+    error = "Password must include at least one number.";
+  } else if (!special) {
+    error = "Password must include at least one special character (e.g., !@#$%).";
+  }
+
+  return {
+    valid,
+    checks: {
+      minLength,
+      uppercase,
+      lowercase,
+      number,
+      special,
+      notCommon,
+    },
+    error,
+  };
+}

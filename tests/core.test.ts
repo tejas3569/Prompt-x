@@ -17,6 +17,7 @@ import {
   EnhanceRequestSchema,
   MAX_INPUT_LENGTH,
   SavePromptRequestSchema,
+  validateStrongPassword,
 } from "../src/lib/security/validation.ts";
 
 test("buildArchitectPrompts supports all modes, platforms, and detail levels", () => {
@@ -294,4 +295,13 @@ test("normalizeSupabaseUrl strips accidental /rest/v1 paths", () => {
     "https://abcdefg.supabase.co"
   );
   assert.equal(normalizeSupabaseUrl("not-a-url"), null);
+});
+
+test("validateStrongPassword rejects weak passwords and accepts strong ones", () => {
+  assert.equal(validateStrongPassword("123456").valid, false);
+  assert.equal(validateStrongPassword("password").valid, false);
+  assert.equal(validateStrongPassword("Ab1!").valid, false);
+  assert.equal(validateStrongPassword("lowercase123!").valid, false);
+  assert.equal(validateStrongPassword("NoSpecial123").valid, false);
+  assert.equal(validateStrongPassword("PromptX!2026").valid, true);
 });

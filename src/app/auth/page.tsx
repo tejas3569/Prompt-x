@@ -1,14 +1,25 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, CheckCircle2, Lock, Mail, Sparkles } from "lucide-react";
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Mail,
+  ShieldCheck,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { useApp } from "@/components/providers/AppProviders";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/FormControls";
+import { validateStrongPassword } from "@/lib/security/validation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils/cn";
 
@@ -20,12 +31,24 @@ export default function AuthPage() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [oauthLoading, setOauthLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{
     type: "error" | "success";
     text: string;
   } | null>(null);
+
+  const passwordStatus = useMemo(
+    () => validateStrongPassword(password),
+    [password]
+  );
+
+  const passedRulesCount = useMemo(() => {
+    const c = passwordStatus.checks;
+    return [c.minLength, c.uppercase, c.lowercase, c.number, c.special].filter(
+      Boolean
+    ).length;
+  }, [passwordStatus]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,6 +57,16 @@ export default function AuthPage() {
       setStatusMessage({
         type: "error",
         text: "Supabase is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local.",
+      });
+      return;
+    }
+
+    if (tab === "signup" && !passwordStatus.valid) {
+      setStatusMessage({
+        type: "error",
+        text:
+          passwordStatus.error ??
+          "Please choose a stronger password meeting all requirements below.",
       });
       return;
     }
@@ -85,32 +118,6 @@ export default function AuthPage() {
       });
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleGoogleLogin = async () => {
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase) return;
-
-    setOauthLoading(true);
-    setStatusMessage(null);
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: `${window.location.origin}/auth/callback?next=/studio`,
-        },
-      });
-      if (error) throw error;
-    } catch (err) {
-      setStatusMessage({
-        type: "error",
-        text:
-          err instanceof Error
-            ? err.message
-            : "Unable to initiate Google sign-in. Ensure Google OAuth is enabled in Supabase.",
-      });
-      setOauthLoading(false);
     }
   };
 
@@ -239,15 +246,107 @@ export default function AuthPage() {
             required
           />
 
-          <Input
-            label="Password"
-            type="password"
-            placeholder="At least 6 characters"
-            minLength={6}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+          <div className="space-y-2">
+            <label
+              htmlFor="auth-password"
+              className="block text-xs font-medium uppercase tracking-wider text-ink-secondary"
+            >
+              Password
+            </label>
+            <div className="relative">
+              <input
+                id="auth-password"
+                type={showPassword ? "text" : "password"}
+                placeholder={
+                  tab === "signup"
+                    ? "Create a strong password (e.g., X9#kL!2pQ)"
+                    : "Enter your password"
+                }
+                minLength={tab === "signup" ? 8 : 1}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="w-full h-10 rounded-xl border border-border-subtle bg-elevated/60 pl-3.5 pr-10 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-indigo-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink transition-colors cursor-pointer"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+
+            {tab === "signup" && (
+              <div className="rounded-xl border border-border-subtle bg-elevated/40 p-3 space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-ink-secondary">
+                    <ShieldCheck className="h-3.5 w-3.5 text-indigo-500" />
+                    Strong Password Requirements
+                  </span>
+                  <span
+                    className={cn(
+                      "font-semibold",
+                      passwordStatus.valid
+                        ? "text-emerald-500"
+                        : passedRulesCount >= 3
+                        ? "text-amber-500"
+                        : "text-ink-muted"
+                    )}
+                  >
+                    {passedRulesCount}/5
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-1 sm:grid-cols-2 text-[11px]">
+                  {[
+                    {
+                      ok: passwordStatus.checks.minLength,
+                      label: "8+ characters",
+                    },
+                    {
+                      ok: passwordStatus.checks.uppercase,
+                      label: "Uppercase (A-Z)",
+                    },
+                    {
+                      ok: passwordStatus.checks.lowercase,
+                      label: "Lowercase (a-z)",
+                    },
+                    {
+                      ok: passwordStatus.checks.number,
+                      label: "Number (0-9)",
+                    },
+                    {
+                      ok: passwordStatus.checks.special,
+                      label: "Special char (!@#$)",
+                    },
+                  ].map((rule) => (
+                    <div
+                      key={rule.label}
+                      className={cn(
+                        "flex items-center gap-1.5",
+                        rule.ok
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-ink-muted"
+                      )}
+                    >
+                      {rule.ok ? (
+                        <Check className="h-3 w-3 shrink-0" />
+                      ) : (
+                        <X className="h-3 w-3 shrink-0" />
+                      )}
+                      <span>{rule.label}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
 
           {statusMessage && (
             <div
@@ -274,27 +373,7 @@ export default function AuthPage() {
           </Button>
         </form>
 
-        <div className="relative flex items-center py-1">
-          <div className="flex-grow border-t border-border-subtle" />
-          <span className="mx-3 text-[11px] uppercase tracking-wider text-ink-muted">
-            or continue with
-          </span>
-          <div className="flex-grow border-t border-border-subtle" />
-        </div>
-
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full"
-          loading={oauthLoading}
-          disabled={!supabaseEnabled}
-          onClick={() => void handleGoogleLogin()}
-        >
-          <Lock className="h-4 w-4 text-indigo-500" />
-          Continue with Google
-        </Button>
-
-        <p className="text-center text-xs text-ink-muted">
+        <p className="text-center text-xs text-ink-muted pt-1 border-t border-border-subtle">
           Want to test before registering?{" "}
           <Link href="/studio" className="text-indigo-500 hover:underline font-medium">
             Try Prompt Studio free
