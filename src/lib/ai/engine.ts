@@ -73,6 +73,17 @@ export const enhancePromptWithAI: EnhancePromptHandler = async (
       .replace(/AIza[a-zA-Z0-9_-]+/g, "[REDACTED]")
       .replace(/AQ\.[a-zA-Z0-9_-]+/g, "[REDACTED]");
 
+    if (safeMsg.includes("User location is not supported for the API use")) {
+      return {
+        ok: false,
+        code: "PROVIDER_ERROR",
+        status: 502,
+        message: `${provider.label} rejected requests from this server's hosting region ("User location is not supported for the API use").`,
+        setupHint:
+          "Host the app in a supported region (such as Vercel US/EU), or configure an OpenAI-compatible provider (OpenAI, OpenRouter, Groq) or Anthropic/DeepSeek in .env.local.",
+      };
+    }
+
     return {
       ok: false,
       code: "PROVIDER_ERROR",
