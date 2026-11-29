@@ -270,9 +270,10 @@ export function HeroPromptLauncher() {
               title={result ? result.title : "Enhancement Status"}
               badge={
                 result ? (
-                  <span className="text-[11px] font-mono text-ink-muted">
-                    {result.provider} · {result.model}
-                  </span>
+                  <Badge variant="success">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    Live
+                  </Badge>
                 ) : undefined
               }
               rightSlot={

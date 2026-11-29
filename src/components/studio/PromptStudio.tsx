@@ -409,7 +409,8 @@ export function PromptStudio() {
             </h1>
             {health?.ai?.configured ? (
               <Badge variant="success">
-                Live AI: {health.ai.activeProvider} ({health.ai.activeModel})
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Live
               </Badge>
             ) : health ? (
               <Badge variant="warning">AI Key Setup Required</Badge>
@@ -1008,8 +1009,8 @@ export function PromptStudio() {
                   {/* Export & Metadata Footer */}
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-                      <Badge variant="outline">{result.provider}</Badge>
-                      <span className="font-mono">{result.model}</span>
+                      <Badge variant="outline">PromptX Engine</Badge>
+                      <span>Ready to copy &amp; edit</span>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <Button size="sm" variant="secondary" onClick={handleCopy}>
