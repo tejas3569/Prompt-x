@@ -1,36 +1,109 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PromptX AI — Intelligent Prompt Engineering SaaS Platform
 
-## Getting Started
+PromptX AI transforms simple ideas, rough notes, or underperforming drafts into clear, structured, high-precision AI prompts compatible with **ChatGPT, Google Gemini, Claude, DeepSeek, Microsoft Copilot, Grok**, and other assistants.
 
-First, run the development server:
+## Key Features
+
+- **Core Prompt Enhancement Engine**: Intent-first server-side meta-prompting architecture that identifies goals, surfaces missing context, defines an appropriate AI role, sets constraints, and avoids padding/bloat.
+- **7 Enhancement Modes**:
+  - `Quick Enhance` — Tightens clarity without unnecessary length
+  - `Professional Enhance` — Balanced structure with role, context, and deliverables
+  - `Expert Enhance` — Deep specifications, constraints, and verification standards
+  - `Developer Mode` — Tailored for architecture, software development, and debugging
+  - `Creative Mode` — Storytelling, brand voice, and original concepts
+  - `Academic Mode` — Research, step-by-step explanations, and pedagogical rigor
+  - `Business Mode` — Strategy, GTM plans, KPIs, and executive framing
+- **6 AI Platform Targets**: `Universal AI` (default), `ChatGPT`, `Google Gemini`, `Claude`, `DeepSeek`, and `Microsoft Copilot`.
+- **Prompt Studio (`/studio`)**: Split-screen workspace (stacked on mobile) with **Enhance Idea** and **Improve Existing Prompt** workflows, editable output, improvement explanations (*Why It Improved*), optional alternative prompt versions, copy to clipboard, regeneration, and `.md` / `.txt` export.
+- **Visitor-First Access**: Visitors can try prompt enhancement immediately without registration.
+- **Authentication & Dashboard (`/auth`, `/dashboard`, `/settings`)**: Supabase Auth (email/password + Google OAuth), saved prompt library, favorites, search/category filtering, privacy controls, and Row Level Security (RLS).
+- **Provider Abstraction & Security**: Server-side AI calls only (`openai`, `gemini`, `anthropic`, `deepseek`), Zod request validation, input length limits, sliding-window + daily rate limiting, and explicit setup messaging when API keys are not configured.
+
+## Tech Stack
+
+- **Frontend**: Next.js (App Router), TypeScript, Tailwind CSS, Framer Motion, Lucide Icons
+- **Backend**: Next.js Server-Side Route Handlers (`/api/enhance`, `/api/prompts`, `/api/profile`, `/api/health`)
+- **Validation & Security**: Zod, sliding-window rate limiter, HTTP security headers
+- **Database & Auth**: Supabase (PostgreSQL + Auth + Row Level Security)
+- **AI Providers**: OpenAI (and OpenAI-compatible endpoints), Google Gemini, Anthropic Claude, DeepSeek
+
+## Installation
+
+1. Clone or navigate to the project directory:
+   ```bash
+   cd promptx-ai
+   npm install
+   ```
+
+2. Copy the environment template:
+   ```bash
+   cp .env.example .env.local
+   ```
+
+3. Configure at least one AI provider key in `.env.local`.
+
+## Environment Variables
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `AI_PROVIDER` | Optional | Explicit provider: `openai`, `gemini`, `anthropic`, or `deepseek`. Auto-detects if unset. |
+| `OPENAI_API_KEY` | One AI key required | OpenAI API key (or compatible API key) |
+| `OPENAI_MODEL` | Optional | Default: `gpt-4o-mini` |
+| `OPENAI_BASE_URL` | Optional | Default: `https://api.openai.com/v1` (supports OpenRouter, Groq, Azure, Ollama) |
+| `GEMINI_API_KEY` | One AI key required | Google Gemini API key |
+| `GEMINI_MODEL` | Optional | Default: `gemini-2.5-flash` |
+| `ANTHROPIC_API_KEY` | One AI key required | Anthropic Claude API key |
+| `ANTHROPIC_MODEL` | Optional | Default: `claude-3-5-haiku-latest` |
+| `DEEPSEEK_API_KEY` | One AI key required | DeepSeek API key |
+| `DEEPSEEK_MODEL` | Optional | Default: `deepseek-chat` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Optional* | Supabase project URL (*required for Auth, Dashboard & Saved History) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Optional* | Supabase public anon key |
+| `NEXT_PUBLIC_APP_URL` | Optional | Application origin (default `http://localhost:3000`) |
+| `RATE_LIMIT_MAX_REQUESTS` | Optional | Per-window requests on `/api/enhance` (default `15`) |
+| `RATE_LIMIT_WINDOW_MS` | Optional | Rate-limit window in ms (default `60000`) |
+| `RATE_LIMIT_DAILY_MAX` | Optional | Max requests per 24h per client/user (default `120`) |
+
+## Supabase Setup
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. Open the **SQL Editor** in your Supabase dashboard and run [`supabase/schema.sql`](supabase/schema.sql). This creates:
+   - `public.profiles` (with automatic trigger on user sign-up)
+   - `public.prompts` (prompt history, saved prompts, favorites)
+   - Strict Row Level Security (RLS) policies ensuring users can only access and delete their own records.
+3. In **Authentication -> Providers**, enable **Email** (and optionally **Google OAuth** with redirect URL `<your-domain>/auth/callback`).
+4. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to `.env.local`.
+
+## AI Provider Setup
+
+PromptX AI routes all AI calls through `src/lib/ai/registry.ts` and `src/lib/ai/engine.ts`.
+- **Never** prefix secret AI keys with `NEXT_PUBLIC_`.
+- To add a new provider later, implement the `AIProvider` interface in `src/lib/ai/providers/` and register it in `src/lib/ai/registry.ts`.
+- If no provider API key is configured, PromptX AI returns HTTP `503` with clear setup instructions rather than generating fake responses.
+
+## Local Development Commands
 
 ```bash
+# Start development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+# Run TypeScript type check
+npx tsc --noEmit
+
+# Run ESLint
+npm run lint
+
+# Run unit tests
+node --experimental-strip-types --test tests/core.test.ts
+
+# Production build & start
+npm run build
+npm run start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Deployment (Vercel)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Push the repository to GitHub/GitLab/Bitbucket.
+2. Import the project in **Vercel**.
+3. Add the environment variables from `.env.example` into Vercel Project Settings -> Environment Variables.
+4. Set `NEXT_PUBLIC_APP_URL` to your production URL and add `https://<your-domain>/auth/callback` to Supabase Auth Redirect URLs.
+5. Deploy.

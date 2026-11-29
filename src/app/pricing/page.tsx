@@ -1,0 +1,183 @@
+import React from "react";
+import Link from "next/link";
+import { Check, Clock, Info, Sparkles } from "lucide-react";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+
+export const metadata = {
+  title: "Pricing & Roadmap — PromptX AI",
+  description:
+    "Transparent pricing tiers separating currently implemented features from planned Pro & Premium capabilities.",
+};
+
+interface TierSpec {
+  name: string;
+  price: string;
+  period: string;
+  status: "Available Now" | "Planned Tier";
+  description: string;
+  ctaLabel: string;
+  ctaHref: string;
+  highlighted?: boolean;
+  features: Array<{
+    text: string;
+    implemented: boolean;
+  }>;
+}
+
+const TIERS: TierSpec[] = [
+  {
+    name: "Free",
+    price: "$0",
+    period: "forever",
+    status: "Available Now",
+    description:
+      "Full access to the core Prompt Studio, all 7 enhancement modes, and personal history when signed in.",
+    ctaLabel: "Launch Prompt Studio",
+    ctaHref: "/studio",
+    features: [
+      { text: "All 7 enhancement modes (Quick to Business)", implemented: true },
+      { text: "6 AI platform compatibility targets", implemented: true },
+      { text: "Improve Existing Prompt + Explanations", implemented: true },
+      { text: "Alternative prompt variations & inline editing", implemented: true },
+      { text: "Export to .md and .txt + Clipboard copy", implemented: true },
+      { text: "Supabase auth, saved prompts & favorites", implemented: true },
+    ],
+  },
+  {
+    name: "Pro",
+    price: "$19",
+    period: "/ month (planned)",
+    status: "Planned Tier",
+    highlighted: true,
+    description:
+      "Designed for power users and solo builders needing higher rate limits and multi-model side-by-side runs.",
+    ctaLabel: "Explore Current Features",
+    ctaHref: "/studio",
+    features: [
+      { text: "Everything currently in Free", implemented: true },
+      { text: "Higher API throughput & priority queue", implemented: false },
+      { text: "Saved custom system-prompt presets", implemented: false },
+      { text: "Side-by-side multi-provider output diff", implemented: false },
+      { text: "Prompt version history & rollback", implemented: false },
+      { text: "Billing portal (Stripe integration planned)", implemented: false },
+    ],
+  },
+  {
+    name: "Premium",
+    price: "$49",
+    period: "/ seat / month (planned)",
+    status: "Planned Tier",
+    description:
+      "Built for engineering, marketing, and product teams sharing standardized prompt libraries.",
+    ctaLabel: "View Architecture",
+    ctaHref: "/dashboard",
+    features: [
+      { text: "Everything planned in Pro", implemented: false },
+      { text: "Shared team prompt workspaces & RBAC", implemented: false },
+      { text: "Prompt evaluation rubrics & batch testing", implemented: false },
+      { text: "Custom organization style guides", implemented: false },
+      { text: "Audit logs & team usage analytics", implemented: false },
+      { text: "Dedicated SSO & enterprise SLA", implemented: false },
+    ],
+  },
+];
+
+export default function PricingPage() {
+  return (
+    <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-10">
+      <div className="text-center max-w-3xl mx-auto space-y-4">
+        <Badge variant="accent">Transparent Pricing & Roadmap</Badge>
+        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+          Start free today. Clear distinction between live & planned tiers.
+        </h1>
+        <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
+          All core Prompt Studio features, AI enhancement modes, exports, and saved
+          history are available right now on the Free plan. Paid billing is not
+          active in this release—Pro and Premium tiers outline the planned product
+          roadmap without misleading checkout flows.
+        </p>
+      </div>
+
+      <div className="mx-auto max-w-3xl rounded-2xl border border-indigo-500/25 bg-indigo-500/8 px-4 py-3.5 flex items-start gap-3 text-xs sm:text-sm text-ink-secondary">
+        <Info className="h-4 w-4 text-indigo-500 shrink-0 mt-0.5" />
+        <span>
+          Items marked <strong className="text-ink">Implemented</strong> work live
+          today. Items marked <strong className="text-ink">Planned</strong> are
+          upcoming roadmap milestones and do not charge or require a card.
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {TIERS.map((tier) => (
+          <Card
+            key={tier.name}
+            className={
+              tier.highlighted
+                ? "p-6 sm:p-7 border-indigo-500/45 shadow-xl shadow-indigo-950/15 flex flex-col justify-between"
+                : "p-6 sm:p-7 flex flex-col justify-between"
+            }
+          >
+            <div className="space-y-5">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-xl font-bold text-ink">{tier.name}</h2>
+                <Badge
+                  variant={tier.status === "Available Now" ? "success" : "outline"}
+                >
+                  {tier.status}
+                </Badge>
+              </div>
+
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-4xl font-bold tracking-tight text-ink">
+                  {tier.price}
+                </span>
+                <span className="text-xs text-ink-muted">{tier.period}</span>
+              </div>
+
+              <p className="text-sm text-ink-secondary leading-relaxed">
+                {tier.description}
+              </p>
+
+              <ul className="space-y-2.5 pt-2 border-t border-border-subtle">
+                {tier.features.map((feat) => (
+                  <li
+                    key={feat.text}
+                    className="flex items-start justify-between gap-2 text-xs sm:text-sm"
+                  >
+                    <span className="flex items-start gap-2 text-ink-secondary">
+                      {feat.implemented ? (
+                        <Check className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
+                      ) : (
+                        <Clock className="h-4 w-4 text-ink-muted shrink-0 mt-0.5" />
+                      )}
+                      <span>{feat.text}</span>
+                    </span>
+                    <span className="text-[10px] font-medium uppercase tracking-wider text-ink-muted shrink-0 mt-0.5">
+                      {feat.implemented ? "Live" : "Planned"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="pt-6 mt-6 border-t border-border-subtle">
+              <Link href={tier.ctaHref}>
+                <Button
+                  className="w-full"
+                  variant={tier.status === "Available Now" ? "primary" : "outline"}
+                >
+                  {tier.status === "Available Now" && (
+                    <Sparkles className="h-4 w-4" />
+                  )}
+                  {tier.ctaLabel}
+                </Button>
+              </Link>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}

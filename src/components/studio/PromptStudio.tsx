@@ -1,0 +1,1056 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  AlertTriangle,
+  Bookmark,
+  Check,
+  ChevronDown,
+  Copy,
+  Download,
+  FileCode2,
+  FileText,
+  Heart,
+  Info,
+  Layers,
+  RefreshCw,
+  RotateCcw,
+  SlidersHorizontal,
+  Sparkles,
+  Wand2,
+} from "lucide-react";
+import { useApp } from "@/components/providers/AppProviders";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Input, Select, Textarea } from "@/components/ui/FormControls";
+import { Skeleton } from "@/components/ui/Skeleton";
+import {
+  AI_PLATFORMS,
+  ENHANCEMENT_MODES,
+  OUTPUT_DETAIL_LEVELS,
+  PROMPT_CATEGORIES,
+  QUICK_IDEAS,
+} from "@/lib/constants/prompt-config";
+import { MAX_INPUT_LENGTH } from "@/lib/security/validation";
+import { cn } from "@/lib/utils/cn";
+import { copyTextToClipboard, downloadPromptFile } from "@/lib/utils/export";
+import type {
+  AIPlatformTarget,
+  AlternativePromptVersion,
+  EnhancePromptResponse,
+  EnhancementMode,
+  OutputDetailLevel,
+  PromptCategory,
+  SavedPromptRecord,
+  WorkflowType,
+} from "@/types/prompt";
+
+interface HealthPayload {
+  ai?: {
+    configured: boolean;
+    activeProvider: string | null;
+    activeModel: string | null;
+    setupMessage: string | null;
+  };
+  supabaseConfigured?: boolean;
+}
+
+const LOADING_STAGES = [
+  "Analyzing your core intent and missing context...",
+  "Structuring role, requirements, and constraints...",
+  "Formatting prompt for your target AI platform...",
+];
+
+export function PromptStudio() {
+  const searchParams = useSearchParams();
+  const { user, toast } = useApp();
+
+  // Left-panel inputs
+  const [workflowType, setWorkflowType] = useState<WorkflowType>("create");
+  const [input, setInput] = useState(() => searchParams.get("idea") ?? "");
+  const [category, setCategory] = useState<PromptCategory>("General");
+  const [mode, setMode] = useState<EnhancementMode>(() => {
+    const param = searchParams.get("mode") as EnhancementMode | null;
+    return param && ENHANCEMENT_MODES.some((m) => m.id === param)
+      ? param
+      : "professional";
+  });
+  const [platform, setPlatform] = useState<AIPlatformTarget>("universal");
+  const [detailLevel, setDetailLevel] = useState<OutputDetailLevel>("balanced");
+
+  // Advanced customization
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [tone, setTone] = useState("");
+  const [audience, setAudience] = useState("");
+  const [constraints, setConstraints] = useState("");
+  const [outputFormat, setOutputFormat] = useState("");
+  const [generateAlternatives, setGenerateAlternatives] = useState(false);
+
+  // Studio output state
+  const [loading, setLoading] = useState(false);
+  const [loadingStageIndex, setLoadingStageIndex] = useState(0);
+  const [result, setResult] = useState<EnhancePromptResponse | null>(null);
+  const [editablePrompt, setEditablePrompt] = useState("");
+  const [editableTitle, setEditableTitle] = useState("");
+  const [activeTab, setActiveTab] = useState<"prompt" | "improvements" | "alternatives">("prompt");
+  const [errorBanner, setErrorBanner] = useState<{
+    message: string;
+    setupHint?: string;
+  } | null>(null);
+
+  // Persistence & action feedback
+  const [health, setHealth] = useState<HealthPayload | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [savedRecordId, setSavedRecordId] = useState<string | null>(null);
+  const [isSaved, setIsSaved] = useState(false);
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [savingRecord, setSavingRecord] = useState(false);
+  const [regenerationSeed, setRegenerationSeed] = useState(0);
+
+  // Check server AI & Supabase configuration on mount
+  useEffect(() => {
+    fetch("/api/health")
+      .then((res) => res.json())
+      .then((data: HealthPayload) => setHealth(data))
+      .catch(() => null);
+  }, []);
+
+  // Load user's default preferences if signed in
+  useEffect(() => {
+    if (!user) return;
+    fetch("/api/profile")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data?.profile) return;
+        const p = data.profile;
+        if (!searchParams.get("mode") && p.default_mode) {
+          setMode(p.default_mode as EnhancementMode);
+        }
+        if (p.default_platform) {
+          setPlatform(p.default_platform as AIPlatformTarget);
+        }
+        if (p.default_detail) {
+          setDetailLevel(p.default_detail as OutputDetailLevel);
+        }
+      })
+      .catch(() => null);
+  }, [user, searchParams]);
+
+  // Apply URL query parameters (e.g., from Dashboard)
+  useEffect(() => {
+    const promptIdParam = searchParams.get("promptId");
+    if (!promptIdParam) return;
+
+    fetch(`/api/prompts/${encodeURIComponent(promptIdParam)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { prompt?: SavedPromptRecord } | null) => {
+        if (!data?.prompt) return;
+        const record = data.prompt;
+        setInput(record.original_input);
+        setWorkflowType(record.workflow_type);
+        setCategory(record.category);
+        setMode(record.mode);
+        setPlatform(record.platform);
+        setDetailLevel(record.detail_level);
+        setEditablePrompt(record.enhanced_prompt);
+        setEditableTitle(record.title);
+        setSavedRecordId(record.id);
+        setIsSaved(record.is_saved);
+        setIsFavorite(record.is_favorite);
+        setResult({
+          title: record.title,
+          detectedIntent:
+            record.detected_intent ?? "Loaded from your saved prompt library.",
+          enhancedPrompt: record.enhanced_prompt,
+          improvements: record.improvements ?? [],
+          alternatives: record.alternatives ?? [],
+          provider: "openai",
+          model: "saved-library",
+          estimatedTokens: Math.max(
+            1,
+            Math.round(record.enhanced_prompt.length / 4)
+          ),
+        });
+      })
+      .catch(() => null);
+  }, [searchParams]);
+
+  // Cycle loading stage messages smoothly while AI is generating
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setInterval(() => {
+      setLoadingStageIndex((prev) => (prev + 1) % LOADING_STAGES.length);
+    }, 1800);
+    return () => clearInterval(timer);
+  }, [loading]);
+
+  const activeModeDef = useMemo(
+    () => ENHANCEMENT_MODES.find((m) => m.id === mode) ?? ENHANCEMENT_MODES[1],
+    [mode]
+  );
+
+  const runEnhancement = useCallback(
+    async (isRegeneration = false) => {
+      const trimmed = input.trim();
+      if (trimmed.length < 3) {
+        toast("Please enter at least 3 characters to enhance.", "error");
+        return;
+      }
+
+      const nextSeed = isRegeneration ? regenerationSeed + 1 : undefined;
+      if (isRegeneration) {
+        setRegenerationSeed((prev) => prev + 1);
+      }
+
+      setLoadingStageIndex(0);
+      setLoading(true);
+      setErrorBanner(null);
+
+      try {
+        const res = await fetch("/api/enhance", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            input: trimmed,
+            mode,
+            platform,
+            detailLevel,
+            category,
+            workflowType,
+            advanced: {
+              tone: tone.trim() || undefined,
+              audience: audience.trim() || undefined,
+              constraints: constraints.trim() || undefined,
+              outputFormat: outputFormat.trim() || undefined,
+              generateAlternatives,
+            },
+            regenerationSeed: nextSeed,
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          setErrorBanner({
+            message: data.error ?? "Failed to enhance prompt.",
+            setupHint: data.setupHint,
+          });
+          toast(data.error ?? "Enhancement failed.", "error");
+          return;
+        }
+
+        const payload = data as EnhancePromptResponse & {
+          historyId?: string | null;
+        };
+        setResult(payload);
+        setEditablePrompt(payload.enhancedPrompt);
+        setEditableTitle(payload.title);
+        setActiveTab("prompt");
+        setSavedRecordId(payload.historyId ?? null);
+        setIsSaved(false);
+        setIsFavorite(false);
+        toast(
+          isRegeneration
+            ? "Generated a fresh variation."
+            : "Prompt enhanced successfully.",
+          "success"
+        );
+      } catch {
+        setErrorBanner({
+          message: "Network error while contacting the PromptX AI server.",
+        });
+        toast("Network error while enhancing prompt.", "error");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [
+      audience,
+      category,
+      constraints,
+      detailLevel,
+      generateAlternatives,
+      input,
+      mode,
+      outputFormat,
+      platform,
+      regenerationSeed,
+      toast,
+      tone,
+      workflowType,
+    ]
+  );
+
+  const handleEditorKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+      e.preventDefault();
+      if (!loading) {
+        void runEnhancement(false);
+      }
+    }
+  };
+
+  const handleCopy = async () => {
+    if (!editablePrompt.trim()) return;
+    const ok = await copyTextToClipboard(editablePrompt);
+    if (ok) {
+      setCopied(true);
+      toast("Enhanced prompt copied to clipboard.", "success");
+      setTimeout(() => setCopied(false), 1800);
+    } else {
+      toast("Unable to access clipboard.", "error");
+    }
+  };
+
+  const handleReset = () => {
+    setInput("");
+    setResult(null);
+    setEditablePrompt("");
+    setEditableTitle("");
+    setErrorBanner(null);
+    setSavedRecordId(null);
+    setIsSaved(false);
+    setIsFavorite(false);
+    setTone("");
+    setAudience("");
+    setConstraints("");
+    setOutputFormat("");
+    setRegenerationSeed(0);
+    toast("Workspace cleared.", "info");
+  };
+
+  const persistPromptFlags = async (nextSaved: boolean, nextFavorite: boolean) => {
+    if (!result || !editablePrompt.trim()) return;
+    if (!user) {
+      toast("Sign in to save prompts and favorites to your library.", "info");
+      return;
+    }
+
+    setSavingRecord(true);
+    try {
+      if (savedRecordId) {
+        const res = await fetch(`/api/prompts/${savedRecordId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: editableTitle.trim() || result.title,
+            enhanced_prompt: editablePrompt,
+            category,
+            is_saved: nextSaved,
+            is_favorite: nextFavorite,
+          }),
+        });
+        if (!res.ok) throw new Error("Update failed");
+      } else {
+        const res = await fetch("/api/prompts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: editableTitle.trim() || result.title,
+            original_input: input.trim(),
+            enhanced_prompt: editablePrompt,
+            mode,
+            platform,
+            detail_level: detailLevel,
+            workflow_type: workflowType,
+            category,
+            detected_intent: result.detectedIntent,
+            improvements: result.improvements,
+            alternatives: result.alternatives,
+            is_saved: nextSaved,
+            is_favorite: nextFavorite,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error ?? "Save failed");
+        setSavedRecordId(data.prompt?.id ?? null);
+      }
+
+      setIsSaved(nextSaved);
+      setIsFavorite(nextFavorite);
+      toast(
+        nextFavorite
+          ? "Saved to Favorites."
+          : nextSaved
+          ? "Saved to your prompt library."
+          : "Updated prompt library status.",
+        "success"
+      );
+    } catch (err) {
+      toast(
+        err instanceof Error ? err.message : "Could not save prompt.",
+        "error"
+      );
+    } finally {
+      setSavingRecord(false);
+    }
+  };
+
+  const handleUseAlternative = (alt: AlternativePromptVersion) => {
+    setEditablePrompt(alt.prompt);
+    setActiveTab("prompt");
+    toast(`Loaded "${alt.label}" into the editor.`, "info");
+  };
+
+  const outputWordCount = editablePrompt.trim()
+    ? editablePrompt.trim().split(/\s+/).length
+    : 0;
+
+  return (
+    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 flex-1 flex flex-col gap-5">
+      {/* Studio Header */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
+              Prompt Studio
+            </h1>
+            {health?.ai?.configured ? (
+              <Badge variant="success">
+                Live AI: {health.ai.activeProvider} ({health.ai.activeModel})
+              </Badge>
+            ) : health ? (
+              <Badge variant="warning">AI Key Setup Required</Badge>
+            ) : null}
+          </div>
+          <p className="text-xs sm:text-sm text-ink-secondary mt-1">
+            Craft, audit, and refine structured AI prompts tailored to your exact goal.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleReset}
+            disabled={loading || (!input && !result)}
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Reset
+          </Button>
+          {user && (
+            <Link href="/dashboard">
+              <Button variant="outline" size="sm">
+                My Library
+              </Button>
+            </Link>
+          )}
+        </div>
+      </div>
+
+      {/* Server AI Setup Banner if unconfigured */}
+      {health?.ai && !health.ai.configured && (
+        <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 flex items-start gap-3">
+          <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
+          <div className="text-xs sm:text-sm space-y-1">
+            <p className="font-semibold text-amber-700 dark:text-amber-300">
+              AI Provider API Key Not Configured
+            </p>
+            <p className="text-ink-secondary leading-relaxed">
+              {health.ai.setupMessage} PromptX AI never fakes AI output—add any one of{" "}
+              <code className="font-mono text-ink">OPENAI_API_KEY</code>,{" "}
+              <code className="font-mono text-ink">GEMINI_API_KEY</code>,{" "}
+              <code className="font-mono text-ink">ANTHROPIC_API_KEY</code>, or{" "}
+              <code className="font-mono text-ink">DEEPSEEK_API_KEY</code> to{" "}
+              <code className="font-mono text-ink">.env.local</code>.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Main Split-Screen Workspace */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+        {/* LEFT COLUMN: Original Idea & Controls */}
+        <section
+          aria-label="Prompt configuration and input"
+          className="lg:col-span-5 rounded-2xl border border-border-subtle bg-surface p-4 sm:p-5 space-y-5 shadow-sm"
+        >
+          {/* Workflow Toggle */}
+          <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-elevated p-1 border border-border-subtle">
+            <button
+              type="button"
+              onClick={() => setWorkflowType("create")}
+              className={cn(
+                "rounded-lg py-2 px-3 text-xs sm:text-sm font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5",
+                workflowType === "create"
+                  ? "bg-surface text-ink shadow-sm"
+                  : "text-ink-secondary hover:text-ink"
+              )}
+            >
+              <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
+              Enhance Idea
+            </button>
+            <button
+              type="button"
+              onClick={() => setWorkflowType("improve")}
+              className={cn(
+                "rounded-lg py-2 px-3 text-xs sm:text-sm font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5",
+                workflowType === "improve"
+                  ? "bg-surface text-ink shadow-sm"
+                  : "text-ink-secondary hover:text-ink"
+              )}
+            >
+              <Wand2 className="h-3.5 w-3.5 text-violet-500" />
+              Improve Draft
+            </button>
+          </div>
+
+          {/* Quick Example Chips */}
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+              Quick examples
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {QUICK_IDEAS.map((sample) => (
+                <button
+                  key={sample.label}
+                  type="button"
+                  onClick={() => {
+                    setInput(sample.idea);
+                    setCategory(sample.category);
+                    setMode(sample.mode);
+                    setWorkflowType("create");
+                  }}
+                  className="rounded-lg border border-border-subtle bg-elevated/60 px-2.5 py-1 text-xs text-ink-secondary hover:text-ink hover:border-border-strong transition-colors cursor-pointer"
+                >
+                  {sample.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Input Textarea */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="studio-prompt-input"
+                className="text-xs font-medium uppercase tracking-wider text-ink-secondary"
+              >
+                {workflowType === "improve"
+                  ? "Existing Prompt to Improve"
+                  : "Your Idea or Instruction"}
+              </label>
+              <span
+                className={cn(
+                  "text-[11px] font-mono",
+                  input.length > MAX_INPUT_LENGTH * 0.9
+                    ? "text-amber-500"
+                    : "text-ink-muted"
+                )}
+              >
+                {input.length} / {MAX_INPUT_LENGTH}
+              </span>
+            </div>
+            <textarea
+              id="studio-prompt-input"
+              rows={7}
+              maxLength={MAX_INPUT_LENGTH}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleEditorKeyDown}
+              placeholder={
+                workflowType === "improve"
+                  ? "Paste your existing prompt here. PromptX AI will audit gaps, sharpen structure, and strengthen constraints..."
+                  : 'Describe what you want the AI to accomplish (e.g., "Make a portfolio website" or "Design a customer churn analysis plan")...'
+              }
+              className="w-full rounded-xl border border-border-subtle bg-elevated/60 p-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-indigo-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-indigo-500/25 leading-relaxed resize-y min-h-[150px]"
+            />
+            <p className="text-[11px] text-ink-muted">
+              Tip: Press <kbd className="rounded bg-elevated px-1.5 py-0.5 font-mono text-[10px] border border-border-subtle">Ctrl/Cmd + Enter</kbd> to enhance.
+            </p>
+          </div>
+
+          {/* Core Selectors */}
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <Select
+              label="Prompt Category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value as PromptCategory)}
+            >
+              {PROMPT_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </Select>
+
+            <Select
+              label="Target AI Platform"
+              value={platform}
+              onChange={(e) => setPlatform(e.target.value as AIPlatformTarget)}
+            >
+              {AI_PLATFORMS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </Select>
+          </div>
+
+          {/* Enhancement Mode */}
+          <div className="space-y-2">
+            <label
+              htmlFor="studio-mode-select"
+              className="block text-xs font-medium uppercase tracking-wider text-ink-secondary"
+            >
+              Enhancement Mode
+            </label>
+            <select
+              id="studio-mode-select"
+              value={mode}
+              onChange={(e) => setMode(e.target.value as EnhancementMode)}
+              className="w-full h-10 rounded-xl border border-border-subtle bg-elevated/60 px-3 text-sm text-ink focus:border-indigo-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-indigo-500/25 cursor-pointer"
+            >
+              {ENHANCEMENT_MODES.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-ink-muted leading-snug">
+              {activeModeDef.description}
+            </p>
+          </div>
+
+          {/* Output Detail Level */}
+          <div className="space-y-2">
+            <span className="block text-xs font-medium uppercase tracking-wider text-ink-secondary">
+              Output Detail Level
+            </span>
+            <div className="grid grid-cols-3 gap-2">
+              {OUTPUT_DETAIL_LEVELS.map((level) => (
+                <button
+                  key={level.id}
+                  type="button"
+                  onClick={() => setDetailLevel(level.id)}
+                  className={cn(
+                    "rounded-xl border p-2.5 text-left transition-all cursor-pointer",
+                    detailLevel === level.id
+                      ? "border-indigo-500/50 bg-indigo-500/12 text-ink"
+                      : "border-border-subtle bg-elevated/40 text-ink-secondary hover:text-ink"
+                  )}
+                >
+                  <div className="text-xs font-semibold">{level.label}</div>
+                  <div className="text-[11px] text-ink-muted mt-0.5 leading-tight">
+                    {level.description}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Advanced Customization */}
+          <div className="rounded-xl border border-border-subtle bg-elevated/35 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowAdvanced((prev) => !prev)}
+              aria-expanded={showAdvanced}
+              className="flex w-full items-center justify-between px-3.5 py-2.5 text-xs font-medium text-ink-secondary hover:text-ink cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2">
+                <SlidersHorizontal className="h-3.5 w-3.5 text-indigo-500" />
+                Advanced Customization
+              </span>
+              <ChevronDown
+                className={cn(
+                  "h-4 w-4 transition-transform duration-150",
+                  showAdvanced && "rotate-180"
+                )}
+              />
+            </button>
+
+            <AnimatePresence initial={false}>
+              {showAdvanced && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="overflow-hidden border-t border-border-subtle"
+                >
+                  <div className="p-3.5 space-y-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <Input
+                        label="Tone / Voice"
+                        placeholder="e.g., Executive, Concise, Direct"
+                        value={tone}
+                        onChange={(e) => setTone(e.target.value)}
+                        maxLength={160}
+                      />
+                      <Input
+                        label="Target Audience"
+                        placeholder="e.g., Senior engineers, Founders"
+                        value={audience}
+                        onChange={(e) => setAudience(e.target.value)}
+                        maxLength={240}
+                      />
+                    </div>
+                    <Input
+                      label="Preferred Output Format"
+                      placeholder="e.g., Step-by-step checklist, JSON, Markdown table"
+                      value={outputFormat}
+                      onChange={(e) => setOutputFormat(e.target.value)}
+                      maxLength={240}
+                    />
+                    <Textarea
+                      label="Custom Constraints"
+                      rows={2}
+                      placeholder="e.g., Avoid third-party paid libraries, include edge-case tests..."
+                      value={constraints}
+                      onChange={(e) => setConstraints(e.target.value)}
+                      maxLength={800}
+                    />
+                    <label className="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={generateAlternatives}
+                        onChange={(e) => setGenerateAlternatives(e.target.checked)}
+                        className="h-4 w-4 rounded border-border-strong accent-indigo-600"
+                      />
+                      <span className="text-xs text-ink-secondary">
+                        Also generate 2 alternative prompt versions
+                      </span>
+                    </label>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Primary Action */}
+          <Button
+            size="lg"
+            className="w-full"
+            loading={loading}
+            onClick={() => void runEnhancement(false)}
+          >
+            <Sparkles className="h-4 w-4" />
+            {workflowType === "improve" ? "Improve Prompt" : "Enhance Prompt"}
+          </Button>
+        </section>
+
+        {/* RIGHT COLUMN: Editable Enhanced Output & Analysis */}
+        <section
+          aria-label="Enhanced prompt output"
+          className="lg:col-span-7 rounded-2xl border border-border-subtle bg-surface p-4 sm:p-5 space-y-4 shadow-sm min-h-[540px] flex flex-col"
+        >
+          {/* Output Header & Toolbar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border-subtle">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setActiveTab("prompt")}
+                className={cn(
+                  "rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
+                  activeTab === "prompt"
+                    ? "bg-elevated text-ink"
+                    : "text-ink-secondary hover:text-ink"
+                )}
+              >
+                Enhanced Prompt
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("improvements")}
+                disabled={!result}
+                className={cn(
+                  "rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer disabled:opacity-40",
+                  activeTab === "improvements"
+                    ? "bg-elevated text-ink"
+                    : "text-ink-secondary hover:text-ink"
+                )}
+              >
+                Why It Improved {result ? `(${result.improvements.length})` : ""}
+              </button>
+              {result && result.alternatives.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("alternatives")}
+                  className={cn(
+                    "rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
+                    activeTab === "alternatives"
+                      ? "bg-elevated text-ink"
+                      : "text-ink-secondary hover:text-ink"
+                  )}
+                >
+                  Alternatives ({result.alternatives.length})
+                </button>
+              )}
+            </div>
+
+            {result && !loading && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Button size="sm" variant="secondary" onClick={handleCopy}>
+                  {copied ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                  {copied ? "Copied" : "Copy"}
+                </Button>
+
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void runEnhancement(true)}
+                  disabled={loading}
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Regenerate
+                </Button>
+
+                <Button
+                  size="sm"
+                  variant={isSaved ? "secondary" : "outline"}
+                  loading={savingRecord}
+                  onClick={() => void persistPromptFlags(!isSaved, isFavorite)}
+                  title={user ? "Save to library" : "Sign in to save"}
+                >
+                  <Bookmark
+                    className={cn(
+                      "h-3.5 w-3.5",
+                      isSaved && "fill-indigo-500 text-indigo-500"
+                    )}
+                  />
+                  {isSaved ? "Saved" : "Save"}
+                </Button>
+
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={savingRecord}
+                  onClick={() => void persistPromptFlags(true, !isFavorite)}
+                  aria-label="Toggle favorite"
+                  title={user ? "Favorite prompt" : "Sign in to favorite"}
+                >
+                  <Heart
+                    className={cn(
+                      "h-4 w-4",
+                      isFavorite && "fill-rose-500 text-rose-500"
+                    )}
+                  />
+                </Button>
+              </div>
+            )}
+          </div>
+
+          {/* Error Banner */}
+          {errorBanner && !loading && (
+            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm space-y-1.5">
+              <p className="font-semibold text-rose-600 dark:text-rose-300">
+                {errorBanner.message}
+              </p>
+              {errorBanner.setupHint && (
+                <p className="text-xs text-ink-secondary">{errorBanner.setupHint}</p>
+              )}
+            </div>
+          )}
+
+          {/* Loading State */}
+          {loading && (
+            <div className="flex-1 flex flex-col justify-center space-y-5 py-10 px-2">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-500">
+                  <Sparkles className="h-5 w-5 animate-pulse" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-ink">
+                    Engineering your prompt...
+                  </p>
+                  <p className="text-xs text-ink-secondary">
+                    {LOADING_STAGES[loadingStageIndex]}
+                  </p>
+                </div>
+              </div>
+              <div className="space-y-3">
+                <Skeleton className="h-5 w-1/3" />
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-4 w-5/6" />
+                <Skeleton className="h-32 w-full" />
+              </div>
+            </div>
+          )}
+
+          {/* Empty State */}
+          {!loading && !result && !errorBanner && (
+            <div className="flex-1 flex flex-col items-center justify-center text-center px-6 py-12">
+              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border-subtle bg-elevated text-indigo-500">
+                <Layers className="h-7 w-7" />
+              </div>
+              <h2 className="text-base sm:text-lg font-semibold text-ink">
+                Your engineered prompt will appear here
+              </h2>
+              <p className="mt-2 max-w-md text-sm text-ink-secondary leading-relaxed">
+                Enter an idea on the left, choose an enhancement mode and target AI
+                platform, then click <strong>Enhance Prompt</strong>. You can edit,
+                regenerate, copy, save, or export the output.
+              </p>
+            </div>
+          )}
+
+          {/* Result Tabs */}
+          {!loading && result && (
+            <div className="flex-1 flex flex-col gap-4">
+              {/* Detected Intent Banner */}
+              <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/8 px-3.5 py-2.5 flex items-start gap-2.5">
+                <Info className="h-4 w-4 text-indigo-500 shrink-0 mt-0.5" />
+                <div className="text-xs text-ink-secondary leading-relaxed">
+                  <span className="font-semibold text-ink">Detected Intent: </span>
+                  {result.detectedIntent}
+                </div>
+              </div>
+
+              {activeTab === "prompt" && (
+                <div className="flex-1 flex flex-col gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <input
+                      type="text"
+                      aria-label="Prompt title"
+                      value={editableTitle}
+                      onChange={(e) => setEditableTitle(e.target.value)}
+                      className="text-sm font-semibold text-ink bg-transparent border-b border-transparent focus:border-indigo-500 focus:outline-none py-0.5 flex-1 min-w-[200px]"
+                    />
+                    <div className="flex items-center gap-2 text-[11px] font-mono text-ink-muted">
+                      <span>{outputWordCount} words</span>
+                      <span>·</span>
+                      <span>~{result.estimatedTokens} tokens</span>
+                    </div>
+                  </div>
+
+                  <textarea
+                    aria-label="Editable enhanced prompt"
+                    value={editablePrompt}
+                    onChange={(e) => setEditablePrompt(e.target.value)}
+                    rows={16}
+                    className="w-full flex-1 min-h-[340px] rounded-xl border border-border-subtle bg-elevated/55 p-4 font-mono text-xs sm:text-[13px] text-ink leading-relaxed focus:border-indigo-500 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-indigo-500/25 resize-y"
+                  />
+
+                  {/* Export & Metadata Footer */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+                      <Badge variant="outline">{result.provider}</Badge>
+                      <span className="font-mono">{result.model}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          downloadPromptFile({
+                            title: editableTitle || result.title,
+                            originalInput: input,
+                            enhancedPrompt: editablePrompt,
+                            mode,
+                            platform,
+                            format: "md",
+                          })
+                        }
+                      >
+                        <FileCode2 className="h-3.5 w-3.5" />
+                        Export .md
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          downloadPromptFile({
+                            title: editableTitle || result.title,
+                            originalInput: input,
+                            enhancedPrompt: editablePrompt,
+                            mode,
+                            platform,
+                            format: "txt",
+                          })
+                        }
+                      >
+                        <FileText className="h-3.5 w-3.5" />
+                        Export .txt
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === "improvements" && (
+                <div className="space-y-3">
+                  <p className="text-xs text-ink-secondary">
+                    Key prompt-engineering upgrades applied to transform your input:
+                  </p>
+                  {result.improvements.length === 0 ? (
+                    <p className="text-sm text-ink-muted py-6 text-center">
+                      No improvement notes returned for this run.
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-3">
+                      {result.improvements.map((item, idx) => (
+                        <div
+                          key={`${item.title}-${idx}`}
+                          className="rounded-xl border border-border-subtle bg-elevated/50 p-4 space-y-1.5"
+                        >
+                          <div className="flex items-center gap-2">
+                            <Badge variant="accent">{item.category}</Badge>
+                            <h3 className="text-sm font-semibold text-ink">
+                              {item.title}
+                            </h3>
+                          </div>
+                          <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                            {item.explanation}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === "alternatives" && (
+                <div className="space-y-4">
+                  {result.alternatives.map((alt, idx) => (
+                    <div
+                      key={`${alt.label}-${idx}`}
+                      className="rounded-xl border border-border-subtle bg-elevated/50 p-4 space-y-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h3 className="text-sm font-semibold text-ink">
+                            {alt.label}
+                          </h3>
+                          <p className="text-xs text-ink-secondary">{alt.angle}</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={async () => {
+                              const ok = await copyTextToClipboard(alt.prompt);
+                              if (ok) toast("Alternative copied.", "success");
+                            }}
+                          >
+                            <Copy className="h-3.5 w-3.5" />
+                            Copy
+                          </Button>
+                          <Button
+                            size="sm"
+                            onClick={() => handleUseAlternative(alt)}
+                          >
+                            <Download className="h-3.5 w-3.5" />
+                            Load into Editor
+                          </Button>
+                        </div>
+                      </div>
+                      <pre className="max-h-60 overflow-y-auto whitespace-pre-wrap rounded-lg border border-border-subtle bg-surface p-3 font-mono text-xs text-ink leading-relaxed">
+                        {alt.prompt}
+                      </pre>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
