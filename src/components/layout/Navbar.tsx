@@ -42,7 +42,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border-subtle glass-panel">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
         <Link
           href="/"
           className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-lg"
@@ -117,14 +117,14 @@ export function Navbar() {
           ) : (
             <>
               <Link href="/auth">
-                <Button variant="ghost" size="sm">
+                <Button variant="outline" size="sm">
                   Sign in
                 </Button>
               </Link>
               <Link href="/studio">
                 <Button size="sm">
                   <Sparkles className="h-3.5 w-3.5" />
-                  Open Studio
+                  Full Studio
                 </Button>
               </Link>
             </>
@@ -132,12 +132,30 @@ export function Navbar() {
         </div>
 
         {/* Mobile Controls */}
-        <div className="flex md:hidden items-center gap-2">
+        <div className="flex md:hidden items-center gap-1.5 shrink-0">
+          {!user ? (
+            <Link href="/auth">
+              <Button variant="outline" size="sm" className="px-2 text-[11px] whitespace-nowrap">
+                Sign in
+              </Button>
+            </Link>
+          ) : (
+            <Link href="/dashboard">
+              <Button variant="outline" size="sm" className="px-2 text-[11px] whitespace-nowrap">
+                Library
+              </Button>
+            </Link>
+          )}
+          <Link href="/studio">
+            <Button size="sm" className="px-2 text-[11px] whitespace-nowrap">
+              Full Studio
+            </Button>
+          </Link>
           <button
             type="button"
             onClick={toggleTheme}
             aria-label="Toggle theme"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface text-ink-secondary"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-surface text-ink-secondary"
           >
             {resolvedTheme === "dark" ? (
               <Sun className="h-4 w-4" />
@@ -150,9 +168,9 @@ export function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface text-ink"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-surface text-ink"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
