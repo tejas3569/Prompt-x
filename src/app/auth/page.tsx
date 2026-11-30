@@ -13,7 +13,6 @@ import {
   Sparkles,
 } from "lucide-react";
 import { PasswordInputWithToggle } from "@/components/auth/PasswordStrengthChecklist";
-import { BrandLogo } from "@/components/layout/BrandLogo";
 import { useApp } from "@/components/providers/AppProviders";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -145,7 +144,7 @@ export default function AuthPage() {
 
   if (user) {
     return (
-      <div className="mx-auto w-full max-w-md px-4 py-16">
+      <div className="mx-auto flex w-full max-w-md min-h-[calc(100dvh-4rem)] flex-col justify-center px-4 py-6">
         <Card className="p-7 text-center space-y-5">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-500">
             <CheckCircle2 className="h-6 w-6" />
@@ -183,10 +182,9 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12">
-      <div className="mb-6 flex flex-col items-center text-center space-y-2">
-        <BrandLogo />
-        <h1 className="text-2xl font-bold tracking-tight text-ink pt-2">
+    <div className="mx-auto flex w-full max-w-md min-h-[calc(100dvh-4rem)] flex-col justify-center px-4 py-6">
+      <div className="mb-5 flex flex-col items-center text-center space-y-1.5">
+        <h1 className="text-2xl font-bold tracking-tight text-ink">
           {forgotMode
             ? "Reset your password"
             : tab === "login"

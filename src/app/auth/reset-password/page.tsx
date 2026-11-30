@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, KeyRound, Sparkles } from "lucide-react";
 import { PasswordInputWithToggle } from "@/components/auth/PasswordStrengthChecklist";
-import { BrandLogo } from "@/components/layout/BrandLogo";
 import { useApp } from "@/components/providers/AppProviders";
 import { Button } from "@/components/ui/Button";
 import { FloatingWindow } from "@/components/ui/MotionPrimitives";
@@ -73,10 +72,9 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12">
-      <div className="mb-6 flex flex-col items-center text-center space-y-2">
-        <BrandLogo />
-        <h1 className="text-2xl font-bold tracking-tight text-ink pt-2">
+    <div className="mx-auto flex w-full max-w-md min-h-[calc(100dvh-4rem)] flex-col justify-center px-4 py-6">
+      <div className="mb-5 flex flex-col items-center text-center space-y-1.5">
+        <h1 className="text-2xl font-bold tracking-tight text-ink">
           Set a new password
         </h1>
         <p className="text-sm text-ink-secondary">
@@ -84,7 +82,7 @@ export default function ResetPasswordPage() {
         </p>
       </div>
 
-      <FloatingWindow title="Set New Password" animateIn={false}>
+      <FloatingWindow title="Set New Password" highlighted animateIn={false}>
         <div className="p-6 space-y-5">
           {done ? (
             <div className="text-center space-y-4 py-3">
