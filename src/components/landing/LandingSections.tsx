@@ -334,7 +334,7 @@ export function BeforeAfterShowcase() {
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
               From one vague line to an executive-grade prompt
             </h2>
-            <p className="mt-2 max-w-2xl text-sm sm:text-base text-ink-secondary">
+            <p className="hidden sm:block mt-2 max-w-2xl text-sm sm:text-base text-ink-secondary">
               See how PromptX AI preserves your core intent while adding role clarity,
               constraints, and structured deliverables.
             </p>
@@ -392,7 +392,7 @@ export function BeforeAfterShowcase() {
                   <div className="rounded-xl border border-dashed border-border-strong bg-elevated/50 p-4 font-mono text-sm text-ink">
                     “{current.rawInput}”
                   </div>
-                  <div className="mt-5 space-y-2.5">
+                  <div className="hidden sm:block mt-5 space-y-2.5">
                     <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                       Why raw prompts underperform
                     </p>
@@ -493,14 +493,14 @@ export function FeaturesAndHowItWorks() {
 
       {/* Features */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <FadeIn className="max-w-2xl mb-10">
+        <FadeIn className="max-w-2xl mb-8 sm:mb-10">
           <Badge variant="outline" className="mb-3">
             Built For Real Workflows
           </Badge>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
             Prompt engineering discipline, automated cleanly
           </h2>
-          <p className="mt-2 text-sm sm:text-base text-ink-secondary">
+          <p className="hidden sm:block mt-2 text-sm sm:text-base text-ink-secondary">
             Every feature exists to raise signal-to-noise ratio and eliminate trial-and-error
             rewriting.
           </p>
@@ -633,7 +633,7 @@ export function FAQSection() {
             <h3 className="text-xl sm:text-2xl font-bold text-ink">
               Ready to engineer stronger prompts?
             </h3>
-            <p className="mt-2 max-w-xl mx-auto text-sm text-ink-secondary">
+            <p className="hidden sm:block mt-2 max-w-xl mx-auto text-sm text-ink-secondary">
               Open the Prompt Studio right away as a guest, or sign in to build your
               searchable library of favorite prompts.
             </p>
