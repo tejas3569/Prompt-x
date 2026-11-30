@@ -32,7 +32,7 @@ export default function HomePage() {
       {/* Hero */}
       <section
         aria-labelledby="hero-heading"
-        className="relative overflow-hidden border-b border-border-subtle bg-canvas"
+        className="relative overflow-hidden border-b border-border-subtle bg-grid-subtle"
       >
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16 lg:py-20 lg:px-8 text-center">
           <FadeIn y={8}>
