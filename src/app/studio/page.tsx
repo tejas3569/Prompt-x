@@ -1,11 +1,23 @@
 import React, { Suspense } from "react";
+import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { PromptStudio } from "@/components/studio/PromptStudio";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { buildStudioJsonLd } from "@/lib/seo/site";
 
-export const metadata = {
-  title: "Prompt Studio — PromptX AI",
+export const metadata: Metadata = {
+  title: "Prompt Studio — AI Prompt Enhancer & Optimizer",
   description:
-    "Engineer, refine, compare, and export high-precision AI prompts.",
+    "Engineer, audit, and refine structured AI prompts with 7 enhancement modes, 6 AI platform compatibility targets, improvement explanations, alternative versions, and Markdown/TXT export.",
+  alternates: {
+    canonical: "/studio",
+  },
+  openGraph: {
+    title: "Prompt Studio — PromptX AI",
+    description:
+      "Turn raw ideas or rough drafts into structured prompts for ChatGPT, Gemini, Claude, DeepSeek, Copilot, and Grok.",
+    url: "/studio",
+  },
 };
 
 function StudioFallback() {
@@ -22,8 +34,11 @@ function StudioFallback() {
 
 export default function StudioPage() {
   return (
-    <Suspense fallback={<StudioFallback />}>
-      <PromptStudio />
-    </Suspense>
+    <>
+      <JsonLd data={buildStudioJsonLd()} />
+      <Suspense fallback={<StudioFallback />}>
+        <PromptStudio />
+      </Suspense>
+    </>
   );
 }

@@ -1,0 +1,44 @@
+# PromptX AI — Complete Product & Technical Reference
+
+## Overview
+
+PromptX AI is a web-based AI prompt engineering SaaS platform designed to help builders, writers, researchers, and teams turn brief instructions (for example, `"Make a portfolio website."`) into structured, production-grade AI prompts without vendor lock-in.
+
+## Supported AI Assistants (Prompt Compatibility)
+
+Generated prompts work across all major conversational and coding assistants:
+- **Universal AI (Default)**: Clean, platform-agnostic Markdown prompt structure.
+- **ChatGPT**: Instruction hierarchy, numbered requirements, and clear role framing.
+- **Google Gemini**: Foregrounded primary objectives, context, and explicit output formatting.
+- **Claude**: Clean structural sections, explicit constraints, and verification criteria.
+- **DeepSeek**: Analytical step-by-step problem assumptions and technical verification rules.
+- **Microsoft Copilot**: Workplace-oriented action deliverables and structured tables/drafts.
+- **Grok**: Compatible via Universal AI Markdown output.
+
+## Enhancement Modes
+
+1. **Quick Enhance**: Improves clarity and specificity while keeping the prompt short and punchy.
+2. **Professional Enhance**: Structured Role, Objective, Context, Requirements, Constraints, and Output Format.
+3. **Expert Enhance**: Comprehensive specifications, edge-case constraints, and quality rubrics.
+4. **Developer Mode**: Optimized for software architecture, coding, debugging, testing, and web applications.
+5. **Creative Mode**: Voice, tone, narrative structure, audience resonance, and originality constraints.
+6. **Academic Mode**: Conceptual accuracy, step-by-step reasoning, evidence standards, and pedagogical clarity.
+7. **Business Mode**: KPIs, ICP framing, go-to-market strategy, and executive-ready formatting.
+
+## Prompt Studio Features
+
+- **Workflows**: *Enhance Idea* (from scratch) and *Improve Draft* (refine an existing prompt).
+- **Detail Levels**: *Short*, *Balanced*, and *Detailed*.
+- **Advanced Customization**: Tone/Voice, Target Audience, Preferred Output Format, Custom Constraints, and optional *Alternative Versions*.
+- **Output Controls**: Inline editable prompt workspace, *Why It Improved* breakdown, *Copy to Clipboard*, *Regenerate*, *Save / Favorite*, and export as `.md` or `.txt`.
+
+## Pricing Transparency
+
+- **Free Tier ($0, Live Now)**: Full access to Prompt Studio, all 7 modes, 6 compatibility targets, improvement explanations, alternative versions, `.md`/`.txt` exports, and Supabase-backed saved prompts & favorites.
+- **Pro & Premium Tiers (Planned Roadmap)**: Clearly labeled as planned future tiers (no fake payment forms or deceptive checkout flows).
+
+## Security & Privacy Architecture
+
+- All AI provider API keys remain strictly server-side in environment variables.
+- Requests undergo Zod schema validation, character length bounds, and sliding-window + daily rate limiting.
+- Saved prompt records in Supabase PostgreSQL are isolated per user with Row Level Security (`auth.uid() = user_id`), and users can opt out of automatic history recording or delete any saved prompt at any time.

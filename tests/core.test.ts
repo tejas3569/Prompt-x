@@ -6,6 +6,13 @@ import {
 } from "../src/lib/ai/prompt-architect.ts";
 import { geminiProvider } from "../src/lib/ai/providers/gemini.ts";
 import { getProviderStatus } from "../src/lib/ai/registry.ts";
+import {
+  buildHomeJsonLd,
+  buildPricingJsonLd,
+  buildStudioJsonLd,
+  getSiteUrl,
+  LANDING_FAQS,
+} from "../src/lib/seo/site.ts";
 import { normalizeSupabaseUrl } from "../src/lib/supabase/config.ts";
 import {
   AI_PLATFORMS,
@@ -304,4 +311,27 @@ test("validateStrongPassword rejects weak passwords and accepts strong ones", ()
   assert.equal(validateStrongPassword("lowercase123!").valid, false);
   assert.equal(validateStrongPassword("NoSpecial123").valid, false);
   assert.equal(validateStrongPassword("PromptX!2026").valid, true);
+});
+
+test("SEO & GEO builders produce valid schema graphs synced with FAQs", () => {
+  const siteUrl = getSiteUrl();
+  assert.ok(siteUrl.startsWith("https://") || siteUrl.startsWith("http://"));
+
+  const homeGraph = buildHomeJsonLd();
+  const types = homeGraph.map((item) => item["@type"]);
+  assert.deepEqual(types, [
+    "Organization",
+    "WebSite",
+    "SoftwareApplication",
+    "HowTo",
+    "FAQPage",
+  ]);
+
+  const faqNode = homeGraph.find((item) => item["@type"] === "FAQPage") as {
+    mainEntity: Array<{ name: string }>;
+  };
+  assert.equal(faqNode.mainEntity.length, LANDING_FAQS.length);
+
+  assert.equal(buildStudioJsonLd()["@type"], "WebApplication");
+  assert.equal(buildPricingJsonLd()["@type"], "WebPage");
 });

@@ -1,15 +1,27 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, Clock, Info, Sparkles } from "lucide-react";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { StaggerCard, StaggerContainer } from "@/components/ui/MotionPrimitives";
+import { buildPricingJsonLd } from "@/lib/seo/site";
 
-export const metadata = {
-  title: "Pricing & Roadmap — PromptX AI",
+export const metadata: Metadata = {
+  title: "Pricing & Roadmap",
   description:
-    "Transparent pricing tiers separating currently implemented features from planned Pro & Premium capabilities.",
+    "Transparent PromptX AI pricing: Free tier live today with all 7 enhancement modes, 6 AI compatibility targets, exports, and saved prompt library, alongside planned Pro and Premium roadmap tiers.",
+  alternates: {
+    canonical: "/pricing",
+  },
+  openGraph: {
+    title: "Pricing & Roadmap — PromptX AI",
+    description:
+      "Start free today with full Prompt Studio access. Clear separation between live Free capabilities and planned Pro/Premium tiers.",
+    url: "/pricing",
+  },
 };
 
 interface TierSpec {
@@ -88,6 +100,7 @@ const TIERS: TierSpec[] = [
 export default function PricingPage() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-10">
+      <JsonLd data={buildPricingJsonLd()} />
       <div className="text-center max-w-3xl mx-auto space-y-4">
         <Badge variant="accent">Transparent Pricing & Roadmap</Badge>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">

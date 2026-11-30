@@ -32,6 +32,7 @@ import {
   ENHANCEMENT_MODES,
   SHOWCASE_EXAMPLES,
 } from "@/lib/constants/prompt-config";
+import { LANDING_FAQS } from "@/lib/seo/site";
 import { cn } from "@/lib/utils/cn";
 import { copyTextToClipboard } from "@/lib/utils/export";
 import type { EnhancePromptResponse, EnhancementMode } from "@/types/prompt";
@@ -103,29 +104,6 @@ const STEPS = [
     title: "Edit, Export, or Save",
     description:
       "Review the structured prompt and improvement rationale, customize inline, copy in one click, or save to your library.",
-  },
-];
-
-const FAQS = [
-  {
-    q: "Do I need an account to try PromptX AI?",
-    a: "No. Visitors can open the Prompt Studio or test the hero enhancer right away. Creating a free account unlocks saved prompt history, favorites, dashboard analytics, and synced preferences.",
-  },
-  {
-    q: "Which AI assistants work with PromptX AI outputs?",
-    a: "All of them. Universal mode is the default and produces clean, model-agnostic prompt structures that perform strongly in ChatGPT, Google Gemini, Claude, DeepSeek, Microsoft Copilot, and Grok.",
-  },
-  {
-    q: "Does PromptX AI just wrap my text in a static template?",
-    a: "No. Every enhancement is generated dynamically by an LLM prompt-architect pipeline on the server that inspects your intent, selects only relevant sections, and preserves your original goal.",
-  },
-  {
-    q: "How are my API keys and saved prompts protected?",
-    a: "Provider API keys remain strictly on the server in environment variables and are never shipped to the browser. Saved user prompts in Supabase are protected with Row Level Security (RLS) so only you can view or delete your records.",
-  },
-  {
-    q: "What happens if an AI provider key is not configured yet?",
-    a: "PromptX AI never fabricates fake AI results. If no server API key is configured, it displays a clear setup banner explaining which environment variable to add.",
   },
 ];
 
@@ -597,7 +575,7 @@ export function FAQSection() {
       </FadeIn>
 
       <div className="space-y-3">
-        {FAQS.map((item, idx) => {
+        {LANDING_FAQS.map((item, idx) => {
           const isOpen = openIndex === idx;
           return (
             <div
