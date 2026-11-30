@@ -171,6 +171,7 @@ export default function AuthPage() {
               onClick={async () => {
                 await signOut();
                 toast("Signed out.", "info");
+                router.push("/");
               }}
             >
               Sign out

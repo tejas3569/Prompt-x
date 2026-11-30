@@ -35,7 +35,7 @@ export function Navbar() {
     await signOut();
     setMobileOpen(false);
     toast("Signed out successfully.", "info");
-    router.refresh();
+    router.push("/");
   };
 
   return (
