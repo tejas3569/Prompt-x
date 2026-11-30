@@ -4,12 +4,20 @@ import { getSiteUrl } from "@/lib/seo/site";
 export default function robots(): MetadataRoute.Robots {
   const siteUrl = getSiteUrl();
   const privateDisallow = ["/api/", "/dashboard", "/settings", "/auth/"];
+  const publicAllow = [
+    "/",
+    "/studio",
+    "/prompts",
+    "/pricing",
+    "/llms.txt",
+    "/llms-full.txt",
+  ];
 
   return {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/studio", "/pricing", "/llms.txt", "/llms-full.txt"],
+        allow: publicAllow,
         disallow: privateDisallow,
       },
       {
@@ -23,7 +31,7 @@ export default function robots(): MetadataRoute.Robots {
           "ClaudeBot",
           "Applebot-Extended",
         ],
-        allow: ["/", "/studio", "/pricing", "/llms.txt", "/llms-full.txt"],
+        allow: publicAllow,
         disallow: privateDisallow,
       },
     ],

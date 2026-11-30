@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
+import { PROMPTX_GUIDES } from "@/lib/seo/guides";
 import { getSiteUrl } from "@/lib/seo/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const siteUrl = getSiteUrl();
   const lastModified = new Date();
 
-  return [
+  const coreRoutes: MetadataRoute.Sitemap = [
     {
       url: `${siteUrl}/`,
       lastModified,
@@ -19,10 +20,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.95,
     },
     {
+      url: `${siteUrl}/prompts`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
       url: `${siteUrl}/pricing`,
       lastModified,
       changeFrequency: "monthly",
       priority: 0.8,
     },
   ];
+
+  const guideRoutes: MetadataRoute.Sitemap = PROMPTX_GUIDES.map((guide) => ({
+    url: `${siteUrl}/prompts/${guide.slug}`,
+    lastModified,
+    changeFrequency: "monthly",
+    priority: 0.85,
+  }));
+
+  return [...coreRoutes, ...guideRoutes];
 }
