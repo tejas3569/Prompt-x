@@ -49,10 +49,10 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
     let mounted = true;
     supabase.auth
-      .getUser()
+      .getSession()
       .then(({ data }) => {
         if (mounted) {
-          setUser(data.user ?? null);
+          setUser(data.session?.user ?? null);
           setAuthLoading(false);
         }
       })

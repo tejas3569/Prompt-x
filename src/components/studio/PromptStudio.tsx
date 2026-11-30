@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonVariants } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
 import { WindowDots } from "@/components/ui/MotionPrimitives";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -433,10 +433,11 @@ export function PromptStudio() {
             Reset
           </Button>
           {user && (
-            <Link href="/dashboard">
-              <Button variant="outline" size="sm">
-                My Library
-              </Button>
+            <Link
+              href="/dashboard"
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              My Library
             </Link>
           )}
         </div>

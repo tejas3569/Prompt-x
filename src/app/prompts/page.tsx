@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
 import { PROMPTX_GUIDES } from "@/lib/seo/guides";
 import { getSiteUrl, SITE_NAME } from "@/lib/seo/site";
@@ -66,11 +66,9 @@ export default function PromptsHubPage() {
           workflow—free to launch inside PromptX Studio.
         </p>
         <div className="pt-1">
-          <Link href="/studio">
-            <Button size="lg">
-              <Sparkles className="h-4 w-4" />
-              Open PromptX Studio
-            </Button>
+          <Link href="/studio" className={buttonVariants({ size: "lg" })}>
+            <Sparkles className="h-4 w-4" />
+            Open PromptX Studio
           </Link>
         </div>
       </div>

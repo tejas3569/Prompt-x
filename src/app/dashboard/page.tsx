@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonVariants } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Select } from "@/components/ui/FormControls";
 import { FadeIn, StaggerCard, StaggerContainer } from "@/components/ui/MotionPrimitives";
@@ -182,15 +182,19 @@ export default function DashboardPage() {
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             {supabaseEnabled && (
-              <Link href="/auth">
-                <Button size="lg">Sign in / Create Account</Button>
+              <Link href="/auth" className={buttonVariants({ size: "lg" })}>
+                Sign in / Create Account
               </Link>
             )}
-            <Link href="/studio">
-              <Button size="lg" variant={supabaseEnabled ? "outline" : "primary"}>
-                <Sparkles className="h-4 w-4" />
-                Open Prompt Studio
-              </Button>
+            <Link
+              href="/studio"
+              className={buttonVariants({
+                size: "lg",
+                variant: supabaseEnabled ? "outline" : "primary",
+              })}
+            >
+              <Sparkles className="h-4 w-4" />
+              Open Prompt Studio
             </Link>
           </div>
         </Card>
@@ -210,11 +214,9 @@ export default function DashboardPage() {
             Review recent enhancements, curated saves, and favorite prompt templates.
           </p>
         </div>
-        <Link href="/studio">
-          <Button>
-            <Sparkles className="h-4 w-4" />
-            New Prompt in Studio
-          </Button>
+        <Link href="/studio" className={buttonVariants()}>
+          <Sparkles className="h-4 w-4" />
+          New Prompt in Studio
         </Link>
       </div>
 
@@ -379,11 +381,9 @@ export default function DashboardPage() {
               : "Try clearing your search filter or switching tabs."}
           </p>
           <div className="pt-2">
-            <Link href="/studio">
-              <Button>
-                <Sparkles className="h-4 w-4" />
-                Go to Prompt Studio
-              </Button>
+            <Link href="/studio" className={buttonVariants()}>
+              <Sparkles className="h-4 w-4" />
+              Go to Prompt Studio
             </Link>
           </div>
         </Card>
@@ -511,11 +511,12 @@ export default function DashboardPage() {
                   </Button>
                 </div>
 
-                <Link href={`/studio?promptId=${item.id}`}>
-                  <Button size="sm" variant="outline">
-                    Open in Studio
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </Button>
+                <Link
+                  href={`/studio?promptId=${item.id}`}
+                  className={buttonVariants({ size: "sm", variant: "outline" })}
+                >
+                  Open in Studio
+                  <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </Card>

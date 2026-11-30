@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { useApp } from "@/components/providers/AppProviders";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonVariants } from "@/components/ui/Button";
 import { cn } from "@/lib/utils/cn";
 
 const NAV_LINKS = [
@@ -104,16 +104,15 @@ export function Navbar() {
             </div>
           ) : (
             <>
-              <Link href="/auth">
-                <Button variant="outline" size="sm">
-                  Sign in
-                </Button>
+              <Link
+                href="/auth"
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                Sign in
               </Link>
-              <Link href="/studio">
-                <Button size="sm">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Full Studio
-                </Button>
+              <Link href="/studio" className={buttonVariants({ size: "sm" })}>
+                <Sparkles className="h-3.5 w-3.5" />
+                Full Studio
               </Link>
             </>
           )}
@@ -122,22 +121,36 @@ export function Navbar() {
         {/* Mobile Controls */}
         <div className="flex md:hidden items-center gap-1.5 shrink-0">
           {!user ? (
-            <Link href="/auth">
-              <Button variant="outline" size="sm" className="px-2.5 text-[11px] whitespace-nowrap">
-                Sign in
-              </Button>
+            <Link
+              href="/auth"
+              className={buttonVariants({
+                variant: "outline",
+                size: "sm",
+                className: "px-2.5 text-[11px] whitespace-nowrap",
+              })}
+            >
+              Sign in
             </Link>
           ) : (
-            <Link href="/dashboard">
-              <Button variant="outline" size="sm" className="px-2.5 text-[11px] whitespace-nowrap">
-                Library
-              </Button>
+            <Link
+              href="/dashboard"
+              className={buttonVariants({
+                variant: "outline",
+                size: "sm",
+                className: "px-2.5 text-[11px] whitespace-nowrap",
+              })}
+            >
+              Library
             </Link>
           )}
-          <Link href="/studio">
-            <Button size="sm" className="px-2.5 text-[11px] whitespace-nowrap">
-              Full Studio
-            </Button>
+          <Link
+            href="/studio"
+            className={buttonVariants({
+              size: "sm",
+              className: "px-2.5 text-[11px] whitespace-nowrap",
+            })}
+          >
+            Full Studio
           </Link>
           <button
             type="button"
@@ -205,13 +218,22 @@ export function Navbar() {
                   </>
                 ) : (
                   <div className="grid grid-cols-2 gap-2">
-                    <Link href="/auth" onClick={() => setMobileOpen(false)}>
-                      <Button variant="outline" className="w-full">
-                        Sign in
-                      </Button>
+                    <Link
+                      href="/auth"
+                      onClick={() => setMobileOpen(false)}
+                      className={buttonVariants({
+                        variant: "outline",
+                        className: "w-full",
+                      })}
+                    >
+                      Sign in
                     </Link>
-                    <Link href="/studio" onClick={() => setMobileOpen(false)}>
-                      <Button className="w-full">Full Studio</Button>
+                    <Link
+                      href="/studio"
+                      onClick={() => setMobileOpen(false)}
+                      className={buttonVariants({ className: "w-full" })}
+                    >
+                      Full Studio
                     </Link>
                   </div>
                 )}

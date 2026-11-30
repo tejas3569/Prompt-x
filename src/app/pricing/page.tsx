@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Check, Clock, Info, Sparkles } from "lucide-react";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
 import { StaggerCard, StaggerContainer } from "@/components/ui/MotionPrimitives";
 import { buildPricingJsonLd } from "@/lib/seo/site";
@@ -177,16 +177,18 @@ export default function PricingPage() {
             </div>
 
             <div className="pt-6 mt-6 border-t border-border-subtle">
-              <Link href={tier.ctaHref}>
-                <Button
-                  className="w-full"
-                  variant={tier.status === "Available Now" ? "primary" : "outline"}
-                >
-                  {tier.status === "Available Now" && (
-                    <Sparkles className="h-4 w-4" />
-                  )}
-                  {tier.ctaLabel}
-                </Button>
+              <Link
+                href={tier.ctaHref}
+                className={buttonVariants({
+                  className: "w-full",
+                  variant:
+                    tier.status === "Available Now" ? "primary" : "outline",
+                })}
+              >
+                {tier.status === "Available Now" && (
+                  <Sparkles className="h-4 w-4" />
+                )}
+                {tier.ctaLabel}
               </Link>
             </div>
           </Card>

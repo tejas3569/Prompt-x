@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonVariants } from "@/components/ui/Button";
 import {
   EASE_SMOOTH,
   FadeIn,
@@ -683,16 +683,15 @@ export function FAQSection() {
               searchable library of favorite prompts.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/studio">
-                <Button size="lg">
-                  <Sparkles className="h-4 w-4" />
-                  Launch Prompt Studio
-                </Button>
+              <Link href="/studio" className={buttonVariants({ size: "lg" })}>
+                <Sparkles className="h-4 w-4" />
+                Launch Prompt Studio
               </Link>
-              <Link href="/pricing">
-                <Button size="lg" variant="outline">
-                  View Plans &amp; Roadmap
-                </Button>
+              <Link
+                href="/pricing"
+                className={buttonVariants({ variant: "outline", size: "lg" })}
+              >
+                View Plans &amp; Roadmap
               </Link>
             </div>
           </div>

@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { PasswordInputWithToggle } from "@/components/auth/PasswordStrengthChecklist";
 import { useApp } from "@/components/providers/AppProviders";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonVariants } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/FormControls";
 import { FloatingWindow } from "@/components/ui/MotionPrimitives";
@@ -104,7 +104,6 @@ export default function AuthPage() {
         if (error) throw error;
         toast("Welcome back to PromptX AI!", "success");
         router.push("/studio");
-        router.refresh();
       } else {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
@@ -121,7 +120,6 @@ export default function AuthPage() {
         if (data.session) {
           toast("Account created successfully!", "success");
           router.push("/studio");
-          router.refresh();
         } else {
           setStatusMessage({
             type: "success",
@@ -154,16 +152,18 @@ export default function AuthPage() {
             <p className="text-sm text-ink-secondary">{user.email}</p>
           </div>
           <div className="flex flex-col gap-2.5">
-            <Link href="/studio">
-              <Button className="w-full">
-                <Sparkles className="h-4 w-4" />
-                Go to Prompt Studio
-              </Button>
+            <Link href="/studio" className={buttonVariants({ className: "w-full" })}>
+              <Sparkles className="h-4 w-4" />
+              Go to Prompt Studio
             </Link>
-            <Link href="/dashboard">
-              <Button variant="outline" className="w-full">
-                Open Dashboard
-              </Button>
+            <Link
+              href="/dashboard"
+              className={buttonVariants({
+                variant: "outline",
+                className: "w-full",
+              })}
+            >
+              Open Dashboard
             </Link>
             <Button
               variant="ghost"

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Save, Shield, User as UserIcon } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonVariants } from "@/components/ui/Button";
 import {
   Card,
   CardContent,
@@ -132,10 +132,11 @@ export default function SettingsPage() {
                   <p className="text-xs sm:text-sm text-ink-secondary">
                     Account preferences are available when signed in.
                   </p>
-                  <Link href="/auth">
-                    <Button size="sm" variant="outline">
-                      Sign in
-                    </Button>
+                  <Link
+                    href="/auth"
+                    className={buttonVariants({ size: "sm", variant: "outline" })}
+                  >
+                    Sign in
                   </Link>
                 </div>
               ) : (

@@ -27,14 +27,19 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  // Refresh auth session cookies cleanly without blocking public pages
-  await supabase.auth.getUser().catch(() => null);
+  // Read/refresh session locally without blocking every page navigation on a remote auth roundtrip;
+  // protected API routes verify tokens authoritatively with supabase.auth.getUser().
+  await supabase.auth.getSession().catch(() => null);
 
   return response;
 }
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/dashboard/:path*",
+    "/settings/:path*",
+    "/auth/:path*",
+    "/api/prompts/:path*",
+    "/api/profile/:path*",
   ],
 };

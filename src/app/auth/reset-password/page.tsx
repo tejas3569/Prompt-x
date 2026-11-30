@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, KeyRound, Sparkles } from "lucide-react";
 import { PasswordInputWithToggle } from "@/components/auth/PasswordStrengthChecklist";
 import { useApp } from "@/components/providers/AppProviders";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonVariants } from "@/components/ui/Button";
 import { FloatingWindow } from "@/components/ui/MotionPrimitives";
 import { validateStrongPassword } from "@/lib/security/validation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -58,8 +58,7 @@ export default function ResetPasswordPage() {
       toast("Password updated successfully!", "success");
       setTimeout(() => {
         router.push("/studio");
-        router.refresh();
-      }, 1400);
+      }, 900);
     } catch (err) {
       setErrorMsg(
         err instanceof Error
@@ -97,11 +96,9 @@ export default function ResetPasswordPage() {
                   Redirecting you to Prompt Studio...
                 </p>
               </div>
-              <Link href="/studio">
-                <Button className="w-full">
-                  <Sparkles className="h-4 w-4" />
-                  Open Prompt Studio
-                </Button>
+              <Link href="/studio" className={buttonVariants({ className: "w-full" })}>
+                <Sparkles className="h-4 w-4" />
+                Open Prompt Studio
               </Link>
             </div>
           ) : !authLoading && !user ? (
@@ -110,8 +107,8 @@ export default function ResetPasswordPage() {
                 This password reset link is missing or expired. Request a new
                 reset email from the Sign In page.
               </p>
-              <Link href="/auth">
-                <Button className="w-full">Back to Sign In</Button>
+              <Link href="/auth" className={buttonVariants({ className: "w-full" })}>
+                Back to Sign In
               </Link>
             </div>
           ) : (

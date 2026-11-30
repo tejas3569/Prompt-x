@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
 import { FloatingWindow } from "@/components/ui/MotionPrimitives";
 import { getGuideBySlug, PROMPTX_GUIDES } from "@/lib/seo/guides";
@@ -110,11 +110,10 @@ export default async function PromptGuideDetailPage({
         <div className="pt-2">
           <Link
             href={`/studio?mode=${guide.mode}&idea=${encodeURIComponent(guide.rawExample)}`}
+            className={buttonVariants({ size: "lg" })}
           >
-            <Button size="lg">
-              <Sparkles className="h-4 w-4" />
-              Try This in PromptX Studio
-            </Button>
+            <Sparkles className="h-4 w-4" />
+            Try This in PromptX Studio
           </Link>
         </div>
       </div>
