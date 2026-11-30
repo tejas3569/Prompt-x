@@ -11,9 +11,9 @@ export default function AppTemplate({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10, scale: 0.995 }}
+      initial={{ opacity: 0, y: 12, scale: 0.994 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.28, ease: EASE_SMOOTH }}
+      transition={{ duration: 0.3, ease: EASE_SMOOTH }}
       className="flex-1 flex flex-col"
     >
       {children}

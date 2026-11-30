@@ -287,7 +287,7 @@ export default function SettingsPage() {
                 checked={saveHistoryEnabled}
                 onChange={(e) => setSaveHistoryEnabled(e.target.checked)}
                 disabled={!user}
-                className="mt-1 h-4 w-4 rounded border-border-strong accent-blue-600"
+                className="mt-1 h-4 w-4 rounded border-border-strong accent-[#FF7A2D]"
               />
               <div>
                 <div className="text-sm font-medium text-ink">
@@ -305,7 +305,7 @@ export default function SettingsPage() {
               Row Level Security ensures only your authenticated account can read or
               delete your saved prompts. You can delete any individual prompt anytime
               from the{" "}
-              <Link href="/dashboard" className="text-blue-600 dark:text-blue-400 hover:underline">
+              <Link href="/dashboard" className="text-[var(--accent-link)] hover:underline">
                 Dashboard
               </Link>
               .

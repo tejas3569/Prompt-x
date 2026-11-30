@@ -213,7 +213,7 @@ export default function AuthPage() {
             can{" "}
             <Link
               href="/studio"
-              className="text-blue-600 dark:text-blue-400 underline font-medium"
+              className="text-[var(--accent-link)] underline font-medium"
             >
               use Prompt Studio as a guest
             </Link>
@@ -224,6 +224,7 @@ export default function AuthPage() {
 
       <FloatingWindow
         title={forgotMode ? "Password Recovery" : "PromptX Account"}
+        highlighted
         animateIn={false}
       >
         <div className="p-6 space-y-5">
@@ -327,7 +328,7 @@ export default function AuthPage() {
                         setForgotMode(true);
                         setStatusMessage(null);
                       }}
-                      className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                      className="text-xs font-medium text-[var(--accent-link)] hover:underline cursor-pointer"
                     >
                       Forgot password?
                     </button>
@@ -389,7 +390,7 @@ export default function AuthPage() {
             Want to test before registering?{" "}
             <Link
               href="/studio"
-              className="text-blue-600 dark:text-blue-400 hover:underline font-medium"
+              className="text-[var(--accent-link)] hover:underline font-medium"
             >
               Try Prompt Studio free
             </Link>

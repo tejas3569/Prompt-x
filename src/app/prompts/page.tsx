@@ -91,7 +91,7 @@ export default function PromptsHubPage() {
             <div className="flex items-center justify-between gap-2 pt-3 border-t border-border-subtle">
               <Link
                 href={`/prompts/${guide.slug}`}
-                className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
+                className="text-sm font-medium text-[var(--accent-link)] hover:underline inline-flex items-center gap-1"
               >
                 Read PromptX guide
                 <ArrowRight className="h-3.5 w-3.5" />

@@ -17,17 +17,17 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#09090b",
+          background: "#121713",
           borderRadius: "8px",
-          border: "1px solid #27272a",
-          color: "#fafafa",
+          border: "1px solid #636B7B",
+          color: "#EFF1F0",
           fontSize: 18,
           fontWeight: 700,
           fontFamily: "sans-serif",
         }}
       >
         P
-        <span style={{ color: "#2563eb", marginLeft: 1 }}>X</span>
+        <span style={{ color: "#FF7A2D", marginLeft: 1 }}>X</span>
       </div>
     ),
     { ...size }

@@ -17,17 +17,17 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#09090b",
+          background: "#121713",
           borderRadius: "36px",
-          border: "4px solid #27272a",
-          color: "#fafafa",
+          border: "4px solid #636B7B",
+          color: "#EFF1F0",
           fontSize: 84,
           fontWeight: 800,
           fontFamily: "sans-serif",
         }}
       >
         <span>P</span>
-        <span style={{ color: "#2563eb", marginLeft: 2 }}>X</span>
+        <span style={{ color: "#FF7A2D", marginLeft: 2 }}>X</span>
       </div>
     ),
     { ...size }

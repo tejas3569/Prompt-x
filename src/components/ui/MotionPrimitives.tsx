@@ -6,6 +6,13 @@ import { cn } from "@/lib/utils/cn";
 
 export const EASE_SMOOTH: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
+export const SPRING_TACTILE = {
+  type: "spring" as const,
+  stiffness: 320,
+  damping: 28,
+  mass: 0.85,
+};
+
 export function FadeIn({
   children,
   className,
@@ -18,7 +25,7 @@ export function FadeIn({
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.42, delay, ease: EASE_SMOOTH }}
+      transition={{ duration: 0.44, delay, ease: EASE_SMOOTH }}
       className={className}
       {...props}
     >
@@ -30,9 +37,9 @@ export function FadeIn({
 export function WindowDots() {
   return (
     <div className="flex items-center gap-1.5" aria-hidden="true">
-      <span className="h-2.5 w-2.5 rounded-full bg-rose-500/85 ring-1 ring-black/10 dark:ring-white/10" />
-      <span className="h-2.5 w-2.5 rounded-full bg-amber-400/90 ring-1 ring-black/10 dark:ring-white/10" />
-      <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/85 ring-1 ring-black/10 dark:ring-white/10" />
+      <span className="h-2.5 w-2.5 rounded-full bg-[#FF7A2D] ring-1 ring-black/15 dark:ring-white/10" />
+      <span className="h-2.5 w-2.5 rounded-full bg-[#FFC63E] ring-1 ring-black/15 dark:ring-white/10" />
+      <span className="h-2.5 w-2.5 rounded-full bg-[#636B7B] ring-1 ring-black/15 dark:ring-white/10" />
     </div>
   );
 }
@@ -44,6 +51,7 @@ export function FloatingWindow({
   badge,
   rightSlot,
   animateIn = true,
+  highlighted = false,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -51,20 +59,42 @@ export function FloatingWindow({
   badge?: React.ReactNode;
   rightSlot?: React.ReactNode;
   animateIn?: boolean;
+  highlighted?: boolean;
 }) {
   const content = (
     <div
       className={cn(
-        "rounded-2xl border border-border-strong bg-surface shadow-2xl shadow-black/8 dark:shadow-black/50 ring-1 ring-inset ring-white/40 dark:ring-white/[0.04] overflow-hidden",
+        "rounded-2xl bg-surface overflow-hidden transition-shadow duration-300",
+        highlighted
+          ? "border border-[#636B7B]/55 shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#FF7A2D]/20"
+          : "border border-border-strong shadow-xl shadow-black/8 dark:shadow-black/45 ring-1 ring-inset ring-white/40 dark:ring-white/[0.03]",
         className
       )}
     >
+      {highlighted && (
+        <div
+          aria-hidden="true"
+          className="h-[2px] w-full bg-[#FF7A2D]"
+        />
+      )}
       {(title || badge || rightSlot) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-elevated/60 px-4 py-2.5">
+        <div
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5",
+            highlighted
+              ? "bg-[#121713] text-[#EFF1F0] border-[#2b332d]"
+              : "bg-elevated/70 text-ink border-border-subtle"
+          )}
+        >
           <div className="flex items-center gap-2.5">
             <WindowDots />
             {title && (
-              <span className="text-xs font-medium text-ink-secondary tracking-tight">
+              <span
+                className={cn(
+                  "text-xs font-medium tracking-tight",
+                  highlighted ? "text-[#EFF1F0]" : "text-ink-secondary"
+                )}
+              >
                 {title}
               </span>
             )}
@@ -81,10 +111,10 @@ export function FloatingWindow({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16, scale: 0.99 }}
+      initial={{ opacity: 0, y: 18, scale: 0.988 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, margin: "-30px" }}
-      transition={{ duration: 0.45, ease: EASE_SMOOTH }}
+      transition={SPRING_TACTILE}
     >
       {content}
     </motion.div>
@@ -107,7 +137,7 @@ export function StaggerContainer({
         hidden: {},
         visible: {
           transition: {
-            staggerChildren: 0.06,
+            staggerChildren: 0.055,
           },
         },
       }}
@@ -128,15 +158,16 @@ export function StaggerCard({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 14 },
+        hidden: { opacity: 0, y: 14, scale: 0.99 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.38, ease: EASE_SMOOTH },
+          scale: 1,
+          transition: { duration: 0.4, ease: EASE_SMOOTH },
         },
       }}
-      whileHover={{ y: -3 }}
-      transition={{ duration: 0.18 }}
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.2, ease: EASE_SMOOTH }}
       className={className}
     >
       {children}

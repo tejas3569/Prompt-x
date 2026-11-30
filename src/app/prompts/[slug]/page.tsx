@@ -152,10 +152,11 @@ export default async function PromptGuideDetailPage({
         <div className="lg:col-span-8">
           <FloatingWindow
             title="After (PromptX Output)"
+            highlighted
             rightSlot={
               <Link
                 href={`/studio?mode=${guide.mode}&idea=${encodeURIComponent(guide.rawExample)}`}
-                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
+                className="text-xs font-semibold text-[#FF7A2D] hover:underline inline-flex items-center gap-1"
               >
                 Open in Studio
                 <ArrowRight className="h-3.5 w-3.5" />

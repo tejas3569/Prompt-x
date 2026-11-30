@@ -175,12 +175,13 @@ export function HeroPromptLauncher() {
     <div className="mx-auto max-w-3xl w-full">
       <FloatingWindow
         title="PromptX Quick Enhancer"
-        badge={<Badge variant="outline">Universal AI</Badge>}
+        badge={<Badge variant="outline" className="border-[#636B7B]/60 text-[#EFF1F0] bg-[#202723]">Universal AI</Badge>}
         rightSlot={
-          <span className="hidden sm:inline text-[11px] font-mono text-ink-muted">
+          <span className="hidden sm:inline text-[11px] font-mono text-[#FFC63E]">
             Mode: {mode}
           </span>
         }
+        highlighted
         animateIn={false}
       >
         <form onSubmit={handleQuickEnhance} className="p-3 sm:p-4">
@@ -246,6 +247,7 @@ export function HeroPromptLauncher() {
           >
             <FloatingWindow
               title={result ? result.title : "Enhancement Status"}
+              highlighted
               badge={
                 result ? (
                   <Badge variant="success">
@@ -425,7 +427,8 @@ export function BeforeAfterShowcase() {
           <div className="lg:col-span-8">
             <FloatingWindow
               title="Enhanced Output"
-              badge={<Badge variant="outline">Mode: {current.mode}</Badge>}
+              highlighted
+              badge={<Badge variant="outline" className="border-[#636B7B]/60 text-[#FFC63E] bg-[#202723]">Mode: {current.mode}</Badge>}
               rightSlot={
                 <div className="flex items-center gap-3">
                   <Button size="sm" variant="secondary" onClick={handleCopyShowcase}>
@@ -438,7 +441,7 @@ export function BeforeAfterShowcase() {
                   </Button>
                   <Link
                     href={`/studio?idea=${encodeURIComponent(current.rawInput)}&mode=${current.mode}`}
-                    className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
+                    className="text-xs font-semibold text-[#FF7A2D] hover:underline inline-flex items-center gap-1"
                   >
                     Try in Studio
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -618,7 +621,11 @@ export function FAQSection() {
 
       {/* Floating Bottom CTA Window */}
       <div className="mt-14">
-        <FloatingWindow title="PromptX Studio" badge={<Badge variant="outline">Ready</Badge>}>
+        <FloatingWindow
+          title="PromptX Studio"
+          highlighted
+          badge={<Badge variant="outline" className="border-[#636B7B]/60 text-[#FFC63E] bg-[#202723]">Ready</Badge>}
+        >
           <div className="p-8 sm:p-10 text-center">
             <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-border-subtle bg-elevated text-ink">
               <Lock className="h-5 w-5" />
