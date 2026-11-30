@@ -65,10 +65,10 @@ body {
 .bg-grid-subtle {
   background-image: linear-gradient(
       to right,
-      rgba(99, 107, 123, 0.12) 1px,
+      rgba(99, 107, 123, 0.2) 1px,
       transparent 1px
     ),
-    linear-gradient(to bottom, rgba(99, 107, 123, 0.12) 1px, transparent 1px);
+    linear-gradient(to bottom, rgba(99, 107, 123, 0.2) 1px, transparent 1px);
   background-size: 44px 44px;
 }
 

@@ -32,12 +32,18 @@ export default function HomePage() {
         aria-labelledby="hero-heading"
         className="relative overflow-hidden border-b border-border-subtle bg-grid-subtle"
       >
+        {/* Subtle edge vignette keeping center grid lines visible */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-radial from-transparent via-[#121713]/40 to-[#121713]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_38%,#121713_96%)]"
+        />
+        {/* Soft warm glow behind headline & visible grid lines */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-8 sm:top-12 -translate-x-1/2 h-56 w-[36rem] sm:w-[46rem] rounded-full bg-[radial-gradient(circle,rgba(255,122,45,0.16)_0%,rgba(255,198,62,0.07)_42%,transparent_72%)] blur-2xl"
         />
 
-        <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16 lg:py-20 lg:px-8 text-center">
+        <div className="relative mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6 sm:pt-8 sm:pb-14 lg:pt-4 lg:pb-16 lg:px-8 text-center">
           <FadeIn y={8}>
             <div className="mb-4 sm:mb-6 inline-flex items-center gap-2.5 border border-border-subtle bg-[#181e1a]/90 px-3.5 py-1.5 rounded-lg text-[11px] font-mono uppercase tracking-widest text-ink-secondary">
               <span className="h-1.5 w-1.5 rounded-full bg-[#FF7A2D]" />
