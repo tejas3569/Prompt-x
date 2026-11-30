@@ -49,36 +49,42 @@ const SUPPORTED_PLATFORMS = [
 
 const FEATURES = [
   {
+    code: "01",
     icon: Cpu,
     title: "Intent-First AI Engine",
     description:
       "Analyzes what you actually want to achieve before structuring the prompt—never padding with generic fluff.",
   },
   {
+    code: "02",
     icon: Layers,
     title: "7 Purpose-Built Modes",
     description:
       "Switch cleanly between Quick, Professional, Expert, Developer, Creative, Academic, and Business frameworks.",
   },
   {
+    code: "03",
     icon: Zap,
     title: "Platform-Agnostic Precision",
     description:
       "Default Universal mode generates clean Markdown prompts without relying on single-vendor lock-in.",
   },
   {
+    code: "04",
     icon: Wand2,
     title: "Transparent Improvement Audit",
     description:
       "See exactly what changed and why—clarity upgrades, added context, structural fixes, and missing constraints.",
   },
   {
+    code: "05",
     icon: Code2,
     title: "Editable, Versioned Studio",
     description:
       "Refine generated prompts inline, spin up alternative angles, regenerate variations, and export to .md or .txt.",
   },
   {
+    code: "06",
     icon: ShieldCheck,
     title: "Secure by Architecture",
     description:
@@ -89,18 +95,21 @@ const FEATURES = [
 const STEPS = [
   {
     step: "01",
+    accent: "bg-[#FF7A2D]",
     title: "Enter a Raw Idea or Draft",
     description:
       "Type a rough thought like \"Make a portfolio website\" or paste an existing prompt that underperforms.",
   },
   {
     step: "02",
+    accent: "bg-[#FFC63E]",
     title: "Choose Mode & Target AI",
     description:
       "Select an enhancement mode, detail depth, and whether you want Universal compatibility or model-specific tuning.",
   },
   {
     step: "03",
+    accent: "bg-[#636B7B]",
     title: "Edit, Export, or Save",
     description:
       "Review the structured prompt and improvement rationale, customize inline, copy in one click, or save to your library.",
@@ -175,7 +184,14 @@ export function HeroPromptLauncher() {
     <div className="mx-auto max-w-3xl w-full">
       <FloatingWindow
         title="PromptX Quick Enhancer"
-        badge={<Badge variant="outline" className="border-[#636B7B]/60 text-[#EFF1F0] bg-[#202723]">Universal AI</Badge>}
+        badge={
+          <Badge
+            variant="outline"
+            className="border-[#636B7B]/60 text-[#EFF1F0] bg-[#202723]"
+          >
+            Universal AI
+          </Badge>
+        }
         rightSlot={
           <span className="hidden sm:inline text-[11px] font-mono text-[#FFC63E]">
             Mode: {mode}
@@ -184,7 +200,7 @@ export function HeroPromptLauncher() {
         highlighted
         animateIn={false}
       >
-        <form onSubmit={handleQuickEnhance} className="p-3 sm:p-4">
+        <form onSubmit={handleQuickEnhance} className="p-3.5 sm:p-5">
           <label htmlFor="hero-prompt-input" className="sr-only">
             Enter your rough idea or prompt
           </label>
@@ -197,7 +213,7 @@ export function HeroPromptLauncher() {
             className="w-full resize-none bg-transparent px-2 py-1.5 text-sm sm:text-base text-ink placeholder:text-ink-muted focus:outline-none leading-relaxed"
           />
 
-          <div className="mt-3 flex flex-col gap-3 border-t border-border-subtle pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-3 flex flex-col gap-3 border-t border-border-subtle pt-3.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-1.5">
               {ENHANCEMENT_MODES.slice(0, 5).map((m) => (
                 <button
@@ -279,7 +295,7 @@ export function HeroPromptLauncher() {
                 {errorMsg ? (
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <p className="text-sm font-medium text-amber-600 dark:text-amber-300">
+                      <p className="text-sm font-medium text-amber-300">
                         AI Setup Required or Unavailable
                       </p>
                       <p className="text-xs text-ink-secondary mt-1">{errorMsg}</p>
@@ -324,23 +340,23 @@ export function BeforeAfterShowcase() {
   };
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20 lg:px-8">
       <FadeIn>
-        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end mb-8">
+        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end mb-8 lg:mb-10">
           <div>
-            <Badge variant="outline" className="mb-3">
-              Before & After Transformation
-            </Badge>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+            <p className="font-mono text-[11px] uppercase tracking-widest text-[#FF7A2D] mb-2">
+              01 / Transformation
+            </p>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-ink">
               From one vague line to an executive-grade prompt
             </h2>
-            <p className="hidden sm:block mt-2 max-w-2xl text-sm sm:text-base text-ink-secondary">
+            <p className="hidden sm:block mt-2.5 max-w-2xl text-sm sm:text-base text-ink-secondary">
               See how PromptX AI preserves your core intent while adding role clarity,
               constraints, and structured deliverables.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="inline-flex flex-wrap gap-1 rounded-xl border border-border-subtle bg-surface p-1">
             {SHOWCASE_EXAMPLES.map((ex) => {
               const active = selectedId === ex.id;
               return (
@@ -349,17 +365,17 @@ export function BeforeAfterShowcase() {
                   type="button"
                   onClick={() => setSelectedId(ex.id)}
                   className={cn(
-                    "relative rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer border",
+                    "relative z-0 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer",
                     active
-                      ? "border-border-strong text-ink"
-                      : "border-border-subtle bg-surface text-ink-secondary hover:text-ink"
+                      ? "text-ink"
+                      : "text-ink-secondary hover:text-ink"
                   )}
                 >
                   {active && (
                     <motion.span
                       layoutId="showcase-pill"
                       transition={{ duration: 0.22, ease: EASE_SMOOTH }}
-                      className="absolute inset-0 rounded-xl bg-elevated -z-10"
+                      className="absolute inset-0 rounded-lg bg-elevated border border-border-strong -z-10"
                     />
                   )}
                   {ex.label}
@@ -383,7 +399,11 @@ export function BeforeAfterShowcase() {
           <div className="lg:col-span-4">
             <FloatingWindow
               title="Original Input"
-              rightSlot={<span className="text-[11px] text-ink-muted">{current.category}</span>}
+              rightSlot={
+                <span className="text-[11px] font-mono text-ink-muted">
+                  {current.category}
+                </span>
+              }
               className="h-full"
               animateIn={false}
             >
@@ -428,7 +448,14 @@ export function BeforeAfterShowcase() {
             <FloatingWindow
               title="Enhanced Output"
               highlighted
-              badge={<Badge variant="outline" className="border-[#636B7B]/60 text-[#FFC63E] bg-[#202723]">Mode: {current.mode}</Badge>}
+              badge={
+                <Badge
+                  variant="outline"
+                  className="border-[#636B7B]/60 text-[#FFC63E] bg-[#202723]"
+                >
+                  Mode: {current.mode}
+                </Badge>
+              }
               rightSlot={
                 <div className="flex items-center gap-3">
                   <Button size="sm" variant="secondary" onClick={handleCopyShowcase}>
@@ -466,22 +493,22 @@ export function BeforeAfterShowcase() {
 export function FeaturesAndHowItWorks() {
   return (
     <>
-      {/* Supported Platforms */}
-      <section className="border-y border-border-subtle bg-surface/40">
+      {/* Supported Platforms Spec Strip */}
+      <section className="border-y border-border-subtle bg-[#151b17]">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <FadeIn>
-            <p className="text-center text-xs font-semibold uppercase tracking-widest text-ink-muted mb-6">
-              Model-Agnostic Output Engineered For Every Leading Assistant
+            <p className="text-center font-mono text-[11px] uppercase tracking-widest text-ink-muted mb-6">
+              Compatible Across Every Leading AI Model
             </p>
           </FadeIn>
-          <StaggerContainer className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+          <StaggerContainer className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 border border-border-subtle rounded-xl overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-border-subtle bg-surface">
             {SUPPORTED_PLATFORMS.map((platform) => (
-              <StaggerCard key={platform.name}>
-                <div className="flex flex-col items-center justify-center rounded-xl border border-border-subtle bg-surface px-3 py-3 text-center shadow-sm hover:border-border-strong transition-colors">
+              <StaggerCard key={platform.name} className="hover:translate-y-0">
+                <div className="flex flex-col items-center justify-center px-3 py-4 text-center hover:bg-elevated/60 transition-colors h-full">
                   <span className="text-sm font-semibold text-ink">
                     {platform.name}
                   </span>
-                  <span className="text-[11px] text-ink-muted mt-0.5">
+                  <span className="text-[11px] font-mono text-ink-muted mt-1">
                     {platform.tag}
                   </span>
                 </div>
@@ -491,65 +518,76 @@ export function FeaturesAndHowItWorks() {
         </div>
       </section>
 
-      {/* Features */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <FadeIn className="max-w-2xl mb-8 sm:mb-10">
-          <Badge variant="outline" className="mb-3">
-            Built For Real Workflows
-          </Badge>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
-            Prompt engineering discipline, automated cleanly
-          </h2>
-          <p className="hidden sm:block mt-2 text-sm sm:text-base text-ink-secondary">
-            Every feature exists to raise signal-to-noise ratio and eliminate trial-and-error
-            rewriting.
+      {/* Architectural Capabilities Grid */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
+        <FadeIn className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8 sm:mb-10">
+          <div className="max-w-2xl">
+            <p className="font-mono text-[11px] uppercase tracking-widest text-[#FF7A2D] mb-2">
+              02 / Architecture
+            </p>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-ink">
+              Prompt engineering discipline, automated cleanly
+            </h2>
+          </div>
+          <p className="hidden sm:block max-w-md text-sm text-ink-secondary leading-relaxed">
+            Every feature exists to raise signal-to-noise ratio and eliminate
+            trial-and-error rewriting.
           </p>
         </FadeIn>
 
-        <StaggerContainer className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((feature) => {
-            const Icon = feature.icon;
-            return (
-              <StaggerCard key={feature.title}>
-                <div className="h-full rounded-2xl border border-border-subtle bg-surface p-6 shadow-sm transition-all hover:border-border-strong hover:shadow-lg">
-                  <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-elevated text-ink">
-                    <Icon className="h-5 w-5" />
+        <FadeIn>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 rounded-2xl border border-border-strong bg-surface overflow-hidden divide-y md:divide-x divide-border-subtle shadow-xl shadow-black/35">
+            {FEATURES.map((feature) => {
+              const Icon = feature.icon;
+              return (
+                <div
+                  key={feature.title}
+                  className="p-6 sm:p-7 hover:bg-elevated/45 transition-colors flex flex-col justify-between gap-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs text-ink-muted">
+                      {feature.code}
+                    </span>
+                    <Icon className="h-4 w-4 text-[#FF7A2D]" />
                   </div>
-                  <h3 className="text-base font-semibold text-ink">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-ink-secondary leading-relaxed">
-                    {feature.description}
-                  </p>
+                  <div>
+                    <h3 className="text-base font-semibold text-ink">
+                      {feature.title}
+                    </h3>
+                    <p className="mt-2 text-sm text-ink-secondary leading-relaxed">
+                      {feature.description}
+                    </p>
+                  </div>
                 </div>
-              </StaggerCard>
-            );
-          })}
-        </StaggerContainer>
+              );
+            })}
+          </div>
+        </FadeIn>
       </section>
 
       {/* How It Works */}
-      <section className="border-t border-border-subtle bg-surface/35">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <FadeIn className="text-center max-w-2xl mx-auto mb-12">
-            <Badge variant="default" className="mb-3">
-              How It Works
-            </Badge>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+      <section className="border-t border-border-subtle bg-[#151b17]/60">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
+          <FadeIn className="max-w-2xl mb-10">
+            <p className="font-mono text-[11px] uppercase tracking-widest text-[#FFC63E] mb-2">
+              03 / Workflow
+            </p>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-ink">
               Three steps from rough thought to reliable output
             </h2>
           </FadeIn>
 
-          <StaggerContainer className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <StaggerContainer className="grid grid-cols-1 gap-5 md:grid-cols-3">
             {STEPS.map((item) => (
               <StaggerCard key={item.step}>
-                <div className="relative h-full rounded-2xl border border-border-subtle bg-surface p-6 shadow-sm hover:border-border-strong hover:shadow-lg transition-all">
-                  <span className="font-mono text-xs font-bold text-ink-muted">
-                    STEP {item.step}
-                  </span>
-                  <h3 className="mt-2 text-lg font-semibold text-ink">
-                    {item.title}
-                  </h3>
+                <div className="relative h-full rounded-2xl border border-border-strong bg-surface overflow-hidden p-6 shadow-lg shadow-black/25 hover:border-[#636B7B] transition-colors">
+                  <div className="flex items-center gap-2.5 mb-3">
+                    <span className={cn("h-2 w-2 rounded-full", item.accent)} />
+                    <span className="font-mono text-xs font-semibold text-ink-muted">
+                      STEP {item.step}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-semibold text-ink">{item.title}</h3>
                   <p className="mt-2 text-sm text-ink-secondary leading-relaxed">
                     {item.description}
                   </p>
@@ -567,11 +605,11 @@ export function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+    <section id="faq" className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
       <FadeIn className="text-center mb-10">
-        <Badge variant="default" className="mb-3">
-          FAQ
-        </Badge>
+        <p className="font-mono text-[11px] uppercase tracking-widest text-[#FF7A2D] mb-2">
+          04 / FAQ
+        </p>
         <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
           Frequently asked questions
         </h2>
@@ -624,7 +662,14 @@ export function FAQSection() {
         <FloatingWindow
           title="PromptX Studio"
           highlighted
-          badge={<Badge variant="outline" className="border-[#636B7B]/60 text-[#FFC63E] bg-[#202723]">Ready</Badge>}
+          badge={
+            <Badge
+              variant="outline"
+              className="border-[#636B7B]/60 text-[#FFC63E] bg-[#202723]"
+            >
+              Ready
+            </Badge>
+          }
         >
           <div className="p-8 sm:p-10 text-center">
             <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-border-subtle bg-elevated text-ink">
@@ -646,7 +691,7 @@ export function FAQSection() {
               </Link>
               <Link href="/pricing">
                 <Button size="lg" variant="outline">
-                  View Plans & Roadmap
+                  View Plans &amp; Roadmap
                 </Button>
               </Link>
             </div>

@@ -24,10 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
 const siteUrl = getSiteUrl();
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#121713" },
-    { media: "(prefers-color-scheme: light)", color: "#eff1f0" },
-  ],
+  themeColor: "#121713",
   width: "device-width",
   initialScale: 1,
 };

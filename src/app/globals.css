@@ -3,39 +3,21 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================================
-   PromptX AI Design System — Curated 5-Color Editorial Palette
+   PromptX AI Design System — Dark Obsidian Editorial Palette
    Swatches:
+     - Obsidian Ink:   #121713
      - Alabaster Mist: #EFF1F0
      - Cool Slate:     #636B7B
      - Signal Orange:  #FF7A2D
      - Amber Gold:     #FFC63E
-     - Obsidian Ink:   #121713
    ============================================================================ */
 
 :root {
-  --bg-canvas: #eff1f0;
-  --bg-surface: #ffffff;
-  --bg-elevated: #e5e8e6;
-  --bg-glass: rgba(239, 241, 240, 0.88);
-  --border-subtle: #d5dad7;
-  --border-strong: #b9c0bc;
-  --text-primary: #121713;
-  --text-secondary: #48505e;
-  --text-muted: #636b7b;
-  --accent-primary: #ff7a2d;
-  --accent-primary-ink: #121713;
-  --accent-link: #c9520e;
-  --accent-amber: #ffc63e;
-  --accent-slate: #636b7b;
-  --obsidian: #121713;
-  --alabaster: #eff1f0;
-}
-
-.dark {
+  color-scheme: dark;
   --bg-canvas: #121713;
   --bg-surface: #181e1a;
   --bg-elevated: #202723;
-  --bg-glass: rgba(18, 23, 19, 0.88);
+  --bg-glass: rgba(18, 23, 19, 0.9);
   --border-subtle: rgba(99, 107, 123, 0.28);
   --border-strong: rgba(99, 107, 123, 0.48);
   --text-primary: #eff1f0;
@@ -69,6 +51,7 @@
 
 html {
   scroll-behavior: smooth;
+  background-color: #121713;
 }
 
 body {
@@ -80,16 +63,6 @@ body {
 
 /* Subtle architectural grid using #636B7B slate hairlines */
 .bg-grid-subtle {
-  background-image: linear-gradient(
-      to right,
-      rgba(99, 107, 123, 0.09) 1px,
-      transparent 1px
-    ),
-    linear-gradient(to bottom, rgba(99, 107, 123, 0.09) 1px, transparent 1px);
-  background-size: 44px 44px;
-}
-
-.dark .bg-grid-subtle {
   background-image: linear-gradient(
       to right,
       rgba(99, 107, 123, 0.12) 1px,

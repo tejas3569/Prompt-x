@@ -8,10 +8,8 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Moon,
   Settings,
   Sparkles,
-  Sun,
   User as UserIcon,
   X,
 } from "lucide-react";
@@ -30,7 +28,7 @@ const NAV_LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { resolvedTheme, toggleTheme, user, signOut, toast } = useApp();
+  const { user, signOut, toast } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleSignOut = async () => {
@@ -84,34 +82,6 @@ export function Navbar() {
 
         {/* Desktop Actions */}
         <div className="hidden md:flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={
-              resolvedTheme === "dark"
-                ? "Switch to light theme"
-                : "Switch to dark theme"
-            }
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface text-ink-secondary hover:text-ink hover:border-border-strong transition-colors cursor-pointer overflow-hidden"
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={resolvedTheme}
-                initial={{ opacity: 0, rotate: -45, scale: 0.7 }}
-                animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                exit={{ opacity: 0, rotate: 45, scale: 0.7 }}
-                transition={{ duration: 0.16 }}
-                className="flex items-center justify-center"
-              >
-                {resolvedTheme === "dark" ? (
-                  <Sun className="h-4 w-4" />
-                ) : (
-                  <Moon className="h-4 w-4" />
-                )}
-              </motion.span>
-            </AnimatePresence>
-          </button>
-
           {user ? (
             <div className="flex items-center gap-2">
               <Link
@@ -153,34 +123,22 @@ export function Navbar() {
         <div className="flex md:hidden items-center gap-1.5 shrink-0">
           {!user ? (
             <Link href="/auth">
-              <Button variant="outline" size="sm" className="px-2 text-[11px] whitespace-nowrap">
+              <Button variant="outline" size="sm" className="px-2.5 text-[11px] whitespace-nowrap">
                 Sign in
               </Button>
             </Link>
           ) : (
             <Link href="/dashboard">
-              <Button variant="outline" size="sm" className="px-2 text-[11px] whitespace-nowrap">
+              <Button variant="outline" size="sm" className="px-2.5 text-[11px] whitespace-nowrap">
                 Library
               </Button>
             </Link>
           )}
           <Link href="/studio">
-            <Button size="sm" className="px-2 text-[11px] whitespace-nowrap">
+            <Button size="sm" className="px-2.5 text-[11px] whitespace-nowrap">
               Full Studio
             </Button>
           </Link>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-surface text-ink-secondary"
-          >
-            {resolvedTheme === "dark" ? (
-              <Sun className="h-4 w-4" />
-            ) : (
-              <Moon className="h-4 w-4" />
-            )}
-          </button>
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
@@ -253,7 +211,7 @@ export function Navbar() {
                       </Button>
                     </Link>
                     <Link href="/studio" onClick={() => setMobileOpen(false)}>
-                      <Button className="w-full">Open Studio</Button>
+                      <Button className="w-full">Full Studio</Button>
                     </Link>
                   </div>
                 )}
