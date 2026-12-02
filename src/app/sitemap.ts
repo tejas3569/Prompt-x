@@ -20,6 +20,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.95,
     },
     {
+      url: `${siteUrl}/skills`,
+      lastModified,
+      changeFrequency: "daily",
+      priority: 0.92,
+    },
+    {
       url: `${siteUrl}/prompts`,
       lastModified,
       changeFrequency: "weekly",

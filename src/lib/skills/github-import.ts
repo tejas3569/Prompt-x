@@ -1,0 +1,218 @@
+import type { ParsedSkillDocument } from "../../types/skill.ts";
+import { parseSkillMarkdown } from "./parser.ts";
+
+const TIMEOUT_MS = 10_000;
+const USER_AGENT = "PromptX-SkillsHub/1.0 (+https://promptx-rho.vercel.app)";
+
+interface GitHubRepoInfo {
+  full_name?: string;
+  description?: string;
+  html_url?: string;
+  default_branch?: string;
+  license?: { spdx_id?: string; name?: string } | null;
+  owner?: { login?: string };
+  topics?: string[];
+}
+
+export interface GitHubImportResult {
+  ok: boolean;
+  error?: string;
+  status?: number;
+  rawContent?: string;
+  parsed?: ParsedSkillDocument;
+  sourceUrl?: string;
+  repoUrl?: string;
+  author?: string;
+  license?: string;
+  fetchedFilePath?: string;
+}
+
+async function fetchTextSafe(
+  url: string,
+  accept = "text/plain"
+): Promise<{ ok: boolean; status: number; text: string }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(url, {
+      headers: {
+        Accept: accept,
+        "User-Agent": USER_AGENT,
+      },
+      signal: controller.signal,
+    });
+    const text = res.ok ? await res.text() : "";
+    return { ok: res.ok, status: res.status, text };
+  } catch {
+    return { ok: false, status: 503, text: "" };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function importSkillFromGitHubUrl(
+  inputUrl: string
+): Promise<GitHubImportResult> {
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(inputUrl.trim());
+  } catch {
+    return { ok: false, status: 400, error: "Invalid URL format." };
+  }
+
+  // Raw file import (raw.githubusercontent.com/<owner>/<repo>/<branch>/<path>)
+  if (parsedUrl.hostname === "raw.githubusercontent.com") {
+    const parts = parsedUrl.pathname.split("/").filter(Boolean);
+    if (parts.length < 4) {
+      return {
+        ok: false,
+        status: 400,
+        error: "Invalid raw.githubusercontent.com URL path.",
+      };
+    }
+    const [owner, repo] = parts;
+    const rawRes = await fetchTextSafe(parsedUrl.toString());
+    if (!rawRes.ok || rawRes.text.trim().length < 10) {
+      return {
+        ok: false,
+        status: rawRes.status === 404 ? 404 : 502,
+        error: "Could not download raw Markdown content from GitHub.",
+      };
+    }
+
+    const parsed = parseSkillMarkdown(rawRes.text, { name: repo });
+    return {
+      ok: true,
+      rawContent: rawRes.text,
+      parsed,
+      sourceUrl: parsedUrl.toString(),
+      repoUrl: `https://github.com/${owner}/${repo}`,
+      author: owner,
+      license: parsed.license,
+      fetchedFilePath: parts.slice(3).join("/"),
+    };
+  }
+
+  if (parsedUrl.hostname !== "github.com") {
+    return {
+      ok: false,
+      status: 400,
+      error: "Only public github.com or raw.githubusercontent.com URLs are supported.",
+    };
+  }
+
+  const segments = parsedUrl.pathname.split("/").filter(Boolean);
+  if (segments.length < 2) {
+    return {
+      ok: false,
+      status: 400,
+      error: "Provide a full GitHub repository URL like https://github.com/owner/repo.",
+    };
+  }
+
+  const owner = segments[0];
+  const repo = segments[1].replace(/\.git$/i, "");
+  const canonicalRepoUrl = `https://github.com/${owner}/${repo}`;
+
+  // Handle direct /blob/<branch>/<path...> or /tree/<branch>/<path...>
+  if (segments.length >= 5 && (segments[2] === "blob" || segments[2] === "tree")) {
+    const branch = segments[3];
+    const relPath = segments.slice(4).join("/");
+    const candidatePaths =
+      segments[2] === "blob"
+        ? [relPath]
+        : [`${relPath}/SKILL.md`, `${relPath}/README.md`];
+
+    for (const filePath of candidatePaths) {
+      const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${filePath}`;
+      const rawRes = await fetchTextSafe(rawUrl);
+      if (rawRes.ok && rawRes.text.trim().length >= 10) {
+        const parsed = parseSkillMarkdown(rawRes.text, { name: repo });
+        return {
+          ok: true,
+          rawContent: rawRes.text,
+          parsed,
+          sourceUrl: inputUrl.trim(),
+          repoUrl: canonicalRepoUrl,
+          author: owner,
+          license: parsed.license,
+          fetchedFilePath: filePath,
+        };
+      }
+    }
+  }
+
+  // Query public GitHub repository metadata for default branch & license
+  let defaultBranch = "main";
+  let repoDescription = "";
+  let repoLicense = "Unspecified";
+  let topics: string[] = [];
+
+  const repoMetaRes = await fetchTextSafe(
+    `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
+    "application/vnd.github+json"
+  );
+
+  if (repoMetaRes.status === 403 || repoMetaRes.status === 429) {
+    return {
+      ok: false,
+      status: 429,
+      error:
+        "GitHub public API rate limit reached. Try pasting the raw.githubusercontent.com file URL or upload SKILL.md directly.",
+    };
+  }
+
+  if (repoMetaRes.ok && repoMetaRes.text) {
+    try {
+      const meta = JSON.parse(repoMetaRes.text) as GitHubRepoInfo;
+      defaultBranch = meta.default_branch || "main";
+      repoDescription = meta.description || "";
+      repoLicense = meta.license?.spdx_id || meta.license?.name || "Unspecified";
+      topics = Array.isArray(meta.topics) ? meta.topics : [];
+    } catch {
+      // Fallback to default branch probe below
+    }
+  }
+
+  const branchesToTry = Array.from(new Set([defaultBranch, "main", "master"]));
+  const filesToTry = [
+    "SKILL.md",
+    ".claude/SKILL.md",
+    "skills/SKILL.md",
+    "AGENTS.md",
+    "README.md",
+  ];
+
+  for (const branch of branchesToTry) {
+    for (const filePath of filesToTry) {
+      const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${filePath}`;
+      const rawRes = await fetchTextSafe(rawUrl);
+      if (rawRes.ok && rawRes.text.trim().length >= 15) {
+        const parsed = parseSkillMarkdown(rawRes.text, {
+          name: repo,
+          description: repoDescription,
+          license: repoLicense,
+          tags: topics,
+        });
+        return {
+          ok: true,
+          rawContent: rawRes.text,
+          parsed,
+          sourceUrl: canonicalRepoUrl,
+          repoUrl: canonicalRepoUrl,
+          author: owner,
+          license:
+            parsed.license !== "Unspecified" ? parsed.license : repoLicense,
+          fetchedFilePath: filePath,
+        };
+      }
+    }
+  }
+
+  return {
+    ok: false,
+    status: 404,
+    error:
+      "No readable SKILL.md, AGENTS.md, or README.md was found in that public GitHub repository. If it uses a nested path, paste the exact GitHub file URL instead.",
+  };
+}

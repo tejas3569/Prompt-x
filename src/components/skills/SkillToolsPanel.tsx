@@ -1,0 +1,440 @@
+"use client";
+
+import React, { useState } from "react";
+import {
+  CheckCircle2,
+  Cpu,
+  Gauge,
+  Languages,
+  Sparkles,
+  Tag,
+  Wand2,
+} from "lucide-react";
+import { useApp } from "@/components/providers/AppProviders";
+import { SafeSkillMarkdownPreview } from "@/components/skills/SkillPreviewRenderer";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Input, Select, Textarea } from "@/components/ui/FormControls";
+import { FloatingWindow } from "@/components/ui/MotionPrimitives";
+import {
+  SKILL_CATEGORIES,
+  SKILL_TARGET_AGENTS,
+} from "@/lib/constants/skill-config";
+import type {
+  PromptXSkill,
+  SkillCompatibilityReport,
+  SkillNameSuggestion,
+  SkillQualityReport,
+  SkillTargetAgent,
+} from "@/types/skill";
+
+type ToolTab = "analyze" | "improve" | "compatibility" | "suggest_names" | "translate";
+
+export function SkillToolsPanel({
+  savedSkills,
+  existingNames,
+}: {
+  savedSkills: PromptXSkill[];
+  existingNames: string[];
+}) {
+  const { toast } = useApp();
+  const [activeTool, setActiveTool] = useState<ToolTab>("analyze");
+  const [selectedSkillId, setSelectedSkillId] = useState("");
+  const [skillName, setSkillName] = useState("Workspace Reviewer");
+  const [skillMd, setSkillMd] = useState("");
+  const [targetAgent, setTargetAgent] = useState<SkillTargetAgent>("Universal");
+  const [improveFocus, setImproveFocus] = useState("");
+  const [nameTopic, setNameTopic] = useState("");
+  const [category, setCategory] = useState("Web & Frontend");
+  const [targetLanguage, setTargetLanguage] = useState("Spanish");
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [qualityResult, setQualityResult] = useState<SkillQualityReport | null>(null);
+  const [compatResult, setCompatResult] =
+    useState<SkillCompatibilityReport | null>(null);
+  const [improvedResult, setImprovedResult] = useState<{
+    improvedSkillMd: string;
+    changesMade: string[];
+  } | null>(null);
+  const [nameSuggestions, setNameSuggestions] = useState<SkillNameSuggestion[]>(
+    []
+  );
+  const [translatedMd, setTranslatedMd] = useState<string | null>(null);
+
+  const handlePickSavedSkill = (id: string) => {
+    setSelectedSkillId(id);
+    const match = savedSkills.find((s) => s.id === id);
+    if (match) {
+      setSkillName(match.name);
+      setSkillMd(match.skill_md);
+      setTargetAgent((match.target_agent as SkillTargetAgent) || "Universal");
+      setCategory(match.category || "General");
+    }
+  };
+
+  const handleRunTool = async () => {
+    setError(null);
+    setLoading(true);
+    try {
+      const payload =
+        activeTool === "suggest_names"
+          ? {
+              action: "suggest_names",
+              topic: nameTopic.trim(),
+              category,
+              existingNames,
+            }
+          : activeTool === "translate"
+            ? {
+                action: "translate",
+                name: skillName.trim(),
+                skillMd: skillMd.trim(),
+                targetLanguage: targetLanguage.trim(),
+              }
+            : activeTool === "improve"
+              ? {
+                  action: "improve",
+                  name: skillName.trim(),
+                  skillMd: skillMd.trim(),
+                  targetAgent,
+                  focus: improveFocus.trim() || undefined,
+                }
+              : {
+                  action: activeTool,
+                  name: skillName.trim(),
+                  skillMd: skillMd.trim(),
+                  targetAgent,
+                };
+
+      const res = await fetch("/api/skills/tools", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error ?? "AI tool failed.");
+        return;
+      }
+
+      if (activeTool === "analyze") setQualityResult(json.result as SkillQualityReport);
+      if (activeTool === "compatibility")
+        setCompatResult(json.result as SkillCompatibilityReport);
+      if (activeTool === "improve")
+        setImprovedResult(
+          json.result as { improvedSkillMd: string; changesMade: string[] }
+        );
+      if (activeTool === "suggest_names")
+        setNameSuggestions(
+          (json.result as { suggestions: SkillNameSuggestion[] }).suggestions ?? []
+        );
+      if (activeTool === "translate")
+        setTranslatedMd(
+          (json.result as { translatedSkillMd: string }).translatedSkillMd ?? ""
+        );
+      toast("AI skill analysis complete.", "success");
+    } catch {
+      setError("Network error while invoking AI tool.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const TOOL_TABS: Array<{ id: ToolTab; label: string; icon: React.ReactNode }> = [
+    { id: "analyze", label: "Quality Analyzer", icon: <Gauge className="h-3.5 w-3.5" /> },
+    { id: "improve", label: "Skill Improver", icon: <Wand2 className="h-3.5 w-3.5" /> },
+    {
+      id: "compatibility",
+      label: "Agent Compatibility",
+      icon: <Cpu className="h-3.5 w-3.5" />,
+    },
+    { id: "suggest_names", label: "Name Generator", icon: <Tag className="h-3.5 w-3.5" /> },
+    { id: "translate", label: "AI Translator", icon: <Languages className="h-3.5 w-3.5" /> },
+  ];
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap gap-2">
+        {TOOL_TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => {
+              setActiveTool(t.id);
+              setError(null);
+            }}
+            className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
+              activeTool === t.id
+                ? "border-[#FF7A2D] bg-[#FF7A2D]/15 text-ink font-semibold"
+                : "border-border-subtle bg-surface text-ink-secondary hover:text-ink"
+            }`}
+          >
+            {t.icon}
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <FloatingWindow
+          highlighted
+          animateIn={false}
+          title="Input Configuration"
+          className="lg:col-span-5"
+        >
+          <div className="p-5 space-y-4">
+            {activeTool === "suggest_names" ? (
+              <>
+                <Textarea
+                  label="Describe Skill Purpose or Capabilities"
+                  rows={4}
+                  placeholder="e.g., Reviews database migrations for zero-downtime lock safety in PostgreSQL"
+                  value={nameTopic}
+                  onChange={(e) => setNameTopic(e.target.value)}
+                />
+                <Select
+                  label="Category"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                >
+                  {SKILL_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </Select>
+              </>
+            ) : (
+              <>
+                {savedSkills.length > 0 && (
+                  <Select
+                    label="Load From Saved Skills"
+                    value={selectedSkillId}
+                    onChange={(e) => handlePickSavedSkill(e.target.value)}
+                  >
+                    <option value="">-- Paste custom SKILL.md below --</option>
+                    {savedSkills.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name} (v{s.version_number})
+                      </option>
+                    ))}
+                  </Select>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <Input
+                    label="Skill Name"
+                    value={skillName}
+                    onChange={(e) => setSkillName(e.target.value)}
+                  />
+                  {activeTool === "translate" ? (
+                    <Input
+                      label="Target Language"
+                      value={targetLanguage}
+                      onChange={(e) => setTargetLanguage(e.target.value)}
+                    />
+                  ) : (
+                    <Select
+                      label="Target Agent"
+                      value={targetAgent}
+                      onChange={(e) =>
+                        setTargetAgent(e.target.value as SkillTargetAgent)
+                      }
+                    >
+                      {SKILL_TARGET_AGENTS.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.label}
+                        </option>
+                      ))}
+                    </Select>
+                  )}
+                </div>
+
+                {activeTool === "improve" && (
+                  <Input
+                    label="Improvement Focus (Optional)"
+                    placeholder="e.g., Add strict verification gates & failure fallback steps"
+                    value={improveFocus}
+                    onChange={(e) => setImproveFocus(e.target.value)}
+                  />
+                )}
+
+                <Textarea
+                  label="SKILL.md Content"
+                  rows={8}
+                  className="font-mono text-xs"
+                  placeholder="Paste SKILL.md markdown here..."
+                  value={skillMd}
+                  onChange={(e) => setSkillMd(e.target.value)}
+                />
+              </>
+            )}
+
+            {error && (
+              <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-rose-300">
+                {error}
+              </div>
+            )}
+
+            <Button
+              className="w-full"
+              loading={loading}
+              disabled={
+                activeTool === "suggest_names"
+                  ? nameTopic.trim().length < 3
+                  : skillMd.trim().length < 10
+              }
+              onClick={handleRunTool}
+            >
+              <Sparkles className="h-4 w-4" />
+              Run {TOOL_TABS.find((t) => t.id === activeTool)?.label}
+            </Button>
+          </div>
+        </FloatingWindow>
+
+        <FloatingWindow
+          animateIn={false}
+          title="Tool Diagnostics & Output"
+          className="lg:col-span-7"
+        >
+          <div className="p-5 space-y-4">
+            {activeTool === "analyze" && qualityResult ? (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between rounded-xl border border-border-subtle bg-elevated/50 p-4">
+                  <div>
+                    <div className="text-xs uppercase tracking-wider text-ink-muted">
+                      Overall Skill Quality Score
+                    </div>
+                    <div className="text-3xl font-bold text-[#FF7A2D]">
+                      {qualityResult.overallScore}
+                      <span className="text-base text-ink-muted">/100</span>
+                    </div>
+                  </div>
+                  <Badge
+                    variant={
+                      qualityResult.overallScore >= 80
+                        ? "success"
+                        : qualityResult.overallScore >= 60
+                          ? "accent"
+                          : "warning"
+                    }
+                  >
+                    {qualityResult.overallScore >= 80 ? "Production Ready" : "Needs Polish"}
+                  </Badge>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  {Object.entries(qualityResult.dimensions).map(([dim, score]) => (
+                    <div
+                      key={dim}
+                      className="rounded-xl border border-border-subtle bg-elevated/30 p-3 text-center"
+                    >
+                      <div className="text-[10px] uppercase tracking-wider text-ink-muted truncate">
+                        {dim.replace(/([A-Z])/g, " $1")}
+                      </div>
+                      <div className="mt-1 text-lg font-semibold text-ink">{score}</div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <div className="text-xs font-semibold text-emerald-300">
+                      Strengths
+                    </div>
+                    <ul className="space-y-1 text-xs text-ink-secondary">
+                      {qualityResult.strengths.map((s, i) => (
+                        <li key={i}>&bull; {s}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="text-xs font-semibold text-[#FFC63E]">
+                      Recommended Upgrades
+                    </div>
+                    <ul className="space-y-1 text-xs text-ink-secondary">
+                      {qualityResult.recommendations.map((r, i) => (
+                        <li key={i}>&bull; {r}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            ) : activeTool === "compatibility" && compatResult ? (
+              <div className="space-y-4">
+                <p className="text-sm text-ink-secondary">{compatResult.summary}</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {compatResult.compatibleAgents.map((a) => (
+                    <div
+                      key={a.agent}
+                      className="rounded-xl border border-border-subtle bg-elevated/35 p-3.5 space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-semibold text-ink">{a.agent}</span>
+                        <Badge
+                          variant={
+                            a.status === "optimal"
+                              ? "success"
+                              : a.status === "compatible"
+                                ? "accent"
+                                : "warning"
+                          }
+                        >
+                          {a.score}% &middot; {a.status}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-ink-secondary">{a.notes}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : activeTool === "improve" && improvedResult ? (
+              <div className="space-y-4">
+                <div className="rounded-xl border border-border-subtle bg-elevated/40 p-3 space-y-1">
+                  <div className="text-xs font-semibold text-[#FF7A2D]">
+                    Improvements Applied
+                  </div>
+                  {improvedResult.changesMade.map((c, i) => (
+                    <div key={i} className="text-xs text-ink-secondary flex gap-1.5">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                      <span>{c}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="rounded-xl border border-border-subtle bg-elevated/35 p-4 max-h-96 overflow-y-auto">
+                  <SafeSkillMarkdownPreview content={improvedResult.improvedSkillMd} />
+                </div>
+              </div>
+            ) : activeTool === "suggest_names" && nameSuggestions.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {nameSuggestions.map((item) => (
+                  <div
+                    key={item.slug}
+                    className="rounded-xl border border-border-subtle bg-elevated/35 p-4 space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-ink">{item.name}</span>
+                      <span className="font-mono text-[10px] text-ink-muted">
+                        /{item.slug}
+                      </span>
+                    </div>
+                    <p className="text-xs text-ink-secondary">{item.tagline}</p>
+                  </div>
+                ))}
+              </div>
+            ) : activeTool === "translate" && translatedMd ? (
+              <div className="rounded-xl border border-border-subtle bg-elevated/35 p-4 max-h-[420px] overflow-y-auto">
+                <SafeSkillMarkdownPreview content={translatedMd} />
+              </div>
+            ) : (
+              <div className="py-16 text-center text-xs text-ink-muted">
+                Configure an input on the left and run the selected AI tool to view structured diagnostics here.
+              </div>
+            )}
+          </div>
+        </FloatingWindow>
+      </div>
+    </div>
+  );
+}

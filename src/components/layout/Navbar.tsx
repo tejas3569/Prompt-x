@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  Boxes,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -20,6 +21,7 @@ import { cn } from "@/lib/utils/cn";
 
 const NAV_LINKS = [
   { href: "/studio", label: "Prompt Studio" },
+  { href: "/skills", label: "Skills Hub" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "/pricing", label: "Pricing" },
   { href: "/settings", label: "Settings" },
@@ -55,7 +57,9 @@ export function Navbar() {
           className="hidden md:flex items-center gap-1"
         >
           {NAV_LINKS.map((link) => {
-            const active = pathname === link.href;
+            const active =
+              pathname === link.href ||
+              (link.href === "/skills" && pathname.startsWith("/skills"));
             return (
               <Link
                 key={link.href}
@@ -176,7 +180,9 @@ export function Navbar() {
           >
             <div className="space-y-1 px-4 py-4">
               {NAV_LINKS.map((link) => {
-                const active = pathname === link.href;
+                const active =
+                  pathname === link.href ||
+                  (link.href === "/skills" && pathname.startsWith("/skills"));
                 return (
                   <Link
                     key={link.href}
@@ -190,6 +196,7 @@ export function Navbar() {
                     )}
                   >
                     {link.href === "/studio" && <Sparkles className="h-4 w-4 text-ink-secondary" />}
+                    {link.href === "/skills" && <Boxes className="h-4 w-4 text-ink-secondary" />}
                     {link.href === "/dashboard" && (
                       <LayoutDashboard className="h-4 w-4 text-ink-secondary" />
                     )}

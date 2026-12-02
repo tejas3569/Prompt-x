@@ -1,0 +1,1171 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  AlertTriangle,
+  Boxes,
+  Compass,
+  CopyPlus,
+  Download,
+  ExternalLink,
+  FileArchive,
+  Flame,
+  FolderGit2,
+  GitBranch,
+  Grid,
+  Heart,
+  Layers,
+  Lock,
+  PenTool,
+  RefreshCw,
+  Search,
+  Settings,
+  Sparkles,
+  Star,
+  Trash2,
+  Upload,
+  Wand2,
+  Wrench,
+} from "lucide-react";
+import { useApp } from "@/components/providers/AppProviders";
+import { SkillGeneratorPanel } from "@/components/skills/SkillGeneratorPanel";
+import {
+  SkillImportModal,
+  type ImportedSourceDraft,
+} from "@/components/skills/SkillImportModal";
+import {
+  downloadSkillMarkdownFile,
+  downloadSkillZipBundle,
+} from "@/components/skills/SkillPreviewRenderer";
+import { SkillRewriterModal } from "@/components/skills/SkillRewriterModal";
+import { SkillToolsPanel } from "@/components/skills/SkillToolsPanel";
+import { Badge } from "@/components/ui/Badge";
+import { Button, buttonVariants } from "@/components/ui/Button";
+import { Input, Select } from "@/components/ui/FormControls";
+import { FloatingWindow } from "@/components/ui/MotionPrimitives";
+import { Skeleton } from "@/components/ui/Skeleton";
+import type {
+  MarketplaceCategory,
+  MarketplaceSkillDetail,
+  MarketplaceSkillSummary,
+  MarketplaceSort,
+  PromptXSkill,
+  SkillImportLogRecord,
+} from "@/types/skill";
+
+type HubSection =
+  | "overview"
+  | "discover"
+  | "categories"
+  | "my-skills"
+  | "imported"
+  | "create"
+  | "generator"
+  | "favorites"
+  | "tools"
+  | "settings";
+
+const SIDEBAR_ITEMS: Array<{
+  id: HubSection;
+  label: string;
+  icon: React.ReactNode;
+}> = [
+  { id: "overview", label: "Overview", icon: <Compass className="h-4 w-4" /> },
+  { id: "discover", label: "Discover Skills", icon: <Boxes className="h-4 w-4" /> },
+  { id: "categories", label: "Categories", icon: <Grid className="h-4 w-4" /> },
+  { id: "my-skills", label: "My Skills", icon: <Layers className="h-4 w-4" /> },
+  {
+    id: "imported",
+    label: "Imported Skills",
+    icon: <FolderGit2 className="h-4 w-4" />,
+  },
+  {
+    id: "generator",
+    label: "AI Skill Generator",
+    icon: <Wand2 className="h-4 w-4" />,
+  },
+  {
+    id: "create",
+    label: "Create Your Own",
+    icon: <PenTool className="h-4 w-4" />,
+  },
+  { id: "favorites", label: "Favorites", icon: <Heart className="h-4 w-4" /> },
+  { id: "tools", label: "AI Skill Tools", icon: <Wrench className="h-4 w-4" /> },
+  { id: "settings", label: "Settings", icon: <Settings className="h-4 w-4" /> },
+];
+
+export function SkillsHubClient() {
+  const { user, supabaseEnabled, toast } = useApp();
+  const [section, setSection] = useState<HubSection>("overview");
+
+  // Marketplace discovery state (live mdskills.ai)
+  const [discoverQuery, setDiscoverQuery] = useState("");
+  const [appliedQuery, setAppliedQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedArtifact, setSelectedArtifact] = useState("all");
+  const [sortBy, setSortBy] = useState<MarketplaceSort>("popular");
+  const [page, setPage] = useState(1);
+
+  const [categories, setCategories] = useState<MarketplaceCategory[]>([]);
+  const [discoverSkills, setDiscoverSkills] = useState<MarketplaceSkillSummary[]>([]);
+  const [trendingSkills, setTrendingSkills] = useState<MarketplaceSkillSummary[]>([]);
+  const [recentSkills, setRecentSkills] = useState<MarketplaceSkillSummary[]>([]);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalAvailable, setTotalAvailable] = useState(0);
+  const [discoverLoading, setDiscoverLoading] = useState(true);
+  const [discoverError, setDiscoverError] = useState<string | null>(null);
+
+  // User library state
+  const [mySkills, setMySkills] = useState<PromptXSkill[]>([]);
+  const [importLogs, setImportLogs] = useState<SkillImportLogRecord[]>([]);
+  const [libraryLoading, setLibraryLoading] = useState(false);
+  const [librarySearch, setLibrarySearch] = useState("");
+  const [libraryCategory, setLibraryCategory] = useState("all");
+
+  // Modals: inspection / GitHub / File upload / AI Rewriter
+  const [importModalMode, setImportModalMode] = useState<
+    "marketplace" | "github" | "file" | null
+  >(null);
+  const [inspectedSkill, setInspectedSkill] =
+    useState<MarketplaceSkillDetail | null>(null);
+  const [loadingInspect, setLoadingInspect] = useState(false);
+  const [inspectError, setInspectError] = useState<string | null>(null);
+  const [rewriteDraft, setRewriteDraft] = useState<ImportedSourceDraft | null>(
+    null
+  );
+
+  const loadDiscover = useCallback(async () => {
+    setDiscoverLoading(true);
+    setDiscoverError(null);
+    try {
+      const params = new URLSearchParams({
+        q: appliedQuery,
+        category: selectedCategory,
+        artifact_type: selectedArtifact,
+        sort: sortBy,
+        page: String(page),
+        pageSize: "12",
+      });
+      const res = await fetch(`/api/skills/discover?${params.toString()}`);
+      const json = await res.json();
+      if (!res.ok) {
+        setDiscoverError(json.error ?? "Unable to reach mdskills.ai.");
+        if (Array.isArray(json.categories)) setCategories(json.categories);
+        setDiscoverSkills([]);
+        return;
+      }
+
+      setDiscoverSkills(json.skills ?? []);
+      setCategories(json.categories ?? []);
+      setTotalPages(json.pagination?.totalPages ?? 1);
+      setTotalAvailable(json.pagination?.totalAvailable ?? 0);
+    } catch {
+      setDiscoverError("Network error connecting to discovery proxy.");
+    } finally {
+      setDiscoverLoading(false);
+    }
+  }, [appliedQuery, page, selectedArtifact, selectedCategory, sortBy]);
+
+  const loadMySkills = useCallback(async () => {
+    if (!user || !supabaseEnabled) {
+      setMySkills([]);
+      setImportLogs([]);
+      return;
+    }
+    setLibraryLoading(true);
+    try {
+      const res = await fetch("/api/skills");
+      if (res.ok) {
+        const json = await res.json();
+        setMySkills(json.skills ?? []);
+        setImportLogs(json.importLogs ?? []);
+      }
+    } finally {
+      setLibraryLoading(false);
+    }
+  }, [supabaseEnabled, user]);
+
+  useEffect(() => {
+    let active = true;
+    async function syncDiscover() {
+      try {
+        const params = new URLSearchParams({
+          q: appliedQuery,
+          category: selectedCategory,
+          artifact_type: selectedArtifact,
+          sort: sortBy,
+          page: String(page),
+          pageSize: "12",
+        });
+        const res = await fetch(`/api/skills/discover?${params.toString()}`);
+        const json = await res.json();
+        if (!active) return;
+        if (!res.ok) {
+          setDiscoverError(json.error ?? "Unable to reach mdskills.ai.");
+          if (Array.isArray(json.categories)) setCategories(json.categories);
+          setDiscoverSkills([]);
+          return;
+        }
+        setDiscoverError(null);
+        setDiscoverSkills(json.skills ?? []);
+        setCategories(json.categories ?? []);
+        setTotalPages(json.pagination?.totalPages ?? 1);
+        setTotalAvailable(json.pagination?.totalAvailable ?? 0);
+      } catch {
+        if (active) setDiscoverError("Network error connecting to discovery proxy.");
+      } finally {
+        if (active) setDiscoverLoading(false);
+      }
+    }
+    void syncDiscover();
+    return () => {
+      active = false;
+    };
+  }, [appliedQuery, page, selectedArtifact, selectedCategory, sortBy]);
+
+  useEffect(() => {
+    let active = true;
+    async function syncOverview() {
+      try {
+        const [trendRes, recentRes] = await Promise.all([
+          fetch("/api/skills/discover?sort=trending&page=1&pageSize=6"),
+          fetch("/api/skills/discover?sort=recent&page=1&pageSize=6"),
+        ]);
+        if (!active) return;
+        if (trendRes.ok) {
+          const trendJson = await trendRes.json();
+          if (active) setTrendingSkills(trendJson.skills ?? []);
+        }
+        if (recentRes.ok) {
+          const recentJson = await recentRes.json();
+          if (active) setRecentSkills(recentJson.skills ?? []);
+        }
+      } catch {
+        // Non-blocking overview preview
+      }
+    }
+    void syncOverview();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function syncLibrary() {
+      if (!user || !supabaseEnabled) {
+        await Promise.resolve();
+        if (active) {
+          setMySkills([]);
+          setImportLogs([]);
+        }
+        return;
+      }
+      try {
+        const res = await fetch("/api/skills");
+        if (!active) return;
+        if (res.ok) {
+          const json = await res.json();
+          if (!active) return;
+          setMySkills(json.skills ?? []);
+          setImportLogs(json.importLogs ?? []);
+        }
+      } finally {
+        if (active) setLibraryLoading(false);
+      }
+    }
+    void syncLibrary();
+    return () => {
+      active = false;
+    };
+  }, [supabaseEnabled, user]);
+
+  const handleOpenMarketplaceInspect = async (slug: string) => {
+    setImportModalMode("marketplace");
+    setInspectedSkill(null);
+    setInspectError(null);
+    setLoadingInspect(true);
+    try {
+      const res = await fetch(
+        `/api/skills/discover?slug=${encodeURIComponent(slug)}`
+      );
+      const json = await res.json();
+      if (!res.ok || !json.skill) {
+        setInspectError(json.error ?? "Failed to inspect skill details.");
+        return;
+      }
+      setInspectedSkill(json.skill as MarketplaceSkillDetail);
+    } catch {
+      setInspectError("Network error while inspecting skill.");
+    } finally {
+      setLoadingInspect(false);
+    }
+  };
+
+  const handleToggleFavorite = async (skill: PromptXSkill) => {
+    try {
+      const res = await fetch(`/api/skills/${skill.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_favorite: !skill.is_favorite }),
+      });
+      if (res.ok) {
+        setMySkills((prev) =>
+          prev.map((s) =>
+            s.id === skill.id ? { ...s, is_favorite: !s.is_favorite } : s
+          )
+        );
+        toast(
+          skill.is_favorite ? "Removed from favorites." : "Added to favorites.",
+          "info"
+        );
+      }
+    } catch {
+      toast("Failed to update favorite status.", "error");
+    }
+  };
+
+  const handleDuplicateSkill = async (skill: PromptXSkill) => {
+    try {
+      const res = await fetch("/api/skills", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: `${skill.name} Copy`,
+          description: skill.description,
+          category: skill.category,
+          target_agent: skill.target_agent || "Universal",
+          supported_agents: skill.supported_agents ?? [],
+          tags: skill.tags ?? [],
+          origin_type: skill.origin_type,
+          rewrite_mode: skill.rewrite_mode,
+          skill_md: skill.skill_md,
+          supporting_files: skill.supporting_files ?? [],
+          structured_sections: skill.structured_sections ?? {},
+          original_source_name: skill.original_source_name,
+          original_source_url: skill.original_source_url,
+          original_repo_url: skill.original_repo_url,
+          original_author: skill.original_author,
+          original_license: skill.original_license,
+          attribution_text: skill.attribution_text,
+          change_note: `Duplicated from ${skill.name}`,
+        }),
+      });
+      if (res.ok) {
+        toast("Skill duplicated cleanly!", "success");
+        await loadMySkills();
+      }
+    } catch {
+      toast("Failed to duplicate skill.", "error");
+    }
+  };
+
+  const handleDeleteSkill = async (skill: PromptXSkill) => {
+    try {
+      const res = await fetch(`/api/skills/${skill.id}`, { method: "DELETE" });
+      if (res.ok) {
+        setMySkills((prev) => prev.filter((s) => s.id !== skill.id));
+        toast(`Deleted "${skill.name}"`, "info");
+      }
+    } catch {
+      toast("Failed to delete skill.", "error");
+    }
+  };
+
+  const existingSkillNames = useMemo(
+    () => mySkills.map((s) => s.name),
+    [mySkills]
+  );
+
+  const filteredMySkills = useMemo(() => {
+    return mySkills.filter((skill) => {
+      if (section === "favorites" && !skill.is_favorite) return false;
+      if (
+        section === "imported" &&
+        skill.origin_type !== "imported_rewritten" &&
+        skill.origin_type !== "imported_raw"
+      ) {
+        return false;
+      }
+      if (libraryCategory !== "all" && skill.category !== libraryCategory) {
+        return false;
+      }
+      if (librarySearch.trim()) {
+        const q = librarySearch.trim().toLowerCase();
+        return (
+          skill.name.toLowerCase().includes(q) ||
+          skill.description.toLowerCase().includes(q) ||
+          skill.category.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [libraryCategory, librarySearch, mySkills, section]);
+
+  const renderMarketplaceCard = (item: MarketplaceSkillSummary) => (
+    <div
+      key={item.slug}
+      className="group rounded-2xl border border-border-subtle bg-surface p-4 flex flex-col justify-between gap-4 hover:border-border-strong transition-colors"
+    >
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Badge variant="accent">{item.category}</Badge>
+          <div className="flex items-center gap-1.5">
+            {item.isPaid && (
+              <Badge variant="warning">
+                <Lock className="h-3 w-3" /> Paid
+              </Badge>
+            )}
+            <span className="inline-flex items-center gap-1 text-[11px] text-ink-muted">
+              <Star className="h-3 w-3 text-[#FFC63E]" />
+              {item.githubStars.toLocaleString()}
+            </span>
+          </div>
+        </div>
+
+        <div>
+          <h3 className="text-sm font-semibold text-ink group-hover:text-[#FF7A2D] transition-colors line-clamp-1">
+            {item.name}
+          </h3>
+          <p className="mt-1 text-xs text-ink-secondary line-clamp-3 leading-relaxed">
+            {item.description || "AI coding agent skill definition."}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-1">
+          {item.platforms.slice(0, 4).map((plat) => (
+            <span
+              key={plat}
+              className="rounded-md bg-elevated px-2 py-0.5 text-[10px] text-ink-muted border border-border-subtle"
+            >
+              {plat}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 pt-3 border-t border-border-subtle">
+        <span className="text-[11px] text-ink-muted truncate">
+          {item.author} &middot; {item.license}
+        </span>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => void handleOpenMarketplaceInspect(item.slug)}
+        >
+          Inspect &amp; Import
+        </Button>
+      </div>
+    </div>
+  );
+
+  const renderSavedSkillCard = (skill: PromptXSkill) => (
+    <div
+      key={skill.id}
+      className="rounded-2xl border border-border-subtle bg-surface p-4 flex flex-col justify-between gap-3.5 hover:border-border-strong transition-colors"
+    >
+      <div className="space-y-2">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge variant="accent">{skill.category}</Badge>
+            <Badge variant="outline">{skill.target_agent}</Badge>
+            {skill.origin_type === "imported_rewritten" && (
+              <Badge variant="success">AI Rewritten</Badge>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleToggleFavorite(skill)}
+            className={`rounded-lg p-1.5 transition-colors ${
+              skill.is_favorite
+                ? "text-[#FF7A2D] bg-[#FF7A2D]/15"
+                : "text-ink-muted hover:text-ink"
+            }`}
+            aria-label="Toggle favorite"
+          >
+            <Heart
+              className="h-4 w-4"
+              fill={skill.is_favorite ? "currentColor" : "none"}
+            />
+          </button>
+        </div>
+
+        <Link
+          href={`/skills/${skill.id}`}
+          className="block text-base font-semibold text-ink hover:text-[#FF7A2D] transition-colors"
+        >
+          {skill.name}
+        </Link>
+        <p className="text-xs text-ink-secondary line-clamp-2 leading-relaxed">
+          {skill.description}
+        </p>
+
+        {skill.attribution_text && (
+          <p className="text-[11px] text-ink-muted line-clamp-1">
+            {skill.attribution_text}
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border-subtle">
+        <span className="text-[11px] text-ink-muted">
+          v{skill.version_number} &middot;{" "}
+          {new Date(skill.updated_at).toLocaleDateString()}
+        </span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button
+            size="sm"
+            variant="ghost"
+            title="Download SKILL.md"
+            onClick={() => downloadSkillMarkdownFile(skill.name, skill.skill_md)}
+          >
+            <Download className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            title="Export ZIP bundle"
+            onClick={() =>
+              downloadSkillZipBundle({
+                name: skill.name,
+                slug: skill.slug,
+                skillMd: skill.skill_md,
+                supportingFiles: skill.supporting_files ?? [],
+                attributionText: skill.attribution_text,
+                originalLicense: skill.original_license,
+                originalUrl: skill.original_source_url,
+              })
+            }
+          >
+            <FileArchive className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            title="Duplicate skill"
+            onClick={() => void handleDuplicateSkill(skill)}
+          >
+            <CopyPlus className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            title="Delete skill"
+            onClick={() => void handleDeleteSkill(skill)}
+          >
+            <Trash2 className="h-3.5 w-3.5 text-rose-400" />
+          </Button>
+          <Link
+            href={`/skills/${skill.id}`}
+            className={buttonVariants({ size: "sm", variant: "outline" })}
+          >
+            Open Editor
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+      {/* Header Banner */}
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#FF7A2D]/30 bg-[#FF7A2D]/10 px-3 py-1 text-xs font-medium text-[#FF7A2D]">
+            <Sparkles className="h-3.5 w-3.5" />
+            PromptX Skills Hub &middot; AI Agent Skills Marketplace
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+            Discover, Transform &amp; Architect AI Agent Skills
+          </h1>
+          <p className="text-sm text-ink-secondary max-w-2xl">
+            Browse verified public skills via mdskills.ai, import from GitHub or local SKILL.md files, synthesize original skills with AI, and export ready-to-install packs.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            onClick={() => setImportModalMode("github")}
+          >
+            <GitBranch className="h-4 w-4" />
+            Import GitHub
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => setImportModalMode("file")}
+          >
+            <Upload className="h-4 w-4" />
+            Upload SKILL.md
+          </Button>
+          <Button onClick={() => setSection("generator")}>
+            <Wand2 className="h-4 w-4" />
+            Generate Skill
+          </Button>
+        </div>
+      </div>
+
+      {/* Main Workspace Grid: Sidebar + Active Section */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+        <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-20">
+          <FloatingWindow animateIn={false} className="p-2.5">
+            <nav aria-label="Skills Hub Navigation" className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-1 gap-1">
+              {SIDEBAR_ITEMS.map((item) => {
+                const active = section === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setSection(item.id)}
+                    className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-medium transition-colors text-left ${
+                      active
+                        ? "bg-[#FF7A2D]/15 text-[#FF7A2D] border border-[#FF7A2D]/30"
+                        : "text-ink-secondary hover:bg-elevated/60 hover:text-ink border border-transparent"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 truncate">
+                      {item.icon}
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    {item.id === "my-skills" && mySkills.length > 0 && (
+                      <span className="rounded-full bg-elevated px-1.5 py-0.5 text-[10px] text-ink-muted">
+                        {mySkills.length}
+                      </span>
+                    )}
+                    {item.id === "favorites" &&
+                      mySkills.filter((s) => s.is_favorite).length > 0 && (
+                        <span className="rounded-full bg-elevated px-1.5 py-0.5 text-[10px] text-[#FF7A2D]">
+                          {mySkills.filter((s) => s.is_favorite).length}
+                        </span>
+                      )}
+                  </button>
+                );
+              })}
+            </nav>
+          </FloatingWindow>
+
+          <div className="rounded-2xl border border-border-subtle bg-surface p-4 space-y-2 hidden lg:block">
+            <div className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+              Authorized Attribution
+            </div>
+            <p className="text-xs text-ink-secondary leading-relaxed">
+              Catalogue discovery uses the documented public API on mdskills.ai. Paid or restricted listings link back to their original listing.
+            </p>
+            <a
+              href="https://www.mdskills.ai/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#FF7A2D] hover:underline"
+            >
+              Visit mdskills.ai
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
+        </aside>
+
+        <main className="lg:col-span-9 space-y-6">
+          {/* SECTION: OVERVIEW */}
+          {section === "overview" && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="rounded-2xl border border-border-subtle bg-surface p-4">
+                  <div className="text-xs text-ink-muted uppercase tracking-wider">
+                    Marketplace Source
+                  </div>
+                  <div className="mt-1 text-2xl font-bold text-ink">
+                    mdskills.ai
+                  </div>
+                  <div className="mt-1 text-xs text-ink-secondary">
+                    {categories.length || 14}+ live categories &amp; SKILL.md packs
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-border-subtle bg-surface p-4">
+                  <div className="text-xs text-ink-muted uppercase tracking-wider">
+                    Your Skill Library
+                  </div>
+                  <div className="mt-1 text-2xl font-bold text-[#FF7A2D]">
+                    {mySkills.length}
+                  </div>
+                  <div className="mt-1 text-xs text-ink-secondary">
+                    {mySkills.filter((s) => s.origin_type === "imported_rewritten").length}{" "}
+                    AI-transformed original skills
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-border-subtle bg-surface p-4">
+                  <div className="text-xs text-ink-muted uppercase tracking-wider">
+                    Export Formats
+                  </div>
+                  <div className="mt-1 text-2xl font-bold text-[#FFC63E]">
+                    SKILL.md + ZIP
+                  </div>
+                  <div className="mt-1 text-xs text-ink-secondary">
+                    Compatible with 9 AI coding agents
+                  </div>
+                </div>
+              </div>
+
+              {/* Featured Skills */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-base font-semibold text-ink flex items-center gap-2">
+                    <Star className="h-4 w-4 text-[#FFC63E]" />
+                    Featured Skills
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setSection("discover")}
+                    className="text-xs font-medium text-[#FF7A2D] hover:underline"
+                  >
+                    Browse Full Catalogue &rarr;
+                  </button>
+                </div>
+
+                {discoverError ? (
+                  <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200 flex items-center justify-between gap-3">
+                    <span>{discoverError}</span>
+                    <Button size="sm" variant="outline" onClick={() => void loadDiscover()}>
+                      Retry
+                    </Button>
+                  </div>
+                ) : discoverLoading ? (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {[1, 2, 3].map((i) => (
+                      <Skeleton key={i} className="h-48 rounded-2xl" />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {discoverSkills.slice(0, 6).map(renderMarketplaceCard)}
+                  </div>
+                )}
+              </div>
+
+              {/* Trending & Recently Added */}
+              {trendingSkills.length > 0 && (
+                <div className="space-y-3">
+                  <h2 className="text-base font-semibold text-ink flex items-center gap-2">
+                    <Flame className="h-4 w-4 text-[#FF7A2D]" />
+                    Trending Skills
+                  </h2>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {trendingSkills.slice(0, 3).map(renderMarketplaceCard)}
+                  </div>
+                </div>
+              )}
+
+              {recentSkills.length > 0 && (
+                <div className="space-y-3">
+                  <h2 className="text-base font-semibold text-ink flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-[#FFC63E]" />
+                    Recently Added
+                  </h2>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {recentSkills.slice(0, 3).map(renderMarketplaceCard)}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* SECTION: DISCOVER SKILLS */}
+          {section === "discover" && (
+            <div className="space-y-5">
+              <FloatingWindow animateIn={false} className="p-4">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setPage(1);
+                    setAppliedQuery(discoverQuery);
+                  }}
+                  className="grid grid-cols-1 gap-3 md:grid-cols-12 items-end"
+                >
+                  <div className="md:col-span-5">
+                    <Input
+                      label="Search mdskills.ai"
+                      placeholder="React, Postgres, security audit, MCP..."
+                      value={discoverQuery}
+                      onChange={(e) => setDiscoverQuery(e.target.value)}
+                    />
+                  </div>
+                  <div className="md:col-span-3">
+                    <Select
+                      label="Category"
+                      value={selectedCategory}
+                      onChange={(e) => {
+                        setPage(1);
+                        setSelectedCategory(e.target.value);
+                      }}
+                    >
+                      <option value="all">All Categories</option>
+                      {categories.map((cat) => (
+                        <option key={cat.slug} value={cat.slug}>
+                          {cat.name}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
+                  <div className="md:col-span-2">
+                    <Select
+                      label="Sort"
+                      value={sortBy}
+                      onChange={(e) => {
+                        setPage(1);
+                        setSortBy(e.target.value as MarketplaceSort);
+                      }}
+                    >
+                      <option value="popular">Popular</option>
+                      <option value="trending">Trending</option>
+                      <option value="recent">Recent</option>
+                    </Select>
+                  </div>
+                  <div className="md:col-span-2 flex gap-2">
+                    <Button type="submit" className="w-full">
+                      <Search className="h-4 w-4" />
+                      Search
+                    </Button>
+                  </div>
+                </form>
+
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span>Type:</span>
+                    {[
+                      ["all", "All"],
+                      ["skill_pack", "Skill Packs"],
+                      ["mcp_server", "MCP Servers"],
+                      ["ruleset", "Rulesets"],
+                      ["plugin", "Plugins"],
+                    ].map(([val, label]) => (
+                      <button
+                        key={val}
+                        type="button"
+                        onClick={() => {
+                          setPage(1);
+                          setSelectedArtifact(val);
+                        }}
+                        className={`rounded-lg px-2.5 py-1 transition-colors ${
+                          selectedArtifact === val
+                            ? "bg-[#FF7A2D]/15 text-[#FF7A2D] font-medium"
+                            : "bg-elevated/50 text-ink-secondary hover:text-ink"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <span>Showing live matches: {totalAvailable}</span>
+                </div>
+              </FloatingWindow>
+
+              {discoverError ? (
+                <div className="rounded-2xl border border-rose-500/35 bg-rose-500/10 p-6 text-center space-y-3">
+                  <AlertTriangle className="h-6 w-6 text-rose-400 mx-auto" />
+                  <div className="text-sm font-medium text-ink">
+                    Live Marketplace Feed Temporarily Unavailable
+                  </div>
+                  <p className="text-xs text-ink-secondary max-w-md mx-auto">
+                    {discoverError}
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-2 pt-2">
+                    <Button size="sm" onClick={() => void loadDiscover()}>
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      Retry Connection
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setImportModalMode("github")}
+                    >
+                      Import From GitHub
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setImportModalMode("file")}
+                    >
+                      Upload SKILL.md
+                    </Button>
+                  </div>
+                </div>
+              ) : discoverLoading ? (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {[1, 2, 3, 4, 5, 6].map((i) => (
+                    <Skeleton key={i} className="h-48 rounded-2xl" />
+                  ))}
+                </div>
+              ) : discoverSkills.length === 0 ? (
+                <div className="rounded-2xl border border-border-subtle bg-surface p-10 text-center space-y-2">
+                  <p className="text-sm font-medium text-ink">
+                    No marketplace skills matched that query.
+                  </p>
+                  <p className="text-xs text-ink-secondary">
+                    Try another keyword, clear filters, or generate your own skill in the AI Skill Generator.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {discoverSkills.map(renderMarketplaceCard)}
+                  </div>
+
+                  {totalPages > 1 && (
+                    <div className="flex items-center justify-center gap-2 pt-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={page <= 1}
+                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      >
+                        Previous
+                      </Button>
+                      <span className="text-xs text-ink-secondary px-2">
+                        Page {page} of {totalPages}
+                      </span>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={page >= totalPages}
+                        onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      >
+                        Next
+                      </Button>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+
+          {/* SECTION: CATEGORIES */}
+          {section === "categories" && (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {categories.length === 0 ? (
+                <div className="sm:col-span-2 xl:col-span-3 rounded-2xl border border-border-subtle bg-surface p-8 text-center text-xs text-ink-secondary">
+                  Categories could not be loaded right now. Check the Discover tab or retry.
+                </div>
+              ) : (
+                categories.map((cat) => (
+                  <button
+                    key={cat.slug}
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory(cat.slug);
+                      setPage(1);
+                      setSection("discover");
+                    }}
+                    className="rounded-2xl border border-border-subtle bg-surface p-5 text-left hover:border-[#FF7A2D]/50 transition-colors space-y-1.5"
+                  >
+                    <div className="text-sm font-semibold text-ink">
+                      {cat.name}
+                    </div>
+                    <p className="text-xs text-ink-secondary leading-relaxed">
+                      {cat.description}
+                    </p>
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+
+          {/* SECTION: MY SKILLS / IMPORTED SKILLS / FAVORITES */}
+          {(section === "my-skills" ||
+            section === "imported" ||
+            section === "favorites") && (
+            <div className="space-y-5">
+              {!user ? (
+                <div className="rounded-2xl border border-border-subtle bg-surface p-8 text-center space-y-3">
+                  <h3 className="text-base font-semibold text-ink">
+                    Sign in to Manage Your Saved PromptX Skills
+                  </h3>
+                  <p className="text-xs text-ink-secondary max-w-md mx-auto">
+                    You can still discover, rewrite, generate, and download skills as guests. Sign in to persist versions, favorites, and import logs across devices.
+                  </p>
+                  <Link href="/auth" className={buttonVariants({ size: "sm" })}>
+                    Sign in / Create Account
+                  </Link>
+                </div>
+              ) : (
+                <>
+                  <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end justify-between rounded-2xl border border-border-subtle bg-surface p-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+                      <Input
+                        label="Filter Your Library"
+                        placeholder="Search skill name or description..."
+                        value={librarySearch}
+                        onChange={(e) => setLibrarySearch(e.target.value)}
+                      />
+                      <Select
+                        label="Category"
+                        value={libraryCategory}
+                        onChange={(e) => setLibraryCategory(e.target.value)}
+                      >
+                        <option value="all">All Categories</option>
+                        {Array.from(
+                          new Set(mySkills.map((s) => s.category).filter(Boolean))
+                        ).map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </Select>
+                    </div>
+                    {section === "imported" && (
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setImportModalMode("github")}
+                        >
+                          <GitBranch className="h-3.5 w-3.5" />
+                          GitHub Import
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setImportModalMode("file")}
+                        >
+                          <Upload className="h-3.5 w-3.5" />
+                          Upload .md
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+
+                  {libraryLoading ? (
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      {[1, 2, 3, 4].map((i) => (
+                        <Skeleton key={i} className="h-44 rounded-2xl" />
+                      ))}
+                    </div>
+                  ) : filteredMySkills.length === 0 ? (
+                    <div className="rounded-2xl border border-border-subtle bg-surface p-10 text-center space-y-3">
+                      <p className="text-sm font-medium text-ink">
+                        No skills found in this view yet.
+                      </p>
+                      <div className="flex flex-wrap justify-center gap-2">
+                        <Button
+                          size="sm"
+                          onClick={() => setSection("discover")}
+                        >
+                          Discover &amp; Rewrite
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setSection("generator")}
+                        >
+                          Generate New Skill
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      {filteredMySkills.map(renderSavedSkillCard)}
+                    </div>
+                  )}
+
+                  {section === "imported" && importLogs.length > 0 && (
+                    <FloatingWindow animateIn={false} title="Recent Import Logs">
+                      <div className="divide-y divide-border-subtle">
+                        {importLogs.slice(0, 8).map((log) => (
+                          <div
+                            key={log.id}
+                            className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs"
+                          >
+                            <div>
+                              <span className="font-medium text-ink">
+                                {log.transformed_name || log.original_name}
+                              </span>
+                              <span className="text-ink-muted">
+                                {" "}
+                                &larr; {log.original_name} ({log.source_type})
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {log.original_license && (
+                                <Badge variant="outline">{log.original_license}</Badge>
+                              )}
+                              <span className="text-ink-muted">
+                                {new Date(log.created_at).toLocaleDateString()}
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </FloatingWindow>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+
+          {/* SECTION: CREATE OR GENERATOR */}
+          {(section === "generator" || section === "create") && (
+            <SkillGeneratorPanel
+              mode={section}
+              existingNames={existingSkillNames}
+              onSaved={loadMySkills}
+            />
+          )}
+
+          {/* SECTION: AI SKILL TOOLS */}
+          {section === "tools" && (
+            <SkillToolsPanel
+              savedSkills={mySkills}
+              existingNames={existingSkillNames}
+            />
+          )}
+
+          {/* SECTION: SETTINGS */}
+          {section === "settings" && (
+            <FloatingWindow animateIn={false} title="Skills Hub Governance & Defaults">
+              <div className="p-6 space-y-4">
+                <div className="space-y-1">
+                  <h3 className="text-sm font-semibold text-ink">
+                    Security &amp; Originality Standards
+                  </h3>
+                  <p className="text-xs text-ink-secondary leading-relaxed">
+                    Every imported skill is treated strictly as untrusted data, scanned for dangerous commands, cleanly rewritten into an original PromptX skill, and stored with transparent license &amp; source attribution.
+                  </p>
+                </div>
+                <div className="pt-2 flex flex-wrap gap-2">
+                  <Link
+                    href="/settings"
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                  >
+                    Manage PromptX Account Settings
+                  </Link>
+                </div>
+              </div>
+            </FloatingWindow>
+          )}
+        </main>
+      </div>
+
+      {/* Modals */}
+      {importModalMode && (
+        <SkillImportModal
+          initialMode={importModalMode}
+          marketplaceSkill={inspectedSkill}
+          loadingMarketplace={loadingInspect}
+          marketplaceError={inspectError}
+          onClose={() => setImportModalMode(null)}
+          onProceedToRewrite={(draft) => {
+            setImportModalMode(null);
+            setRewriteDraft(draft);
+          }}
+        />
+      )}
+
+      {rewriteDraft && (
+        <SkillRewriterModal
+          sourceDraft={rewriteDraft}
+          existingNames={existingSkillNames}
+          onClose={() => setRewriteDraft(null)}
+          onSaved={loadMySkills}
+        />
+      )}
+    </div>
+  );
+}

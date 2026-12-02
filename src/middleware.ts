@@ -41,5 +41,6 @@ export const config = {
     "/auth/:path*",
     "/api/prompts/:path*",
     "/api/profile/:path*",
+    "/api/skills/:path*",
   ],
 };

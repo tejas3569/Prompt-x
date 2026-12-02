@@ -7,6 +7,7 @@ export default function robots(): MetadataRoute.Robots {
   const publicAllow = [
     "/",
     "/studio",
+    "/skills",
     "/prompts",
     "/pricing",
     "/llms.txt",

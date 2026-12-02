@@ -27,6 +27,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/skills" className="hover:text-ink transition-colors">
+                  Skills Hub
+                </Link>
+              </li>
+              <li>
                 <Link href="/prompts" className="hover:text-ink transition-colors">
                   PromptX Guides
                 </Link>
