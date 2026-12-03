@@ -819,7 +819,7 @@ export function SkillsHubClient() {
               title="Hub Workspace"
               badge={<Badge variant="outline">10 Panels</Badge>}
             >
-              <nav aria-label="Skills Hub Navigation" className="p-2.5 grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-1 gap-1">
+              <nav aria-label="Skills Hub Navigation" className="p-2.5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-1 gap-1.5">
                 {SIDEBAR_ITEMS.map((item) => {
                   const active = section === item.id;
                   const isToolsHighlight = item.id === "tools" && !active;
@@ -828,7 +828,7 @@ export function SkillsHubClient() {
                       key={item.id}
                       type="button"
                       onClick={() => selectSection(item.id)}
-                      className={`relative flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-medium transition-colors text-left ${
+                      className={`relative min-w-0 flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-2 text-[11px] sm:text-xs font-medium transition-colors text-left ${
                         active
                           ? "bg-[#FF7A2D]/15 text-[#FF7A2D] border border-[#FF7A2D]/30"
                           : isToolsHighlight
@@ -836,23 +836,23 @@ export function SkillsHubClient() {
                             : "text-ink-secondary hover:bg-elevated/60 hover:text-ink border border-transparent"
                       }`}
                     >
-                      <span className="flex items-center gap-2 truncate">
-                        {item.icon}
+                      <span className="flex items-center gap-1.5 min-w-0">
+                        <span className="shrink-0">{item.icon}</span>
                         <span className="truncate">{item.label}</span>
                       </span>
                       {item.id === "tools" && (
-                        <span className="rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#FFC63E]">
+                        <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#FFC63E]">
                           5 Tools
                         </span>
                       )}
                       {item.id === "my-skills" && mySkills.length > 0 && (
-                        <span className="rounded-full bg-elevated px-1.5 py-0.5 text-[10px] text-ink-muted">
+                        <span className="shrink-0 whitespace-nowrap rounded-full bg-elevated px-1.5 py-0.5 text-[10px] leading-none text-ink-muted">
                           {mySkills.length}
                         </span>
                       )}
                       {item.id === "favorites" &&
                         mySkills.filter((s) => s.is_favorite).length > 0 && (
-                          <span className="rounded-full bg-elevated px-1.5 py-0.5 text-[10px] text-[#FF7A2D]">
+                          <span className="shrink-0 whitespace-nowrap rounded-full bg-elevated px-1.5 py-0.5 text-[10px] leading-none text-[#FF7A2D]">
                             {mySkills.filter((s) => s.is_favorite).length}
                           </span>
                         )}
