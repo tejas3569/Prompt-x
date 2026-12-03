@@ -601,4 +601,8 @@ test("PromptX curated skills catalog returns original skills with uses and SKILL
   assert.ok(detail);
   assert.ok(detail.skillMdContent.includes("## Purpose"));
   assert.ok(detail.skillMdContent.includes("## Execution Workflow"));
+
+  const allRes = queryCuratedCatalog({ sort: "all", page: 1, pageSize: 50 });
+  assert.equal(allRes.skills.length, allRes.totalAvailable);
+  assert.equal(allRes.totalPages, 1);
 });

@@ -52,13 +52,23 @@ export async function GET(request: Request) {
   const artifactType = searchParams.get("artifact_type") ?? "all";
   const sortParam = searchParams.get("sort");
   const sort: MarketplaceSort =
-    sortParam === "recent" || sortParam === "trending" ? sortParam : "popular";
+    sortParam === "all" || sortParam === "recent" || sortParam === "trending"
+      ? sortParam
+      : "popular";
   const page = Number.parseInt(searchParams.get("page") ?? "1", 10) || 1;
   const pageSize = Number.parseInt(searchParams.get("pageSize") ?? "12", 10) || 12;
 
   if (source === "external") {
+    const externalSort = sort === "all" ? "popular" : sort;
     const [listResult, categoriesResult] = await Promise.all([
-      discoverMarketplaceSkills({ q, category, artifactType, sort, page, pageSize }),
+      discoverMarketplaceSkills({
+        q,
+        category,
+        artifactType,
+        sort: externalSort,
+        page,
+        pageSize,
+      }),
       fetchMarketplaceCategories(),
     ]);
 

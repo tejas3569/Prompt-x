@@ -882,7 +882,7 @@ export function queryCuratedCatalog(options: {
   const category = (options.category ?? "all").trim().toLowerCase();
   const sort: MarketplaceSort = options.sort ?? "popular";
   const page = Math.max(1, options.page ?? 1);
-  const pageSize = Math.min(24, Math.max(3, options.pageSize ?? 12));
+  const pageSize = Math.min(50, Math.max(3, options.pageSize ?? 12));
 
   let matches = BUILT_SKILLS.filter((item) => {
     if (
@@ -909,7 +909,9 @@ export function queryCuratedCatalog(options: {
     return true;
   });
 
-  if (sort === "trending") {
+  if (sort === "all") {
+    matches = [...matches];
+  } else if (sort === "trending") {
     matches = [...matches].sort((a, b) => {
       const tDiff = Number(Boolean(b.isTrending)) - Number(Boolean(a.isTrending));
       return tDiff !== 0 ? tDiff : b.githubStars - a.githubStars;
