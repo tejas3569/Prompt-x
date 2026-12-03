@@ -181,17 +181,6 @@ export function Navbar() {
 
         {/* Mobile Controls */}
         <div className="flex md:hidden items-center gap-1 shrink-0">
-          <Link
-            href="/skills"
-            className={buttonVariants({
-              variant: "outline",
-              size: "sm",
-              className: "px-2 text-[11px] whitespace-nowrap border-[#FFC63E]/65 bg-gradient-to-r from-[#FF7A2D]/15 to-[#FFC63E]/15 text-[#FFC63E] font-semibold shadow-sm shadow-[#FF7A2D]/15",
-            })}
-          >
-            <span className="sm:hidden">Skills</span>
-            <span className="hidden sm:inline">Skills Hub</span>
-          </Link>
           {user ? (
             <Link
               href="/dashboard"
@@ -215,6 +204,17 @@ export function Navbar() {
               Sign in
             </Link>
           )}
+          <Link
+            href="/skills"
+            className={buttonVariants({
+              variant: "outline",
+              size: "sm",
+              className: "px-2 text-[11px] whitespace-nowrap border-[#FFC63E]/65 bg-gradient-to-r from-[#FF7A2D]/15 to-[#FFC63E]/15 text-[#FFC63E] font-semibold shadow-sm shadow-[#FF7A2D]/15",
+            })}
+          >
+            <span className="sm:hidden">Skills</span>
+            <span className="hidden sm:inline">Skills Hub</span>
+          </Link>
           <Link
             href="/studio"
             className={buttonVariants({
