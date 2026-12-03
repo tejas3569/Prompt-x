@@ -12,7 +12,6 @@ import {
   Download,
   FileArchive,
   Flame,
-  FolderGit2,
   GitBranch,
   Grid,
   Heart,
@@ -60,12 +59,10 @@ type HubSection =
   | "overview"
   | "discover"
   | "categories"
-  | "my-skills"
-  | "imported"
-  | "create"
   | "generator"
-  | "favorites"
   | "tools"
+  | "create"
+  | "my-skills"
   | "settings";
 
 const SIDEBAR_ITEMS: Array<{
@@ -76,24 +73,18 @@ const SIDEBAR_ITEMS: Array<{
   { id: "overview", label: "Overview", icon: <Compass className="h-4 w-4" /> },
   { id: "discover", label: "Discover Skills", icon: <Boxes className="h-4 w-4" /> },
   { id: "categories", label: "Categories", icon: <Grid className="h-4 w-4" /> },
-  { id: "my-skills", label: "My Skills", icon: <Layers className="h-4 w-4" /> },
-  {
-    id: "imported",
-    label: "Imported Skills",
-    icon: <FolderGit2 className="h-4 w-4" />,
-  },
   {
     id: "generator",
     label: "AI Skill Generator",
     icon: <Wand2 className="h-4 w-4" />,
   },
+  { id: "tools", label: "AI Skill Tools", icon: <Wrench className="h-4 w-4" /> },
   {
     id: "create",
     label: "Create Your Own",
     icon: <PenTool className="h-4 w-4" />,
   },
-  { id: "favorites", label: "Favorites", icon: <Heart className="h-4 w-4" /> },
-  { id: "tools", label: "AI Skill Tools", icon: <Wrench className="h-4 w-4" /> },
+  { id: "my-skills", label: "My Skills", icon: <Layers className="h-4 w-4" /> },
   { id: "settings", label: "Settings", icon: <Settings className="h-4 w-4" /> },
 ];
 
@@ -136,6 +127,7 @@ export function SkillsHubClient() {
   const [libraryLoading, setLibraryLoading] = useState(false);
   const [librarySearch, setLibrarySearch] = useState("");
   const [libraryCategory, setLibraryCategory] = useState("all");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
 
   // Modals: inspection / GitHub / File upload / AI Rewriter
   const [importModalMode, setImportModalMode] = useState<
@@ -448,14 +440,7 @@ export function SkillsHubClient() {
 
   const filteredMySkills = useMemo(() => {
     return mySkills.filter((skill) => {
-      if (section === "favorites" && !skill.is_favorite) return false;
-      if (
-        section === "imported" &&
-        skill.origin_type !== "imported_rewritten" &&
-        skill.origin_type !== "imported_raw"
-      ) {
-        return false;
-      }
+      if (favoritesOnly && !skill.is_favorite) return false;
       if (libraryCategory !== "all" && skill.category !== libraryCategory) {
         return false;
       }
@@ -469,7 +454,7 @@ export function SkillsHubClient() {
       }
       return true;
     });
-  }, [libraryCategory, librarySearch, mySkills, section]);
+  }, [favoritesOnly, libraryCategory, librarySearch, mySkills]);
 
   const renderMarketplaceCard = (item: MarketplaceSkillSummary) => (
     <motion.div
@@ -760,12 +745,13 @@ export function SkillsHubClient() {
               highlighted
               animateIn={false}
               title="Hub Workspace"
-              badge={<Badge variant="outline">10 Panels</Badge>}
+              badge={<Badge variant="outline">8 Panels</Badge>}
             >
-              <nav aria-label="Skills Hub Navigation" className="p-2.5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-1 gap-1.5">
+              <nav aria-label="Skills Hub Navigation" className="p-2.5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5">
                 {SIDEBAR_ITEMS.map((item) => {
                   const active = section === item.id;
-                  const isToolsHighlight = item.id === "tools" && !active;
+                  const isAiHighlight =
+                    (item.id === "generator" || item.id === "tools") && !active;
                   return (
                     <button
                       key={item.id}
@@ -774,7 +760,7 @@ export function SkillsHubClient() {
                       className={`relative min-w-0 flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-2 text-[11px] sm:text-xs font-medium transition-colors text-left ${
                         active
                           ? "bg-[#CC5500]/15 text-[#CC5500] border border-[#CC5500]/30"
-                          : isToolsHighlight
+                          : isAiHighlight
                             ? "border border-[#FFC63E]/55 bg-[#FFC63E]/12 text-[#FFC63E] hover:bg-[#FFC63E]/20 font-semibold shadow-sm shadow-[#FFC63E]/10"
                             : "text-ink-secondary hover:bg-elevated/60 hover:text-ink border border-transparent"
                       }`}
@@ -783,6 +769,11 @@ export function SkillsHubClient() {
                         <span className="shrink-0">{item.icon}</span>
                         <span className="truncate">{item.label}</span>
                       </span>
+                      {item.id === "generator" && (
+                        <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#FFC63E]">
+                          AI
+                        </span>
+                      )}
                       {item.id === "tools" && (
                         <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#FFC63E]">
                           5 Tools
@@ -793,12 +784,6 @@ export function SkillsHubClient() {
                           {mySkills.length}
                         </span>
                       )}
-                      {item.id === "favorites" &&
-                        mySkills.filter((s) => s.is_favorite).length > 0 && (
-                          <span className="shrink-0 whitespace-nowrap rounded-full bg-elevated px-1.5 py-0.5 text-[10px] leading-none text-[#CC5500]">
-                            {mySkills.filter((s) => s.is_favorite).length}
-                          </span>
-                        )}
                     </button>
                   );
                 })}
@@ -1146,10 +1131,8 @@ export function SkillsHubClient() {
             </div>
           )}
 
-          {/* SECTION: MY SKILLS / IMPORTED SKILLS / FAVORITES */}
-          {(section === "my-skills" ||
-            section === "imported" ||
-            section === "favorites") && (
+          {/* SECTION: MY SKILLS */}
+          {section === "my-skills" && (
             <div className="space-y-5">
               {!user ? (
                 <FloatingWindow highlighted showDots={false} animateIn={false} title="PromptX Account Sync">
@@ -1158,7 +1141,7 @@ export function SkillsHubClient() {
                       Sign in to Manage Your Saved PromptX Skills
                     </h3>
                     <p className="text-xs text-ink-secondary max-w-md mx-auto">
-                      You can still discover, rewrite, generate, and download skills as guests. Sign in to persist versions, favorites, and import logs across devices.
+                      You can still discover, rewrite, generate, and download skills as guests. Sign in to persist versions, favorites, and imports across devices.
                     </p>
                     <Link href="/auth" className={buttonVariants({ size: "sm" })}>
                       Sign in / Create Account
@@ -1172,26 +1155,35 @@ export function SkillsHubClient() {
                     animateIn={false}
                     title="Filter Your Library"
                     rightSlot={
-                      section === "imported" ? (
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setImportModalMode("github")}
-                          >
-                            <GitBranch className="h-3.5 w-3.5" />
-                            GitHub Import
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setImportModalMode("file")}
-                          >
-                            <Upload className="h-3.5 w-3.5" />
-                            Upload .md
-                          </Button>
-                        </div>
-                      ) : undefined
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          size="sm"
+                          variant={favoritesOnly ? "primary" : "outline"}
+                          onClick={() => setFavoritesOnly((prev) => !prev)}
+                        >
+                          <Heart
+                            className="h-3.5 w-3.5"
+                            fill={favoritesOnly ? "currentColor" : "none"}
+                          />
+                          Favorites
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setImportModalMode("github")}
+                        >
+                          <GitBranch className="h-3.5 w-3.5" />
+                          Import GitHub
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setImportModalMode("file")}
+                        >
+                          <Upload className="h-3.5 w-3.5" />
+                          Upload .md / .zip
+                        </Button>
+                      </div>
                     }
                   >
                     <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1253,7 +1245,7 @@ export function SkillsHubClient() {
                     </div>
                   )}
 
-                  {section === "imported" && importLogs.length > 0 && (
+                  {importLogs.length > 0 && (
                     <FloatingWindow showDots={false} animateIn={false} title="Recent Import Logs">
                       <div className="divide-y divide-border-subtle">
                         {importLogs.slice(0, 8).map((log) => (

@@ -34,8 +34,17 @@ export default function HomePage() {
       {/* Hero */}
       <section
         aria-labelledby="hero-heading"
-        className="relative overflow-hidden border-b border-border-subtle bg-grid-subtle bg-[#020403]"
+        className="relative overflow-hidden border-b border-border-subtle bg-grid-subtle bg-[#020403] shadow-[inset_0_0_120px_32px_#020403]"
       >
+        {/* Subtle back ambient glow behind Hero matter (flat blurred circles, zero gradients) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-8 sm:top-10 -translate-x-1/2 h-52 w-[26rem] sm:w-[40rem] rounded-full bg-[#CC5500]/22 blur-[90px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-16 -translate-x-1/2 h-28 w-64 sm:w-80 rounded-full bg-[#FFC63E]/12 blur-[70px]"
+        />
         <div className="relative mx-auto max-w-6xl px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:pt-4 lg:pb-10 lg:px-8 text-center">
           <FadeIn y={8}>
             <div className="mb-3 sm:mb-4 inline-flex items-center gap-2.5 border border-border-subtle bg-[#0a0d0b]/95 px-3.5 py-1 rounded-lg text-[11px] font-mono uppercase tracking-widest text-ink-secondary">

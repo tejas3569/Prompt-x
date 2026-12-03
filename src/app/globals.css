@@ -63,7 +63,7 @@ body {
 
 /* Subtle architectural grid using flat SVG lines (zero CSS gradients) */
 .bg-grid-subtle {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M44 0H0v44' fill='none' stroke='rgba(99,107,123,0.16)' stroke-width='1'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M44 0H0v44' fill='none' stroke='rgba(99,107,123,0.24)' stroke-width='1'/%3E%3C/svg%3E");
   background-size: 44px 44px;
 }
 

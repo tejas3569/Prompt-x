@@ -107,13 +107,24 @@ export function Navbar() {
               <Link
                 href="/skills"
                 className={buttonVariants({
-                  variant: "outline",
+                  variant: "primary",
                   size: "sm",
-                  className: "border-[#CC5500]/80 bg-[#CC5500]/15 text-[#EFF1F0] hover:bg-[#CC5500]/25 hover:border-[#CC5500] font-semibold whitespace-nowrap",
+                  className: "border border-[#FFC63E]/70 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#df620a] font-bold shadow-[0_0_16px_rgba(204,85,0,0.4)] whitespace-nowrap",
                 })}
               >
-                <Boxes className="h-3.5 w-3.5 text-[#CC5500]" />
+                <Boxes className="h-3.5 w-3.5" />
                 Skills Hub
+              </Link>
+              <Link
+                href="/studio"
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "sm",
+                  className: "whitespace-nowrap",
+                })}
+              >
+                <Sparkles className="h-3.5 w-3.5 text-[#FFC63E]" />
+                Full Studio
               </Link>
               <Link
                 href="/dashboard"
@@ -160,19 +171,19 @@ export function Navbar() {
               <Link
                 href="/skills"
                 className={buttonVariants({
-                  variant: "outline",
+                  variant: "primary",
                   size: "sm",
-                  className: "border-[#CC5500]/80 bg-[#CC5500]/15 text-[#EFF1F0] hover:bg-[#CC5500]/25 hover:border-[#CC5500] font-semibold whitespace-nowrap",
+                  className: "border border-[#FFC63E]/70 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#df620a] font-bold shadow-[0_0_16px_rgba(204,85,0,0.4)] whitespace-nowrap",
                 })}
               >
-                <Boxes className="h-3.5 w-3.5 text-[#CC5500]" />
+                <Boxes className="h-3.5 w-3.5" />
                 Skills Hub
               </Link>
               <Link
                 href="/studio"
-                className={buttonVariants({ size: "sm", className: "whitespace-nowrap" })}
+                className={buttonVariants({ variant: "outline", size: "sm", className: "whitespace-nowrap" })}
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <Sparkles className="h-3.5 w-3.5 text-[#FFC63E]" />
                 Full Studio
               </Link>
             </>
@@ -207,9 +218,9 @@ export function Navbar() {
           <Link
             href="/skills"
             className={buttonVariants({
-              variant: "outline",
+              variant: "primary",
               size: "sm",
-              className: "px-2 text-[11px] whitespace-nowrap border-[#CC5500]/80 bg-[#CC5500]/15 text-[#EFF1F0] font-semibold",
+              className: "px-2 text-[11px] whitespace-nowrap border border-[#FFC63E]/70 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#df620a] font-bold shadow-[0_0_12px_rgba(204,85,0,0.4)]",
             })}
           >
             <span className="sm:hidden">Skills</span>
