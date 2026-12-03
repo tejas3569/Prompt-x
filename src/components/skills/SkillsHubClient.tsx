@@ -640,6 +640,17 @@ export function SkillsHubClient() {
               <Upload className="h-4 w-4" />
               Upload SKILL.md
             </Button>
+            <Button
+              variant="outline"
+              onClick={() => selectSection("tools")}
+              className="border-[#FFC63E]/60 bg-[#FFC63E]/15 text-[#FFC63E] hover:bg-[#FFC63E]/25 font-semibold shadow-sm shadow-[#FFC63E]/10"
+            >
+              <Wrench className="h-4 w-4" />
+              AI Skill Tools
+              <span className="rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold">
+                5
+              </span>
+            </Button>
             <Button onClick={() => selectSection("generator")}>
               <Wand2 className="h-4 w-4" />
               Generate Skill
@@ -679,6 +690,17 @@ export function SkillsHubClient() {
               <Upload className="h-3.5 w-3.5" />
               Upload SKILL.md
             </Button>
+            {section !== "tools" && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => selectSection("tools")}
+                className="border-[#FFC63E]/60 bg-[#FFC63E]/15 text-[#FFC63E] hover:bg-[#FFC63E]/25 font-semibold"
+              >
+                <Wrench className="h-3.5 w-3.5" />
+                AI Skill Tools
+              </Button>
+            )}
           </div>
         </div>
       )}
@@ -697,6 +719,7 @@ export function SkillsHubClient() {
               <nav aria-label="Skills Hub Navigation" className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-1 gap-1">
                 {SIDEBAR_ITEMS.map((item) => {
                   const active = section === item.id;
+                  const isToolsHighlight = item.id === "tools" && !active;
                   return (
                     <button
                       key={item.id}
@@ -705,13 +728,20 @@ export function SkillsHubClient() {
                       className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-medium transition-colors text-left ${
                         active
                           ? "bg-[#FF7A2D]/15 text-[#FF7A2D] border border-[#FF7A2D]/30"
-                          : "text-ink-secondary hover:bg-elevated/60 hover:text-ink border border-transparent"
+                          : isToolsHighlight
+                            ? "border border-[#FFC63E]/55 bg-[#FFC63E]/12 text-[#FFC63E] hover:bg-[#FFC63E]/20 font-semibold shadow-sm shadow-[#FFC63E]/10"
+                            : "text-ink-secondary hover:bg-elevated/60 hover:text-ink border border-transparent"
                       }`}
                     >
                       <span className="flex items-center gap-2 truncate">
                         {item.icon}
                         <span className="truncate">{item.label}</span>
                       </span>
+                      {item.id === "tools" && (
+                        <span className="rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#FFC63E]">
+                          5 Tools
+                        </span>
+                      )}
                       {item.id === "my-skills" && mySkills.length > 0 && (
                         <span className="rounded-full bg-elevated px-1.5 py-0.5 text-[10px] text-ink-muted">
                           {mySkills.length}
@@ -825,12 +855,24 @@ export function SkillsHubClient() {
                       <strong>Use:</strong> Write your own skill step-by-step without AI. <strong>How:</strong> Fill triggers, rules, and examples in the form, compile into <code>SKILL.md</code>, and save.
                     </p>
                   </div>
-                  <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3.5 space-y-1.5">
-                    <div className="font-semibold text-ink">5. AI Skill Tools</div>
+                  <button
+                    type="button"
+                    onClick={() => selectSection("tools")}
+                    className="rounded-xl border border-[#FFC63E]/55 bg-[#FFC63E]/10 hover:bg-[#FFC63E]/15 p-3.5 space-y-1.5 text-left transition-colors"
+                  >
+                    <div className="font-semibold text-[#FFC63E] flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-1.5">
+                        <Wrench className="h-3.5 w-3.5" />
+                        5. AI Skill Tools
+                      </span>
+                      <span className="rounded-full bg-[#FFC63E]/20 px-2 py-0.5 text-[10px]">
+                        Open &rarr;
+                      </span>
+                    </div>
                     <p className="text-ink-secondary leading-relaxed">
-                      <strong>Use:</strong> Audit and upgrade any skill. <strong>How:</strong> Open <em>AI Skill Tools</em> in the left menu to score quality (/100), auto-improve, check compatibility, generate names, or translate.
+                      <strong>Use:</strong> Audit and upgrade any skill. <strong>How:</strong> Click here to score quality (/100), auto-improve, check compatibility, generate names, or translate.
                     </p>
-                  </div>
+                  </button>
                   <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3.5 space-y-1.5">
                     <div className="font-semibold text-ink">6. Editor, Versions &amp; Export</div>
                     <p className="text-ink-secondary leading-relaxed">
