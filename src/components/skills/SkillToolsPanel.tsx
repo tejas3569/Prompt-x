@@ -141,17 +141,52 @@ export function SkillToolsPanel({
     }
   };
 
-  const TOOL_TABS: Array<{ id: ToolTab; label: string; icon: React.ReactNode }> = [
-    { id: "analyze", label: "Quality Analyzer", icon: <Gauge className="h-3.5 w-3.5" /> },
-    { id: "improve", label: "Skill Improver", icon: <Wand2 className="h-3.5 w-3.5" /> },
+  const TOOL_TABS: Array<{
+    id: ToolTab;
+    label: string;
+    icon: React.ReactNode;
+    purpose: string;
+    howToUse: string;
+  }> = [
+    {
+      id: "analyze",
+      label: "Quality Analyzer",
+      icon: <Gauge className="h-3.5 w-3.5" />,
+      purpose: "Checks how complete, clear, and safe a SKILL.md is and gives a score out of 100.",
+      howToUse: "1. Pick a saved skill (or paste SKILL.md). 2. Choose your target AI agent. 3. Click Run Quality Analyzer to view scores and recommended fixes.",
+    },
+    {
+      id: "improve",
+      label: "Skill Improver",
+      icon: <Wand2 className="h-3.5 w-3.5" />,
+      purpose: "Upgrades weak triggers, unclear rules, and missing examples in an existing skill.",
+      howToUse: "1. Load a saved skill or paste Markdown. 2. Optionally type what to improve (e.g. strict edge cases). 3. Click Run Skill Improver to get an upgraded SKILL.md.",
+    },
     {
       id: "compatibility",
       label: "Agent Compatibility",
       icon: <Cpu className="h-3.5 w-3.5" />,
+      purpose: "Tests how well one skill will work across Claude Code, Cursor, Codex, ChatGPT, Gemini, Windsurf, and Copilot.",
+      howToUse: "1. Load or paste your SKILL.md. 2. Click Run Agent Compatibility to see per-agent readiness scores and tips.",
     },
-    { id: "suggest_names", label: "Name Generator", icon: <Tag className="h-3.5 w-3.5" /> },
-    { id: "translate", label: "AI Translator", icon: <Languages className="h-3.5 w-3.5" /> },
+    {
+      id: "suggest_names",
+      label: "Name Generator",
+      icon: <Tag className="h-3.5 w-3.5" />,
+      purpose: "Generates 6 unique, memorable names and short taglines without clashing with your existing library.",
+      howToUse: "1. Describe what your skill does and pick a category. 2. Click Run Name Generator to copy a creative name and slug.",
+    },
+    {
+      id: "translate",
+      label: "AI Translator",
+      icon: <Languages className="h-3.5 w-3.5" />,
+      purpose: "Translates a SKILL.md document into another language while keeping frontmatter keys and code blocks intact.",
+      howToUse: "1. Load or paste SKILL.md. 2. Enter the target language (e.g. Hindi, Spanish, French). 3. Click Run AI Translator.",
+    },
   ];
+
+  const activeToolMeta =
+    TOOL_TABS.find((t) => t.id === activeTool) ?? TOOL_TABS[0];
 
   return (
     <div className="space-y-5">
@@ -174,6 +209,18 @@ export function SkillToolsPanel({
             {t.label}
           </button>
         ))}
+      </div>
+
+      <div className="rounded-2xl border border-border-subtle bg-surface p-4 space-y-1">
+        <div className="text-xs font-semibold text-[#FFC63E]">
+          {activeToolMeta.label} — Use &amp; Instructions
+        </div>
+        <p className="text-xs text-ink-secondary">
+          <strong className="text-ink">Use:</strong> {activeToolMeta.purpose}
+        </p>
+        <p className="text-xs text-ink-muted">
+          <strong className="text-ink-secondary">How to use:</strong> {activeToolMeta.howToUse}
+        </p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

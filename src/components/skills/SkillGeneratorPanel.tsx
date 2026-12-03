@@ -202,6 +202,17 @@ export function SkillGeneratorPanel({
         className="lg:col-span-5"
       >
         <div className="p-5 space-y-4">
+          <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3 text-xs text-ink-secondary leading-relaxed">
+            {mode === "generator" ? (
+              <>
+                <strong className="text-ink">How to use:</strong> Write what you want your AI assistant to do, pick the AI tool &amp; category, click <em>Generate Complete SKILL.md</em>, then save or export as ZIP.
+              </>
+            ) : (
+              <>
+                <strong className="text-ink">How to use:</strong> Enter a skill name, triggers, instructions, and workflows step-by-step, click <em>Compile into SKILL.md Preview</em>, then save or export.
+              </>
+            )}
+          </div>
           {mode === "generator" ? (
             <>
               <Textarea

@@ -18,7 +18,6 @@ import {
   Lock,
   PenTool,
   RefreshCw,
-  Search,
   Settings,
   Sparkles,
   Star,
@@ -98,13 +97,32 @@ export function SkillsHubClient() {
   const { user, supabaseEnabled, toast } = useApp();
   const [section, setSection] = useState<HubSection>("overview");
 
-  // Marketplace discovery state (live mdskills.ai)
-  const [discoverQuery, setDiscoverQuery] = useState("");
-  const [appliedQuery, setAppliedQuery] = useState("");
+  // PromptX catalog & filter state
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedArtifact, setSelectedArtifact] = useState("all");
   const [sortBy, setSortBy] = useState<MarketplaceSort>("popular");
   const [page, setPage] = useState(1);
+
+  const scrollToTop = useCallback(() => {
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, []);
+
+  const selectSection = useCallback(
+    (next: HubSection) => {
+      setSection(next);
+      scrollToTop();
+    },
+    [scrollToTop]
+  );
+
+  const goToPage = useCallback(
+    (nextPage: number) => {
+      setPage(nextPage);
+      scrollToTop();
+    },
+    [scrollToTop]
+  );
 
   const [categories, setCategories] = useState<MarketplaceCategory[]>([]);
   const [discoverSkills, setDiscoverSkills] = useState<MarketplaceSkillSummary[]>([]);
@@ -139,9 +157,7 @@ export function SkillsHubClient() {
     setDiscoverError(null);
     try {
       const params = new URLSearchParams({
-        q: appliedQuery,
         category: selectedCategory,
-        artifact_type: selectedArtifact,
         sort: sortBy,
         page: String(page),
         pageSize: "12",
@@ -164,7 +180,7 @@ export function SkillsHubClient() {
     } finally {
       setDiscoverLoading(false);
     }
-  }, [appliedQuery, page, selectedArtifact, selectedCategory, sortBy]);
+  }, [page, selectedCategory, sortBy]);
 
   const loadMySkills = useCallback(async () => {
     if (!user || !supabaseEnabled) {
@@ -190,9 +206,7 @@ export function SkillsHubClient() {
     async function syncDiscover() {
       try {
         const params = new URLSearchParams({
-          q: appliedQuery,
           category: selectedCategory,
-          artifact_type: selectedArtifact,
           sort: sortBy,
           page: String(page),
           pageSize: "12",
@@ -221,7 +235,7 @@ export function SkillsHubClient() {
     return () => {
       active = false;
     };
-  }, [appliedQuery, page, selectedArtifact, selectedCategory, sortBy]);
+  }, [page, selectedCategory, sortBy]);
 
   useEffect(() => {
     let active = true;
@@ -631,7 +645,7 @@ export function SkillsHubClient() {
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setSection(item.id)}
+                    onClick={() => selectSection(item.id)}
                     className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-medium transition-colors text-left ${
                       active
                         ? "bg-[#FF7A2D]/15 text-[#FF7A2D] border border-[#FF7A2D]/30"
@@ -717,6 +731,51 @@ export function SkillsHubClient() {
                 </div>
               </div>
 
+              {/* Beginner-Friendly Guide to Every Tool */}
+              <FloatingWindow
+                animateIn={false}
+                title="How to Use PromptX Skills Hub — Tool Guide"
+              >
+                <div className="p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 text-xs">
+                  <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3.5 space-y-1.5">
+                    <div className="font-semibold text-ink">1. Discover Skills &amp; Categories</div>
+                    <p className="text-ink-secondary leading-relaxed">
+                      <strong>Use:</strong> Ready-to-use skills with real workflows. <strong>How:</strong> Pick a category, click <em>View &amp; Use</em> on any card, then save, download, or tailor it with AI.
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3.5 space-y-1.5">
+                    <div className="font-semibold text-ink">2. AI Skill Generator</div>
+                    <p className="text-ink-secondary leading-relaxed">
+                      <strong>Use:</strong> Build a brand-new skill from scratch. <strong>How:</strong> Type what task your agent should master, select your target tool (Cursor, Claude Code, ChatGPT, etc.), and click <em>Generate</em>.
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3.5 space-y-1.5">
+                    <div className="font-semibold text-ink">3. Import &amp; AI Rewriter</div>
+                    <p className="text-ink-secondary leading-relaxed">
+                      <strong>Use:</strong> Turn an existing repo or file into a custom skill. <strong>How:</strong> Click <em>Import GitHub</em> or <em>Upload SKILL.md</em> above, pick rewrite depth, and transform it cleanly.
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3.5 space-y-1.5">
+                    <div className="font-semibold text-ink">4. Create Your Own</div>
+                    <p className="text-ink-secondary leading-relaxed">
+                      <strong>Use:</strong> Write your own skill step-by-step without AI. <strong>How:</strong> Fill triggers, rules, and examples in the form, compile into <code>SKILL.md</code>, and save.
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3.5 space-y-1.5">
+                    <div className="font-semibold text-ink">5. AI Skill Tools</div>
+                    <p className="text-ink-secondary leading-relaxed">
+                      <strong>Use:</strong> Audit and upgrade any skill. <strong>How:</strong> Open <em>AI Skill Tools</em> in the left menu to score quality (/100), auto-improve, check compatibility, generate names, or translate.
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3.5 space-y-1.5">
+                    <div className="font-semibold text-ink">6. Editor, Versions &amp; Export</div>
+                    <p className="text-ink-secondary leading-relaxed">
+                      <strong>Use:</strong> Install skills into your AI tool. <strong>How:</strong> Open any saved skill to edit Markdown, restore past versions, or download <code>SKILL.md</code> / complete <code>.zip</code> pack.
+                    </p>
+                  </div>
+                </div>
+              </FloatingWindow>
+
               {/* Featured Skills */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
@@ -726,10 +785,10 @@ export function SkillsHubClient() {
                   </h2>
                   <button
                     type="button"
-                    onClick={() => setSection("discover")}
+                    onClick={() => selectSection("discover")}
                     className="text-xs font-medium text-[#FF7A2D] hover:underline"
                   >
-                    Browse Full Catalogue &rarr;
+                    Browse All Skills &rarr;
                   </button>
                 </div>
 
@@ -784,25 +843,10 @@ export function SkillsHubClient() {
           {section === "discover" && (
             <div className="space-y-5">
               <FloatingWindow animateIn={false} className="p-4">
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setPage(1);
-                    setAppliedQuery(discoverQuery);
-                  }}
-                  className="grid grid-cols-1 gap-3 md:grid-cols-12 items-end"
-                >
-                  <div className="md:col-span-5">
-                    <Input
-                      label="Search PromptX Skills"
-                      placeholder="React, Postgres, security audit, testing, docs..."
-                      value={discoverQuery}
-                      onChange={(e) => setDiscoverQuery(e.target.value)}
-                    />
-                  </div>
-                  <div className="md:col-span-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-12 items-end">
+                  <div className="md:col-span-6">
                     <Select
-                      label="Category"
+                      label="Browse by Category"
                       value={selectedCategory}
                       onChange={(e) => {
                         setPage(1);
@@ -817,9 +861,9 @@ export function SkillsHubClient() {
                       ))}
                     </Select>
                   </div>
-                  <div className="md:col-span-2">
+                  <div className="md:col-span-4">
                     <Select
-                      label="Sort"
+                      label="Sort Order"
                       value={sortBy}
                       onChange={(e) => {
                         setPage(1);
@@ -831,42 +875,9 @@ export function SkillsHubClient() {
                       <option value="recent">Recent</option>
                     </Select>
                   </div>
-                  <div className="md:col-span-2 flex gap-2">
-                    <Button type="submit" className="w-full">
-                      <Search className="h-4 w-4" />
-                      Search
-                    </Button>
+                  <div className="md:col-span-2 flex items-center justify-end h-10 text-xs text-ink-muted">
+                    {totalAvailable} skills
                   </div>
-                </form>
-
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span>Type:</span>
-                    {[
-                      ["all", "All"],
-                      ["skill_pack", "Skill Packs"],
-                      ["mcp_server", "MCP Servers"],
-                      ["ruleset", "Rulesets"],
-                      ["plugin", "Plugins"],
-                    ].map(([val, label]) => (
-                      <button
-                        key={val}
-                        type="button"
-                        onClick={() => {
-                          setPage(1);
-                          setSelectedArtifact(val);
-                        }}
-                        className={`rounded-lg px-2.5 py-1 transition-colors ${
-                          selectedArtifact === val
-                            ? "bg-[#FF7A2D]/15 text-[#FF7A2D] font-medium"
-                            : "bg-elevated/50 text-ink-secondary hover:text-ink"
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                  <span>Showing live matches: {totalAvailable}</span>
                 </div>
               </FloatingWindow>
 
@@ -927,7 +938,7 @@ export function SkillsHubClient() {
                         size="sm"
                         variant="outline"
                         disabled={page <= 1}
-                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                        onClick={() => goToPage(Math.max(1, page - 1))}
                       >
                         Previous
                       </Button>
@@ -938,7 +949,7 @@ export function SkillsHubClient() {
                         size="sm"
                         variant="outline"
                         disabled={page >= totalPages}
-                        onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                        onClick={() => goToPage(Math.min(totalPages, page + 1))}
                       >
                         Next
                       </Button>
@@ -964,7 +975,7 @@ export function SkillsHubClient() {
                     onClick={() => {
                       setSelectedCategory(cat.slug);
                       setPage(1);
-                      setSection("discover");
+                      selectSection("discover");
                     }}
                     className="rounded-2xl border border-border-subtle bg-surface p-5 text-left hover:border-[#FF7A2D]/50 transition-colors space-y-1.5"
                   >
