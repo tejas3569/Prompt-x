@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import {
   BookmarkPlus,
+  ChevronDown,
   Code2,
   Download,
   Eye,
@@ -63,6 +64,7 @@ export function SkillGeneratorPanel({
   const [examplesText, setExamplesText] = useState("");
   const [skillMd, setSkillMd] = useState("");
   const [viewMode, setViewMode] = useState<"preview" | "raw">("preview");
+  const [showEnhancedPrompt, setShowEnhancedPrompt] = useState(false);
   const [saving, setSaving] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
 
@@ -436,31 +438,61 @@ export function SkillGeneratorPanel({
             </div>
           ) : (
             <>
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {generated?.enhancedPrompt && (
-                  <div className="rounded-xl border border-[#FF7A2D]/30 bg-[#FF7A2D]/5 p-3.5 space-y-1.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="rounded-xl border border-[#FF7A2D]/30 bg-[#FF7A2D]/5 overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setShowEnhancedPrompt((prev) => !prev)}
+                      className="w-full px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-left hover:bg-[#FF7A2D]/10 transition-colors"
+                    >
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-[#FF7A2D] flex items-center gap-1.5">
-                        <Sparkles className="h-3.5 w-3.5" />
+                        <Sparkles className="h-3.5 w-3.5 shrink-0" />
                         Prompt Enhanced via PromptX Engine
                       </span>
-                      {generated.detectedIntent && (
-                        <Badge variant="outline">{generated.detectedIntent}</Badge>
-                      )}
-                    </div>
-                    <p className="text-xs text-ink-secondary whitespace-pre-wrap max-h-28 overflow-y-auto leading-relaxed">
-                      {generated.enhancedPrompt}
-                    </p>
+                      <span className="inline-flex items-center gap-2">
+                        {generated.detectedIntent && (
+                          <Badge variant="outline">{generated.detectedIntent}</Badge>
+                        )}
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 text-ink-muted transition-transform ${
+                            showEnhancedPrompt ? "rotate-180" : ""
+                          }`}
+                        />
+                      </span>
+                    </button>
+                    {showEnhancedPrompt && (
+                      <div className="border-t border-[#FF7A2D]/20 px-3.5 py-3 text-xs text-ink-secondary whitespace-pre-wrap max-h-40 overflow-y-auto leading-relaxed">
+                        {generated.enhancedPrompt}
+                      </div>
+                    )}
                   </div>
                 )}
 
-                <Input
-                  label="Skill Title"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
+                <div className="rounded-xl border border-border-subtle bg-elevated/35 p-4 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#FFC63E]">
+                      About This Skill
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      <Badge variant="accent">{category}</Badge>
+                      <Badge variant="outline">{targetAgent}</Badge>
+                    </div>
+                  </div>
+                  <Input
+                    label="Skill Title"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                  />
+                  {description && (
+                    <p className="text-xs text-ink-secondary leading-relaxed break-words pt-1">
+                      {description}
+                    </p>
+                  )}
+                </div>
+
                 {viewMode === "preview" ? (
-                  <div className="rounded-xl border border-border-subtle bg-elevated/35 p-4 max-h-[420px] overflow-y-auto">
+                  <div className="rounded-xl border border-border-subtle bg-elevated/35 p-4 sm:p-5 max-h-[460px] overflow-y-auto">
                     <SafeSkillMarkdownPreview content={skillMd} />
                   </div>
                 ) : (

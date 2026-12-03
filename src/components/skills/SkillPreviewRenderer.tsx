@@ -68,6 +68,46 @@ export function downloadSkillZipBundle(params: {
 }
 
 /**
+ * Safely renders inline **bold** and `code` spans as pure React nodes without raw HTML injection.
+ */
+function renderInlineText(text: string): React.ReactNode[] {
+  const parts: React.ReactNode[] = [];
+  const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let key = 0;
+
+  while ((match = tokenRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    const token = match[0];
+    if (token.startsWith("**") && token.endsWith("**")) {
+      parts.push(
+        <strong key={`b-${key++}`} className="font-semibold text-ink">
+          {token.slice(2, -2)}
+        </strong>
+      );
+    } else if (token.startsWith("`") && token.endsWith("`")) {
+      parts.push(
+        <code
+          key={`c-${key++}`}
+          className="rounded bg-elevated px-1.5 py-0.5 font-mono text-[11px] text-[#FFC63E] border border-border-subtle break-all"
+        >
+          {token.slice(1, -1)}
+        </code>
+      );
+    }
+    lastIndex = match.index + token.length;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+  return parts;
+}
+
+/**
  * Safely renders untrusted SKILL.md markdown without dangerouslySetInnerHTML or HTML execution.
  */
 export function SafeSkillMarkdownPreview({ content }: { content: string }) {
@@ -90,16 +130,31 @@ export function SafeSkillMarkdownPreview({ content }: { content: string }) {
       blocks.push(
         <div
           key={`fm-${keyCounter++}`}
-          className="mb-4 rounded-xl border border-[#2b332d] bg-[#121713] p-3 font-mono text-xs text-ink-secondary"
+          className="mb-5 rounded-xl border border-[#2b332d] bg-[#121713] p-3.5 font-mono text-xs text-ink-secondary space-y-1.5"
         >
-          <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#FFC63E]">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-[#FFC63E]">
             Frontmatter Metadata
           </div>
-          {fmLines.map((row, idx) => (
-            <div key={idx} className="truncate">
-              {row}
-            </div>
-          ))}
+          <div className="space-y-1">
+            {fmLines.map((row, idx) => {
+              const sep = row.indexOf(":");
+              if (sep > 0) {
+                const k = row.slice(0, sep).trim();
+                const v = row.slice(sep + 1).trim();
+                return (
+                  <div key={idx} className="leading-relaxed break-words">
+                    <span className="text-ink font-semibold">{k}:</span>{" "}
+                    <span className="text-ink-secondary">{v}</span>
+                  </div>
+                );
+              }
+              return (
+                <div key={idx} className="break-words leading-relaxed">
+                  {row}
+                </div>
+              );
+            })}
+          </div>
         </div>
       );
     } else {
@@ -129,12 +184,12 @@ export function SafeSkillMarkdownPreview({ content }: { content: string }) {
       blocks.push(
         <div
           key={`code-${keyCounter++}`}
-          className="my-3 overflow-hidden rounded-xl border border-border-strong bg-[#0e120f]"
+          className="my-4 overflow-hidden rounded-xl border border-border-strong bg-[#0e120f]"
         >
-          <div className="border-b border-border-subtle px-3 py-1 text-[10px] uppercase tracking-wider text-ink-muted">
+          <div className="border-b border-border-subtle px-3 py-1.5 text-[10px] uppercase tracking-wider text-ink-muted">
             {lang}
           </div>
-          <pre className="overflow-x-auto p-3 text-xs font-mono leading-relaxed text-[#EFF1F0]">
+          <pre className="overflow-x-auto p-3.5 text-xs font-mono leading-relaxed text-[#EFF1F0]">
             <code>{codeLines.join("\n")}</code>
           </pre>
         </div>
@@ -146,7 +201,7 @@ export function SafeSkillMarkdownPreview({ content }: { content: string }) {
       blocks.push(
         <h1
           key={`h1-${keyCounter++}`}
-          className="mt-2 mb-3 text-lg font-bold tracking-tight text-ink"
+          className="mt-2 mb-3 text-lg font-bold tracking-tight text-ink break-words"
         >
           {trimmed.slice(2)}
         </h1>
@@ -159,7 +214,7 @@ export function SafeSkillMarkdownPreview({ content }: { content: string }) {
       blocks.push(
         <h2
           key={`h2-${keyCounter++}`}
-          className="mt-5 mb-2 border-b border-border-subtle pb-1.5 text-sm font-semibold text-[#FF7A2D]"
+          className="mt-6 mb-2.5 border-b border-border-subtle pb-1.5 text-sm font-semibold text-[#FF7A2D] break-words"
         >
           {trimmed.slice(3)}
         </h2>
@@ -172,7 +227,7 @@ export function SafeSkillMarkdownPreview({ content }: { content: string }) {
       blocks.push(
         <h3
           key={`h3-${keyCounter++}`}
-          className="mt-3 mb-1.5 text-xs font-semibold uppercase tracking-wide text-ink"
+          className="mt-4 mb-1.5 text-xs font-semibold uppercase tracking-wide text-ink break-words"
         >
           {trimmed.slice(4)}
         </h3>
@@ -191,10 +246,10 @@ export function SafeSkillMarkdownPreview({ content }: { content: string }) {
         i += 1;
       }
       blocks.push(
-        <ul key={`ul-${keyCounter++}`} className="my-2 space-y-1.5 pl-4 text-xs text-ink-secondary">
+        <ul key={`ul-${keyCounter++}`} className="my-2.5 space-y-2 pl-5 text-xs text-ink-secondary">
           {items.map((it, idx) => (
-            <li key={idx} className="list-disc leading-relaxed">
-              {it}
+            <li key={idx} className="list-disc leading-relaxed break-words">
+              {renderInlineText(it)}
             </li>
           ))}
         </ul>
@@ -209,10 +264,10 @@ export function SafeSkillMarkdownPreview({ content }: { content: string }) {
         i += 1;
       }
       blocks.push(
-        <ol key={`ol-${keyCounter++}`} className="my-2 space-y-1.5 pl-5 text-xs text-ink-secondary">
+        <ol key={`ol-${keyCounter++}`} className="my-2.5 space-y-2 pl-5 text-xs text-ink-secondary">
           {items.map((it, idx) => (
-            <li key={idx} className="list-decimal leading-relaxed">
-              {it}
+            <li key={idx} className="list-decimal leading-relaxed break-words">
+              {renderInlineText(it)}
             </li>
           ))}
         </ol>
@@ -221,12 +276,12 @@ export function SafeSkillMarkdownPreview({ content }: { content: string }) {
     }
 
     blocks.push(
-      <p key={`p-${keyCounter++}`} className="my-1.5 text-xs leading-relaxed text-ink-secondary">
-        {trimmed}
+      <p key={`p-${keyCounter++}`} className="my-2 text-xs leading-relaxed text-ink-secondary break-words">
+        {renderInlineText(trimmed)}
       </p>
     );
     i += 1;
   }
 
-  return <div className="space-y-1">{blocks}</div>;
+  return <div className="space-y-2 break-words">{blocks}</div>;
 }

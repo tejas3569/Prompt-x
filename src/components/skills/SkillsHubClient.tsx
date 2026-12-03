@@ -105,34 +105,18 @@ export function SkillsHubClient() {
 
   const panelTopRef = useRef<HTMLElement | null>(null);
   const skillsGridTopRef = useRef<HTMLDivElement | null>(null);
-
-  const selectSection = useCallback((next: HubSection) => {
-    setSection(next);
-    if (typeof window !== "undefined") {
-      setTimeout(() => {
-        if (next === "overview") {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        } else {
-          panelTopRef.current?.scrollIntoView({
-            behavior: "smooth",
-            block: "start",
-          });
-        }
-      }, 40);
-    }
-  }, []);
-
-  const goToPage = useCallback((nextPage: number) => {
-    setPage(nextPage);
-    if (typeof window !== "undefined") {
-      setTimeout(() => {
-        skillsGridTopRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      }, 50);
-    }
-  }, []);
+  const discoverCacheRef = useRef<
+    Map<
+      string,
+      {
+        skills: MarketplaceSkillSummary[];
+        categories: MarketplaceCategory[];
+        totalPages: number;
+        totalAvailable: number;
+      }
+    >
+  >(new Map());
+  const detailCacheRef = useRef<Map<string, MarketplaceSkillDetail>>(new Map());
 
   const [categories, setCategories] = useState<MarketplaceCategory[]>([]);
   const [discoverSkills, setDiscoverSkills] = useState<MarketplaceSkillSummary[]>([]);
@@ -160,6 +144,54 @@ export function SkillsHubClient() {
   const [inspectError, setInspectError] = useState<string | null>(null);
   const [rewriteDraft, setRewriteDraft] = useState<ImportedSourceDraft | null>(
     null
+  );
+
+  const applyDiscoverCacheIfPresent = useCallback(
+    (cat: string, sort: MarketplaceSort, pg: number) => {
+      const hit = discoverCacheRef.current.get(`${cat}:${sort}:${pg}`);
+      if (hit) {
+        setDiscoverSkills(hit.skills);
+        setCategories(hit.categories);
+        setTotalPages(hit.totalPages);
+        setTotalAvailable(hit.totalAvailable);
+        setDiscoverLoading(false);
+        return true;
+      }
+      return false;
+    },
+    []
+  );
+
+  const selectSection = useCallback((next: HubSection) => {
+    setSection(next);
+    if (typeof window !== "undefined") {
+      requestAnimationFrame(() => {
+        if (next === "overview") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          panelTopRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+        }
+      });
+    }
+  }, []);
+
+  const goToPage = useCallback(
+    (nextPage: number) => {
+      applyDiscoverCacheIfPresent(selectedCategory, sortBy, nextPage);
+      setPage(nextPage);
+      if (typeof window !== "undefined") {
+        requestAnimationFrame(() => {
+          skillsGridTopRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+        });
+      }
+    },
+    [applyDiscoverCacheIfPresent, selectedCategory, sortBy]
   );
 
   const loadDiscover = useCallback(async () => {
@@ -231,10 +263,22 @@ export function SkillsHubClient() {
           return;
         }
         setDiscoverError(null);
-        setDiscoverSkills(json.skills ?? []);
-        setCategories(json.categories ?? []);
-        setTotalPages(json.pagination?.totalPages ?? 1);
-        setTotalAvailable(json.pagination?.totalAvailable ?? 0);
+        const nextSkills = json.skills ?? [];
+        const nextCategories = json.categories ?? [];
+        const nextTotalPages = json.pagination?.totalPages ?? 1;
+        const nextTotalAvailable = json.pagination?.totalAvailable ?? 0;
+
+        discoverCacheRef.current.set(`${selectedCategory}:${sortBy}:${page}`, {
+          skills: nextSkills,
+          categories: nextCategories,
+          totalPages: nextTotalPages,
+          totalAvailable: nextTotalAvailable,
+        });
+
+        setDiscoverSkills(nextSkills);
+        setCategories(nextCategories);
+        setTotalPages(nextTotalPages);
+        setTotalAvailable(nextTotalAvailable);
       } catch {
         if (active) setDiscoverError("Network error connecting to discovery proxy.");
       } finally {
@@ -306,8 +350,15 @@ export function SkillsHubClient() {
 
   const handleOpenMarketplaceInspect = async (slug: string) => {
     setImportModalMode("marketplace");
-    setInspectedSkill(null);
     setInspectError(null);
+    const cachedDetail = detailCacheRef.current.get(slug);
+    if (cachedDetail) {
+      setInspectedSkill(cachedDetail);
+      setLoadingInspect(false);
+      return;
+    }
+
+    setInspectedSkill(null);
     setLoadingInspect(true);
     try {
       const res = await fetch(
@@ -318,7 +369,9 @@ export function SkillsHubClient() {
         setInspectError(json.error ?? "Failed to inspect skill details.");
         return;
       }
-      setInspectedSkill(json.skill as MarketplaceSkillDetail);
+      const loaded = json.skill as MarketplaceSkillDetail;
+      detailCacheRef.current.set(slug, loaded);
+      setInspectedSkill(loaded);
     } catch {
       setInspectError("Network error while inspecting skill.");
     } finally {
@@ -429,12 +482,12 @@ export function SkillsHubClient() {
   const renderMarketplaceCard = (item: MarketplaceSkillSummary) => (
     <div
       key={item.slug}
-      className="group rounded-2xl border border-border-subtle bg-surface p-4 flex flex-col justify-between gap-4 hover:border-border-strong transition-colors"
+      className="group min-w-0 rounded-2xl border border-border-subtle bg-surface p-4 flex flex-col justify-between gap-4 hover:border-border-strong transition-colors"
     >
-      <div className="space-y-2.5">
+      <div className="space-y-2.5 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Badge variant="accent">{item.category}</Badge>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 shrink-0">
             {item.isPaid && (
               <Badge variant="warning">
                 <Lock className="h-3 w-3" /> Paid
@@ -447,23 +500,23 @@ export function SkillsHubClient() {
           </div>
         </div>
 
-        <div>
-          <h3 className="text-sm font-semibold text-ink group-hover:text-[#FF7A2D] transition-colors line-clamp-1">
+        <div className="min-w-0">
+          <h3 className="text-sm font-semibold text-ink group-hover:text-[#FF7A2D] transition-colors line-clamp-2 break-words leading-snug">
             {item.name}
           </h3>
-          <p className="mt-1 text-xs text-ink-secondary line-clamp-2 leading-relaxed">
+          <p className="mt-1.5 text-xs text-ink-secondary line-clamp-3 break-words leading-relaxed">
             {item.description || "Structured AI agent workflow specification."}
           </p>
         </div>
 
         {item.uses && item.uses.length > 0 && (
-          <div className="rounded-xl border border-border-subtle bg-elevated/40 p-2.5 space-y-1">
+          <div className="rounded-xl border border-border-subtle bg-elevated/40 p-2.5 space-y-1 min-w-0">
             <div className="text-[10px] font-semibold uppercase tracking-wider text-[#FFC63E]">
               Key Uses
             </div>
-            <ul className="space-y-0.5 text-[11px] text-ink-secondary">
+            <ul className="space-y-1 text-[11px] text-ink-secondary leading-snug">
               {item.uses.slice(0, 2).map((u, idx) => (
-                <li key={idx} className="line-clamp-1">
+                <li key={idx} className="line-clamp-2 break-words">
                   &bull; {u}
                 </li>
               ))}
@@ -483,13 +536,14 @@ export function SkillsHubClient() {
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 pt-3 border-t border-border-subtle">
-        <span className="text-[11px] text-ink-muted truncate">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border-subtle">
+        <span className="text-[11px] text-ink-muted truncate min-w-0">
           {item.isCurated ? "PromptX Studio" : `${item.author} · ${item.license}`}
         </span>
         <Button
           size="sm"
           variant="outline"
+          className="shrink-0"
           onClick={() => void handleOpenMarketplaceInspect(item.slug)}
         >
           View &amp; Use
@@ -501,11 +555,11 @@ export function SkillsHubClient() {
   const renderSavedSkillCard = (skill: PromptXSkill) => (
     <div
       key={skill.id}
-      className="rounded-2xl border border-border-subtle bg-surface p-4 flex flex-col justify-between gap-3.5 hover:border-border-strong transition-colors"
+      className="min-w-0 rounded-2xl border border-border-subtle bg-surface p-4 flex flex-col justify-between gap-3.5 hover:border-border-strong transition-colors"
     >
-      <div className="space-y-2">
+      <div className="space-y-2 min-w-0">
         <div className="flex items-start justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
             <Badge variant="accent">{skill.category}</Badge>
             <Badge variant="outline">{skill.target_agent}</Badge>
             {skill.origin_type === "imported_rewritten" && (
@@ -515,7 +569,7 @@ export function SkillsHubClient() {
           <button
             type="button"
             onClick={() => void handleToggleFavorite(skill)}
-            className={`rounded-lg p-1.5 transition-colors ${
+            className={`rounded-lg p-1.5 shrink-0 transition-colors ${
               skill.is_favorite
                 ? "text-[#FF7A2D] bg-[#FF7A2D]/15"
                 : "text-ink-muted hover:text-ink"
@@ -531,22 +585,22 @@ export function SkillsHubClient() {
 
         <Link
           href={`/skills/${skill.id}`}
-          className="block text-base font-semibold text-ink hover:text-[#FF7A2D] transition-colors"
+          className="block text-base font-semibold text-ink hover:text-[#FF7A2D] transition-colors break-words leading-snug"
         >
           {skill.name}
         </Link>
-        <p className="text-xs text-ink-secondary line-clamp-2 leading-relaxed">
+        <p className="text-xs text-ink-secondary line-clamp-2 break-words leading-relaxed">
           {skill.description}
         </p>
 
         {skill.attribution_text && (
-          <p className="text-[11px] text-ink-muted line-clamp-1">
+          <p className="text-[11px] text-ink-muted line-clamp-1 break-words">
             {skill.attribution_text}
           </p>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border-subtle">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-border-subtle">
         <span className="text-[11px] text-ink-muted">
           v{skill.version_number} &middot;{" "}
           {new Date(skill.updated_at).toLocaleDateString()}
@@ -794,7 +848,7 @@ export function SkillsHubClient() {
                     PromptX Catalog
                   </div>
                   <div className="mt-1 text-2xl font-bold text-ink">
-                    {totalAvailable || 18} Curated Skills
+                    {totalAvailable || 29} Curated Skills
                   </div>
                   <div className="mt-1 text-xs text-ink-secondary">
                     {categories.length || 12} engineering categories &amp; uses
@@ -892,6 +946,7 @@ export function SkillsHubClient() {
                   <button
                     type="button"
                     onClick={() => {
+                      applyDiscoverCacheIfPresent(selectedCategory, "all", 1);
                       setSortBy("all");
                       setPage(1);
                       selectSection("discover");
@@ -959,8 +1014,10 @@ export function SkillsHubClient() {
                       label="Browse by Category"
                       value={selectedCategory}
                       onChange={(e) => {
+                        const nextCat = e.target.value;
+                        applyDiscoverCacheIfPresent(nextCat, sortBy, 1);
                         setPage(1);
-                        setSelectedCategory(e.target.value);
+                        setSelectedCategory(nextCat);
                       }}
                     >
                       <option value="all">All Categories</option>
@@ -976,8 +1033,10 @@ export function SkillsHubClient() {
                       label="Sort Order"
                       value={sortBy}
                       onChange={(e) => {
+                        const nextSort = e.target.value as MarketplaceSort;
+                        applyDiscoverCacheIfPresent(selectedCategory, nextSort, 1);
                         setPage(1);
-                        setSortBy(e.target.value as MarketplaceSort);
+                        setSortBy(nextSort);
                       }}
                     >
                       <option value="all">All Skills</option>

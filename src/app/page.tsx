@@ -1,11 +1,15 @@
 import React from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Boxes, Sparkles } from "lucide-react";
 import {
   BeforeAfterShowcase,
   FAQSection,
   FeaturesAndHowItWorks,
   HeroPromptLauncher,
+  SkillsHubHomeSection,
 } from "@/components/landing/LandingSections";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FadeIn } from "@/components/ui/MotionPrimitives";
 import {
@@ -74,12 +78,36 @@ export default function HomePage() {
             </p>
           </FadeIn>
 
-          <FadeIn y={16} delay={0.12} className="mt-7 sm:mt-9">
+          <FadeIn y={12} delay={0.05} className="mt-7 sm:mt-9">
             <HeroPromptLauncher />
           </FadeIn>
 
-          <FadeIn y={8} delay={0.18}>
-            <div className="hidden lg:flex items-center justify-center gap-6 mt-7 text-xs font-mono text-ink-muted">
+          <FadeIn y={8} delay={0.06}>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/skills"
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "md",
+                  className:
+                    "border-[#FF7A2D]/55 bg-[#FF7A2D]/10 text-[#EFF1F0] hover:bg-[#FF7A2D]/20",
+                })}
+              >
+                <Boxes className="h-4 w-4 text-[#FF7A2D]" />
+                Open PromptX Skills Hub
+              </Link>
+              <Link
+                href="/studio"
+                className={buttonVariants({ variant: "ghost", size: "md" })}
+              >
+                <Sparkles className="h-4 w-4 text-[#FFC63E]" />
+                Prompt Studio Workbench
+              </Link>
+            </div>
+          </FadeIn>
+
+          <FadeIn y={8} delay={0.08}>
+            <div className="hidden lg:flex items-center justify-center gap-6 mt-6 text-xs font-mono text-ink-muted">
               <span className="inline-flex items-center gap-2">
                 <span className="h-1 w-1 rounded-full bg-[#FF7A2D]" />7 Specialized Modes
               </span>
@@ -99,6 +127,7 @@ export default function HomePage() {
       </section>
 
       <BeforeAfterShowcase />
+      <SkillsHubHomeSection />
       <FeaturesAndHowItWorks />
       <FAQSection />
     </div>

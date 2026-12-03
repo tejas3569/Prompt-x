@@ -134,12 +134,13 @@ export function renderCanonicalSkillMd(params: {
   const blocks: string[] = [frontmatter, "", `# ${params.name}`, ""];
 
   if (params.sections.purpose || params.description) {
-    blocks.push("## Purpose", params.sections.purpose || params.description, "");
+    blocks.push("## Purpose", "", params.sections.purpose || params.description, "");
   }
 
   if (params.sections.triggers.length > 0) {
     blocks.push(
       "## Trigger Conditions",
+      "",
       ...params.sections.triggers.map((t) => `- ${t}`),
       ""
     );
@@ -148,6 +149,7 @@ export function renderCanonicalSkillMd(params: {
   if (params.sections.instructions.length > 0) {
     blocks.push(
       "## Core Instructions",
+      "",
       ...params.sections.instructions.map((inst) => `- ${inst}`),
       ""
     );
@@ -156,6 +158,7 @@ export function renderCanonicalSkillMd(params: {
   if (params.sections.workflows.length > 0) {
     blocks.push(
       "## Execution Workflow",
+      "",
       ...params.sections.workflows.map((step, i) => `${i + 1}. ${step}`),
       ""
     );
@@ -164,7 +167,8 @@ export function renderCanonicalSkillMd(params: {
   if (params.sections.examples.length > 0) {
     blocks.push(
       "## Concrete Examples",
-      ...params.sections.examples.map((ex, i) => `### Example ${i + 1}\n${ex}`),
+      "",
+      ...params.sections.examples.map((ex, i) => `### Example ${i + 1}\n\n${ex}\n`),
       ""
     );
   }
@@ -172,6 +176,7 @@ export function renderCanonicalSkillMd(params: {
   if (params.sections.guidelines.length > 0) {
     blocks.push(
       "## Usage Guidelines & Guardrails",
+      "",
       ...params.sections.guidelines.map((g) => `- ${g}`),
       ""
     );

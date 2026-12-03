@@ -6,11 +6,14 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
+  Boxes,
   Check,
   ChevronDown,
   Code2,
   Copy,
   Cpu,
+  FileArchive,
+  Gauge,
   Layers,
   Lock,
   ShieldCheck,
@@ -163,11 +166,12 @@ export function HeroPromptLauncher() {
     }
   };
 
+  const studioHref = idea.trim()
+    ? `/studio?idea=${encodeURIComponent(idea.trim())}&mode=${mode}`
+    : `/studio?mode=${mode}`;
+
   const handleOpenInStudio = () => {
-    const params = new URLSearchParams();
-    if (idea.trim()) params.set("idea", idea.trim());
-    params.set("mode", mode);
-    router.push(`/studio?${params.toString()}`);
+    router.push(studioHref);
   };
 
   const handleCopy = async () => {
@@ -232,16 +236,14 @@ export function HeroPromptLauncher() {
               ))}
             </div>
 
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleOpenInStudio}
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={studioHref}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
               >
                 Full Studio
                 <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
+              </Link>
               <Button type="submit" size="md" loading={loading}>
                 <Sparkles className="h-4 w-4" />
                 Enhance My Prompt
@@ -407,7 +409,7 @@ export function BeforeAfterShowcase() {
               className="h-full"
               animateIn={false}
             >
-              <div className="p-5 sm:p-6 flex flex-col justify-between h-[calc(100%-41px)]">
+              <div className="p-5 sm:p-6 flex flex-col justify-between flex-1 gap-5">
                 <div>
                   <div className="rounded-xl border border-dashed border-border-strong bg-elevated/50 p-4 font-mono text-sm text-ink">
                     “{current.rawInput}”
@@ -490,6 +492,90 @@ export function BeforeAfterShowcase() {
   );
 }
 
+export function SkillsHubHomeSection() {
+  return (
+    <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:pb-20 lg:px-8">
+      <FloatingWindow
+        highlighted
+        title="PromptX Skills Hub"
+        badge={<Badge variant="accent">29 Curated Skills + AI Tools</Badge>}
+        rightSlot={
+          <Link
+            href="/skills"
+            className={buttonVariants({ size: "sm" })}
+          >
+            <Boxes className="h-3.5 w-3.5" />
+            Explore Skills Hub
+          </Link>
+        }
+        animateIn={false}
+      >
+        <div className="p-5 sm:p-8 space-y-6">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl space-y-2">
+              <p className="font-mono text-[11px] uppercase tracking-widest text-[#FFC63E]">
+                Agent Skills Marketplace &amp; Builder
+              </p>
+              <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-ink">
+                Ready-to-Install AI Agent Skills &amp; Video Workflow Packs
+              </h2>
+              <p className="text-sm text-ink-secondary leading-relaxed">
+                Browse 29 curated PromptX skills across Frontend, APIs, Databases, Security, and Video &amp; Shorts, generate new skills through PromptX&apos;s prompt enhancer, convert .zip skill packs, and audit with 5 AI Skill Tools.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2.5 shrink-0">
+              <Link href="/skills" className={buttonVariants({ size: "md" })}>
+                <Boxes className="h-4 w-4" />
+                Open Skills Hub
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl border border-border-subtle bg-elevated/40 p-4 space-y-1.5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <Boxes className="h-4 w-4 text-[#FF7A2D] shrink-0" />
+                <span>29 Curated Skills</span>
+              </div>
+              <p className="text-xs text-ink-secondary leading-relaxed">
+                Original skills with practical uses across Web, Security, Databases, and 11 Video &amp; Shorts styles.
+              </p>
+            </div>
+            <div className="rounded-xl border border-border-subtle bg-elevated/40 p-4 space-y-1.5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <Wand2 className="h-4 w-4 text-[#FFC63E] shrink-0" />
+                <span>PromptX Generator</span>
+              </div>
+              <p className="text-xs text-ink-secondary leading-relaxed">
+                Every skill prompt is enhanced inside PromptX first, then compiled into a complete SKILL.md pack.
+              </p>
+            </div>
+            <div className="rounded-xl border border-border-subtle bg-elevated/40 p-4 space-y-1.5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <Gauge className="h-4 w-4 text-[#FF7A2D] shrink-0" />
+                <span>5 AI Skill Tools</span>
+              </div>
+              <p className="text-xs text-ink-secondary leading-relaxed">
+                Score skill quality (/100), auto-improve rules, audit 9 AI agent compatibility, generate names, or translate.
+              </p>
+            </div>
+            <div className="rounded-xl border border-border-subtle bg-elevated/40 p-4 space-y-1.5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <FileArchive className="h-4 w-4 text-[#FFC63E] shrink-0" />
+                <span>.zip &amp; SKILL.md Sync</span>
+              </div>
+              <p className="text-xs text-ink-secondary leading-relaxed">
+                Upload large files or multi-skill .zip packs cleanly—auto-compressed, split, versioned, and exportable.
+              </p>
+            </div>
+          </div>
+        </div>
+      </FloatingWindow>
+    </section>
+  );
+}
+
 export function FeaturesAndHowItWorks() {
   return (
     <>
@@ -501,9 +587,9 @@ export function FeaturesAndHowItWorks() {
               Compatible Across Every Leading AI Model
             </p>
           </FadeIn>
-          <StaggerContainer className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 border border-border-subtle rounded-xl overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-border-subtle bg-surface">
+          <StaggerContainer className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-px border border-border-subtle rounded-xl overflow-hidden bg-border-subtle">
             {SUPPORTED_PLATFORMS.map((platform) => (
-              <StaggerCard key={platform.name} className="hover:translate-y-0">
+              <StaggerCard key={platform.name} className="hover:translate-y-0 bg-surface">
                 <div className="flex flex-col items-center justify-center px-3 py-4 text-center hover:bg-elevated/60 transition-colors h-full">
                   <span className="text-sm font-semibold text-ink">
                     {platform.name}
@@ -536,13 +622,13 @@ export function FeaturesAndHowItWorks() {
         </FadeIn>
 
         <FadeIn>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 rounded-2xl border border-border-strong bg-surface overflow-hidden divide-y md:divide-x divide-border-subtle shadow-xl shadow-black/35">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px rounded-2xl border border-border-strong bg-border-subtle overflow-hidden shadow-xl shadow-black/35">
             {FEATURES.map((feature) => {
               const Icon = feature.icon;
               return (
                 <div
                   key={feature.title}
-                  className="p-6 sm:p-7 hover:bg-elevated/45 transition-colors flex flex-col justify-between gap-4"
+                  className="bg-surface p-6 sm:p-7 hover:bg-elevated/45 transition-colors flex flex-col justify-between gap-4 h-full"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs text-ink-muted">
@@ -686,6 +772,17 @@ export function FAQSection() {
               <Link href="/studio" className={buttonVariants({ size: "lg" })}>
                 <Sparkles className="h-4 w-4" />
                 Launch Prompt Studio
+              </Link>
+              <Link
+                href="/skills"
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "lg",
+                  className: "border-[#FF7A2D]/50 text-[#EFF1F0] hover:bg-[#FF7A2D]/15",
+                })}
+              >
+                <Boxes className="h-4 w-4 text-[#FF7A2D]" />
+                Open Skills Hub
               </Link>
               <Link
                 href="/pricing"

@@ -17,15 +17,15 @@ export function FadeIn({
   children,
   className,
   delay = 0,
-  y = 14,
+  y = 10,
   ...props
 }: HTMLMotionProps<"div"> & { delay?: number; y?: number }) {
   return (
     <motion.div
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.44, delay, ease: EASE_SMOOTH }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.22, delay: Math.min(delay, 0.08), ease: EASE_SMOOTH }}
       className={className}
       {...props}
     >
@@ -64,7 +64,7 @@ export function FloatingWindow({
   const content = (
     <div
       className={cn(
-        "rounded-2xl bg-surface overflow-hidden transition-shadow duration-300",
+        "rounded-2xl bg-surface overflow-hidden flex flex-col transition-shadow duration-200",
         highlighted
           ? "border border-[#636B7B]/55 shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#FF7A2D]/20"
           : "border border-border-strong shadow-xl shadow-black/8 dark:shadow-black/45 ring-1 ring-inset ring-white/40 dark:ring-white/[0.03]",
@@ -74,24 +74,24 @@ export function FloatingWindow({
       {highlighted && (
         <div
           aria-hidden="true"
-          className="h-[2px] w-full bg-[#FF7A2D]"
+          className="h-[2px] w-full shrink-0 bg-[#FF7A2D]"
         />
       )}
       {(title || badge || rightSlot) && (
         <div
           className={cn(
-            "flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5",
+            "flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 shrink-0",
             highlighted
               ? "bg-[#121713] text-[#EFF1F0] border-[#2b332d]"
               : "bg-elevated/70 text-ink border-border-subtle"
           )}
         >
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 min-w-0 flex-wrap">
             <WindowDots />
             {title && (
               <span
                 className={cn(
-                  "text-xs font-medium tracking-tight",
+                  "text-xs font-medium tracking-tight break-words",
                   highlighted ? "text-[#EFF1F0]" : "text-ink-secondary"
                 )}
               >
@@ -100,7 +100,11 @@ export function FloatingWindow({
             )}
             {badge}
           </div>
-          {rightSlot && <div className="flex items-center gap-2">{rightSlot}</div>}
+          {rightSlot && (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {rightSlot}
+            </div>
+          )}
         </div>
       )}
       {children}
@@ -132,12 +136,12 @@ export function StaggerContainer({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, margin: "-40px" }}
+      viewport={{ once: true, amount: "some" }}
       variants={{
         hidden: {},
         visible: {
           transition: {
-            staggerChildren: 0.055,
+            staggerChildren: 0.03,
           },
         },
       }}
@@ -158,16 +162,15 @@ export function StaggerCard({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 14, scale: 0.99 },
+        hidden: { opacity: 0, y: 8 },
         visible: {
           opacity: 1,
           y: 0,
-          scale: 1,
-          transition: { duration: 0.4, ease: EASE_SMOOTH },
+          transition: { duration: 0.2, ease: EASE_SMOOTH },
         },
       }}
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+      whileHover={{ y: -2 }}
+      transition={{ duration: 0.14, ease: EASE_SMOOTH }}
       className={className}
     >
       {children}
