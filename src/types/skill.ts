@@ -17,7 +17,7 @@ export type SkillOriginType =
   | "generated"
   | "imported_raw";
 
-export type MarketplaceSort = "video-shorts" | "all" | "popular" | "recent" | "trending";
+export type MarketplaceSort = "all" | "popular" | "recent" | "trending";
 
 export interface SkillSupportingFile {
   path: string;

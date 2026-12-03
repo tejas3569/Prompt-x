@@ -494,15 +494,16 @@ export function BeforeAfterShowcase() {
 
 export function SkillsHubHomeSection() {
   return (
-    <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:pb-20 lg:px-8">
+    <section className="mx-auto max-w-7xl px-4 pt-10 pb-8 sm:px-6 lg:pt-12 lg:pb-10 lg:px-8">
       <FloatingWindow
         highlighted
-        title="PromptX Skills Hub"
-        badge={<Badge variant="accent">29 Curated Skills + AI Tools</Badge>}
+        className="border-[#FF7A2D]/50 shadow-[0_0_36px_rgba(255,122,45,0.14)]"
+        title="PromptX Skills Hub · Featured"
+        badge={<Badge variant="accent">29 Curated Skills + 5 AI Tools</Badge>}
         rightSlot={
           <Link
             href="/skills"
-            className={buttonVariants({ size: "sm" })}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#FF7A2D] to-[#FFC63E] px-3 py-1.5 text-xs font-bold text-[#121713] shadow-sm transition-all hover:brightness-105"
           >
             <Boxes className="h-3.5 w-3.5" />
             Explore Skills Hub
@@ -510,7 +511,7 @@ export function SkillsHubHomeSection() {
         }
         animateIn={false}
       >
-        <div className="p-5 sm:p-8 space-y-6">
+        <div className="bg-gradient-to-b from-[#FF7A2D]/[0.06] to-transparent p-5 sm:p-8 space-y-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl space-y-2">
               <p className="font-mono text-[11px] uppercase tracking-widest text-[#FFC63E]">
@@ -524,7 +525,10 @@ export function SkillsHubHomeSection() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5 shrink-0">
-              <Link href="/skills" className={buttonVariants({ size: "md" })}>
+              <Link
+                href="/skills"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#FFC63E]/60 bg-gradient-to-r from-[#FF7A2D] to-[#FFC63E] px-4 py-2.5 text-sm font-bold text-[#121713] shadow-[0_0_20px_rgba(255,122,45,0.28)] transition-all hover:brightness-105 whitespace-nowrap"
+              >
                 <Boxes className="h-4 w-4" />
                 Open Skills Hub
                 <ArrowRight className="h-4 w-4" />
@@ -533,7 +537,10 @@ export function SkillsHubHomeSection() {
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-border-subtle bg-elevated/40 p-4 space-y-1.5">
+            <Link
+              href="/skills"
+              className="rounded-xl border border-[#FF7A2D]/25 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#FF7A2D]/60 hover:bg-[#FF7A2D]/[0.07]"
+            >
               <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <Boxes className="h-4 w-4 text-[#FF7A2D] shrink-0" />
                 <span>29 Curated Skills</span>
@@ -541,8 +548,11 @@ export function SkillsHubHomeSection() {
               <p className="text-xs text-ink-secondary leading-relaxed">
                 Original skills with practical uses across Web, Security, Databases, and 11 Video &amp; Shorts styles.
               </p>
-            </div>
-            <div className="rounded-xl border border-border-subtle bg-elevated/40 p-4 space-y-1.5">
+            </Link>
+            <Link
+              href="/skills"
+              className="rounded-xl border border-[#FFC63E]/25 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#FFC63E]/60 hover:bg-[#FFC63E]/[0.07]"
+            >
               <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <Wand2 className="h-4 w-4 text-[#FFC63E] shrink-0" />
                 <span>PromptX Generator</span>
@@ -550,8 +560,11 @@ export function SkillsHubHomeSection() {
               <p className="text-xs text-ink-secondary leading-relaxed">
                 Every skill prompt is enhanced inside PromptX first, then compiled into a complete SKILL.md pack.
               </p>
-            </div>
-            <div className="rounded-xl border border-border-subtle bg-elevated/40 p-4 space-y-1.5">
+            </Link>
+            <Link
+              href="/skills"
+              className="rounded-xl border border-[#FF7A2D]/25 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#FF7A2D]/60 hover:bg-[#FF7A2D]/[0.07]"
+            >
               <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <Gauge className="h-4 w-4 text-[#FF7A2D] shrink-0" />
                 <span>5 AI Skill Tools</span>
@@ -559,8 +572,11 @@ export function SkillsHubHomeSection() {
               <p className="text-xs text-ink-secondary leading-relaxed">
                 Score skill quality (/100), auto-improve rules, audit 9 AI agent compatibility, generate names, or translate.
               </p>
-            </div>
-            <div className="rounded-xl border border-border-subtle bg-elevated/40 p-4 space-y-1.5">
+            </Link>
+            <Link
+              href="/skills"
+              className="rounded-xl border border-[#FFC63E]/25 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#FFC63E]/60 hover:bg-[#FFC63E]/[0.07]"
+            >
               <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <FileArchive className="h-4 w-4 text-[#FFC63E] shrink-0" />
                 <span>.zip &amp; SKILL.md Sync</span>
@@ -568,7 +584,7 @@ export function SkillsHubHomeSection() {
               <p className="text-xs text-ink-secondary leading-relaxed">
                 Upload large files or multi-skill .zip packs cleanly—auto-compressed, split, versioned, and exportable.
               </p>
-            </div>
+            </Link>
           </div>
         </div>
       </FloatingWindow>

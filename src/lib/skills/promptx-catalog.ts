@@ -1373,16 +1373,7 @@ export function queryCuratedCatalog(options: {
     return true;
   });
 
-  if (sort === "video-shorts") {
-    matches = [...matches].sort((a, b) => {
-      const vDiff =
-        Number(b.categorySlug === "video-shorts") -
-        Number(a.categorySlug === "video-shorts");
-      if (vDiff !== 0) return vDiff;
-      const fDiff = Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured));
-      return fDiff !== 0 ? fDiff : b.githubStars - a.githubStars;
-    });
-  } else if (sort === "all") {
+  if (sort === "all") {
     matches = [...matches];
   } else if (sort === "trending") {
     matches = [...matches].sort((a, b) => {

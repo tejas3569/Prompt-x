@@ -86,19 +86,17 @@ export default function HomePage() {
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/skills"
-                className={buttonVariants({
-                  variant: "outline",
-                  size: "md",
-                  className:
-                    "border-[#FF7A2D]/55 bg-[#FF7A2D]/10 text-[#EFF1F0] hover:bg-[#FF7A2D]/20",
-                })}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#FFC63E]/70 bg-gradient-to-r from-[#FF7A2D] to-[#FFC63E] px-4 py-2.5 text-sm font-bold text-[#121713] shadow-[0_0_24px_rgba(255,122,45,0.32)] transition-all hover:brightness-105 whitespace-nowrap"
               >
-                <Boxes className="h-4 w-4 text-[#FF7A2D]" />
-                Open PromptX Skills Hub
+                <Boxes className="h-4 w-4 shrink-0" />
+                <span>Explore PromptX Skills Hub</span>
+                <span className="rounded-full bg-[#121713]/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide">
+                  New
+                </span>
               </Link>
               <Link
                 href="/studio"
-                className={buttonVariants({ variant: "ghost", size: "md" })}
+                className={buttonVariants({ variant: "outline", size: "md" })}
               >
                 <Sparkles className="h-4 w-4 text-[#FFC63E]" />
                 Prompt Studio Workbench
@@ -126,8 +124,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      <BeforeAfterShowcase />
       <SkillsHubHomeSection />
+      <BeforeAfterShowcase />
       <FeaturesAndHowItWorks />
       <FAQSection />
     </div>

@@ -101,7 +101,7 @@ export function SkillsHubClient() {
 
   // PromptX catalog & filter state
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [sortBy, setSortBy] = useState<MarketplaceSort>("video-shorts");
+  const [sortBy, setSortBy] = useState<MarketplaceSort>("popular");
   const [page, setPage] = useState(1);
 
   const panelTopRef = useRef<HTMLElement | null>(null);
@@ -1057,7 +1057,6 @@ export function SkillsHubClient() {
                         setSortBy(nextSort);
                       }}
                     >
-                      <option value="video-shorts">Video &amp; Shorts</option>
                       <option value="all">All Skills</option>
                       <option value="popular">Popular</option>
                       <option value="trending">Trending</option>
