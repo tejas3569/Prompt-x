@@ -35,6 +35,8 @@ import {
   SKILL_CATEGORIES,
   SKILL_TARGET_AGENTS,
 } from "@/lib/constants/skill-config";
+import { copyTextToClipboard } from "@/lib/utils/export";
+import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import type {
   PromptXSkill,
   SkillQualityReport,
@@ -77,23 +79,23 @@ export function SkillDetailClient({ id }: { id: string }) {
         return;
       }
       try {
-        const res = await fetch(`/api/skills/${encodeURIComponent(id)}`);
-        const json = await res.json();
+        const res = await safeJsonFetch<{
+          skill?: PromptXSkill;
+          versions?: SkillVersionRecord[];
+        }>(`/api/skills/${encodeURIComponent(id)}`);
         if (!active) return;
-        if (!res.ok || !json.skill) {
-          setError(json.error ?? "Unable to load skill.");
+        if (!res.ok || !res.data.skill) {
+          setError(res.ok ? "Unable to load skill." : res.error);
           return;
         }
-        const loaded = json.skill as PromptXSkill;
+        const loaded = res.data.skill;
         setSkill(loaded);
-        setVersions(json.versions ?? []);
+        setVersions(res.data.versions ?? []);
         setName(loaded.name);
         setDescription(loaded.description);
         setCategory(loaded.category);
         setTargetAgent((loaded.target_agent as SkillTargetAgent) || "Universal");
         setSkillMd(loaded.skill_md);
-      } catch {
-        if (active) setError("Network error while loading skill.");
       } finally {
         if (active) setLoading(false);
       }
@@ -108,7 +110,10 @@ export function SkillDetailClient({ id }: { id: string }) {
     if (!skill) return;
     setSaving(true);
     try {
-      const res = await fetch(`/api/skills/${skill.id}`, {
+      const res = await safeJsonFetch<{
+        skill?: PromptXSkill;
+        versions?: SkillVersionRecord[];
+      }>(`/api/skills/${skill.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -120,18 +125,15 @@ export function SkillDetailClient({ id }: { id: string }) {
           change_note: changeNote.trim() || "Manual editor update",
         }),
       });
-      const json = await res.json();
-      if (!res.ok || !json.skill) {
-        toast(json.error ?? "Failed to update skill.", "error");
+      if (!res.ok || !res.data.skill) {
+        toast(res.ok ? "Failed to update skill." : res.error, "error");
         return;
       }
 
-      setSkill(json.skill as PromptXSkill);
-      setVersions(json.versions ?? []);
+      setSkill(res.data.skill);
+      setVersions(res.data.versions ?? []);
       setChangeNote("");
-      toast(`Saved version v${json.skill.version_number}!`, "success");
-    } catch {
-      toast("Network error while saving changes.", "error");
+      toast(`Saved version v${res.data.skill.version_number}!`, "success");
     } finally {
       setSaving(false);
     }
@@ -141,26 +143,26 @@ export function SkillDetailClient({ id }: { id: string }) {
     if (!skill) return;
     setSaving(true);
     try {
-      const res = await fetch(`/api/skills/${skill.id}`, {
+      const res = await safeJsonFetch<{
+        skill?: PromptXSkill;
+        versions?: SkillVersionRecord[];
+      }>(`/api/skills/${skill.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ restore_version_id: versionId }),
       });
-      const json = await res.json();
-      if (!res.ok || !json.skill) {
-        toast(json.error ?? "Failed to restore version.", "error");
+      if (!res.ok || !res.data.skill) {
+        toast(res.ok ? "Failed to restore version." : res.error, "error");
         return;
       }
 
-      const restored = json.skill as PromptXSkill;
+      const restored = res.data.skill;
       setSkill(restored);
-      setVersions(json.versions ?? []);
+      setVersions(res.data.versions ?? []);
       setName(restored.name);
       setDescription(restored.description);
       setSkillMd(restored.skill_md);
       toast(`Restored snapshot into v${restored.version_number}!`, "success");
-    } catch {
-      toast("Network error while restoring version.", "error");
     } finally {
       setSaving(false);
     }
@@ -168,36 +170,42 @@ export function SkillDetailClient({ id }: { id: string }) {
 
   const handleToggleFavorite = async () => {
     if (!skill) return;
-    const res = await fetch(`/api/skills/${skill.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ is_favorite: !skill.is_favorite }),
-    });
-    if (res.ok) {
-      const json = await res.json();
-      setSkill(json.skill as PromptXSkill);
-      toast(
-        json.skill.is_favorite ? "Added to favorites." : "Removed from favorites.",
-        "info"
-      );
+    const res = await safeJsonFetch<{ skill?: PromptXSkill }>(
+      `/api/skills/${skill.id}`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_favorite: !skill.is_favorite }),
+      }
+    );
+    if (!res.ok || !res.data.skill) {
+      toast(res.ok ? "Could not update favorite state." : res.error, "error");
+      return;
     }
+    setSkill(res.data.skill);
+    toast(
+      res.data.skill.is_favorite ? "Added to favorites." : "Removed from favorites.",
+      "info"
+    );
   };
 
   const handleDelete = async () => {
     if (!skill) return;
-    const res = await fetch(`/api/skills/${skill.id}`, { method: "DELETE" });
+    const res = await safeJsonFetch(`/api/skills/${skill.id}`, { method: "DELETE" });
     if (res.ok) {
       toast("Skill deleted.", "info");
       router.push("/skills");
     } else {
-      toast("Failed to delete skill.", "error");
+      toast(res.error, "error");
     }
   };
 
   const handleQuickTool = async (action: "analyze" | "improve") => {
     setRunningTool(action);
     try {
-      const res = await fetch("/api/skills/tools", {
+      const res = await safeJsonFetch<{
+        result?: SkillQualityReport & { improvedSkillMd?: string };
+      }>("/api/skills/tools", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -207,34 +215,35 @@ export function SkillDetailClient({ id }: { id: string }) {
           targetAgent,
         }),
       });
-      const json = await res.json();
       if (!res.ok) {
-        toast(json.error ?? "AI tool request failed.", "error");
+        toast(res.error, "error");
         return;
       }
-      if (action === "analyze") {
-        setQualityReport(json.result as SkillQualityReport);
+      if (action === "analyze" && res.data.result) {
+        setQualityReport(res.data.result as SkillQualityReport);
         toast("Quality score calculated.", "success");
       } else {
-        const improved = String(json.result?.improvedSkillMd ?? "").trim();
+        const improved = String(res.data.result?.improvedSkillMd ?? "").trim();
         if (improved) {
           setSkillMd(improved);
           setChangeNote("Applied AI Skill Improver enhancements");
           toast("Applied AI improvements to draft. Click Save to commit version.", "success");
         }
       }
-    } catch {
-      toast("Network error invoking AI tool.", "error");
     } finally {
       setRunningTool(null);
     }
   };
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(skillMd);
-    setCopied(true);
-    toast("Copied SKILL.md to clipboard", "info");
-    setTimeout(() => setCopied(false), 1800);
+    const ok = await copyTextToClipboard(skillMd);
+    if (ok) {
+      setCopied(true);
+      toast("Copied SKILL.md to clipboard", "info");
+      setTimeout(() => setCopied(false), 1800);
+    } else {
+      toast("Clipboard unavailable. Select and copy manually.", "error");
+    }
   };
 
   if (loading) {
@@ -282,7 +291,7 @@ export function SkillDetailClient({ id }: { id: string }) {
         <div className="space-y-1.5">
           <Link
             href="/skills"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#FF7A2D]/55 bg-[#FF7A2D]/15 px-3 py-1.5 text-xs font-semibold text-[#FF7A2D] hover:bg-[#FF7A2D]/25 hover:border-[#FF7A2D] transition-colors shadow-sm shadow-[#FF7A2D]/15 w-fit"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CC5500]/55 bg-[#CC5500]/15 px-3 py-1.5 text-xs font-semibold text-[#CC5500] hover:bg-[#CC5500]/25 hover:border-[#CC5500] transition-colors shadow-sm shadow-[#CC5500]/15 w-fit"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Skills Hub
@@ -307,7 +316,7 @@ export function SkillDetailClient({ id }: { id: string }) {
             onClick={() => void handleToggleFavorite()}
           >
             <Heart
-              className={`h-3.5 w-3.5 ${skill.is_favorite ? "text-[#FF7A2D]" : ""}`}
+              className={`h-3.5 w-3.5 ${skill.is_favorite ? "text-[#CC5500]" : ""}`}
               fill={skill.is_favorite ? "currentColor" : "none"}
             />
             {skill.is_favorite ? "Favorited" : "Favorite"}
@@ -377,7 +386,7 @@ export function SkillDetailClient({ id }: { id: string }) {
                   href={skill.original_source_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[#FF7A2D] hover:underline shrink-0"
+                  className="inline-flex items-center gap-1 text-[#CC5500] hover:underline shrink-0"
                 >
                   Source
                   <ExternalLink className="h-3 w-3" />
@@ -401,7 +410,7 @@ export function SkillDetailClient({ id }: { id: string }) {
         <FloatingWindow showDots={false} animateIn={false} title="AI Quality Score Breakdown">
           <div className="p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
             <div className="flex items-center gap-3">
-              <span className="text-2xl font-bold text-[#FF7A2D]">
+              <span className="text-2xl font-bold text-[#CC5500]">
                 {qualityReport.overallScore}/100
               </span>
               <span className="text-ink-secondary">
@@ -514,7 +523,7 @@ export function SkillDetailClient({ id }: { id: string }) {
                   >
                     <div className="space-y-0.5">
                       <div className="font-medium text-ink flex items-center gap-2">
-                        <History className="h-3.5 w-3.5 text-[#FF7A2D]" />
+                        <History className="h-3.5 w-3.5 text-[#CC5500]" />
                         v{v.version_number}: {v.name}
                       </div>
                       <div className="text-ink-muted">

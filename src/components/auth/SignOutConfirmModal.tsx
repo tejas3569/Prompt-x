@@ -73,7 +73,7 @@ export function SignOutConfirmModal({
             >
               <div className="p-5 sm:p-6 space-y-4">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#FF7A2D]/40 bg-[#FF7A2D]/15 text-[#FF7A2D]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#CC5500]/50 bg-[#CC5500]/15 text-[#CC5500]">
                     <LogOut className="h-5 w-5" />
                   </div>
                   <div className="space-y-1 min-w-0">
@@ -106,7 +106,7 @@ export function SignOutConfirmModal({
                     size="sm"
                     loading={loading}
                     onClick={onConfirm}
-                    className="border border-[#FF7A2D]/60 bg-gradient-to-r from-[#FF7A2D] to-[#FFC63E] text-[#121713] font-semibold hover:brightness-105"
+                    className="border border-[#CC5500] bg-[#CC5500] text-[#EFF1F0] font-semibold hover:bg-[#df620a]"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     Yes, Sign Out

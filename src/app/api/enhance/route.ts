@@ -1,21 +1,17 @@
 import { NextResponse } from "next/server";
 import { enhancePromptWithAI } from "@/lib/ai/engine";
 import { checkRateLimit } from "@/lib/security/rate-limit";
+import { parseRequestJsonBody, unexpectedApiErrorResponse } from "@/lib/security/api-error";
 import { EnhanceRequestSchema, getClientIp } from "@/lib/security/validation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
-  let body: unknown;
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json(
-      { error: "Invalid JSON request body." },
-      { status: 400 }
-    );
-  }
+  const parsedJson = await parseRequestJsonBody(request);
+  if (!parsedJson.ok) return parsedJson.response;
+  const body = parsedJson.body;
 
   const parsed = EnhanceRequestSchema.safeParse(body);
   if (!parsed.success) {
@@ -121,4 +117,11 @@ export async function POST(request: Request) {
     },
     { status: 200, headers: rateHeaders }
   );
+  } catch (err) {
+    return unexpectedApiErrorResponse(
+      "POST /api/enhance",
+      err,
+      "Prompt enhancement service encountered an unexpected error. Please retry."
+    );
+  }
 }

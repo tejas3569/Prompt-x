@@ -34,23 +34,12 @@ export default function HomePage() {
       {/* Hero */}
       <section
         aria-labelledby="hero-heading"
-        className="relative overflow-hidden border-b border-border-subtle bg-grid-subtle"
+        className="relative overflow-hidden border-b border-border-subtle bg-grid-subtle bg-[#020403]"
       >
-        {/* Subtle edge vignette keeping center grid lines visible */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_38%,#121713_96%)]"
-        />
-        {/* Soft warm glow behind headline & visible grid lines */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-8 sm:top-12 -translate-x-1/2 h-56 w-[36rem] sm:w-[46rem] rounded-full bg-[radial-gradient(circle,rgba(255,122,45,0.16)_0%,rgba(255,198,62,0.07)_42%,transparent_72%)] blur-2xl"
-        />
-
         <div className="relative mx-auto max-w-6xl px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:pt-4 lg:pb-10 lg:px-8 text-center">
           <FadeIn y={8}>
-            <div className="mb-3 sm:mb-4 inline-flex items-center gap-2.5 border border-border-subtle bg-[#181e1a]/90 px-3.5 py-1 rounded-lg text-[11px] font-mono uppercase tracking-widest text-ink-secondary">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#FF7A2D]" />
+            <div className="mb-3 sm:mb-4 inline-flex items-center gap-2.5 border border-border-subtle bg-[#0a0d0b]/95 px-3.5 py-1 rounded-lg text-[11px] font-mono uppercase tracking-widest text-ink-secondary">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#CC5500]" />
               PromptX AI · Prompt Engineering Workbench
             </div>
           </FadeIn>
@@ -61,11 +50,11 @@ export default function HomePage() {
               className="mx-auto max-w-3xl text-balance text-3xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-[3.25rem] leading-[1.12]"
             >
               Your Ideas Deserve{" "}
-              <span className="relative inline-block text-[#FF7A2D]">
+              <span className="relative inline-block text-[#CC5500]">
                 Better Prompts.
                 <span
                   aria-hidden="true"
-                  className="mt-1 block h-[2px] w-full rounded-full bg-[#FF7A2D]/85"
+                  className="mt-1 block h-[2px] w-full rounded-full bg-[#CC5500]"
                 />
               </span>
             </h1>
@@ -81,11 +70,11 @@ export default function HomePage() {
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3 w-full">
               <Link
                 href="/skills"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#FFC63E]/70 bg-gradient-to-r from-[#FF7A2D] to-[#FFC63E] px-4 py-2.5 text-sm font-bold text-[#121713] shadow-[0_0_24px_rgba(255,122,45,0.32)] transition-all hover:brightness-105 whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#CC5500] bg-[#CC5500] px-4 py-2.5 text-sm font-bold text-[#EFF1F0] shadow-sm transition-colors hover:bg-[#df620a] whitespace-nowrap"
               >
                 <Boxes className="h-4 w-4 shrink-0" />
                 <span>Explore PromptX Skills Hub</span>
-                <span className="rounded-full bg-[#121713]/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide">
+                <span className="rounded-full bg-[#020403]/30 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide">
                   New
                 </span>
               </Link>
@@ -106,7 +95,7 @@ export default function HomePage() {
           <FadeIn y={8} delay={0.08}>
             <div className="hidden lg:flex items-center justify-center gap-6 mt-5 text-xs font-mono text-ink-muted">
               <span className="inline-flex items-center gap-2">
-                <span className="h-1 w-1 rounded-full bg-[#FF7A2D]" />7 Specialized Modes
+                <span className="h-1 w-1 rounded-full bg-[#CC5500]" />7 Specialized Modes
               </span>
               <span className="text-border-strong">/</span>
               <span className="inline-flex items-center gap-2">

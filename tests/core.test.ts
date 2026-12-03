@@ -43,6 +43,10 @@ import {
   rewriteSkillWithAI,
   runSkillToolWithAI,
 } from "../src/lib/skills/ai-skills.ts";
+import {
+  mapHttpStatusToFriendlyError,
+  parseSafeJsonResponse,
+} from "../src/lib/utils/safe-fetch.ts";
 import { buildZipArchive, extractZipArchive } from "../src/lib/skills/zip.ts";
 import {
   getCuratedSkillDetail,
@@ -868,4 +872,25 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     trendingRes.skills.map((s) => s.slug)
   );
   assert.equal(popularTop.skills[0]?.slug, "watermarks-remover");
+});
+
+test("safe-fetch handles non-JSON HTML error pages and HTTP errors gracefully", async () => {
+  const html502 = new Response("<html><body>502 Bad Gateway</body></html>", {
+    status: 502,
+    headers: { "Content-Type": "text/html" },
+  });
+  const parsed502 = await parseSafeJsonResponse(html502);
+  assert.equal(parsed502.ok, false);
+  assert.equal(parsed502.status, 502);
+  assert.equal(parsed502.code, "NON_JSON_ERROR");
+  assert.ok(parsed502.error && parsed502.error.includes("temporarily unavailable"));
+
+  const payloadTooLarge = new Response("Payload Too Large", { status: 413 });
+  const parsed413 = await parseSafeJsonResponse(payloadTooLarge);
+  assert.equal(parsed413.ok, false);
+  assert.equal(parsed413.status, 413);
+  assert.ok(parsed413.error?.includes("too large"));
+
+  assert.ok(mapHttpStatusToFriendlyError(401).includes("sign in"));
+  assert.ok(mapHttpStatusToFriendlyError(429).includes("Rate limit"));
 });

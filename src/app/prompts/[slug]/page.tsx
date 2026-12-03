@@ -155,7 +155,7 @@ export default async function PromptGuideDetailPage({
             rightSlot={
               <Link
                 href={`/studio?mode=${guide.mode}&idea=${encodeURIComponent(guide.rawExample)}`}
-                className="text-xs font-semibold text-[#FF7A2D] hover:underline inline-flex items-center gap-1"
+                className="text-xs font-semibold text-[#CC5500] hover:underline inline-flex items-center gap-1"
               >
                 Open in Studio
                 <ArrowRight className="h-3.5 w-3.5" />

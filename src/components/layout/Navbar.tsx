@@ -63,7 +63,7 @@ export function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A2D] rounded-lg"
+          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC5500] rounded-lg"
           aria-label="PromptX AI Home"
         >
           <BrandLogo />
@@ -109,10 +109,10 @@ export function Navbar() {
                 className={buttonVariants({
                   variant: "outline",
                   size: "sm",
-                  className: "border-[#FFC63E]/65 bg-gradient-to-r from-[#FF7A2D]/15 to-[#FFC63E]/15 text-[#FFC63E] hover:from-[#FF7A2D]/25 hover:to-[#FFC63E]/25 hover:border-[#FFC63E] font-semibold shadow-sm shadow-[#FF7A2D]/15 whitespace-nowrap",
+                  className: "border-[#CC5500]/80 bg-[#CC5500]/15 text-[#EFF1F0] hover:bg-[#CC5500]/25 hover:border-[#CC5500] font-semibold whitespace-nowrap",
                 })}
               >
-                <Boxes className="h-3.5 w-3.5 text-[#FF7A2D]" />
+                <Boxes className="h-3.5 w-3.5 text-[#CC5500]" />
                 Skills Hub
               </Link>
               <Link
@@ -162,10 +162,10 @@ export function Navbar() {
                 className={buttonVariants({
                   variant: "outline",
                   size: "sm",
-                  className: "border-[#FFC63E]/65 bg-gradient-to-r from-[#FF7A2D]/15 to-[#FFC63E]/15 text-[#FFC63E] hover:from-[#FF7A2D]/25 hover:to-[#FFC63E]/25 hover:border-[#FFC63E] font-semibold shadow-sm shadow-[#FF7A2D]/15 whitespace-nowrap",
+                  className: "border-[#CC5500]/80 bg-[#CC5500]/15 text-[#EFF1F0] hover:bg-[#CC5500]/25 hover:border-[#CC5500] font-semibold whitespace-nowrap",
                 })}
               >
-                <Boxes className="h-3.5 w-3.5 text-[#FF7A2D]" />
+                <Boxes className="h-3.5 w-3.5 text-[#CC5500]" />
                 Skills Hub
               </Link>
               <Link
@@ -209,7 +209,7 @@ export function Navbar() {
             className={buttonVariants({
               variant: "outline",
               size: "sm",
-              className: "px-2 text-[11px] whitespace-nowrap border-[#FFC63E]/65 bg-gradient-to-r from-[#FF7A2D]/15 to-[#FFC63E]/15 text-[#FFC63E] font-semibold shadow-sm shadow-[#FF7A2D]/15",
+              className: "px-2 text-[11px] whitespace-nowrap border-[#CC5500]/80 bg-[#CC5500]/15 text-[#EFF1F0] font-semibold",
             })}
           >
             <span className="sm:hidden">Skills</span>

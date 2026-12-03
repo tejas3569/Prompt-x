@@ -130,7 +130,7 @@ export function SafeSkillMarkdownPreview({ content }: { content: string }) {
       blocks.push(
         <div
           key={`fm-${keyCounter++}`}
-          className="mb-5 rounded-xl border border-[#2b332d] bg-[#121713] p-3.5 font-mono text-xs text-ink-secondary space-y-1.5"
+          className="mb-5 rounded-xl border border-[#1f2622] bg-[#020403] p-3.5 font-mono text-xs text-ink-secondary space-y-1.5"
         >
           <div className="text-[10px] font-semibold uppercase tracking-wider text-[#FFC63E]">
             Frontmatter Metadata
@@ -214,7 +214,7 @@ export function SafeSkillMarkdownPreview({ content }: { content: string }) {
       blocks.push(
         <h2
           key={`h2-${keyCounter++}`}
-          className="mt-6 mb-2.5 border-b border-border-subtle pb-1.5 text-sm font-semibold text-[#FF7A2D] break-words"
+          className="mt-6 mb-2.5 border-b border-border-subtle pb-1.5 text-sm font-semibold text-[#CC5500] break-words"
         >
           {trimmed.slice(3)}
         </h2>

@@ -29,6 +29,7 @@ import {
 } from "@/lib/constants/skill-config";
 import { renderCanonicalSkillMd } from "@/lib/skills/ai-skills";
 import { scanSkillSafety, slugifySkillName } from "@/lib/skills/parser";
+import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import type {
   GeneratedSkillPayload,
   SkillTargetAgent,
@@ -73,32 +74,32 @@ export function SkillGeneratorPanel({
     setGenError(null);
     setGenerating(true);
     try {
-      const res = await fetch("/api/skills/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          prompt: goalPrompt.trim(),
-          targetAgent,
-          category,
-          includeSupportingFiles,
-          complexity,
-          existingNames,
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.skill) {
-        setGenError(json.error ?? "AI Skill Generator failed. Please retry.");
+      const res = await safeJsonFetch<{ skill?: GeneratedSkillPayload }>(
+        "/api/skills/generate",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt: goalPrompt.trim(),
+            targetAgent,
+            category,
+            includeSupportingFiles,
+            complexity,
+            existingNames,
+          }),
+        }
+      );
+      if (!res.ok || !res.data.skill) {
+        setGenError(res.ok ? "AI Skill Generator failed. Please retry." : res.error);
         return;
       }
 
-      const payload = json.skill as GeneratedSkillPayload;
+      const payload = res.data.skill;
       setGenerated(payload);
       setName(payload.name);
       setDescription(payload.description);
       setSkillMd(payload.skillMd);
       toast(`Generated "${payload.name}"`, "success");
-    } catch {
-      setGenError("Network error while generating skill.");
     } finally {
       setGenerating(false);
     }
@@ -151,7 +152,7 @@ export function SkillGeneratorPanel({
 
     setSaving(true);
     try {
-      const res = await fetch("/api/skills", {
+      const res = await safeJsonFetch("/api/skills", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -172,16 +173,13 @@ export function SkillGeneratorPanel({
               : "Created in PromptX Skill Builder",
         }),
       });
-      const json = await res.json();
       if (!res.ok) {
-        toast(json.error ?? "Failed to save skill.", "error");
+        toast(res.error, "error");
         return;
       }
 
       toast(`Saved "${activeName}" to My Skills!`, "success");
       await onSaved();
-    } catch {
-      toast("Network error while saving skill.", "error");
     } finally {
       setSaving(false);
     }
@@ -263,7 +261,7 @@ export function SkillGeneratorPanel({
                     onClick={() => setComplexity(lvl)}
                     className={`rounded-xl border px-3 py-2 text-xs capitalize transition-colors ${
                       complexity === lvl
-                        ? "border-[#FF7A2D] bg-[#FF7A2D]/15 text-ink font-semibold"
+                        ? "border-[#CC5500] bg-[#CC5500]/15 text-ink font-semibold"
                         : "border-border-subtle bg-elevated/40 text-ink-secondary hover:text-ink"
                     }`}
                   >
@@ -277,7 +275,7 @@ export function SkillGeneratorPanel({
                   type="checkbox"
                   checked={includeSupportingFiles}
                   onChange={(e) => setIncludeSupportingFiles(e.target.checked)}
-                  className="h-4 w-4 rounded border-border-strong bg-surface accent-[#FF7A2D]"
+                  className="h-4 w-4 rounded border-border-strong bg-surface accent-[#CC5500]"
                 />
                 Generate supporting checklist &amp; reference files for ZIP export
               </label>
@@ -425,7 +423,7 @@ export function SkillGeneratorPanel({
         <div className="p-5 space-y-4 flex-1 flex flex-col justify-between">
           {!skillMd ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center py-16 space-y-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-elevated text-[#FF7A2D]">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-elevated text-[#CC5500]">
                 <Sparkles className="h-6 w-6" />
               </div>
               <h3 className="text-base font-semibold text-ink">
@@ -441,13 +439,13 @@ export function SkillGeneratorPanel({
             <>
               <div className="space-y-4">
                 {generated?.enhancedPrompt && (
-                  <div className="rounded-xl border border-[#FF7A2D]/30 bg-[#FF7A2D]/5 overflow-hidden">
+                  <div className="rounded-xl border border-[#CC5500]/30 bg-[#CC5500]/5 overflow-hidden">
                     <button
                       type="button"
                       onClick={() => setShowEnhancedPrompt((prev) => !prev)}
-                      className="w-full px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-left hover:bg-[#FF7A2D]/10 transition-colors"
+                      className="w-full px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-left hover:bg-[#CC5500]/10 transition-colors"
                     >
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#FF7A2D] flex items-center gap-1.5">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#CC5500] flex items-center gap-1.5">
                         <Sparkles className="h-3.5 w-3.5 shrink-0" />
                         Prompt Enhanced via PromptX Engine
                       </span>
@@ -469,7 +467,7 @@ export function SkillGeneratorPanel({
                           animate={{ opacity: 1, height: "auto" }}
                           exit={{ opacity: 0, height: 0 }}
                           transition={{ duration: 0.32, ease: EASE_SMOOTH }}
-                          className="overflow-hidden border-t border-[#FF7A2D]/20 px-3.5 py-3 text-xs text-ink-secondary whitespace-pre-wrap max-h-40 overflow-y-auto leading-relaxed"
+                          className="overflow-hidden border-t border-[#CC5500]/20 px-3.5 py-3 text-xs text-ink-secondary whitespace-pre-wrap max-h-40 overflow-y-auto leading-relaxed"
                         >
                           {generated.enhancedPrompt}
                         </motion.div>

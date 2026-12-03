@@ -17,7 +17,7 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#121713",
+          background: "#020403",
           borderRadius: "8px",
           border: "1px solid #636B7B",
           color: "#EFF1F0",
@@ -27,7 +27,7 @@ export default function Icon() {
         }}
       >
         P
-        <span style={{ color: "#FF7A2D", marginLeft: 1 }}>X</span>
+        <span style={{ color: "#CC5500", marginLeft: 1 }}>X</span>
       </div>
     ),
     { ...size }

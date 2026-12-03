@@ -38,6 +38,7 @@ import {
 import { MAX_INPUT_LENGTH } from "@/lib/security/validation";
 import { cn } from "@/lib/utils/cn";
 import { copyTextToClipboard, downloadPromptFile } from "@/lib/utils/export";
+import { parseSafeJsonResponse } from "@/lib/utils/safe-fetch";
 import type {
   AIPlatformTarget,
   AlternativePromptVersion,
@@ -232,19 +233,19 @@ export function PromptStudio() {
           }),
         });
 
-        const data = await res.json();
-        if (!res.ok) {
+        const parsed = await parseSafeJsonResponse<
+          EnhancePromptResponse & { historyId?: string | null; setupHint?: string }
+        >(res);
+        if (!parsed.ok || !parsed.data) {
           setErrorBanner({
-            message: data.error ?? "Failed to enhance prompt.",
-            setupHint: data.setupHint,
+            message: parsed.error ?? "Failed to enhance prompt.",
+            setupHint: parsed.data?.setupHint,
           });
-          toast(data.error ?? "Enhancement failed.", "error");
+          toast(parsed.error ?? "Enhancement failed.", "error");
           return;
         }
 
-        const payload = data as EnhancePromptResponse & {
-          historyId?: string | null;
-        };
+        const payload = parsed.data;
         setResult(payload);
         setEditablePrompt(payload.enhancedPrompt);
         setEditableTitle(payload.title);
@@ -364,9 +365,9 @@ export function PromptStudio() {
             is_favorite: nextFavorite,
           }),
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error ?? "Save failed");
-        setSavedRecordId(data.prompt?.id ?? null);
+        const parsed = await parseSafeJsonResponse<{ prompt?: { id?: string } }>(res);
+        if (!parsed.ok) throw new Error(parsed.error ?? "Save failed");
+        setSavedRecordId(parsed.data?.prompt?.id ?? null);
       }
 
       setIsSaved(nextSaved);
@@ -471,10 +472,10 @@ export function PromptStudio() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
           aria-label="Prompt configuration and input"
-          className="lg:col-span-5 rounded-2xl border border-[#636B7B]/50 bg-surface overflow-hidden shadow-2xl shadow-black/12 dark:shadow-black/55 ring-1 ring-[#FF7A2D]/15"
+          className="lg:col-span-5 rounded-2xl border border-[#636B7B]/50 bg-surface overflow-hidden shadow-2xl shadow-black/12 dark:shadow-black/55 ring-1 ring-[#CC5500]/15"
         >
-          <div className="h-[2px] w-full bg-[#FF7A2D]" aria-hidden="true" />
-          <div className="flex items-center justify-between border-b border-[#2b332d] bg-[#121713] px-4 py-2.5 text-[#EFF1F0]">
+          <div className="h-[2px] w-full bg-[#CC5500]" aria-hidden="true" />
+          <div className="flex items-center justify-between border-b border-[#1f2622] bg-[#020403] px-4 py-2.5 text-[#EFF1F0]">
             <div className="flex items-center gap-2.5">
               <WindowDots />
               <span className="text-xs font-medium tracking-tight">
@@ -759,7 +760,7 @@ export function PromptStudio() {
                         type="checkbox"
                         checked={generateAlternatives}
                         onChange={(e) => setGenerateAlternatives(e.target.checked)}
-                        className="h-4 w-4 rounded border-border-strong accent-[#FF7A2D]"
+                        className="h-4 w-4 rounded border-border-strong accent-[#CC5500]"
                       />
                       <span className="text-xs text-ink-secondary">
                         Also generate 2 alternative prompt versions
@@ -790,10 +791,10 @@ export function PromptStudio() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.4, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
           aria-label="Enhanced prompt output"
-          className="lg:col-span-7 rounded-2xl border border-[#636B7B]/55 bg-surface overflow-hidden shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#FF7A2D]/20 min-h-[540px] flex flex-col"
+          className="lg:col-span-7 rounded-2xl border border-[#636B7B]/55 bg-surface overflow-hidden shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/20 min-h-[540px] flex flex-col"
         >
-          <div className="h-[2px] w-full bg-[#FF7A2D]" aria-hidden="true" />
-          <div className="flex items-center justify-between border-b border-[#2b332d] bg-[#121713] px-4 py-2.5 text-[#EFF1F0]">
+          <div className="h-[2px] w-full bg-[#CC5500]" aria-hidden="true" />
+          <div className="flex items-center justify-between border-b border-[#1f2622] bg-[#020403] px-4 py-2.5 text-[#EFF1F0]">
             <div className="flex items-center gap-2.5">
               <WindowDots />
               <span className="text-xs font-medium tracking-tight">

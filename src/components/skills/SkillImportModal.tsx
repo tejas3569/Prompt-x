@@ -32,6 +32,8 @@ import {
   SafeSkillMarkdownPreview,
 } from "@/components/skills/SkillPreviewRenderer";
 import { SkillLogo } from "@/components/skills/SkillLogo";
+import { copyTextToClipboard } from "@/lib/utils/export";
+import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import { prepareSkillFileForUpload, type ExtractedZipSkill } from "@/lib/skills/file-compress";
 import { parseSkillMarkdown } from "@/lib/skills/parser";
 import type {
@@ -203,15 +205,14 @@ export function SkillImportModal({
         q: registryQuery.trim(),
         pageSize: "8",
       });
-      const res = await fetch(`/api/skills/discover?${params.toString()}`);
-      const json = await res.json();
+      const res = await safeJsonFetch<{ skills?: MarketplaceSkillSummary[]; error?: string }>(
+        `/api/skills/discover?${params.toString()}`
+      );
       if (!res.ok) {
-        setError(json.error ?? "External directory search is temporarily unavailable.");
+        setError(res.error);
         return;
       }
-      setRegistryResults(json.skills ?? []);
-    } catch {
-      setError("Network error querying external skill directory.");
+      setRegistryResults(res.data.skills ?? []);
     } finally {
       setSearchingRegistry(false);
     }
@@ -221,19 +222,16 @@ export function SkillImportModal({
     setError(null);
     setImporting(true);
     try {
-      const res = await fetch("/api/skills/import", {
+      const res = await safeJsonFetch<ImportedSourceDraft>("/api/skills/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sourceType: "mdskills", slug }),
       });
-      const json = await res.json();
       if (!res.ok) {
-        setError(json.error ?? "Unable to import selected skill.");
+        setError(res.error);
         return;
       }
-      onProceedToRewrite(json as ImportedSourceDraft);
-    } catch {
-      setError("Network error while importing skill.");
+      onProceedToRewrite(res.data);
     } finally {
       setImporting(false);
     }
@@ -258,20 +256,17 @@ export function SkillImportModal({
                 content: fileContent.trim(),
               };
 
-      const res = await fetch("/api/skills/import", {
+      const res = await safeJsonFetch<ImportedSourceDraft>("/api/skills/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const json = await res.json();
       if (!res.ok) {
-        setError(json.error ?? "Import failed.");
+        setError(res.error);
         return;
       }
 
-      onProceedToRewrite(json as ImportedSourceDraft);
-    } catch {
-      setError("Network error while importing skill source.");
+      onProceedToRewrite(res.data);
     } finally {
       setImporting(false);
     }
@@ -286,7 +281,7 @@ export function SkillImportModal({
 
     setSavingCurated(true);
     try {
-      const res = await fetch("/api/skills", {
+      const res = await safeJsonFetch<{ error?: string }>("/api/skills", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -302,16 +297,13 @@ export function SkillImportModal({
           change_note: `Added ${marketplaceSkill.name} from PromptX Library`,
         }),
       });
-      const json = await res.json();
       if (!res.ok) {
-        toast(json.error ?? "Failed to save skill.", "error");
+        toast(res.error, "error");
         return;
       }
       toast(`Saved "${marketplaceSkill.name}" to My Skills!`, "success");
       if (onSaved) await onSaved();
       onClose();
-    } catch {
-      toast("Network error while saving skill.", "error");
     } finally {
       setSavingCurated(false);
     }
@@ -390,7 +382,7 @@ export function SkillImportModal({
           {initialMode === "marketplace" ? (
             loadingMarketplace ? (
               <div className="space-y-3 py-8 text-center">
-                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#FF7A2D] border-t-transparent" />
+                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#CC5500] border-t-transparent" />
                 <p className="text-sm text-ink-secondary">
                   Loading full SKILL.md specification...
                 </p>
@@ -466,7 +458,7 @@ export function SkillImportModal({
                     <ul className="space-y-1.5 text-xs text-ink-secondary">
                       {marketplaceSkill.uses.map((useCase, idx) => (
                         <li key={idx} className="flex items-start gap-2">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-[#FF7A2D] shrink-0 mt-0.5" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-[#CC5500] shrink-0 mt-0.5" />
                           <span>{useCase}</span>
                         </li>
                       ))}
@@ -512,7 +504,7 @@ export function SkillImportModal({
                       href={marketplaceSkill.purchaseUrl || marketplaceSkill.sourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#FF7A2D] px-3.5 py-2 text-xs font-semibold text-[#121713]"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#CC5500] px-3.5 py-2 text-xs font-semibold text-[#EFF1F0] hover:bg-[#df620a]"
                     >
                       View Source Listing
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -539,13 +531,17 @@ export function SkillImportModal({
                           size="sm"
                           variant="outline"
                           onClick={async () => {
-                            await navigator.clipboard.writeText(
+                            const ok = await copyTextToClipboard(
                               marketplaceSkill.skillMdContent ||
                                 marketplaceSkill.readmeContent
                             );
-                            setCopiedMd(true);
-                            toast("Copied SKILL.md! You can paste it into AI Skill Tools.", "info");
-                            setTimeout(() => setCopiedMd(false), 1800);
+                            if (ok) {
+                              setCopiedMd(true);
+                              toast("Copied SKILL.md! You can paste it into AI Skill Tools.", "info");
+                              setTimeout(() => setCopiedMd(false), 1800);
+                            } else {
+                              toast("Clipboard unavailable. Select and copy manually.", "error");
+                            }
                           }}
                         >
                           {copiedMd ? (
@@ -619,7 +615,7 @@ export function SkillImportModal({
                   }}
                   className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium transition-colors ${
                     tab === "github"
-                      ? "bg-[#FF7A2D] text-[#121713] font-semibold"
+                      ? "bg-[#CC5500] text-[#EFF1F0] font-semibold"
                       : "bg-elevated text-ink-secondary hover:text-ink"
                   }`}
                 >
@@ -634,7 +630,7 @@ export function SkillImportModal({
                   }}
                   className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium transition-colors ${
                     tab === "file"
-                      ? "bg-[#FF7A2D] text-[#121713] font-semibold"
+                      ? "bg-[#CC5500] text-[#EFF1F0] font-semibold"
                       : "bg-elevated text-ink-secondary hover:text-ink"
                   }`}
                 >
@@ -649,7 +645,7 @@ export function SkillImportModal({
                   }}
                   className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium transition-colors ${
                     tab === "registry"
-                      ? "bg-[#FF7A2D] text-[#121713] font-semibold"
+                      ? "bg-[#CC5500] text-[#EFF1F0] font-semibold"
                       : "bg-elevated text-ink-secondary hover:text-ink"
                   }`}
                 >
@@ -672,7 +668,7 @@ export function SkillImportModal({
                 <div className="space-y-4">
                   <div className="rounded-xl border border-dashed border-border-strong bg-elevated/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <FileText className="h-5 w-5 text-[#FF7A2D]" />
+                      <FileText className="h-5 w-5 text-[#CC5500]" />
                       <div>
                         <div className="text-sm font-medium text-ink">
                           Select any SKILL.md, Markdown, or .zip skill pack
@@ -701,10 +697,10 @@ export function SkillImportModal({
                   )}
 
                   {extractedZipSkills.length >= 2 && (
-                    <div className="rounded-xl border border-[#FF7A2D]/35 bg-[#FF7A2D]/5 p-4 space-y-3">
+                    <div className="rounded-xl border border-[#CC5500]/35 bg-[#CC5500]/5 p-4 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <div className="text-xs font-semibold text-[#FF7A2D]">
+                          <div className="text-xs font-semibold text-[#CC5500]">
                             Detected {extractedZipSkills.length} Separate Skills Inside ZIP
                           </div>
                           <p className="text-[11px] text-ink-secondary">

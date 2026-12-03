@@ -31,6 +31,8 @@ import {
   REWRITE_MODES,
   SKILL_TARGET_AGENTS,
 } from "@/lib/constants/skill-config";
+import { copyTextToClipboard } from "@/lib/utils/export";
+import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import type {
   RewriteMode,
   RewrittenSkillPayload,
@@ -70,40 +72,40 @@ export function SkillRewriterModal({
     setError(null);
     setIsRewriting(true);
     try {
-      const res = await fetch("/api/skills/rewrite", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          originalName: sourceDraft.originalName,
-          originalDescription: sourceDraft.originalDescription,
-          originalContent: sourceDraft.originalContent,
-          category: sourceDraft.category,
-          targetAgent,
-          rewriteMode,
-          customInstructions:
-            rewriteMode === "custom" ? customInstructions : undefined,
-          originalSourceName: sourceDraft.sourceName,
-          originalSourceUrl: sourceDraft.sourceUrl,
-          originalRepoUrl: sourceDraft.repoUrl,
-          originalAuthor: sourceDraft.author,
-          originalLicense: sourceDraft.license,
-          existingNames,
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.skill) {
-        setError(json.error ?? "AI Skill Rewriter failed. Please retry.");
+      const res = await safeJsonFetch<{ skill?: RewrittenSkillPayload; error?: string }>(
+        "/api/skills/rewrite",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            originalName: sourceDraft.originalName,
+            originalDescription: sourceDraft.originalDescription,
+            originalContent: sourceDraft.originalContent,
+            category: sourceDraft.category,
+            targetAgent,
+            rewriteMode,
+            customInstructions:
+              rewriteMode === "custom" ? customInstructions : undefined,
+            originalSourceName: sourceDraft.sourceName,
+            originalSourceUrl: sourceDraft.sourceUrl,
+            originalRepoUrl: sourceDraft.repoUrl,
+            originalAuthor: sourceDraft.author,
+            originalLicense: sourceDraft.license,
+            existingNames,
+          }),
+        }
+      );
+      if (!res.ok || !res.data.skill) {
+        setError(res.ok ? "AI Skill Rewriter failed. Please retry." : res.error);
         return;
       }
 
-      const transformed = json.skill as RewrittenSkillPayload;
+      const transformed = res.data.skill;
       setResult(transformed);
       setEditedName(transformed.name);
       setEditedDescription(transformed.description);
       setEditedSkillMd(transformed.skillMd);
       toast(`Transformed into original skill "${transformed.name}"`, "success");
-    } catch {
-      setError("Network error while transforming skill.");
     } finally {
       setIsRewriting(false);
     }
@@ -118,7 +120,7 @@ export function SkillRewriterModal({
 
     setIsSaving(true);
     try {
-      const res = await fetch("/api/skills", {
+      const res = await safeJsonFetch<{ error?: string }>("/api/skills", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -143,17 +145,14 @@ export function SkillRewriterModal({
           change_note: `AI ${rewriteMode} rewrite from ${sourceDraft.originalName}`,
         }),
       });
-      const json = await res.json();
       if (!res.ok) {
-        toast(json.error ?? "Failed to save transformed skill.", "error");
+        toast(res.error, "error");
         return;
       }
 
       toast("Original PromptX skill saved to My Skills!", "success");
       await onSaved();
       onClose();
-    } catch {
-      toast("Network error while saving skill.", "error");
     } finally {
       setIsSaving(false);
     }
@@ -161,10 +160,14 @@ export function SkillRewriterModal({
 
   const handleCopy = async () => {
     if (!editedSkillMd) return;
-    await navigator.clipboard.writeText(editedSkillMd);
-    setCopied(true);
-    toast("Copied transformed SKILL.md", "info");
-    setTimeout(() => setCopied(false), 1800);
+    const ok = await copyTextToClipboard(editedSkillMd);
+    if (ok) {
+      setCopied(true);
+      toast("Copied transformed SKILL.md", "info");
+      setTimeout(() => setCopied(false), 1800);
+    } else {
+      toast("Clipboard unavailable. Select and copy manually.", "error");
+    }
   };
 
   return (
@@ -217,7 +220,7 @@ export function SkillRewriterModal({
                     onClick={() => setRewriteMode(m.id)}
                     className={`rounded-xl px-2.5 py-2 text-left text-xs transition-colors border ${
                       rewriteMode === m.id
-                        ? "border-[#FF7A2D] bg-[#FF7A2D]/15 text-ink font-semibold"
+                        ? "border-[#CC5500] bg-[#CC5500]/15 text-ink font-semibold"
                         : "border-border-subtle bg-surface text-ink-secondary hover:text-ink"
                     }`}
                   >
@@ -315,7 +318,7 @@ export function SkillRewriterModal({
           {/* Right: Transformed Original PromptX Skill */}
           <div className="lg:col-span-7 p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#FF7A2D] flex items-center gap-1.5">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#CC5500] flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5" />
                 2. New PromptX Original Skill
               </span>
@@ -350,7 +353,7 @@ export function SkillRewriterModal({
 
             {!result ? (
               <div className="rounded-2xl border border-dashed border-border-strong bg-elevated/30 p-8 text-center space-y-4">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FF7A2D]/15 text-[#FF7A2D]">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#CC5500]/15 text-[#CC5500]">
                   <ArrowRight className="h-6 w-6" />
                 </div>
                 <div className="space-y-1.5 max-w-md mx-auto">

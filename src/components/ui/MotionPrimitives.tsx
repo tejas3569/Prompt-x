@@ -37,7 +37,7 @@ export function FadeIn({
 export function WindowDots() {
   return (
     <div className="flex items-center gap-1.5" aria-hidden="true">
-      <span className="h-2.5 w-2.5 rounded-full bg-[#FF7A2D] ring-1 ring-black/15 dark:ring-white/10" />
+      <span className="h-2.5 w-2.5 rounded-full bg-[#CC5500] ring-1 ring-black/15 dark:ring-white/10" />
       <span className="h-2.5 w-2.5 rounded-full bg-[#FFC63E] ring-1 ring-black/15 dark:ring-white/10" />
       <span className="h-2.5 w-2.5 rounded-full bg-[#636B7B] ring-1 ring-black/15 dark:ring-white/10" />
     </div>
@@ -70,17 +70,17 @@ export function FloatingWindow({
       className={cn(
         "rounded-2xl bg-surface overflow-hidden flex flex-col transition-all duration-300 ease-out",
         highlighted
-          ? "border border-[#636B7B]/55 shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#FF7A2D]/20"
+          ? "border border-[#636B7B]/55 shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/25"
           : "border border-border-strong shadow-xl shadow-black/8 dark:shadow-black/45 ring-1 ring-inset ring-white/40 dark:ring-white/[0.03]",
         interactive &&
-          "hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/25 dark:hover:shadow-black/70 hover:border-[#FF7A2D]/45 hover:ring-[#FF7A2D]/15",
+          "hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/25 dark:hover:shadow-black/70 hover:border-[#CC5500]/55 hover:ring-[#CC5500]/20",
         className
       )}
     >
       {highlighted && (
         <div
           aria-hidden="true"
-          className="h-[2px] w-full shrink-0 bg-gradient-to-r from-[#FF7A2D] via-[#FFC63E] to-[#FF7A2D]/70"
+          className="h-[2px] w-full shrink-0 bg-[#CC5500]"
         />
       )}
       {(title || badge || rightSlot) && (
@@ -88,7 +88,7 @@ export function FloatingWindow({
           className={cn(
             "flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 shrink-0",
             highlighted
-              ? "bg-[#121713] text-[#EFF1F0] border-[#2b332d]"
+              ? "bg-[#020403] text-[#EFF1F0] border-[#1f2622]"
               : "bg-elevated/70 text-ink border-border-subtle"
           )}
         >
@@ -98,7 +98,7 @@ export function FloatingWindow({
             ) : (
               <span
                 aria-hidden="true"
-                className="h-2 w-2 rounded-full bg-gradient-to-tr from-[#FF7A2D] to-[#FFC63E] shrink-0 shadow-[0_0_8px_rgba(255,122,45,0.55)]"
+                className="h-2 w-2 rounded-full bg-[#CC5500] shrink-0 shadow-[0_0_8px_rgba(204,85,0,0.55)]"
               />
             )}
             {title && (

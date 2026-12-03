@@ -5,30 +5,30 @@
 /* ============================================================================
    PromptX AI Design System — Dark Obsidian Editorial Palette
    Swatches:
-     - Obsidian Ink:   #121713
+     - Obsidian Black: #020403
      - Alabaster Mist: #EFF1F0
      - Cool Slate:     #636B7B
-     - Signal Orange:  #FF7A2D
+     - Burnt Orange:   #CC5500
      - Amber Gold:     #FFC63E
    ============================================================================ */
 
 :root {
   color-scheme: dark;
-  --bg-canvas: #121713;
-  --bg-surface: #181e1a;
-  --bg-elevated: #202723;
-  --bg-glass: rgba(18, 23, 19, 0.9);
+  --bg-canvas: #020403;
+  --bg-surface: #0a0d0b;
+  --bg-elevated: #121714;
+  --bg-glass: rgba(2, 4, 3, 0.94);
   --border-subtle: rgba(99, 107, 123, 0.28);
   --border-strong: rgba(99, 107, 123, 0.48);
   --text-primary: #eff1f0;
   --text-secondary: #b4bcc8;
   --text-muted: #8a93a3;
-  --accent-primary: #ff7a2d;
-  --accent-primary-ink: #121713;
-  --accent-link: #ff7a2d;
+  --accent-primary: #cc5500;
+  --accent-primary-ink: #eff1f0;
+  --accent-link: #cc5500;
   --accent-amber: #ffc63e;
   --accent-slate: #636b7b;
-  --obsidian: #121713;
+  --obsidian: #020403;
   --alabaster: #eff1f0;
 }
 
@@ -51,7 +51,7 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #121713;
+  background-color: #020403;
 }
 
 body {
@@ -61,14 +61,9 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Subtle architectural grid using #636B7B slate hairlines */
+/* Subtle architectural grid using flat SVG lines (zero CSS gradients) */
 .bg-grid-subtle {
-  background-image: linear-gradient(
-      to right,
-      rgba(99, 107, 123, 0.2) 1px,
-      transparent 1px
-    ),
-    linear-gradient(to bottom, rgba(99, 107, 123, 0.2) 1px, transparent 1px);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M44 0H0v44' fill='none' stroke='rgba(99,107,123,0.16)' stroke-width='1'/%3E%3C/svg%3E");
   background-size: 44px 44px;
 }
 

@@ -21,6 +21,8 @@ import {
   SafeSkillMarkdownPreview,
 } from "@/components/skills/SkillPreviewRenderer";
 import { prepareSkillFileForUpload, type ExtractedZipSkill } from "@/lib/skills/file-compress";
+import { copyTextToClipboard } from "@/lib/utils/export";
+import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
@@ -146,35 +148,35 @@ export function SkillToolsPanel({
                   targetAgent,
                 };
 
-      const res = await fetch("/api/skills/tools", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const json = await res.json();
+      const res = await safeJsonFetch<{ result?: unknown; error?: string }>(
+        "/api/skills/tools",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }
+      );
       if (!res.ok) {
-        setError(json.error ?? "AI tool failed.");
+        setError(res.error);
         return;
       }
 
-      if (activeTool === "analyze") setQualityResult(json.result as SkillQualityReport);
+      if (activeTool === "analyze") setQualityResult(res.data.result as SkillQualityReport);
       if (activeTool === "compatibility")
-        setCompatResult(json.result as SkillCompatibilityReport);
+        setCompatResult(res.data.result as SkillCompatibilityReport);
       if (activeTool === "improve")
         setImprovedResult(
-          json.result as { improvedSkillMd: string; changesMade: string[] }
+          res.data.result as { improvedSkillMd: string; changesMade: string[] }
         );
       if (activeTool === "suggest_names")
         setNameSuggestions(
-          (json.result as { suggestions: SkillNameSuggestion[] }).suggestions ?? []
+          (res.data.result as { suggestions: SkillNameSuggestion[] }).suggestions ?? []
         );
       if (activeTool === "translate")
         setTranslatedMd(
-          (json.result as { translatedSkillMd: string }).translatedSkillMd ?? ""
+          (res.data.result as { translatedSkillMd: string }).translatedSkillMd ?? ""
         );
       toast("AI skill analysis complete.", "success");
-    } catch {
-      setError("Network error while invoking AI tool.");
     } finally {
       setLoading(false);
     }
@@ -204,19 +206,23 @@ export function SkillToolsPanel({
       if (activeTool === "analyze" && prepared.content.trim().length >= 10) {
         setLoading(true);
         try {
-          const res = await fetch("/api/skills/tools", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "analyze",
-              name: nextName,
-              skillMd: prepared.content.trim(),
-              targetAgent,
-            }),
-          });
-          const json = await res.json();
-          if (res.ok && json.result) {
-            setQualityResult(json.result as SkillQualityReport);
+          const res = await safeJsonFetch<{ result?: SkillQualityReport }>(
+            "/api/skills/tools",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "analyze",
+                name: nextName,
+                skillMd: prepared.content.trim(),
+                targetAgent,
+              }),
+            }
+          );
+          if (res.ok && res.data.result) {
+            setQualityResult(res.data.result);
+          } else if (!res.ok) {
+            setError(res.error);
           }
         } finally {
           setLoading(false);
@@ -287,7 +293,7 @@ export function SkillToolsPanel({
             }}
             className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
               activeTool === t.id
-                ? "border-[#FF7A2D] bg-[#FF7A2D]/15 text-ink font-semibold"
+                ? "border-[#CC5500] bg-[#CC5500]/15 text-ink font-semibold"
                 : "border-border-subtle bg-surface text-ink-secondary hover:text-ink"
             }`}
           >
@@ -445,8 +451,8 @@ export function SkillToolsPanel({
                 </div>
 
                 {zipSubSkills.length >= 2 && (
-                  <div className="rounded-xl border border-[#FF7A2D]/35 bg-[#FF7A2D]/5 p-3 space-y-2">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#FF7A2D]">
+                  <div className="rounded-xl border border-[#CC5500]/35 bg-[#CC5500]/5 p-3 space-y-2">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#CC5500]">
                       Extracted {zipSubSkills.length} Sub-Skills From ZIP (Click Any)
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -461,7 +467,7 @@ export function SkillToolsPanel({
                           }}
                           className={`rounded-lg px-2.5 py-1 text-[11px] border transition-colors ${
                             skillName === sub.name
-                              ? "border-[#FF7A2D] bg-[#FF7A2D]/15 text-ink font-semibold"
+                              ? "border-[#CC5500] bg-[#CC5500]/15 text-ink font-semibold"
                               : "border-border-subtle bg-surface text-ink-secondary hover:text-ink"
                           }`}
                         >
@@ -527,7 +533,7 @@ export function SkillToolsPanel({
                     <div className="text-xs uppercase tracking-wider text-ink-muted">
                       Overall Skill Quality Score
                     </div>
-                    <div className="text-3xl font-bold text-[#FF7A2D]">
+                    <div className="text-3xl font-bold text-[#CC5500]">
                       {qualityResult.overallScore}
                       <span className="text-base text-ink-muted">/100</span>
                     </div>
@@ -631,7 +637,7 @@ export function SkillToolsPanel({
             ) : activeTool === "improve" && improvedResult ? (
               <div className="space-y-4">
                 <div className="rounded-xl border border-border-subtle bg-elevated/40 p-3 space-y-1">
-                  <div className="text-xs font-semibold text-[#FF7A2D]">
+                  <div className="text-xs font-semibold text-[#CC5500]">
                     Improvements Applied
                   </div>
                   {improvedResult.changesMade.map((c, i) => (
@@ -649,8 +655,12 @@ export function SkillToolsPanel({
                     size="sm"
                     variant="outline"
                     onClick={async () => {
-                      await navigator.clipboard.writeText(improvedResult.improvedSkillMd);
-                      toast("Copied improved SKILL.md!", "info");
+                      const ok = await copyTextToClipboard(improvedResult.improvedSkillMd);
+                      if (ok) {
+                        toast("Copied improved SKILL.md!", "info");
+                      } else {
+                        toast("Clipboard unavailable. Select text and copy manually.", "error");
+                      }
                     }}
                   >
                     <Copy className="h-3.5 w-3.5" />
@@ -698,8 +708,12 @@ export function SkillToolsPanel({
                     size="sm"
                     variant="outline"
                     onClick={async () => {
-                      await navigator.clipboard.writeText(translatedMd);
-                      toast("Copied translated SKILL.md!", "info");
+                      const ok = await copyTextToClipboard(translatedMd);
+                      if (ok) {
+                        toast("Copied translated SKILL.md!", "info");
+                      } else {
+                        toast("Clipboard unavailable. Select text and copy manually.", "error");
+                      }
                     }}
                   >
                     <Copy className="h-3.5 w-3.5" />

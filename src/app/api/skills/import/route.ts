@@ -2,6 +2,7 @@ import { gunzipSync } from "node:zlib";
 import { NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { ImportSkillSourceSchema } from "@/lib/security/skill-validation";
+import { parseRequestJsonBody, unexpectedApiErrorResponse } from "@/lib/security/api-error";
 import { getClientIp } from "@/lib/security/validation";
 import { compactMarkdownSkillText } from "@/lib/skills/file-compress";
 import { importSkillFromGitHubUrl } from "@/lib/skills/github-import";
@@ -11,6 +12,7 @@ import { parseSkillMarkdown } from "@/lib/skills/parser";
 export const maxDuration = 30;
 
 export async function POST(request: Request) {
+  try {
   const rate = checkRateLimit(`import:${getClientIp(request)}`);
   if (!rate.allowed) {
     return NextResponse.json(
@@ -19,12 +21,9 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
-  }
+  const parsedJson = await parseRequestJsonBody(request);
+  if (!parsedJson.ok) return parsedJson.response;
+  const body = parsedJson.body;
 
   const parsedInput = ImportSkillSourceSchema.safeParse(body);
   if (!parsedInput.success) {
@@ -170,4 +169,11 @@ export async function POST(request: Request) {
     ),
     sections: doc.sections,
   });
+  } catch (err) {
+    return unexpectedApiErrorResponse(
+      "POST /api/skills/import",
+      err,
+      "Skill import failed due to an unexpected error. Please try again."
+    );
+  }
 }

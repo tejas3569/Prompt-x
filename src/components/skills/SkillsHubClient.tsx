@@ -46,6 +46,7 @@ import { Button, buttonVariants } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/FormControls";
 import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import type {
   MarketplaceCategory,
   MarketplaceSkillDetail,
@@ -199,21 +200,21 @@ export function SkillsHubClient() {
         page: String(page),
         pageSize: "9",
       });
-      const res = await fetch(`/api/skills/discover?${params.toString()}`);
-      const json = await res.json();
+      const res = await safeJsonFetch<{
+        skills?: MarketplaceSkillSummary[];
+        categories?: MarketplaceCategory[];
+        pagination?: { totalPages?: number; totalAvailable?: number };
+      }>(`/api/skills/discover?${params.toString()}`);
       if (!res.ok) {
-        setDiscoverError(json.error ?? "Unable to load PromptX catalog right now.");
-        if (Array.isArray(json.categories)) setCategories(json.categories);
+        setDiscoverError(res.error);
         setDiscoverSkills([]);
         return;
       }
 
-      setDiscoverSkills(json.skills ?? []);
-      setCategories(json.categories ?? []);
-      setTotalPages(json.pagination?.totalPages ?? 1);
-      setTotalAvailable(json.pagination?.totalAvailable ?? 0);
-    } catch {
-      setDiscoverError("Network error connecting to discovery proxy.");
+      setDiscoverSkills(res.data.skills ?? []);
+      setCategories(res.data.categories ?? []);
+      setTotalPages(res.data.pagination?.totalPages ?? 1);
+      setTotalAvailable(res.data.pagination?.totalAvailable ?? 0);
     } finally {
       setDiscoverLoading(false);
     }
@@ -227,16 +228,20 @@ export function SkillsHubClient() {
     }
     setLibraryLoading(true);
     try {
-      const res = await fetch("/api/skills");
+      const res = await safeJsonFetch<{
+        skills?: PromptXSkill[];
+        importLogs?: SkillImportLogRecord[];
+      }>("/api/skills");
       if (res.ok) {
-        const json = await res.json();
-        setMySkills(json.skills ?? []);
-        setImportLogs(json.importLogs ?? []);
+        setMySkills(res.data.skills ?? []);
+        setImportLogs(res.data.importLogs ?? []);
+      } else {
+        toast(res.error, "error");
       }
     } finally {
       setLibraryLoading(false);
     }
-  }, [supabaseEnabled, user]);
+  }, [supabaseEnabled, toast, user]);
 
   useEffect(() => {
     let active = true;
@@ -248,20 +253,22 @@ export function SkillsHubClient() {
           page: String(page),
           pageSize: "9",
         });
-        const res = await fetch(`/api/skills/discover?${params.toString()}`);
-        const json = await res.json();
+        const res = await safeJsonFetch<{
+          skills?: MarketplaceSkillSummary[];
+          categories?: MarketplaceCategory[];
+          pagination?: { totalPages?: number; totalAvailable?: number };
+        }>(`/api/skills/discover?${params.toString()}`);
         if (!active) return;
         if (!res.ok) {
-          setDiscoverError(json.error ?? "Unable to load PromptX catalog right now.");
-          if (Array.isArray(json.categories)) setCategories(json.categories);
+          setDiscoverError(res.error);
           setDiscoverSkills([]);
           return;
         }
         setDiscoverError(null);
-        const nextSkills = json.skills ?? [];
-        const nextCategories = json.categories ?? [];
-        const nextTotalPages = json.pagination?.totalPages ?? 1;
-        const nextTotalAvailable = json.pagination?.totalAvailable ?? 0;
+        const nextSkills = res.data.skills ?? [];
+        const nextCategories = res.data.categories ?? [];
+        const nextTotalPages = res.data.pagination?.totalPages ?? 1;
+        const nextTotalAvailable = res.data.pagination?.totalAvailable ?? 0;
 
         discoverCacheRef.current.set(`${selectedCategory}:${sortBy}:${page}`, {
           skills: nextSkills,
@@ -274,8 +281,6 @@ export function SkillsHubClient() {
         setCategories(nextCategories);
         setTotalPages(nextTotalPages);
         setTotalAvailable(nextTotalAvailable);
-      } catch {
-        if (active) setDiscoverError("Network error connecting to discovery proxy.");
       } finally {
         if (active) setDiscoverLoading(false);
       }
@@ -289,22 +294,20 @@ export function SkillsHubClient() {
   useEffect(() => {
     let active = true;
     async function syncOverview() {
-      try {
-        const [trendRes, recentRes] = await Promise.all([
-          fetch("/api/skills/discover?sort=trending&page=1&pageSize=6"),
-          fetch("/api/skills/discover?sort=recent&page=1&pageSize=6"),
-        ]);
-        if (!active) return;
-        if (trendRes.ok) {
-          const trendJson = await trendRes.json();
-          if (active) setTrendingSkills(trendJson.skills ?? []);
-        }
-        if (recentRes.ok) {
-          const recentJson = await recentRes.json();
-          if (active) setRecentSkills(recentJson.skills ?? []);
-        }
-      } catch {
-        // Non-blocking overview preview
+      const [trendRes, recentRes] = await Promise.all([
+        safeJsonFetch<{ skills?: MarketplaceSkillSummary[] }>(
+          "/api/skills/discover?sort=trending&page=1&pageSize=6"
+        ),
+        safeJsonFetch<{ skills?: MarketplaceSkillSummary[] }>(
+          "/api/skills/discover?sort=recent&page=1&pageSize=6"
+        ),
+      ]);
+      if (!active) return;
+      if (trendRes.ok) {
+        setTrendingSkills(trendRes.data.skills ?? []);
+      }
+      if (recentRes.ok) {
+        setRecentSkills(recentRes.data.skills ?? []);
       }
     }
     void syncOverview();
@@ -325,13 +328,14 @@ export function SkillsHubClient() {
         return;
       }
       try {
-        const res = await fetch("/api/skills");
+        const res = await safeJsonFetch<{
+          skills?: PromptXSkill[];
+          importLogs?: SkillImportLogRecord[];
+        }>("/api/skills");
         if (!active) return;
         if (res.ok) {
-          const json = await res.json();
-          if (!active) return;
-          setMySkills(json.skills ?? []);
-          setImportLogs(json.importLogs ?? []);
+          setMySkills(res.data.skills ?? []);
+          setImportLogs(res.data.importLogs ?? []);
         }
       } finally {
         if (active) setLibraryLoading(false);
@@ -356,91 +360,84 @@ export function SkillsHubClient() {
     setInspectedSkill(null);
     setLoadingInspect(true);
     try {
-      const res = await fetch(
+      const res = await safeJsonFetch<{ skill?: MarketplaceSkillDetail }>(
         `/api/skills/discover?slug=${encodeURIComponent(slug)}`
       );
-      const json = await res.json();
-      if (!res.ok || !json.skill) {
-        setInspectError(json.error ?? "Failed to inspect skill details.");
+      if (!res.ok || !res.data.skill) {
+        setInspectError(res.ok ? "Failed to inspect skill details." : res.error);
         return;
       }
-      const loaded = json.skill as MarketplaceSkillDetail;
+      const loaded = res.data.skill;
       detailCacheRef.current.set(slug, loaded);
       setInspectedSkill(loaded);
-    } catch {
-      setInspectError("Network error while inspecting skill.");
     } finally {
       setLoadingInspect(false);
     }
   };
 
   const handleToggleFavorite = async (skill: PromptXSkill) => {
-    try {
-      const res = await fetch(`/api/skills/${skill.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ is_favorite: !skill.is_favorite }),
-      });
-      if (res.ok) {
-        setMySkills((prev) =>
-          prev.map((s) =>
-            s.id === skill.id ? { ...s, is_favorite: !s.is_favorite } : s
-          )
-        );
-        toast(
-          skill.is_favorite ? "Removed from favorites." : "Added to favorites.",
-          "info"
-        );
-      }
-    } catch {
-      toast("Failed to update favorite status.", "error");
+    const res = await safeJsonFetch(`/api/skills/${skill.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ is_favorite: !skill.is_favorite }),
+    });
+    if (res.ok) {
+      setMySkills((prev) =>
+        prev.map((s) =>
+          s.id === skill.id ? { ...s, is_favorite: !s.is_favorite } : s
+        )
+      );
+      toast(
+        skill.is_favorite ? "Removed from favorites." : "Added to favorites.",
+        "info"
+      );
+    } else {
+      toast(res.error, "error");
     }
   };
 
   const handleDuplicateSkill = async (skill: PromptXSkill) => {
-    try {
-      const res = await fetch("/api/skills", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: `${skill.name} Copy`,
-          description: skill.description,
-          category: skill.category,
-          target_agent: skill.target_agent || "Universal",
-          supported_agents: skill.supported_agents ?? [],
-          tags: skill.tags ?? [],
-          origin_type: skill.origin_type,
-          rewrite_mode: skill.rewrite_mode,
-          skill_md: skill.skill_md,
-          supporting_files: skill.supporting_files ?? [],
-          structured_sections: skill.structured_sections ?? {},
-          original_source_name: skill.original_source_name,
-          original_source_url: skill.original_source_url,
-          original_repo_url: skill.original_repo_url,
-          original_author: skill.original_author,
-          original_license: skill.original_license,
-          attribution_text: skill.attribution_text,
-          change_note: `Duplicated from ${skill.name}`,
-        }),
-      });
-      if (res.ok) {
-        toast("Skill duplicated cleanly!", "success");
-        await loadMySkills();
-      }
-    } catch {
-      toast("Failed to duplicate skill.", "error");
+    const res = await safeJsonFetch("/api/skills", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: `${skill.name} Copy`,
+        description: skill.description,
+        category: skill.category,
+        target_agent: skill.target_agent || "Universal",
+        supported_agents: skill.supported_agents ?? [],
+        tags: skill.tags ?? [],
+        origin_type: skill.origin_type,
+        rewrite_mode: skill.rewrite_mode,
+        skill_md: skill.skill_md,
+        supporting_files: skill.supporting_files ?? [],
+        structured_sections: skill.structured_sections ?? {},
+        original_source_name: skill.original_source_name,
+        original_source_url: skill.original_source_url,
+        original_repo_url: skill.original_repo_url,
+        original_author: skill.original_author,
+        original_license: skill.original_license,
+        attribution_text: skill.attribution_text,
+        change_note: `Duplicated from ${skill.name}`,
+      }),
+    });
+    if (res.ok) {
+      toast("Skill duplicated cleanly!", "success");
+      await loadMySkills();
+    } else {
+      toast(res.error, "error");
     }
   };
 
   const handleDeleteSkill = async (skill: PromptXSkill) => {
-    try {
-      const res = await fetch(`/api/skills/${skill.id}`, { method: "DELETE" });
-      if (res.ok) {
-        setMySkills((prev) => prev.filter((s) => s.id !== skill.id));
-        toast(`Deleted "${skill.name}"`, "info");
-      }
-    } catch {
-      toast("Failed to delete skill.", "error");
+    const res = await safeJsonFetch(`/api/skills/${skill.id}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      setMySkills((prev) => prev.filter((s) => s.id !== skill.id));
+      toast(`Deleted "${skill.name}"`, "info");
+    } else {
+      toast(res.error, "error");
     }
   };
 
@@ -513,7 +510,7 @@ export function SkillsHubClient() {
                 size="md"
               />
               <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-semibold text-ink group-hover:text-[#FF7A2D] transition-colors line-clamp-2 break-words leading-snug">
+                <h3 className="text-sm font-semibold text-ink group-hover:text-[#CC5500] transition-colors line-clamp-2 break-words leading-snug">
                   {item.name}
                 </h3>
                 <p className="mt-1 text-xs text-ink-secondary line-clamp-3 break-words leading-relaxed">
@@ -595,7 +592,7 @@ export function SkillsHubClient() {
             onClick={() => void handleToggleFavorite(skill)}
             className={`rounded-lg p-1 shrink-0 transition-colors ${
               skill.is_favorite
-                ? "text-[#FF7A2D] bg-[#FF7A2D]/15"
+                ? "text-[#CC5500] bg-[#CC5500]/15"
                 : "text-ink-muted hover:text-ink"
             }`}
             aria-label="Toggle favorite"
@@ -620,7 +617,7 @@ export function SkillsHubClient() {
               <div className="min-w-0 flex-1">
                 <Link
                   href={`/skills/${skill.id}`}
-                  className="block text-base font-semibold text-ink hover:text-[#FF7A2D] transition-colors break-words leading-snug"
+                  className="block text-base font-semibold text-ink hover:text-[#CC5500] transition-colors break-words leading-snug"
                 >
                   {skill.name}
                 </Link>
@@ -777,7 +774,7 @@ export function SkillsHubClient() {
                   size="sm"
                   variant="outline"
                   onClick={() => selectSection("overview")}
-                  className="border-[#FF7A2D]/60 bg-[#FF7A2D]/15 text-[#FF7A2D] hover:bg-[#FF7A2D]/25 hover:border-[#FF7A2D] font-semibold shadow-sm shadow-[#FF7A2D]/15"
+                  className="border-[#CC5500]/60 bg-[#CC5500]/15 text-[#CC5500] hover:bg-[#CC5500]/25 hover:border-[#CC5500] font-semibold shadow-sm shadow-[#CC5500]/15"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   Back to Skills Hub
@@ -850,7 +847,7 @@ export function SkillsHubClient() {
                       onClick={() => selectSection(item.id)}
                       className={`relative min-w-0 flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-2 text-[11px] sm:text-xs font-medium transition-colors text-left ${
                         active
-                          ? "bg-[#FF7A2D]/15 text-[#FF7A2D] border border-[#FF7A2D]/30"
+                          ? "bg-[#CC5500]/15 text-[#CC5500] border border-[#CC5500]/30"
                           : isToolsHighlight
                             ? "border border-[#FFC63E]/55 bg-[#FFC63E]/12 text-[#FFC63E] hover:bg-[#FFC63E]/20 font-semibold shadow-sm shadow-[#FFC63E]/10"
                             : "text-ink-secondary hover:bg-elevated/60 hover:text-ink border border-transparent"
@@ -872,7 +869,7 @@ export function SkillsHubClient() {
                       )}
                       {item.id === "favorites" &&
                         mySkills.filter((s) => s.is_favorite).length > 0 && (
-                          <span className="shrink-0 whitespace-nowrap rounded-full bg-elevated px-1.5 py-0.5 text-[10px] leading-none text-[#FF7A2D]">
+                          <span className="shrink-0 whitespace-nowrap rounded-full bg-elevated px-1.5 py-0.5 text-[10px] leading-none text-[#CC5500]">
                             {mySkills.filter((s) => s.is_favorite).length}
                           </span>
                         )}
@@ -890,7 +887,7 @@ export function SkillsHubClient() {
                 <button
                   type="button"
                   onClick={() => selectSection("generator")}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#FF7A2D] hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#CC5500] hover:underline"
                 >
                   Create Custom Skill with AI &rarr;
                 </button>
@@ -932,7 +929,7 @@ export function SkillsHubClient() {
                 </FloatingWindow>
                 <FloatingWindow interactive showDots={false} animateIn={false} title="Saved Library">
                   <div className="p-4">
-                    <div className="text-2xl font-bold text-[#FF7A2D]">
+                    <div className="text-2xl font-bold text-[#CC5500]">
                       {mySkills.length}
                     </div>
                     <div className="mt-1 text-xs text-ink-secondary">
@@ -1025,7 +1022,7 @@ export function SkillsHubClient() {
                       setPage(1);
                       selectSection("discover");
                     }}
-                    className="text-xs font-medium text-[#FF7A2D] hover:underline"
+                    className="text-xs font-medium text-[#CC5500] hover:underline"
                   >
                     Browse All Skills &rarr;
                   </button>
@@ -1055,7 +1052,7 @@ export function SkillsHubClient() {
               {trendingSkills.length > 0 && (
                 <div className="space-y-3">
                   <h2 className="text-base font-semibold text-ink flex items-center gap-2">
-                    <Flame className="h-4 w-4 text-[#FF7A2D]" />
+                    <Flame className="h-4 w-4 text-[#CC5500]" />
                     Trending Skills
                   </h2>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -1261,7 +1258,7 @@ export function SkillsHubClient() {
                       animateIn={false}
                       title={cat.name}
                       rightSlot={
-                        <span className="text-[11px] font-medium text-[#FF7A2D]">
+                        <span className="text-[11px] font-medium text-[#CC5500]">
                           Open &rarr;
                         </span>
                       }

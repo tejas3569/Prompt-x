@@ -228,7 +228,7 @@ export default function SettingsPage() {
                   checked={saveHistoryEnabled}
                   onChange={(e) => setSaveHistoryEnabled(e.target.checked)}
                   disabled={!user}
-                  className="mt-1 h-4 w-4 rounded border-border-strong accent-[#FF7A2D]"
+                  className="mt-1 h-4 w-4 rounded border-border-strong accent-[#CC5500]"
                 />
                 <div>
                   <div className="text-sm font-medium text-ink">

@@ -24,7 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
 const siteUrl = getSiteUrl();
 
 export const viewport: Viewport = {
-  themeColor: "#121713",
+  themeColor: "#020403",
   width: "device-width",
   initialScale: 1,
 };

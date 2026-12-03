@@ -51,21 +51,21 @@ type LogoPalette =
 
 const PALETTE_STYLES: Record<LogoPalette, string> = {
   orange:
-    "border-[#FF7A2D]/45 bg-gradient-to-br from-[#FF7A2D]/25 via-[#FF7A2D]/10 to-[#FFC63E]/15 text-[#FF7A2D] shadow-[#FF7A2D]/15",
+    "border-[#CC5500]/55 bg-[#CC5500]/15 text-[#CC5500] shadow-[#CC5500]/15",
   gold:
-    "border-[#FFC63E]/45 bg-gradient-to-br from-[#FFC63E]/25 via-[#FFC63E]/10 to-[#FF7A2D]/15 text-[#FFC63E] shadow-[#FFC63E]/15",
+    "border-[#FFC63E]/45 bg-[#FFC63E]/15 text-[#FFC63E] shadow-[#FFC63E]/15",
   emerald:
-    "border-emerald-400/40 bg-gradient-to-br from-emerald-500/20 via-emerald-500/10 to-teal-500/15 text-emerald-400 shadow-emerald-500/10",
+    "border-emerald-400/40 bg-emerald-500/15 text-emerald-400 shadow-emerald-500/10",
   cyan:
-    "border-cyan-400/40 bg-gradient-to-br from-cyan-500/20 via-sky-500/10 to-blue-500/15 text-cyan-400 shadow-cyan-500/10",
+    "border-cyan-400/40 bg-cyan-500/15 text-cyan-400 shadow-cyan-500/10",
   violet:
-    "border-violet-400/40 bg-gradient-to-br from-violet-500/20 via-purple-500/10 to-fuchsia-500/15 text-violet-300 shadow-violet-500/10",
+    "border-violet-400/40 bg-violet-500/15 text-violet-300 shadow-violet-500/10",
   rose:
-    "border-rose-400/40 bg-gradient-to-br from-rose-500/20 via-rose-500/10 to-orange-500/15 text-rose-400 shadow-rose-500/10",
+    "border-rose-400/40 bg-rose-500/15 text-rose-400 shadow-rose-500/10",
   blue:
-    "border-blue-400/40 bg-gradient-to-br from-blue-500/20 via-indigo-500/10 to-cyan-500/15 text-blue-400 shadow-blue-500/10",
+    "border-blue-400/40 bg-blue-500/15 text-blue-400 shadow-blue-500/10",
   amber:
-    "border-amber-400/40 bg-gradient-to-br from-amber-500/20 via-orange-500/10 to-yellow-500/15 text-amber-300 shadow-amber-500/10",
+    "border-amber-400/40 bg-amber-500/15 text-amber-300 shadow-amber-500/10",
 };
 
 interface LogoSpec {

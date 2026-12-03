@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { RewriteSkillRequestSchema } from "@/lib/security/skill-validation";
+import { parseRequestJsonBody, unexpectedApiErrorResponse } from "@/lib/security/api-error";
 import { getClientIp } from "@/lib/security/validation";
 import { rewriteSkillWithAI } from "@/lib/skills/ai-skills";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -8,12 +9,10 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
-  let body: unknown;
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON request body." }, { status: 400 });
-  }
+  const parsedJson = await parseRequestJsonBody(request);
+  if (!parsedJson.ok) return parsedJson.response;
+  const body = parsedJson.body;
 
   const parsed = RewriteSkillRequestSchema.safeParse(body);
   if (!parsed.success) {
@@ -74,4 +73,11 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json({ skill: outcome.data });
+  } catch (err) {
+    return unexpectedApiErrorResponse(
+      "POST /api/skills/rewrite",
+      err,
+      "Skill rewriter encountered an unexpected error. Please retry."
+    );
+  }
 }

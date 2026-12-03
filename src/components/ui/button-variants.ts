@@ -11,9 +11,9 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#FF7A2D] text-[#121713] font-semibold shadow-sm shadow-black/15 hover:bg-[#ff8a46] active:bg-[#ee6c20] border border-[#e0641c]/30",
+    "bg-[#CC5500] text-[#EFF1F0] font-semibold shadow-sm shadow-black/25 hover:bg-[#df620a] active:bg-[#b34700] border border-[#CC5500]/50",
   secondary:
-    "bg-[#121713] text-[#EFF1F0] dark:bg-[#202723] dark:text-[#EFF1F0] hover:opacity-90 border border-border-strong shadow-xs",
+    "bg-[#020403] text-[#EFF1F0] dark:bg-[#121714] dark:text-[#EFF1F0] hover:opacity-90 border border-border-strong shadow-xs",
   outline:
     "bg-transparent text-ink border border-border-strong hover:bg-elevated/90",
   ghost:
@@ -38,7 +38,7 @@ export function buttonVariants({
   className?: string;
 } = {}): string {
   return cn(
-    "inline-flex items-center justify-center font-medium transition-[color,background-color,border-color,transform,opacity] duration-100 active:scale-[0.98] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF7A2D] focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none",
+    "inline-flex items-center justify-center font-medium transition-[color,background-color,border-color,transform,opacity] duration-100 active:scale-[0.98] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC5500] focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none",
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],
     className

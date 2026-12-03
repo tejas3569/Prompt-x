@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { SkillToolActionSchema } from "@/lib/security/skill-validation";
+import { parseRequestJsonBody, unexpectedApiErrorResponse } from "@/lib/security/api-error";
 import { getClientIp } from "@/lib/security/validation";
 import { runSkillToolWithAI } from "@/lib/skills/ai-skills";
 
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
+  try {
   const rate = checkRateLimit(`skill-tools:${getClientIp(request)}`);
   if (!rate.allowed) {
     return NextResponse.json(
@@ -15,12 +17,9 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
-  }
+  const parsedJson = await parseRequestJsonBody(request);
+  if (!parsedJson.ok) return parsedJson.response;
+  const body = parsedJson.body;
 
   const parsed = SkillToolActionSchema.safeParse(body);
   if (!parsed.success) {
@@ -43,4 +42,11 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json({ result: outcome.data });
+  } catch (err) {
+    return unexpectedApiErrorResponse(
+      "POST /api/skills/tools",
+      err,
+      "Skill AI tool failed unexpectedly. Please retry."
+    );
+  }
 }

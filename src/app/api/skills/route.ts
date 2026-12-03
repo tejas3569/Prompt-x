@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { SaveSkillRequestSchema } from "@/lib/security/skill-validation";
+import { parseRequestJsonBody, unexpectedApiErrorResponse } from "@/lib/security/api-error";
 import { ensureUniqueSkillName, scanSkillSafety } from "@/lib/skills/parser";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function GET() {
+  try {
   if (!isSupabaseConfigured()) {
     return NextResponse.json(
       { error: "Supabase is not configured on this server." },
@@ -56,9 +58,13 @@ export async function GET() {
     skills: skillsRes.data ?? [],
     importLogs: logsRes.data ?? [],
   });
+  } catch (err) {
+    return unexpectedApiErrorResponse("GET /api/skills", err, "Failed to load saved skills.");
+  }
 }
 
 export async function POST(request: Request) {
+  try {
   if (!isSupabaseConfigured()) {
     return NextResponse.json(
       { error: "Supabase is not configured on this server." },
@@ -90,12 +96,9 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
-  }
+  const parsedJson = await parseRequestJsonBody(request);
+  if (!parsedJson.ok) return parsedJson.response;
+  const body = parsedJson.body;
 
   const parsed = SaveSkillRequestSchema.safeParse(body);
   if (!parsed.success) {
@@ -212,4 +215,7 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json({ skill: insertedSkill }, { status: 201 });
+  } catch (err) {
+    return unexpectedApiErrorResponse("POST /api/skills", err, "Failed to save skill.");
+  }
 }

@@ -10,7 +10,7 @@ export function BrandLogo({
 }) {
   return (
     <div className={cn("inline-flex items-center gap-2 shrink-0", className)}>
-      <div className="relative flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-[#121713] text-[#EFF1F0] shadow-sm ring-1 ring-[#636B7B]/40">
+      <div className="relative flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-[#020403] text-[#EFF1F0] shadow-sm ring-1 ring-[#636B7B]/40">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -32,14 +32,14 @@ export function BrandLogo({
           />
           <path
             d="M16.5 5L17.4 7.1L19.5 8L17.4 8.9L16.5 11L15.6 8.9L13.5 8L15.6 7.1L16.5 5Z"
-            fill="#FF7A2D"
+            fill="#CC5500"
           />
         </svg>
       </div>
       <div className="flex flex-col leading-none">
         <span className="text-sm sm:text-base font-bold tracking-tight text-ink whitespace-nowrap">
           PromptX{" "}
-          <span className="text-[#c9520e] dark:text-[#FF7A2D]">AI</span>
+          <span className="text-[#CC5500]">AI</span>
         </span>
         {showTagline && (
           <span className="text-[11px] font-medium text-ink-muted mt-0.5">

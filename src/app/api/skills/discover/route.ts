@@ -10,11 +10,13 @@ import {
 } from "@/lib/skills/promptx-catalog";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { getClientIp } from "@/lib/security/validation";
+import { unexpectedApiErrorResponse } from "@/lib/security/api-error";
 import type { MarketplaceSort } from "@/types/skill";
 
 export const maxDuration = 30;
 
 export async function GET(request: Request) {
+  try {
   const rate = checkRateLimit(`discover:${getClientIp(request)}`);
   if (!rate.allowed) {
     return NextResponse.json(
@@ -114,4 +116,11 @@ export async function GET(request: Request) {
     },
     source: "promptx",
   });
+  } catch (err) {
+    return unexpectedApiErrorResponse(
+      "GET /api/skills/discover",
+      err,
+      "Unable to query skills catalog right now."
+    );
+  }
 }

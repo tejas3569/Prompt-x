@@ -17,7 +17,7 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#121713",
+          background: "#020403",
           color: "#EFF1F0",
           padding: "64px 72px",
           fontFamily: "sans-serif",
@@ -37,8 +37,8 @@ export default function OpenGraphImage() {
                 width: 44,
                 height: 44,
                 borderRadius: 12,
-                background: "#FF7A2D",
-                color: "#121713",
+                background: "#CC5500",
+                color: "#EFF1F0",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -59,7 +59,7 @@ export default function OpenGraphImage() {
               }}
             >
               <span>PromptX</span>
-              <span style={{ color: "#FF7A2D" }}>AI</span>
+              <span style={{ color: "#CC5500" }}>AI</span>
             </div>
           </div>
 
@@ -69,7 +69,7 @@ export default function OpenGraphImage() {
               alignItems: "center",
               gap: 8,
               border: "1px solid #636B7B",
-              background: "#1a201c",
+              background: "#0a0d0b",
               borderRadius: 999,
               padding: "8px 18px",
               fontSize: 18,
@@ -124,7 +124,7 @@ export default function OpenGraphImage() {
               key={label}
               style={{
                 border: "1px solid #636B7B",
-                background: "#1f2622",
+                background: "#121714",
                 borderRadius: 12,
                 padding: "10px 18px",
                 fontSize: 18,
