@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   BookmarkPlus,
@@ -25,7 +26,7 @@ import {
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
-import { FloatingWindow } from "@/components/ui/MotionPrimitives";
+import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
 import {
   REWRITE_MODES,
   SKILL_TARGET_AGENTS,
@@ -167,12 +168,23 @@ export function SkillRewriterModal({
   };
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18, ease: EASE_SMOOTH }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 sm:p-5 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="PromptX AI Skill Rewriter"
     >
+      <motion.div
+        initial={{ opacity: 0, y: 18, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 12, scale: 0.97 }}
+        transition={{ type: "spring", stiffness: 360, damping: 28, mass: 0.75 }}
+        className="w-full max-w-6xl flex flex-col"
+      >
       <FloatingWindow
         highlighted
         animateIn={false}
@@ -188,7 +200,7 @@ export function SkillRewriterModal({
             <X className="h-4 w-4" />
           </button>
         }
-        className="w-full max-w-6xl max-h-[94vh] flex flex-col"
+        className="w-full max-h-[94vh] flex flex-col"
       >
         {/* Top Controls Bar */}
         <div className="border-b border-border-subtle bg-elevated/40 p-4 space-y-3">
@@ -460,6 +472,7 @@ export function SkillRewriterModal({
           </div>
         </div>
       </FloatingWindow>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

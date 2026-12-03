@@ -43,7 +43,7 @@ import { SkillToolsPanel } from "@/components/skills/SkillToolsPanel";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/FormControls";
-import { FloatingWindow } from "@/components/ui/MotionPrimitives";
+import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type {
   MarketplaceCategory,
@@ -474,96 +474,114 @@ export function SkillsHubClient() {
   }, [libraryCategory, librarySearch, mySkills, section]);
 
   const renderMarketplaceCard = (item: MarketplaceSkillSummary) => (
-    <div
+    <motion.div
       key={item.slug}
-      className="group min-w-0 rounded-2xl border border-border-subtle bg-surface p-4 flex flex-col justify-between gap-4 hover:border-border-strong transition-colors"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+      className="min-w-0 flex"
     >
-      <div className="space-y-2.5 min-w-0">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Badge variant="accent">{item.category}</Badge>
-          <div className="flex items-center gap-1.5 shrink-0">
-            {item.isPaid && (
-              <Badge variant="warning">
-                <Lock className="h-3 w-3" /> Paid
-              </Badge>
-            )}
-            <span className="inline-flex items-center gap-1 text-[11px] text-ink-muted">
-              <Star className="h-3 w-3 text-[#FFC63E]" />
-              {item.githubStars.toLocaleString()}
-            </span>
-          </div>
-        </div>
-
-        <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-ink group-hover:text-[#FF7A2D] transition-colors line-clamp-2 break-words leading-snug">
-            {item.name}
-          </h3>
-          <p className="mt-1.5 text-xs text-ink-secondary line-clamp-3 break-words leading-relaxed">
-            {item.description || "Structured AI agent workflow specification."}
-          </p>
-        </div>
-
-        {item.uses && item.uses.length > 0 && (
-          <div className="rounded-xl border border-border-subtle bg-elevated/40 p-2.5 space-y-1 min-w-0">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#FFC63E]">
-              Key Uses
+      <FloatingWindow
+        interactive
+        animateIn={false}
+        title={item.category}
+        badge={
+          item.isPaid ? (
+            <Badge variant="warning">
+              <Lock className="h-3 w-3" /> Paid
+            </Badge>
+          ) : undefined
+        }
+        rightSlot={
+          <span className="inline-flex items-center gap-1 text-[11px] text-ink-muted">
+            <Star className="h-3 w-3 text-[#FFC63E]" />
+            {item.githubStars.toLocaleString()}
+          </span>
+        }
+        className="group w-full justify-between"
+      >
+        <div className="p-4 flex-1 flex flex-col justify-between gap-4 min-w-0">
+          <div className="space-y-2.5 min-w-0">
+            <div className="min-w-0">
+              <h3 className="text-sm font-semibold text-ink group-hover:text-[#FF7A2D] transition-colors line-clamp-2 break-words leading-snug">
+                {item.name}
+              </h3>
+              <p className="mt-1.5 text-xs text-ink-secondary line-clamp-3 break-words leading-relaxed">
+                {item.description || "Structured AI agent workflow specification."}
+              </p>
             </div>
-            <ul className="space-y-1 text-[11px] text-ink-secondary leading-snug">
-              {item.uses.slice(0, 2).map((u, idx) => (
-                <li key={idx} className="line-clamp-2 break-words">
-                  &bull; {u}
-                </li>
+
+            {item.uses && item.uses.length > 0 && (
+              <div className="rounded-xl border border-border-subtle bg-elevated/40 p-2.5 space-y-1 min-w-0">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#FFC63E]">
+                  Key Uses
+                </div>
+                <ul className="space-y-1 text-[11px] text-ink-secondary leading-snug">
+                  {item.uses.slice(0, 2).map((u, idx) => (
+                    <li key={idx} className="line-clamp-2 break-words">
+                      &bull; {u}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-1">
+              {item.platforms.slice(0, 4).map((plat) => (
+                <span
+                  key={plat}
+                  className="rounded-md bg-elevated px-2 py-0.5 text-[10px] text-ink-muted border border-border-subtle"
+                >
+                  {plat}
+                </span>
               ))}
-            </ul>
+            </div>
           </div>
-        )}
 
-        <div className="flex flex-wrap gap-1">
-          {item.platforms.slice(0, 4).map((plat) => (
-            <span
-              key={plat}
-              className="rounded-md bg-elevated px-2 py-0.5 text-[10px] text-ink-muted border border-border-subtle"
-            >
-              {plat}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border-subtle">
+            <span className="text-[11px] text-ink-muted truncate min-w-0">
+              {item.isCurated ? "PromptX Studio" : `${item.author} · ${item.license}`}
             </span>
-          ))}
+            <Button
+              size="sm"
+              variant="outline"
+              className="shrink-0"
+              onClick={() => void handleOpenMarketplaceInspect(item.slug)}
+            >
+              View &amp; Use
+            </Button>
+          </div>
         </div>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border-subtle">
-        <span className="text-[11px] text-ink-muted truncate min-w-0">
-          {item.isCurated ? "PromptX Studio" : `${item.author} · ${item.license}`}
-        </span>
-        <Button
-          size="sm"
-          variant="outline"
-          className="shrink-0"
-          onClick={() => void handleOpenMarketplaceInspect(item.slug)}
-        >
-          View &amp; Use
-        </Button>
-      </div>
-    </div>
+      </FloatingWindow>
+    </motion.div>
   );
 
   const renderSavedSkillCard = (skill: PromptXSkill) => (
-    <div
+    <motion.div
       key={skill.id}
-      className="min-w-0 rounded-2xl border border-border-subtle bg-surface p-4 flex flex-col justify-between gap-3.5 hover:border-border-strong transition-colors"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+      className="min-w-0 flex"
     >
-      <div className="space-y-2 min-w-0">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-            <Badge variant="accent">{skill.category}</Badge>
+      <FloatingWindow
+        interactive
+        highlighted={skill.is_favorite}
+        animateIn={false}
+        title={skill.category}
+        badge={
+          <div className="flex flex-wrap items-center gap-1">
             <Badge variant="outline">{skill.target_agent}</Badge>
             {skill.origin_type === "imported_rewritten" && (
               <Badge variant="success">AI Rewritten</Badge>
             )}
           </div>
+        }
+        rightSlot={
           <button
             type="button"
             onClick={() => void handleToggleFavorite(skill)}
-            className={`rounded-lg p-1.5 shrink-0 transition-colors ${
+            className={`rounded-lg p-1 shrink-0 transition-colors ${
               skill.is_favorite
                 ? "text-[#FF7A2D] bg-[#FF7A2D]/15"
                 : "text-ink-muted hover:text-ink"
@@ -571,86 +589,91 @@ export function SkillsHubClient() {
             aria-label="Toggle favorite"
           >
             <Heart
-              className="h-4 w-4"
+              className="h-3.5 w-3.5"
               fill={skill.is_favorite ? "currentColor" : "none"}
             />
           </button>
+        }
+        className="w-full justify-between"
+      >
+        <div className="p-4 flex-1 flex flex-col justify-between gap-3.5 min-w-0">
+          <div className="space-y-2 min-w-0">
+            <Link
+              href={`/skills/${skill.id}`}
+              className="block text-base font-semibold text-ink hover:text-[#FF7A2D] transition-colors break-words leading-snug"
+            >
+              {skill.name}
+            </Link>
+            <p className="text-xs text-ink-secondary line-clamp-2 break-words leading-relaxed">
+              {skill.description}
+            </p>
+
+            {skill.attribution_text && (
+              <p className="text-[11px] text-ink-muted line-clamp-1 break-words">
+                {skill.attribution_text}
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-border-subtle">
+            <span className="text-[11px] text-ink-muted">
+              v{skill.version_number} &middot;{" "}
+              {new Date(skill.updated_at).toLocaleDateString()}
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Button
+                size="sm"
+                variant="ghost"
+                title="Download SKILL.md"
+                onClick={() => downloadSkillMarkdownFile(skill.name, skill.skill_md)}
+              >
+                <Download className="h-3.5 w-3.5" />
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                title="Export ZIP bundle"
+                onClick={() =>
+                  downloadSkillZipBundle({
+                    name: skill.name,
+                    slug: skill.slug,
+                    skillMd: skill.skill_md,
+                    supportingFiles: skill.supporting_files ?? [],
+                    attributionText: skill.attribution_text,
+                    originalLicense: skill.original_license,
+                    originalUrl: skill.original_source_url,
+                  })
+                }
+              >
+                <FileArchive className="h-3.5 w-3.5" />
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                title="Duplicate skill"
+                onClick={() => void handleDuplicateSkill(skill)}
+              >
+                <CopyPlus className="h-3.5 w-3.5" />
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                title="Delete skill"
+                onClick={() => void handleDeleteSkill(skill)}
+              >
+                <Trash2 className="h-3.5 w-3.5 text-rose-400" />
+              </Button>
+              <Link
+                href={`/skills/${skill.id}`}
+                className={buttonVariants({ size: "sm", variant: "outline" })}
+              >
+                Open Editor
+              </Link>
+            </div>
+          </div>
         </div>
-
-        <Link
-          href={`/skills/${skill.id}`}
-          className="block text-base font-semibold text-ink hover:text-[#FF7A2D] transition-colors break-words leading-snug"
-        >
-          {skill.name}
-        </Link>
-        <p className="text-xs text-ink-secondary line-clamp-2 break-words leading-relaxed">
-          {skill.description}
-        </p>
-
-        {skill.attribution_text && (
-          <p className="text-[11px] text-ink-muted line-clamp-1 break-words">
-            {skill.attribution_text}
-          </p>
-        )}
-      </div>
-
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-border-subtle">
-        <span className="text-[11px] text-ink-muted">
-          v{skill.version_number} &middot;{" "}
-          {new Date(skill.updated_at).toLocaleDateString()}
-        </span>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Button
-            size="sm"
-            variant="ghost"
-            title="Download SKILL.md"
-            onClick={() => downloadSkillMarkdownFile(skill.name, skill.skill_md)}
-          >
-            <Download className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            title="Export ZIP bundle"
-            onClick={() =>
-              downloadSkillZipBundle({
-                name: skill.name,
-                slug: skill.slug,
-                skillMd: skill.skill_md,
-                supportingFiles: skill.supporting_files ?? [],
-                attributionText: skill.attribution_text,
-                originalLicense: skill.original_license,
-                originalUrl: skill.original_source_url,
-              })
-            }
-          >
-            <FileArchive className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            title="Duplicate skill"
-            onClick={() => void handleDuplicateSkill(skill)}
-          >
-            <CopyPlus className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            title="Delete skill"
-            onClick={() => void handleDeleteSkill(skill)}
-          >
-            <Trash2 className="h-3.5 w-3.5 text-rose-400" />
-          </Button>
-          <Link
-            href={`/skills/${skill.id}`}
-            className={buttonVariants({ size: "sm", variant: "outline" })}
-          >
-            Open Editor
-          </Link>
-        </div>
-      </div>
-    </div>
+      </FloatingWindow>
+    </motion.div>
   );
 
   const activeSectionMeta = SIDEBAR_ITEMS.find((item) => item.id === section);
@@ -662,108 +685,117 @@ export function SkillsHubClient() {
       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6"
     >
-      {/* Header Banner: Full on Overview, Compact Back-Bar when inside any selected option */}
+      {/* Header Banner: Floating Window on Overview, Compact Floating Header Bar inside any selected option */}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={section === "overview" ? "overview-header" : "panel-header"}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -4 }}
-          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0, y: 8, scale: 0.992 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -6, scale: 0.992 }}
+          transition={{ duration: 0.2, ease: EASE_SMOOTH }}
         >
           {section === "overview" ? (
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#FF7A2D]/30 bg-[#FF7A2D]/10 px-3 py-1 text-xs font-medium text-[#FF7A2D]">
-              <Sparkles className="h-3.5 w-3.5" />
-              PromptX Skills Hub &middot; AI Agent Skills Marketplace
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
-              Discover, Customize &amp; Architect AI Agent Skills
-            </h1>
-            <p className="text-sm text-ink-secondary max-w-2xl">
-              Explore curated PromptX skills with practical workflows and use cases, generate custom SKILL.md packs with AI, or transform your own files and repositories.
-            </p>
-          </div>
+            <FloatingWindow
+              highlighted
+              animateIn={false}
+              title="PromptX Skills Hub · AI Agent Skills Marketplace"
+              badge={<Badge variant="accent">29 Curated</Badge>}
+            >
+              <div className="p-5 sm:p-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div className="space-y-1.5">
+                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+                    Discover, Customize &amp; Architect AI Agent Skills
+                  </h1>
+                  <p className="text-sm text-ink-secondary max-w-2xl">
+                    Explore curated PromptX skills with practical workflows and use cases, generate custom SKILL.md packs with AI, or transform your own files and repositories.
+                  </p>
+                </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="outline"
-              onClick={() => setImportModalMode("github")}
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <Button
+                    variant="outline"
+                    onClick={() => setImportModalMode("github")}
+                  >
+                    <GitBranch className="h-4 w-4" />
+                    Import GitHub
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => setImportModalMode("file")}
+                  >
+                    <Upload className="h-4 w-4" />
+                    Upload SKILL.md
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => selectSection("tools")}
+                    className="border-[#FFC63E]/60 bg-[#FFC63E]/15 text-[#FFC63E] hover:bg-[#FFC63E]/25 font-semibold shadow-sm shadow-[#FFC63E]/10"
+                  >
+                    <Wrench className="h-4 w-4" />
+                    AI Skill Tools
+                    <span className="rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold">
+                      5
+                    </span>
+                  </Button>
+                  <Button onClick={() => selectSection("generator")}>
+                    <Wand2 className="h-4 w-4" />
+                    Generate Skill
+                  </Button>
+                </div>
+              </div>
+            </FloatingWindow>
+          ) : (
+            <FloatingWindow
+              highlighted
+              animateIn={false}
+              className="mx-auto w-full max-w-5xl"
+              title={`Skills Hub · ${activeSectionMeta?.label ?? "Workspace"}`}
+              rightSlot={
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => selectSection("overview")}
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Back to Skills Hub
+                </Button>
+              }
             >
-              <GitBranch className="h-4 w-4" />
-              Import GitHub
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => setImportModalMode("file")}
-            >
-              <Upload className="h-4 w-4" />
-              Upload SKILL.md
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => selectSection("tools")}
-              className="border-[#FFC63E]/60 bg-[#FFC63E]/15 text-[#FFC63E] hover:bg-[#FFC63E]/25 font-semibold shadow-sm shadow-[#FFC63E]/10"
-            >
-              <Wrench className="h-4 w-4" />
-              AI Skill Tools
-              <span className="rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold">
-                5
-              </span>
-            </Button>
-            <Button onClick={() => selectSection("generator")}>
-              <Wand2 className="h-4 w-4" />
-              Generate Skill
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <div className="mx-auto w-full max-w-5xl flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
-          <div className="flex items-center gap-3">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => selectSection("overview")}
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back to Skills Hub
-            </Button>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-              {activeSectionMeta?.label ?? "Skills Hub"}
-            </h1>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setImportModalMode("github")}
-            >
-              <GitBranch className="h-3.5 w-3.5" />
-              Import GitHub
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setImportModalMode("file")}
-            >
-              <Upload className="h-3.5 w-3.5" />
-              Upload SKILL.md
-            </Button>
-            {section !== "tools" && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => selectSection("tools")}
-                className="border-[#FFC63E]/60 bg-[#FFC63E]/15 text-[#FFC63E] hover:bg-[#FFC63E]/25 font-semibold"
-              >
-                <Wrench className="h-3.5 w-3.5" />
-                AI Skill Tools
-              </Button>
-            )}
-          </div>
-        </div>
+              <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-ink">
+                  {activeSectionMeta?.label ?? "Skills Hub"}
+                </h1>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setImportModalMode("github")}
+                  >
+                    <GitBranch className="h-3.5 w-3.5" />
+                    Import GitHub
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setImportModalMode("file")}
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    Upload SKILL.md
+                  </Button>
+                  {section !== "tools" && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => selectSection("tools")}
+                      className="border-[#FFC63E]/60 bg-[#FFC63E]/15 text-[#FFC63E] hover:bg-[#FFC63E]/25 font-semibold"
+                    >
+                      <Wrench className="h-3.5 w-3.5" />
+                      AI Skill Tools
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </FloatingWindow>
           )}
         </motion.div>
       </AnimatePresence>
@@ -778,8 +810,13 @@ export function SkillsHubClient() {
       >
         {section === "overview" && (
           <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-20">
-            <FloatingWindow animateIn={false} className="p-2.5">
-              <nav aria-label="Skills Hub Navigation" className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-1 gap-1">
+            <FloatingWindow
+              highlighted
+              animateIn={false}
+              title="Hub Workspace"
+              badge={<Badge variant="outline">10 Panels</Badge>}
+            >
+              <nav aria-label="Skills Hub Navigation" className="p-2.5 grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-1 gap-1">
                 {SIDEBAR_ITEMS.map((item) => {
                   const active = section === item.id;
                   const isToolsHighlight = item.id === "tools" && !active;
@@ -788,7 +825,7 @@ export function SkillsHubClient() {
                       key={item.id}
                       type="button"
                       onClick={() => selectSection(item.id)}
-                      className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-medium transition-colors text-left ${
+                      className={`relative flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-medium transition-colors text-left ${
                         active
                           ? "bg-[#FF7A2D]/15 text-[#FF7A2D] border border-[#FF7A2D]/30"
                           : isToolsHighlight
@@ -822,21 +859,20 @@ export function SkillsHubClient() {
               </nav>
             </FloatingWindow>
 
-            <div className="rounded-2xl border border-border-subtle bg-surface p-4 space-y-2 hidden lg:block">
-              <div className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                PromptX Native Library
+            <FloatingWindow animateIn={false} title="PromptX Native Library" className="hidden lg:flex">
+              <div className="p-4 space-y-2">
+                <p className="text-xs text-ink-secondary leading-relaxed">
+                  Every built-in skill is engineered directly for PromptX with clear triggers, workflows, and ready-to-export SKILL.md packs.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => selectSection("generator")}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#FF7A2D] hover:underline"
+                >
+                  Create Custom Skill with AI &rarr;
+                </button>
               </div>
-              <p className="text-xs text-ink-secondary leading-relaxed">
-                Every built-in skill is engineered directly for PromptX with clear triggers, workflows, and ready-to-export SKILL.md packs.
-              </p>
-              <button
-                type="button"
-                onClick={() => selectSection("generator")}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#FF7A2D] hover:underline"
-              >
-                Create Custom Skill with AI &rarr;
-              </button>
-            </div>
+            </FloatingWindow>
           </aside>
         )}
 
@@ -851,50 +887,47 @@ export function SkillsHubClient() {
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={section}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 14, scale: 0.992 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.992 }}
+              transition={{ duration: 0.2, ease: EASE_SMOOTH }}
               className="space-y-6"
             >
           {/* SECTION: OVERVIEW */}
           {section === "overview" && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="rounded-2xl border border-border-subtle bg-surface p-4">
-                  <div className="text-xs text-ink-muted uppercase tracking-wider">
-                    PromptX Catalog
+                <FloatingWindow interactive animateIn={false} title="Catalog">
+                  <div className="p-4">
+                    <div className="text-2xl font-bold text-ink">
+                      {totalAvailable || 29} Curated Skills
+                    </div>
+                    <div className="mt-1 text-xs text-ink-secondary">
+                      {categories.length || 12} engineering categories &amp; uses
+                    </div>
                   </div>
-                  <div className="mt-1 text-2xl font-bold text-ink">
-                    {totalAvailable || 29} Curated Skills
+                </FloatingWindow>
+                <FloatingWindow interactive animateIn={false} title="Saved Library">
+                  <div className="p-4">
+                    <div className="text-2xl font-bold text-[#FF7A2D]">
+                      {mySkills.length}
+                    </div>
+                    <div className="mt-1 text-xs text-ink-secondary">
+                      {mySkills.filter((s) => s.origin_type === "imported_rewritten").length}{" "}
+                      AI-transformed original skills
+                    </div>
                   </div>
-                  <div className="mt-1 text-xs text-ink-secondary">
-                    {categories.length || 12} engineering categories &amp; uses
+                </FloatingWindow>
+                <FloatingWindow interactive animateIn={false} title="Export Packs">
+                  <div className="p-4">
+                    <div className="text-2xl font-bold text-[#FFC63E]">
+                      SKILL.md + ZIP
+                    </div>
+                    <div className="mt-1 text-xs text-ink-secondary">
+                      Compatible with 9 AI coding agents
+                    </div>
                   </div>
-                </div>
-                <div className="rounded-2xl border border-border-subtle bg-surface p-4">
-                  <div className="text-xs text-ink-muted uppercase tracking-wider">
-                    Your Skill Library
-                  </div>
-                  <div className="mt-1 text-2xl font-bold text-[#FF7A2D]">
-                    {mySkills.length}
-                  </div>
-                  <div className="mt-1 text-xs text-ink-secondary">
-                    {mySkills.filter((s) => s.origin_type === "imported_rewritten").length}{" "}
-                    AI-transformed original skills
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-border-subtle bg-surface p-4">
-                  <div className="text-xs text-ink-muted uppercase tracking-wider">
-                    Export Formats
-                  </div>
-                  <div className="mt-1 text-2xl font-bold text-[#FFC63E]">
-                    SKILL.md + ZIP
-                  </div>
-                  <div className="mt-1 text-xs text-ink-secondary">
-                    Compatible with 9 AI coding agents
-                  </div>
-                </div>
+                </FloatingWindow>
               </div>
 
               {/* Beginner-Friendly Guide to Every Tool */}
@@ -1025,9 +1058,18 @@ export function SkillsHubClient() {
           {/* SECTION: DISCOVER SKILLS */}
           {section === "discover" && (
             <div className="space-y-5">
-              <FloatingWindow animateIn={false} className="p-4">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-12 items-end">
-                  <div className="md:col-span-6">
+              <FloatingWindow
+                highlighted
+                animateIn={false}
+                title="Filter & Sort Catalog"
+                rightSlot={
+                  <span className="text-[11px] text-ink-muted">
+                    {totalAvailable} skills
+                  </span>
+                }
+              >
+                <div className="p-4 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-12 items-end">
+                  <div className="md:col-span-7">
                     <Select
                       label="Browse by Category"
                       value={selectedCategory}
@@ -1046,7 +1088,7 @@ export function SkillsHubClient() {
                       ))}
                     </Select>
                   </div>
-                  <div className="md:col-span-4">
+                  <div className="md:col-span-5">
                     <Select
                       label="Sort Order"
                       value={sortBy}
@@ -1063,59 +1105,68 @@ export function SkillsHubClient() {
                       <option value="recent">Recent</option>
                     </Select>
                   </div>
-                  <div className="md:col-span-2 flex items-center justify-end h-10 text-xs text-ink-muted">
-                    {totalAvailable} skills
-                  </div>
                 </div>
               </FloatingWindow>
 
               <div ref={skillsGridTopRef} className="scroll-mt-24 space-y-5">
-
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={`${selectedCategory}:${sortBy}:${page}:${discoverLoading ? "loading" : "ready"}`}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+                    className="space-y-5"
+                  >
               {discoverError ? (
-                <div className="rounded-2xl border border-rose-500/35 bg-rose-500/10 p-6 text-center space-y-3">
-                  <AlertTriangle className="h-6 w-6 text-rose-400 mx-auto" />
-                  <div className="text-sm font-medium text-ink">
-                    Live Marketplace Feed Temporarily Unavailable
+                <FloatingWindow animateIn={false} title="Marketplace Status">
+                  <div className="p-6 text-center space-y-3">
+                    <AlertTriangle className="h-6 w-6 text-rose-400 mx-auto" />
+                    <div className="text-sm font-medium text-ink">
+                      Live Marketplace Feed Temporarily Unavailable
+                    </div>
+                    <p className="text-xs text-ink-secondary max-w-md mx-auto">
+                      {discoverError}
+                    </p>
+                    <div className="flex flex-wrap justify-center gap-2 pt-2">
+                      <Button size="sm" onClick={() => void loadDiscover()}>
+                        <RefreshCw className="h-3.5 w-3.5" />
+                        Retry Connection
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setImportModalMode("github")}
+                      >
+                        Import From GitHub
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setImportModalMode("file")}
+                      >
+                        Upload SKILL.md
+                      </Button>
+                    </div>
                   </div>
-                  <p className="text-xs text-ink-secondary max-w-md mx-auto">
-                    {discoverError}
-                  </p>
-                  <div className="flex flex-wrap justify-center gap-2 pt-2">
-                    <Button size="sm" onClick={() => void loadDiscover()}>
-                      <RefreshCw className="h-3.5 w-3.5" />
-                      Retry Connection
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setImportModalMode("github")}
-                    >
-                      Import From GitHub
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setImportModalMode("file")}
-                    >
-                      Upload SKILL.md
-                    </Button>
-                  </div>
-                </div>
+                </FloatingWindow>
               ) : discoverLoading ? (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                   {[1, 2, 3, 4, 5, 6].map((i) => (
-                    <Skeleton key={i} className="h-48 rounded-2xl" />
+                    <Skeleton key={i} className="h-56 rounded-2xl" />
                   ))}
                 </div>
               ) : discoverSkills.length === 0 ? (
-                <div className="rounded-2xl border border-border-subtle bg-surface p-10 text-center space-y-2">
-                  <p className="text-sm font-medium text-ink">
-                    No marketplace skills matched that query.
-                  </p>
-                  <p className="text-xs text-ink-secondary">
-                    Try another keyword, clear filters, or generate your own skill in the AI Skill Generator.
-                  </p>
-                </div>
+                <FloatingWindow animateIn={false} title="No Matches Found">
+                  <div className="p-10 text-center space-y-2">
+                    <p className="text-sm font-medium text-ink">
+                      No marketplace skills matched that query.
+                    </p>
+                    <p className="text-xs text-ink-secondary">
+                      Try another keyword, clear filters, or generate your own skill in the AI Skill Generator.
+                    </p>
+                  </div>
+                </FloatingWindow>
               ) : (
                 <>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -1123,30 +1174,34 @@ export function SkillsHubClient() {
                   </div>
 
                   {totalPages > 1 && (
-                    <div className="flex items-center justify-center gap-2 pt-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={page <= 1}
-                        onClick={() => goToPage(Math.max(1, page - 1))}
-                      >
-                        Previous
-                      </Button>
-                      <span className="text-xs text-ink-secondary px-2">
-                        Page {page} of {totalPages}
-                      </span>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={page >= totalPages}
-                        onClick={() => goToPage(Math.min(totalPages, page + 1))}
-                      >
-                        Next
-                      </Button>
-                    </div>
+                    <FloatingWindow animateIn={false} className="mx-auto w-fit">
+                      <div className="flex items-center justify-center gap-2 px-4 py-2.5">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={page <= 1}
+                          onClick={() => goToPage(Math.max(1, page - 1))}
+                        >
+                          Previous
+                        </Button>
+                        <span className="text-xs text-ink-secondary px-2">
+                          Page {page} of {totalPages}
+                        </span>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={page >= totalPages}
+                          onClick={() => goToPage(Math.min(totalPages, page + 1))}
+                        >
+                          Next
+                        </Button>
+                      </div>
+                    </FloatingWindow>
                   )}
                 </>
               )}
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </div>
           )}
@@ -1155,28 +1210,46 @@ export function SkillsHubClient() {
           {section === "categories" && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {categories.length === 0 ? (
-                <div className="sm:col-span-2 xl:col-span-3 rounded-2xl border border-border-subtle bg-surface p-8 text-center text-xs text-ink-secondary">
-                  Categories could not be loaded right now. Check the Discover tab or retry.
+                <div className="sm:col-span-2 xl:col-span-3">
+                  <FloatingWindow animateIn={false} title="Categories">
+                    <div className="p-8 text-center text-xs text-ink-secondary">
+                      Categories could not be loaded right now. Check the Discover tab or retry.
+                    </div>
+                  </FloatingWindow>
                 </div>
               ) : (
-                categories.map((cat) => (
-                  <button
+                categories.map((cat, idx) => (
+                  <motion.button
                     key={cat.slug}
                     type="button"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.18, delay: Math.min(idx * 0.02, 0.14), ease: EASE_SMOOTH }}
                     onClick={() => {
                       setSelectedCategory(cat.slug);
                       setPage(1);
                       selectSection("discover");
                     }}
-                    className="rounded-2xl border border-border-subtle bg-surface p-5 text-left hover:border-[#FF7A2D]/50 transition-colors space-y-1.5"
+                    className="text-left flex"
                   >
-                    <div className="text-sm font-semibold text-ink">
-                      {cat.name}
-                    </div>
-                    <p className="text-xs text-ink-secondary leading-relaxed">
-                      {cat.description}
-                    </p>
-                  </button>
+                    <FloatingWindow
+                      interactive
+                      animateIn={false}
+                      title={cat.name}
+                      rightSlot={
+                        <span className="text-[11px] font-medium text-[#FF7A2D]">
+                          Open &rarr;
+                        </span>
+                      }
+                      className="w-full"
+                    >
+                      <div className="p-4">
+                        <p className="text-xs text-ink-secondary leading-relaxed">
+                          {cat.description}
+                        </p>
+                      </div>
+                    </FloatingWindow>
+                  </motion.button>
                 ))
               )}
             </div>
@@ -1188,23 +1261,50 @@ export function SkillsHubClient() {
             section === "favorites") && (
             <div className="space-y-5">
               {!user ? (
-                <div className="rounded-2xl border border-border-subtle bg-surface p-8 text-center space-y-3">
-                  <h3 className="text-base font-semibold text-ink">
-                    Sign in to Manage Your Saved PromptX Skills
-                  </h3>
-                  <p className="text-xs text-ink-secondary max-w-md mx-auto">
-                    You can still discover, rewrite, generate, and download skills as guests. Sign in to persist versions, favorites, and import logs across devices.
-                  </p>
-                  <Link href="/auth" className={buttonVariants({ size: "sm" })}>
-                    Sign in / Create Account
-                  </Link>
-                </div>
+                <FloatingWindow highlighted animateIn={false} title="PromptX Account Sync">
+                  <div className="p-8 text-center space-y-3">
+                    <h3 className="text-base font-semibold text-ink">
+                      Sign in to Manage Your Saved PromptX Skills
+                    </h3>
+                    <p className="text-xs text-ink-secondary max-w-md mx-auto">
+                      You can still discover, rewrite, generate, and download skills as guests. Sign in to persist versions, favorites, and import logs across devices.
+                    </p>
+                    <Link href="/auth" className={buttonVariants({ size: "sm" })}>
+                      Sign in / Create Account
+                    </Link>
+                  </div>
+                </FloatingWindow>
               ) : (
                 <>
-                  <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end justify-between rounded-2xl border border-border-subtle bg-surface p-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+                  <FloatingWindow
+                    animateIn={false}
+                    title="Filter Your Library"
+                    rightSlot={
+                      section === "imported" ? (
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setImportModalMode("github")}
+                          >
+                            <GitBranch className="h-3.5 w-3.5" />
+                            GitHub Import
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setImportModalMode("file")}
+                          >
+                            <Upload className="h-3.5 w-3.5" />
+                            Upload .md
+                          </Button>
+                        </div>
+                      ) : undefined
+                    }
+                  >
+                    <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <Input
-                        label="Filter Your Library"
+                        label="Search"
                         placeholder="Search skill name or description..."
                         value={librarySearch}
                         onChange={(e) => setLibrarySearch(e.target.value)}
@@ -1224,27 +1324,7 @@ export function SkillsHubClient() {
                         ))}
                       </Select>
                     </div>
-                    {section === "imported" && (
-                      <div className="flex gap-2">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setImportModalMode("github")}
-                        >
-                          <GitBranch className="h-3.5 w-3.5" />
-                          GitHub Import
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setImportModalMode("file")}
-                        >
-                          <Upload className="h-3.5 w-3.5" />
-                          Upload .md
-                        </Button>
-                      </div>
-                    )}
-                  </div>
+                  </FloatingWindow>
 
                   {libraryLoading ? (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1253,26 +1333,28 @@ export function SkillsHubClient() {
                       ))}
                     </div>
                   ) : filteredMySkills.length === 0 ? (
-                    <div className="rounded-2xl border border-border-subtle bg-surface p-10 text-center space-y-3">
-                      <p className="text-sm font-medium text-ink">
-                        No skills found in this view yet.
-                      </p>
-                      <div className="flex flex-wrap justify-center gap-2">
-                        <Button
-                          size="sm"
-                          onClick={() => selectSection("discover")}
-                        >
-                          Discover &amp; Customize
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => selectSection("generator")}
-                        >
-                          Generate New Skill
-                        </Button>
+                    <FloatingWindow animateIn={false} title="Skill Library">
+                      <div className="p-10 text-center space-y-3">
+                        <p className="text-sm font-medium text-ink">
+                          No skills found in this view yet.
+                        </p>
+                        <div className="flex flex-wrap justify-center gap-2">
+                          <Button
+                            size="sm"
+                            onClick={() => selectSection("discover")}
+                          >
+                            Discover &amp; Customize
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => selectSection("generator")}
+                          >
+                            Generate New Skill
+                          </Button>
+                        </div>
                       </div>
-                    </div>
+                    </FloatingWindow>
                   ) : (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       {filteredMySkills.map(renderSavedSkillCard)}
@@ -1359,30 +1441,34 @@ export function SkillsHubClient() {
         </main>
       </div>
 
-      {/* Modals */}
-      {importModalMode && (
-        <SkillImportModal
-          initialMode={importModalMode}
-          marketplaceSkill={inspectedSkill}
-          loadingMarketplace={loadingInspect}
-          marketplaceError={inspectError}
-          onClose={() => setImportModalMode(null)}
-          onSaved={loadMySkills}
-          onProceedToRewrite={(draft) => {
-            setImportModalMode(null);
-            setRewriteDraft(draft);
-          }}
-        />
-      )}
+      {/* Modals with Smooth Enter / Exit Transitions */}
+      <AnimatePresence>
+        {importModalMode && (
+          <SkillImportModal
+            key="skill-import-modal"
+            initialMode={importModalMode}
+            marketplaceSkill={inspectedSkill}
+            loadingMarketplace={loadingInspect}
+            marketplaceError={inspectError}
+            onClose={() => setImportModalMode(null)}
+            onSaved={loadMySkills}
+            onProceedToRewrite={(draft) => {
+              setImportModalMode(null);
+              setRewriteDraft(draft);
+            }}
+          />
+        )}
 
-      {rewriteDraft && (
-        <SkillRewriterModal
-          sourceDraft={rewriteDraft}
-          existingNames={existingSkillNames}
-          onClose={() => setRewriteDraft(null)}
-          onSaved={loadMySkills}
-        />
-      )}
+        {rewriteDraft && (
+          <SkillRewriterModal
+            key="skill-rewriter-modal"
+            sourceDraft={rewriteDraft}
+            existingNames={existingSkillNames}
+            onClose={() => setRewriteDraft(null)}
+            onSaved={loadMySkills}
+          />
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion } from "framer-motion";
 import {
   AlertTriangle,
   BookmarkPlus,
@@ -24,7 +25,7 @@ import { useApp } from "@/components/providers/AppProviders";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/FormControls";
-import { FloatingWindow } from "@/components/ui/MotionPrimitives";
+import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
 import {
   downloadSkillMarkdownFile,
   downloadSkillZipBundle,
@@ -345,12 +346,23 @@ export function SkillImportModal({
   };
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18, ease: EASE_SMOOTH }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-6 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Inspect and use skill"
     >
+      <motion.div
+        initial={{ opacity: 0, y: 18, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 12, scale: 0.97 }}
+        transition={{ type: "spring", stiffness: 360, damping: 28, mass: 0.75 }}
+        className="w-full max-w-4xl flex flex-col"
+      >
       <FloatingWindow
         highlighted
         animateIn={false}
@@ -371,7 +383,7 @@ export function SkillImportModal({
             <X className="h-4 w-4" />
           </button>
         }
-        className="w-full max-w-4xl max-h-[90vh] flex flex-col"
+        className="w-full max-h-[90vh] flex flex-col"
       >
         <div className="overflow-y-auto p-5 sm:p-6 space-y-5">
           {initialMode === "marketplace" ? (
@@ -828,6 +840,7 @@ export function SkillImportModal({
           )}
         </div>
       </FloatingWindow>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

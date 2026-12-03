@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   BookmarkPlus,
   ChevronDown,
@@ -21,7 +22,7 @@ import {
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
-import { FloatingWindow } from "@/components/ui/MotionPrimitives";
+import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
 import {
   SKILL_CATEGORIES,
   SKILL_TARGET_AGENTS,
@@ -461,11 +462,19 @@ export function SkillGeneratorPanel({
                         />
                       </span>
                     </button>
-                    {showEnhancedPrompt && (
-                      <div className="border-t border-[#FF7A2D]/20 px-3.5 py-3 text-xs text-ink-secondary whitespace-pre-wrap max-h-40 overflow-y-auto leading-relaxed">
-                        {generated.enhancedPrompt}
-                      </div>
-                    )}
+                    <AnimatePresence initial={false}>
+                      {showEnhancedPrompt && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+                          className="overflow-hidden border-t border-[#FF7A2D]/20 px-3.5 py-3 text-xs text-ink-secondary whitespace-pre-wrap max-h-40 overflow-y-auto leading-relaxed"
+                        >
+                          {generated.enhancedPrompt}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 )}
 
@@ -491,19 +500,29 @@ export function SkillGeneratorPanel({
                   )}
                 </div>
 
-                {viewMode === "preview" ? (
-                  <div className="rounded-xl border border-border-subtle bg-elevated/35 p-4 sm:p-5 max-h-[460px] overflow-y-auto">
-                    <SafeSkillMarkdownPreview content={skillMd} />
-                  </div>
-                ) : (
-                  <Textarea
-                    label="Markdown Content"
-                    rows={16}
-                    className="font-mono text-xs"
-                    value={skillMd}
-                    onChange={(e) => setSkillMd(e.target.value)}
-                  />
-                )}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={viewMode}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.16, ease: EASE_SMOOTH }}
+                  >
+                    {viewMode === "preview" ? (
+                      <div className="rounded-xl border border-border-subtle bg-elevated/35 p-4 sm:p-5 max-h-[460px] overflow-y-auto">
+                        <SafeSkillMarkdownPreview content={skillMd} />
+                      </div>
+                    ) : (
+                      <Textarea
+                        label="Markdown Content"
+                        rows={16}
+                        className="font-mono text-xs"
+                        value={skillMd}
+                        onChange={(e) => setSkillMd(e.target.value)}
+                      />
+                    )}
+                  </motion.div>
+                </AnimatePresence>
               </div>
 
               {generated?.supportingFiles && generated.supportingFiles.length > 0 && (

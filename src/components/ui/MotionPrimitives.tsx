@@ -52,6 +52,7 @@ export function FloatingWindow({
   rightSlot,
   animateIn = true,
   highlighted = false,
+  interactive = false,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -60,14 +61,17 @@ export function FloatingWindow({
   rightSlot?: React.ReactNode;
   animateIn?: boolean;
   highlighted?: boolean;
+  interactive?: boolean;
 }) {
   const content = (
     <div
       className={cn(
-        "rounded-2xl bg-surface overflow-hidden flex flex-col transition-shadow duration-200",
+        "rounded-2xl bg-surface overflow-hidden flex flex-col transition-all duration-200 ease-out",
         highlighted
           ? "border border-[#636B7B]/55 shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#FF7A2D]/20"
           : "border border-border-strong shadow-xl shadow-black/8 dark:shadow-black/45 ring-1 ring-inset ring-white/40 dark:ring-white/[0.03]",
+        interactive &&
+          "hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/25 dark:hover:shadow-black/70 hover:border-[#FF7A2D]/45 hover:ring-[#FF7A2D]/15",
         className
       )}
     >

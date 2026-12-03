@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   CheckCircle2,
   Copy,
@@ -23,7 +24,7 @@ import { prepareSkillFileForUpload, type ExtractedZipSkill } from "@/lib/skills/
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
-import { FloatingWindow } from "@/components/ui/MotionPrimitives";
+import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
 import {
   SKILL_CATEGORIES,
   SKILL_TARGET_AGENTS,
@@ -296,17 +297,29 @@ export function SkillToolsPanel({
         ))}
       </div>
 
-      <div className="rounded-2xl border border-border-subtle bg-surface p-4 space-y-1">
-        <div className="text-xs font-semibold text-[#FFC63E]">
-          {activeToolMeta.label} — Use &amp; Instructions
-        </div>
-        <p className="text-xs text-ink-secondary">
-          <strong className="text-ink">Use:</strong> {activeToolMeta.purpose}
-        </p>
-        <p className="text-xs text-ink-muted">
-          <strong className="text-ink-secondary">How to use:</strong> {activeToolMeta.howToUse}
-        </p>
-      </div>
+      <FloatingWindow
+        highlighted
+        animateIn={false}
+        title={`${activeToolMeta.label} — Guide`}
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={activeTool}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: EASE_SMOOTH }}
+            className="p-4 space-y-1"
+          >
+            <p className="text-xs text-ink-secondary">
+              <strong className="text-ink">Use:</strong> {activeToolMeta.purpose}
+            </p>
+            <p className="text-xs text-ink-muted">
+              <strong className="text-ink-secondary">How to use:</strong> {activeToolMeta.howToUse}
+            </p>
+          </motion.div>
+        </AnimatePresence>
+      </FloatingWindow>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <FloatingWindow
@@ -497,6 +510,15 @@ export function SkillToolsPanel({
           className="lg:col-span-7"
         >
           <div className="p-5 space-y-4">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`${activeTool}:${Boolean(qualityResult)}:${Boolean(compatResult)}:${Boolean(improvedResult)}:${nameSuggestions.length}:${Boolean(translatedMd)}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+                className="space-y-4"
+              >
             {activeTool === "analyze" && qualityResult ? (
               <div className="space-y-4">
                 <div className="flex items-center justify-between rounded-xl border border-border-subtle bg-elevated/50 p-4">
@@ -702,6 +724,8 @@ export function SkillToolsPanel({
                 Configure an input on the left and run the selected AI tool to view structured diagnostics here.
               </div>
             )}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </FloatingWindow>
       </div>
