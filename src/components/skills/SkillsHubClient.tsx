@@ -704,66 +704,16 @@ export function SkillsHubClient() {
       transition={{ duration: 0.4, ease: EASE_SMOOTH }}
       className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6"
     >
-      {/* Header Banner: Floating Window on Overview, Compact Floating Header Bar inside any selected option */}
+      {/* Sub-panel Top Header Bar (only rendered when inside an opened option; Overview starts straight with Workspace & Skills) */}
       <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={section === "overview" ? "overview-header" : "panel-header"}
-          initial={{ opacity: 0, y: 10, scale: 0.992 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -8, scale: 0.992 }}
-          transition={{ duration: 0.32, ease: EASE_SMOOTH }}
-        >
-          {section === "overview" ? (
-            <FloatingWindow
-              highlighted
-              animateIn={false}
-              title="PromptX Skills Hub · AI Agent Skills Marketplace"
-              badge={<Badge variant="accent">80 Curated</Badge>}
-            >
-              <div className="p-5 sm:p-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div className="space-y-1.5">
-                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
-                    Discover, Customize &amp; Architect AI Agent Skills
-                  </h1>
-                  <p className="text-sm text-ink-secondary max-w-2xl">
-                    Explore curated PromptX skills with practical workflows and use cases, generate custom SKILL.md packs with AI, or transform your own files and repositories.
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <Button
-                    variant="outline"
-                    onClick={() => setImportModalMode("github")}
-                  >
-                    <GitBranch className="h-4 w-4" />
-                    Import GitHub
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => setImportModalMode("file")}
-                  >
-                    <Upload className="h-4 w-4" />
-                    Upload SKILL.md
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => selectSection("tools")}
-                    className="border-[#FFC63E]/60 bg-[#FFC63E]/15 text-[#FFC63E] hover:bg-[#FFC63E]/25 font-semibold shadow-sm shadow-[#FFC63E]/10"
-                  >
-                    <Wrench className="h-4 w-4" />
-                    AI Skill Tools
-                    <span className="rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold">
-                      5
-                    </span>
-                  </Button>
-                  <Button onClick={() => selectSection("generator")}>
-                    <Wand2 className="h-4 w-4" />
-                    Generate Skill
-                  </Button>
-                </div>
-              </div>
-            </FloatingWindow>
-          ) : (
+        {section !== "overview" && (
+          <motion.div
+            key={`panel-header-${section}`}
+            initial={{ opacity: 0, y: 10, scale: 0.992 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.992 }}
+            transition={{ duration: 0.32, ease: EASE_SMOOTH }}
+          >
             <FloatingWindow
               highlighted
               animateIn={false}
@@ -781,43 +731,19 @@ export function SkillsHubClient() {
                 </Button>
               }
             >
-              <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                 <h1 className="text-lg sm:text-xl font-bold tracking-tight text-ink">
                   {activeSectionMeta?.label ?? "Skills Hub"}
                 </h1>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setImportModalMode("github")}
-                  >
-                    <GitBranch className="h-3.5 w-3.5" />
-                    Import GitHub
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setImportModalMode("file")}
-                  >
-                    <Upload className="h-3.5 w-3.5" />
-                    Upload SKILL.md
-                  </Button>
-                  {section !== "tools" && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => selectSection("tools")}
-                      className="border-[#FFC63E]/60 bg-[#FFC63E]/15 text-[#FFC63E] hover:bg-[#FFC63E]/25 font-semibold"
-                    >
-                      <Wrench className="h-3.5 w-3.5" />
-                      AI Skill Tools
-                    </Button>
-                  )}
-                </div>
+                <span className="text-xs text-ink-muted">
+                  {section === "discover"
+                    ? `${totalAvailable || 80} curated skills`
+                    : "PromptX Skills Workspace"}
+                </span>
               </div>
             </FloatingWindow>
-          )}
-        </motion.div>
+          </motion.div>
+        )}
       </AnimatePresence>
 
       {/* Main Workspace: Overview with Sidebar OR Centered Focused Panel when any option is selected */}
@@ -916,97 +842,6 @@ export function SkillsHubClient() {
           {/* SECTION: OVERVIEW */}
           {section === "overview" && (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <FloatingWindow interactive showDots={false} animateIn={false} title="Catalog">
-                  <div className="p-4">
-                    <div className="text-2xl font-bold text-ink">
-                      {totalAvailable || 80} Curated Skills
-                    </div>
-                    <div className="mt-1 text-xs text-ink-secondary">
-                      {categories.length || 16} engineering categories &amp; uses
-                    </div>
-                  </div>
-                </FloatingWindow>
-                <FloatingWindow interactive showDots={false} animateIn={false} title="Saved Library">
-                  <div className="p-4">
-                    <div className="text-2xl font-bold text-[#CC5500]">
-                      {mySkills.length}
-                    </div>
-                    <div className="mt-1 text-xs text-ink-secondary">
-                      {mySkills.filter((s) => s.origin_type === "imported_rewritten").length}{" "}
-                      AI-transformed original skills
-                    </div>
-                  </div>
-                </FloatingWindow>
-                <FloatingWindow interactive showDots={false} animateIn={false} title="Export Packs">
-                  <div className="p-4">
-                    <div className="text-2xl font-bold text-[#FFC63E]">
-                      SKILL.md + ZIP
-                    </div>
-                    <div className="mt-1 text-xs text-ink-secondary">
-                      Compatible with 9 AI coding agents
-                    </div>
-                  </div>
-                </FloatingWindow>
-              </div>
-
-              {/* Beginner-Friendly Guide to Every Tool */}
-              <FloatingWindow
-                animateIn={false}
-                title="How to Use PromptX Skills Hub — Tool Guide"
-              >
-                <div className="p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 text-xs">
-                  <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3.5 space-y-1.5">
-                    <div className="font-semibold text-ink">1. Discover Skills &amp; Categories</div>
-                    <p className="text-ink-secondary leading-relaxed">
-                      <strong>Use:</strong> Ready-to-use skills with real workflows. <strong>How:</strong> Pick a category, click <em>View &amp; Use</em> on any card, then save, download, or tailor it with AI.
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3.5 space-y-1.5">
-                    <div className="font-semibold text-ink">2. AI Skill Generator</div>
-                    <p className="text-ink-secondary leading-relaxed">
-                      <strong>Use:</strong> Build a brand-new skill from scratch. <strong>How:</strong> Type what task your agent should master, select your target tool (Cursor, Claude Code, ChatGPT, etc.), and click <em>Generate</em>.
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3.5 space-y-1.5">
-                    <div className="font-semibold text-ink">3. Import &amp; AI Rewriter</div>
-                    <p className="text-ink-secondary leading-relaxed">
-                      <strong>Use:</strong> Turn an existing repo or file into a custom skill. <strong>How:</strong> Click <em>Import GitHub</em> or <em>Upload SKILL.md</em> above, pick rewrite depth, and transform it cleanly.
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3.5 space-y-1.5">
-                    <div className="font-semibold text-ink">4. Create Your Own</div>
-                    <p className="text-ink-secondary leading-relaxed">
-                      <strong>Use:</strong> Write your own skill step-by-step without AI. <strong>How:</strong> Fill triggers, rules, and examples in the form, compile into <code>SKILL.md</code>, and save.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => selectSection("tools")}
-                    className="rounded-xl border border-[#FFC63E]/55 bg-[#FFC63E]/10 hover:bg-[#FFC63E]/15 p-3.5 space-y-1.5 text-left transition-colors"
-                  >
-                    <div className="font-semibold text-[#FFC63E] flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-1.5">
-                        <Wrench className="h-3.5 w-3.5" />
-                        5. AI Skill Tools
-                      </span>
-                      <span className="rounded-full bg-[#FFC63E]/20 px-2 py-0.5 text-[10px]">
-                        Open &rarr;
-                      </span>
-                    </div>
-                    <p className="text-ink-secondary leading-relaxed">
-                      <strong>Use:</strong> Audit and upgrade any skill. <strong>How:</strong> Click here to score quality (/100), auto-improve, check compatibility, generate names, or translate.
-                    </p>
-                  </button>
-                  <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3.5 space-y-1.5">
-                    <div className="font-semibold text-ink">6. Editor, Versions &amp; Export</div>
-                    <p className="text-ink-secondary leading-relaxed">
-                      <strong>Use:</strong> Install skills into your AI tool. <strong>How:</strong> Open any saved skill to edit Markdown, restore past versions, or download <code>SKILL.md</code> / complete <code>.zip</code> pack.
-                    </p>
-                  </div>
-                </div>
-              </FloatingWindow>
-
               {/* Featured Skills */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
@@ -1072,6 +907,41 @@ export function SkillsHubClient() {
                   </div>
                 </div>
               )}
+
+              {/* Bottom Summary Floating Cards: Catalog, Saved Library, Export Packs */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 pt-2">
+                <FloatingWindow interactive showDots={false} animateIn={false} title="Catalog">
+                  <div className="p-4">
+                    <div className="text-2xl font-bold text-ink">
+                      {totalAvailable || 80} Curated Skills
+                    </div>
+                    <div className="mt-1 text-xs text-ink-secondary">
+                      {categories.length || 16} engineering categories &amp; uses
+                    </div>
+                  </div>
+                </FloatingWindow>
+                <FloatingWindow interactive showDots={false} animateIn={false} title="Saved Library">
+                  <div className="p-4">
+                    <div className="text-2xl font-bold text-[#CC5500]">
+                      {mySkills.length}
+                    </div>
+                    <div className="mt-1 text-xs text-ink-secondary">
+                      {mySkills.filter((s) => s.origin_type === "imported_rewritten").length}{" "}
+                      AI-transformed original skills
+                    </div>
+                  </div>
+                </FloatingWindow>
+                <FloatingWindow interactive showDots={false} animateIn={false} title="Export Packs">
+                  <div className="p-4">
+                    <div className="text-2xl font-bold text-[#FFC63E]">
+                      SKILL.md + ZIP
+                    </div>
+                    <div className="mt-1 text-xs text-ink-secondary">
+                      Compatible with 9 AI coding agents
+                    </div>
+                  </div>
+                </FloatingWindow>
+              </div>
             </div>
           )}
 
