@@ -1284,6 +1284,60 @@ function computeCompositeSkillScore(item: MarketplaceSkillSummary): number {
   return Number((quality * 0.45 + item.githubStars * 0.55).toFixed(2));
 }
 
+const POPULAR_SLUGS = new Set([
+  "watermarks-remover",
+  "componentry-loom",
+  "threat-surface-sentinel",
+  "faceless-shorts-director",
+  "routeguard-architect",
+  "xlsx-spreadsheet-architect",
+  "pptx-deck-builder",
+  "docx-document-smith",
+  "mcp-server-builder",
+  "zerolock-migrator",
+  "prompteval-harness",
+  "ats-resume-optimizer",
+  "master-prompt-engineer",
+  "edgespec-testbench",
+  "sprinttriage-copilot",
+]);
+
+const TRENDING_SLUGS = new Set([
+  "short-video-hook-forge",
+  "agent-browser-navigator",
+  "web-design-systems",
+  "ad-campaign-optimizer",
+  "interactive-artifacts-builder",
+  "playwright-e2e-runner",
+  "comprehensive-seo-auditor",
+  "tiktok-reels-viral-script",
+  "claude-sdk-architect",
+  "autonomous-browser-agent",
+  "orbitalatlas-briefing",
+  "voxel-lab-explainer",
+  "instagram-carousel-architect",
+  "coldcase-reel-director",
+  "client-radar-scout",
+]);
+
+const RECENT_SLUGS = new Set([
+  "whatsapp-support-copilot",
+  "three-d-prompt-director",
+  "algorithmic-generative-art",
+  "brand-identity-guidelines",
+  "executive-dashboard-designer",
+  "multi-platform-post-adapter",
+  "legal-contract-drafter",
+  "wordpress-plugin-builder",
+  "educational-carousel-designer",
+  "smart-deck-designer",
+  "creative-ad-studio",
+  "stickcraft-survival",
+  "paperchronicle-atlas",
+  "sunnyframe-storytime",
+  "brickstage-storyboarder",
+]);
+
 const BUILT_SKILLS: MarketplaceSkillDetail[] = ALL_CURATED_SEEDS.map((seed) => {
   const skillMdContent = renderCanonicalSkillMd({
     name: seed.name,
@@ -1342,9 +1396,9 @@ const BUILT_SKILLS: MarketplaceSkillDetail[] = ALL_CURATED_SEEDS.map((seed) => {
     logoKey: seed.logoKey ?? seed.slug,
     uses: seed.uses,
     isCurated: true,
-    isFeatured: Boolean(seed.isFeatured),
-    isTrending: Boolean(seed.isTrending),
-    isRecent: Boolean(seed.isRecent),
+    isFeatured: POPULAR_SLUGS.has(seed.slug),
+    isTrending: TRENDING_SLUGS.has(seed.slug),
+    isRecent: RECENT_SLUGS.has(seed.slug),
     skillMdContent,
     readmeContent: skillMdContent,
     permissions: null,
@@ -1425,8 +1479,15 @@ export function queryCuratedCatalog(options: {
     return true;
   });
 
-  if (sort === "all" || sort === "popular") {
+  if (sort === "all") {
     matches = [...matches].sort((a, b) => {
+      const cDiff = computeCompositeSkillScore(b) - computeCompositeSkillScore(a);
+      return cDiff !== 0 ? cDiff : b.githubStars - a.githubStars;
+    });
+  } else if (sort === "popular") {
+    matches = [...matches].sort((a, b) => {
+      const fDiff = Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured));
+      if (fDiff !== 0) return fDiff;
       const cDiff = computeCompositeSkillScore(b) - computeCompositeSkillScore(a);
       return cDiff !== 0 ? cDiff : b.githubStars - a.githubStars;
     });

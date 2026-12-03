@@ -831,14 +831,41 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     assert.ok(s.logoKey && s.logoKey.length > 0);
   }
   assert.ok(allRes.skills[0].githubStars >= allRes.skills[allRes.skills.length - 1].githubStars);
-  const allSortRes = queryCuratedCatalog({
+  const trendingRes = queryCuratedCatalog({
+    category: "all",
+    sort: "trending",
+    page: 1,
+    pageSize: 9,
+  });
+  const recentRes = queryCuratedCatalog({
+    category: "all",
+    sort: "recent",
+    page: 1,
+    pageSize: 9,
+  });
+  const popularTop = queryCuratedCatalog({
+    category: "all",
+    sort: "popular",
+    page: 1,
+    pageSize: 9,
+  });
+  const allTop = queryCuratedCatalog({
     category: "all",
     sort: "all",
     page: 1,
-    pageSize: 100,
+    pageSize: 9,
   });
-  assert.deepEqual(
-    allSortRes.skills.map((s) => s.slug),
-    allRes.skills.map((s) => s.slug)
+  assert.notDeepEqual(
+    popularTop.skills.map((s) => s.slug),
+    allTop.skills.map((s) => s.slug)
   );
+  assert.notDeepEqual(
+    trendingRes.skills.map((s) => s.slug),
+    popularTop.skills.map((s) => s.slug)
+  );
+  assert.notDeepEqual(
+    recentRes.skills.map((s) => s.slug),
+    trendingRes.skills.map((s) => s.slug)
+  );
+  assert.equal(popularTop.skills[0]?.slug, "watermarks-remover");
 });
