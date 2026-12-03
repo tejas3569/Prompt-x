@@ -583,19 +583,19 @@ export function SkillImportModal({
                       <FileText className="h-5 w-5 text-[#FF7A2D]" />
                       <div>
                         <div className="text-sm font-medium text-ink">
-                          Select any SKILL.md or Markdown file
+                          Select any SKILL.md, Markdown, or .zip skill pack
                         </div>
                         <div className="text-xs text-ink-muted">
-                          Supported: .md, .markdown, .txt, .mdc — files over 200 KB / 200 MB are automatically compressed for upload
+                          Supported: .md, .markdown, .txt, .mdc, .zip — .zip packs are automatically converted to .md and large files are compressed
                         </div>
                       </div>
                     </div>
                     <label className="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-border-strong bg-surface px-3.5 py-2 text-xs font-medium text-ink hover:bg-elevated transition-colors">
                       <Upload className="h-3.5 w-3.5" />
-                      {preparingFile ? "Compressing..." : "Choose File"}
+                      {preparingFile ? "Processing..." : "Choose File"}
                       <input
                         type="file"
-                        accept=".md,.markdown,.txt,.mdc"
+                        accept=".md,.markdown,.txt,.mdc,.zip"
                         className="sr-only"
                         onChange={handleFileUpload}
                       />

@@ -184,14 +184,38 @@ export function SkillToolsPanel({
   const handleUploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setError(null);
     try {
       const prepared = await prepareSkillFileForUpload(file);
+      const nextName = prepared.filename.replace(/\.(md|markdown|txt|mdc)$/i, "");
       setSelectedSkillId("");
-      setSkillName(prepared.filename.replace(/\.(md|markdown|txt|mdc)$/i, ""));
+      setSkillName(nextName);
       setSkillMd(prepared.content);
       toast(prepared.statusMessage, prepared.wasCompressed ? "success" : "info");
+
+      if (activeTool === "analyze" && prepared.content.trim().length >= 10) {
+        setLoading(true);
+        try {
+          const res = await fetch("/api/skills/tools", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "analyze",
+              name: nextName,
+              skillMd: prepared.content.trim(),
+              targetAgent,
+            }),
+          });
+          const json = await res.json();
+          if (res.ok && json.result) {
+            setQualityResult(json.result as SkillQualityReport);
+          }
+        } finally {
+          setLoading(false);
+        }
+      }
     } catch {
-      toast("Failed to read or compress selected file.", "error");
+      toast("Failed to extract or compress selected file.", "error");
     }
   };
 
@@ -388,10 +412,10 @@ export function SkillToolsPanel({
                     </Button>
                     <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-border-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-elevated transition-colors">
                       <Upload className="h-3.5 w-3.5" />
-                      Upload .md File
+                      Upload .md / .zip
                       <input
                         type="file"
-                        accept=".md,.markdown,.txt,.mdc"
+                        accept=".md,.markdown,.txt,.mdc,.zip"
                         className="sr-only"
                         onChange={handleUploadFile}
                       />
@@ -477,15 +501,33 @@ export function SkillToolsPanel({
                   ))}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="space-y-1.5">
                     <div className="text-xs font-semibold text-emerald-300">
                       Strengths
                     </div>
                     <ul className="space-y-1 text-xs text-ink-secondary">
-                      {qualityResult.strengths.map((s, i) => (
-                        <li key={i}>&bull; {s}</li>
-                      ))}
+                      {qualityResult.strengths.length > 0 ? (
+                        qualityResult.strengths.map((s, i) => (
+                          <li key={i}>&bull; {s}</li>
+                        ))
+                      ) : (
+                        <li className="text-ink-muted">No notable strengths flagged yet.</li>
+                      )}
+                    </ul>
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="text-xs font-semibold text-rose-300">
+                      Detected Gaps
+                    </div>
+                    <ul className="space-y-1 text-xs text-ink-secondary">
+                      {qualityResult.gaps.length > 0 ? (
+                        qualityResult.gaps.map((g, i) => (
+                          <li key={i}>&bull; {g}</li>
+                        ))
+                      ) : (
+                        <li className="text-ink-muted">No major structural gaps detected.</li>
+                      )}
                     </ul>
                   </div>
                   <div className="space-y-1.5">

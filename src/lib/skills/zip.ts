@@ -111,3 +111,155 @@ export function buildZipArchive(entries: ZipFileEntryInput[]): Uint8Array {
 
   return concatUint8Arrays([...localChunks, centralDirBytes, eocd]);
 }
+
+const SKIP_BINARY_EXT =
+  /\.(png|jpg|jpeg|gif|webp|ico|svg|pdf|woff2?|ttf|otf|mp3|mp4|webm|exe|dll|so|dylib|bin|wasm|class|jar)$/i;
+
+async function decompressRawDeflate(data: Uint8Array): Promise<Uint8Array> {
+  if (typeof DecompressionStream !== "undefined") {
+    const copy = new Uint8Array(data.byteLength);
+    copy.set(data);
+    const stream = new Blob([copy.buffer])
+      .stream()
+      .pipeThrough(new DecompressionStream("deflate-raw"));
+    const buf = await new Response(stream).arrayBuffer();
+    return new Uint8Array(buf);
+  }
+  throw new Error("Deflate-raw decompression stream is unavailable in this environment.");
+}
+
+export async function extractZipArchive(
+  zipBytes: Uint8Array
+): Promise<ZipFileEntryInput[]> {
+  if (zipBytes.length < 22) {
+    throw new Error("Invalid ZIP archive: file is too small.");
+  }
+
+  const view = new DataView(
+    zipBytes.buffer,
+    zipBytes.byteOffset,
+    zipBytes.byteLength
+  );
+  const decoder = new TextDecoder("utf-8", { fatal: false });
+  const results: ZipFileEntryInput[] = [];
+  let totalDecodedBytes = 0;
+  const MAX_DECODED_BYTES = 12 * 1024 * 1024;
+  const MAX_FILES = 60;
+
+  // Locate EOCD signature (PK\x05\x06) near archive tail
+  const searchMin = Math.max(0, zipBytes.length - 65557);
+  let eocdPos = -1;
+  for (let i = zipBytes.length - 22; i >= searchMin; i -= 1) {
+    if (
+      zipBytes[i] === 0x50 &&
+      zipBytes[i + 1] === 0x4b &&
+      zipBytes[i + 2] === 0x05 &&
+      zipBytes[i + 3] === 0x06
+    ) {
+      eocdPos = i;
+      break;
+    }
+  }
+
+  const parseLocalEntryAt = async (
+    localHeaderOffset: number,
+    fallbackMethod?: number,
+    fallbackCompressedSize?: number
+  ): Promise<{ entry: ZipFileEntryInput | null; nextOffset: number }> => {
+    if (localHeaderOffset + 30 > zipBytes.length) {
+      return { entry: null, nextOffset: zipBytes.length };
+    }
+    const sig = view.getUint32(localHeaderOffset, true);
+    if (sig !== 0x04034b50) {
+      return { entry: null, nextOffset: zipBytes.length };
+    }
+    const method = fallbackMethod ?? view.getUint16(localHeaderOffset + 8, true);
+    const compSize =
+      fallbackCompressedSize ?? view.getUint32(localHeaderOffset + 18, true);
+    const nameLen = view.getUint16(localHeaderOffset + 26, true);
+    const extraLen = view.getUint16(localHeaderOffset + 28, true);
+    const nameStart = localHeaderOffset + 30;
+    const dataStart = nameStart + nameLen + extraLen;
+    const dataEnd = Math.min(zipBytes.length, dataStart + compSize);
+
+    const relPath = decoder
+      .decode(zipBytes.subarray(nameStart, nameStart + nameLen))
+      .replace(/\\/g, "/");
+
+    if (
+      relPath.endsWith("/") ||
+      relPath.startsWith("__MACOSX/") ||
+      relPath.includes("/node_modules/") ||
+      relPath.includes("/.git/") ||
+      SKIP_BINARY_EXT.test(relPath)
+    ) {
+      return { entry: null, nextOffset: dataEnd };
+    }
+
+    const compressedSlice = zipBytes.subarray(dataStart, dataEnd);
+    let plainBytes: Uint8Array;
+    if (method === 0) {
+      plainBytes = compressedSlice;
+    } else if (method === 8) {
+      plainBytes = await decompressRawDeflate(compressedSlice);
+    } else {
+      return { entry: null, nextOffset: dataEnd };
+    }
+
+    totalDecodedBytes += plainBytes.byteLength;
+    if (totalDecodedBytes > MAX_DECODED_BYTES) {
+      return { entry: null, nextOffset: zipBytes.length };
+    }
+
+    return {
+      entry: {
+        path: relPath,
+        content: decoder.decode(plainBytes),
+      },
+      nextOffset: dataEnd,
+    };
+  };
+
+  if (eocdPos >= 0) {
+    const centralCount = view.getUint16(eocdPos + 10, true);
+    let cdOffset = view.getUint32(eocdPos + 16, true);
+
+    for (let i = 0; i < centralCount && results.length < MAX_FILES; i += 1) {
+      if (cdOffset + 46 > zipBytes.length) break;
+      if (view.getUint32(cdOffset, true) !== 0x02014b50) break;
+
+      const method = view.getUint16(cdOffset + 10, true);
+      const compSize = view.getUint32(cdOffset + 20, true);
+      const nameLen = view.getUint16(cdOffset + 28, true);
+      const extraLen = view.getUint16(cdOffset + 30, true);
+      const commentLen = view.getUint16(cdOffset + 32, true);
+      const localHeaderOffset = view.getUint32(cdOffset + 42, true);
+
+      const { entry } = await parseLocalEntryAt(
+        localHeaderOffset,
+        method,
+        compSize
+      );
+      if (entry && entry.content.trim().length > 0) {
+        results.push(entry);
+      }
+
+      cdOffset += 46 + nameLen + extraLen + commentLen;
+    }
+    return results;
+  }
+
+  // Sequential local-header fallback
+  let cursor = 0;
+  while (cursor + 30 <= zipBytes.length && results.length < MAX_FILES) {
+    if (view.getUint32(cursor, true) !== 0x04034b50) break;
+    const { entry, nextOffset } = await parseLocalEntryAt(cursor);
+    if (entry && entry.content.trim().length > 0) {
+      results.push(entry);
+    }
+    if (nextOffset <= cursor) break;
+    cursor = nextOffset;
+  }
+
+  return results;
+}

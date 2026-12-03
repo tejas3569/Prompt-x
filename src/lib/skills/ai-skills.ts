@@ -17,6 +17,7 @@ import {
   scanSkillSafety,
   slugifySkillName,
 } from "./parser.ts";
+import { evaluateSkillQualityDeterministic } from "./quality.ts";
 
 export interface SkillEngineError {
   ok: false;
@@ -565,47 +566,94 @@ export async function runSkillToolWithAI(
   providerOverride?: AIProvider
 ): Promise<SkillEngineOutcome<unknown>> {
   const providerOrErr = getProviderOrError(providerOverride);
-  if ("ok" in providerOrErr) return providerOrErr;
+  if ("ok" in providerOrErr) {
+    if (input.action === "analyze") {
+      return {
+        ok: true,
+        data: evaluateSkillQualityDeterministic(
+          input.name,
+          input.skillMd,
+          input.targetAgent
+        ),
+      };
+    }
+    return providerOrErr;
+  }
 
   try {
     if (input.action === "analyze") {
-      const completion = await providerOrErr.complete({
-        systemPrompt: `Evaluate the provided SKILL.md for ${input.targetAgent}. Return ONLY JSON: { "overallScore": 0-100, "dimensions": { "clarity": 0-100, "triggerPrecision": 0-100, "workflowDepth": 0-100, "examplesCoverage": 0-100, "safetyHygiene": 0-100 }, "strengths": ["..."], "gaps": ["..."], "recommendations": ["..."] }`,
-        userPrompt: `Skill: ${input.name}\n\n${input.skillMd.slice(0, 15000)}`,
-        temperature: 0.3,
-        maxTokens: 1200,
-      });
-      const json = extractJsonObject(completion.rawText);
-      if (!json) {
-        return {
-          ok: false,
-          code: "INVALID_AI_RESPONSE",
-          status: 502,
-          message: "Failed to parse quality analysis output.",
+      const baseline = evaluateSkillQualityDeterministic(
+        input.name,
+        input.skillMd,
+        input.targetAgent
+      );
+      try {
+        const completion = await providerOrErr.complete({
+          systemPrompt: `Evaluate the provided SKILL.md accurately and strictly for ${input.targetAgent}. Penalize missing triggers, missing workflow steps, missing examples, or unsafe shell commands. Return ONLY JSON: { "overallScore": 0-100, "dimensions": { "clarity": 0-100, "triggerPrecision": 0-100, "workflowDepth": 0-100, "examplesCoverage": 0-100, "safetyHygiene": 0-100 }, "strengths": ["..."], "gaps": ["..."], "recommendations": ["..."] }`,
+          userPrompt: `Skill: ${input.name}\n\n${input.skillMd.slice(0, 15000)}`,
+          temperature: 0.25,
+          maxTokens: 1200,
+        });
+        const json = extractJsonObject(completion.rawText);
+        if (!json) {
+          return { ok: true, data: baseline };
+        }
+        const dims = (json.dimensions ?? {}) as Record<string, unknown>;
+        const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
+        const clarity = clamp(
+          (Number(dims.clarity ?? baseline.dimensions.clarity) +
+            baseline.dimensions.clarity) /
+            2
+        );
+        const triggerPrecision = clamp(
+          (Number(dims.triggerPrecision ?? baseline.dimensions.triggerPrecision) +
+            baseline.dimensions.triggerPrecision) /
+            2
+        );
+        const workflowDepth = clamp(
+          (Number(dims.workflowDepth ?? baseline.dimensions.workflowDepth) +
+            baseline.dimensions.workflowDepth) /
+            2
+        );
+        const examplesCoverage = clamp(
+          (Number(dims.examplesCoverage ?? baseline.dimensions.examplesCoverage) +
+            baseline.dimensions.examplesCoverage) /
+            2
+        );
+        const safetyHygiene = Math.min(
+          baseline.dimensions.safetyHygiene,
+          clamp(Number(dims.safetyHygiene ?? baseline.dimensions.safetyHygiene))
+        );
+
+        const aiScore = Number(json.overallScore ?? baseline.overallScore);
+        const overallScore = clamp((aiScore + baseline.overallScore) / 2);
+
+        const report: SkillQualityReport = {
+          overallScore,
+          dimensions: {
+            clarity,
+            triggerPrecision,
+            workflowDepth,
+            examplesCoverage,
+            safetyHygiene,
+          },
+          strengths: Array.from(
+            new Set([...toStringArray(json.strengths, 4), ...baseline.strengths])
+          ).slice(0, 6),
+          gaps: Array.from(
+            new Set([...baseline.gaps, ...toStringArray(json.gaps, 4)])
+          ).slice(0, 6),
+          recommendations: Array.from(
+            new Set([
+              ...toStringArray(json.recommendations, 4),
+              ...baseline.recommendations,
+            ])
+          ).slice(0, 6),
         };
+        return { ok: true, data: report };
+      } catch {
+        return { ok: true, data: baseline };
       }
-      const report: SkillQualityReport = {
-        overallScore: Math.min(100, Math.max(0, Number(json.overallScore ?? 75))),
-        dimensions: {
-          clarity: Number((json.dimensions as Record<string, unknown>)?.clarity ?? 75),
-          triggerPrecision: Number(
-            (json.dimensions as Record<string, unknown>)?.triggerPrecision ?? 70
-          ),
-          workflowDepth: Number(
-            (json.dimensions as Record<string, unknown>)?.workflowDepth ?? 75
-          ),
-          examplesCoverage: Number(
-            (json.dimensions as Record<string, unknown>)?.examplesCoverage ?? 65
-          ),
-          safetyHygiene: Number(
-            (json.dimensions as Record<string, unknown>)?.safetyHygiene ?? 85
-          ),
-        },
-        strengths: toStringArray(json.strengths, 6),
-        gaps: toStringArray(json.gaps, 6),
-        recommendations: toStringArray(json.recommendations, 6),
-      };
-      return { ok: true, data: report };
     }
 
     if (input.action === "compatibility") {
