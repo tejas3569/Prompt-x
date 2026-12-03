@@ -204,20 +204,20 @@ export function HeroPromptLauncher() {
         highlighted
         animateIn={false}
       >
-        <form onSubmit={handleQuickEnhance} className="p-3.5 sm:p-5">
+        <form onSubmit={handleQuickEnhance} className="p-3 sm:p-4">
           <label htmlFor="hero-prompt-input" className="sr-only">
             Enter your rough idea or prompt
           </label>
           <textarea
             id="hero-prompt-input"
-            rows={3}
+            rows={2}
             value={idea}
             onChange={(e) => setIdea(e.target.value)}
             placeholder='Try: "Make a portfolio website" or "Help me debug intermittent slow SQL queries"'
-            className="w-full resize-none bg-transparent px-2 py-1.5 text-sm sm:text-base text-ink placeholder:text-ink-muted focus:outline-none leading-relaxed"
+            className="w-full resize-none bg-transparent px-2 py-1 text-sm sm:text-base text-ink placeholder:text-ink-muted focus:outline-none leading-relaxed"
           />
 
-          <div className="mt-3 flex flex-col gap-3 border-t border-border-subtle pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-2.5 flex flex-col gap-2.5 border-t border-border-subtle pt-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-1.5">
               {ENHANCEMENT_MODES.slice(0, 5).map((m) => (
                 <button
