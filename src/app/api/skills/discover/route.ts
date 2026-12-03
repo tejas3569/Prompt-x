@@ -5,6 +5,7 @@ import {
   fetchMarketplaceSkillDetail,
 } from "@/lib/skills/mdskills";
 import {
+  getCuratedDetailsBatch,
   getCuratedSkillDetail,
   queryCuratedCatalog,
 } from "@/lib/skills/promptx-catalog";
@@ -27,12 +28,31 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const slug = searchParams.get("slug")?.trim();
+  const slugsParam = searchParams.get("slugs")?.trim();
   const source = searchParams.get("source")?.trim() ?? "curated";
+
+  const curatedCacheHeaders = {
+    "Cache-Control": "public, max-age=300, stale-while-revalidate=600",
+  };
+
+  if (slugsParam) {
+    const slugList = slugsParam
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    return NextResponse.json(
+      { skills: getCuratedDetailsBatch(slugList), source: "promptx" },
+      { headers: curatedCacheHeaders }
+    );
+  }
 
   if (slug) {
     const curated = getCuratedSkillDetail(slug);
     if (curated) {
-      return NextResponse.json({ skill: curated, source: "promptx" });
+      return NextResponse.json(
+        { skill: curated, source: "promptx" },
+        { headers: curatedCacheHeaders }
+      );
     }
 
     if (source === "external") {
@@ -105,17 +125,20 @@ export async function GET(request: Request) {
     pageSize,
   });
 
-  return NextResponse.json({
-    skills: curatedResult.skills,
-    categories: curatedResult.categories,
-    pagination: {
-      page: curatedResult.page,
-      pageSize: curatedResult.pageSize,
-      totalAvailable: curatedResult.totalAvailable,
-      totalPages: curatedResult.totalPages,
+  return NextResponse.json(
+    {
+      skills: curatedResult.skills,
+      categories: curatedResult.categories,
+      pagination: {
+        page: curatedResult.page,
+        pageSize: curatedResult.pageSize,
+        totalAvailable: curatedResult.totalAvailable,
+        totalPages: curatedResult.totalPages,
+      },
+      source: "promptx",
     },
-    source: "promptx",
-  });
+    { headers: curatedCacheHeaders }
+  );
   } catch (err) {
     return unexpectedApiErrorResponse(
       "GET /api/skills/discover",

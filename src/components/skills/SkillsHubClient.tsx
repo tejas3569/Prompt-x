@@ -14,7 +14,6 @@ import {
   Flame,
   GitBranch,
   Grid,
-  Heart,
   Layers,
   Lock,
   PenTool,
@@ -40,6 +39,7 @@ import {
 import { SkillRewriterModal } from "@/components/skills/SkillRewriterModal";
 import { SkillLogo } from "@/components/skills/SkillLogo";
 import { SkillToolsPanel } from "@/components/skills/SkillToolsPanel";
+import type { InitialCuratedHubData } from "@/lib/skills/promptx-catalog";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/FormControls";
@@ -88,7 +88,11 @@ const SIDEBAR_ITEMS: Array<{
   { id: "settings", label: "Settings", icon: <Settings className="h-4 w-4" /> },
 ];
 
-export function SkillsHubClient() {
+export function SkillsHubClient({
+  initialCatalog,
+}: {
+  initialCatalog?: InitialCuratedHubData;
+} = {}) {
   const { user, supabaseEnabled, toast } = useApp();
   const [section, setSection] = useState<HubSection>("overview");
 
@@ -109,16 +113,49 @@ export function SkillsHubClient() {
         totalAvailable: number;
       }
     >
+  >(
+    initialCatalog
+      ? new Map([
+          [
+            "all:popular:1",
+            {
+              skills: initialCatalog.discoverSkills,
+              categories: initialCatalog.categories,
+              totalPages: initialCatalog.totalPages,
+              totalAvailable: initialCatalog.totalAvailable,
+            },
+          ],
+        ])
+      : new Map()
+  );
+  const detailCacheRef = useRef<Map<string, MarketplaceSkillDetail>>(
+    initialCatalog
+      ? new Map(Object.entries(initialCatalog.detailsBySlug))
+      : new Map()
+  );
+  const detailInflightRef = useRef<
+    Map<string, Promise<MarketplaceSkillDetail | null>>
   >(new Map());
-  const detailCacheRef = useRef<Map<string, MarketplaceSkillDetail>>(new Map());
 
-  const [categories, setCategories] = useState<MarketplaceCategory[]>([]);
-  const [discoverSkills, setDiscoverSkills] = useState<MarketplaceSkillSummary[]>([]);
-  const [trendingSkills, setTrendingSkills] = useState<MarketplaceSkillSummary[]>([]);
-  const [recentSkills, setRecentSkills] = useState<MarketplaceSkillSummary[]>([]);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalAvailable, setTotalAvailable] = useState(0);
-  const [discoverLoading, setDiscoverLoading] = useState(true);
+  const [categories, setCategories] = useState<MarketplaceCategory[]>(
+    initialCatalog?.categories ?? []
+  );
+  const [discoverSkills, setDiscoverSkills] = useState<MarketplaceSkillSummary[]>(
+    initialCatalog?.discoverSkills ?? []
+  );
+  const [trendingSkills, setTrendingSkills] = useState<MarketplaceSkillSummary[]>(
+    initialCatalog?.trendingSkills ?? []
+  );
+  const [recentSkills, setRecentSkills] = useState<MarketplaceSkillSummary[]>(
+    initialCatalog?.recentSkills ?? []
+  );
+  const [totalPages, setTotalPages] = useState(
+    initialCatalog?.totalPages ?? 1
+  );
+  const [totalAvailable, setTotalAvailable] = useState(
+    initialCatalog?.totalAvailable ?? 0
+  );
+  const [discoverLoading, setDiscoverLoading] = useState(!initialCatalog);
   const [discoverError, setDiscoverError] = useState<string | null>(null);
 
   // User library state
@@ -127,7 +164,6 @@ export function SkillsHubClient() {
   const [libraryLoading, setLibraryLoading] = useState(false);
   const [librarySearch, setLibrarySearch] = useState("");
   const [libraryCategory, setLibraryCategory] = useState("all");
-  const [favoritesOnly, setFavoritesOnly] = useState(false);
 
   // Modals: inspection / GitHub / File upload / AI Rewriter
   const [importModalMode, setImportModalMode] = useState<
@@ -235,7 +271,71 @@ export function SkillsHubClient() {
     }
   }, [supabaseEnabled, toast, user]);
 
+  const fetchSkillDetailCached = useCallback(
+    async (slug: string): Promise<MarketplaceSkillDetail | null> => {
+      const hit = detailCacheRef.current.get(slug);
+      if (hit) return hit;
+
+      const inflight = detailInflightRef.current.get(slug);
+      if (inflight) return inflight;
+
+      const req = safeJsonFetch<{ skill?: MarketplaceSkillDetail }>(
+        `/api/skills/discover?slug=${encodeURIComponent(slug)}`
+      )
+        .then((res) => {
+          if (res.ok && res.data.skill) {
+            detailCacheRef.current.set(slug, res.data.skill);
+            return res.data.skill;
+          }
+          return null;
+        })
+        .catch(() => null)
+        .finally(() => {
+          detailInflightRef.current.delete(slug);
+        });
+
+      detailInflightRef.current.set(slug, req);
+      return req;
+    },
+    []
+  );
+
+  const prefetchMarketplaceDetailsBatch = useCallback(
+    async (slugs: string[]) => {
+      const missing = slugs.filter(
+        (slug) =>
+          slug &&
+          !detailCacheRef.current.has(slug) &&
+          !detailInflightRef.current.has(slug)
+      );
+      if (missing.length === 0) return;
+
+      const batchPromise = safeJsonFetch<{
+        skills?: Record<string, MarketplaceSkillDetail>;
+      }>(`/api/skills/discover?slugs=${encodeURIComponent(missing.join(","))}`)
+        .then((res) => {
+          if (res.ok && res.data.skills) {
+            for (const [slug, detail] of Object.entries(res.data.skills)) {
+              detailCacheRef.current.set(slug, detail);
+            }
+          }
+        })
+        .catch(() => undefined);
+
+      await batchPromise;
+    },
+    []
+  );
+
   useEffect(() => {
+    const cacheKey = `${selectedCategory}:${sortBy}:${page}`;
+    if (discoverCacheRef.current.has(cacheKey)) {
+      const hit = discoverCacheRef.current.get(cacheKey)!;
+      setDiscoverLoading(false);
+      void prefetchMarketplaceDetailsBatch(hit.skills.map((s) => s.slug));
+      return;
+    }
+
     let active = true;
     async function syncDiscover() {
       try {
@@ -262,7 +362,7 @@ export function SkillsHubClient() {
         const nextTotalPages = res.data.pagination?.totalPages ?? 1;
         const nextTotalAvailable = res.data.pagination?.totalAvailable ?? 0;
 
-        discoverCacheRef.current.set(`${selectedCategory}:${sortBy}:${page}`, {
+        discoverCacheRef.current.set(cacheKey, {
           skills: nextSkills,
           categories: nextCategories,
           totalPages: nextTotalPages,
@@ -273,6 +373,7 @@ export function SkillsHubClient() {
         setCategories(nextCategories);
         setTotalPages(nextTotalPages);
         setTotalAvailable(nextTotalAvailable);
+        void prefetchMarketplaceDetailsBatch(nextSkills.map((s) => s.slug));
       } finally {
         if (active) setDiscoverLoading(false);
       }
@@ -281,9 +382,10 @@ export function SkillsHubClient() {
     return () => {
       active = false;
     };
-  }, [page, selectedCategory, sortBy]);
+  }, [page, prefetchMarketplaceDetailsBatch, selectedCategory, sortBy]);
 
   useEffect(() => {
+    if (initialCatalog) return;
     let active = true;
     async function syncOverview() {
       const [trendRes, recentRes] = await Promise.all([
@@ -306,7 +408,7 @@ export function SkillsHubClient() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialCatalog]);
 
   useEffect(() => {
     let active = true;
@@ -352,39 +454,14 @@ export function SkillsHubClient() {
     setInspectedSkill(null);
     setLoadingInspect(true);
     try {
-      const res = await safeJsonFetch<{ skill?: MarketplaceSkillDetail }>(
-        `/api/skills/discover?slug=${encodeURIComponent(slug)}`
-      );
-      if (!res.ok || !res.data.skill) {
-        setInspectError(res.ok ? "Failed to inspect skill details." : res.error);
+      const loaded = await fetchSkillDetailCached(slug);
+      if (!loaded) {
+        setInspectError("Failed to inspect skill details.");
         return;
       }
-      const loaded = res.data.skill;
-      detailCacheRef.current.set(slug, loaded);
       setInspectedSkill(loaded);
     } finally {
       setLoadingInspect(false);
-    }
-  };
-
-  const handleToggleFavorite = async (skill: PromptXSkill) => {
-    const res = await safeJsonFetch(`/api/skills/${skill.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ is_favorite: !skill.is_favorite }),
-    });
-    if (res.ok) {
-      setMySkills((prev) =>
-        prev.map((s) =>
-          s.id === skill.id ? { ...s, is_favorite: !s.is_favorite } : s
-        )
-      );
-      toast(
-        skill.is_favorite ? "Removed from favorites." : "Added to favorites.",
-        "info"
-      );
-    } else {
-      toast(res.error, "error");
     }
   };
 
@@ -440,7 +517,6 @@ export function SkillsHubClient() {
 
   const filteredMySkills = useMemo(() => {
     return mySkills.filter((skill) => {
-      if (favoritesOnly && !skill.is_favorite) return false;
       if (libraryCategory !== "all" && skill.category !== libraryCategory) {
         return false;
       }
@@ -454,15 +530,14 @@ export function SkillsHubClient() {
       }
       return true;
     });
-  }, [favoritesOnly, libraryCategory, librarySearch, mySkills]);
+  }, [libraryCategory, librarySearch, mySkills]);
 
   const renderMarketplaceCard = (item: MarketplaceSkillSummary) => (
-    <motion.div
+    <div
       key={item.slug}
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.34, ease: EASE_SMOOTH }}
       className="min-w-0 flex"
+      onMouseEnter={() => void fetchSkillDetailCached(item.slug)}
+      onFocus={() => void fetchSkillDetailCached(item.slug)}
     >
       <FloatingWindow
         interactive
@@ -546,21 +621,14 @@ export function SkillsHubClient() {
           </div>
         </div>
       </FloatingWindow>
-    </motion.div>
+    </div>
   );
 
   const renderSavedSkillCard = (skill: PromptXSkill) => (
-    <motion.div
-      key={skill.id}
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.34, ease: EASE_SMOOTH }}
-      className="min-w-0 flex"
-    >
+    <div key={skill.id} className="min-w-0 flex">
       <FloatingWindow
         interactive
         showDots={false}
-        highlighted={skill.is_favorite}
         animateIn={false}
         title={skill.category}
         badge={
@@ -570,23 +638,6 @@ export function SkillsHubClient() {
               <Badge variant="success">AI Rewritten</Badge>
             )}
           </div>
-        }
-        rightSlot={
-          <button
-            type="button"
-            onClick={() => void handleToggleFavorite(skill)}
-            className={`rounded-lg p-1 shrink-0 transition-colors ${
-              skill.is_favorite
-                ? "text-[#CC5500] bg-[#CC5500]/15"
-                : "text-ink-muted hover:text-ink"
-            }`}
-            aria-label="Toggle favorite"
-          >
-            <Heart
-              className="h-3.5 w-3.5"
-              fill={skill.is_favorite ? "currentColor" : "none"}
-            />
-          </button>
         }
         className="w-full justify-between"
       >
@@ -677,27 +728,27 @@ export function SkillsHubClient() {
           </div>
         </div>
       </FloatingWindow>
-    </motion.div>
+    </div>
   );
 
   const activeSectionMeta = SIDEBAR_ITEMS.find((item) => item.id === section);
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: EASE_SMOOTH }}
+      transition={{ duration: 0.16, ease: EASE_SMOOTH }}
       className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6"
     >
       {/* Sub-panel Top Header Bar (only rendered when inside an opened option; Overview starts straight with Workspace & Skills) */}
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence initial={false}>
         {section !== "overview" && (
           <motion.div
             key={`panel-header-${section}`}
-            initial={{ opacity: 0, y: 10, scale: 0.992 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.992 }}
-            transition={{ duration: 0.32, ease: EASE_SMOOTH }}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.14, ease: EASE_SMOOTH }}
           >
             <FloatingWindow
               highlighted
@@ -815,15 +866,13 @@ export function SkillsHubClient() {
               : "mx-auto w-full max-w-5xl space-y-6 scroll-mt-24"
           }
         >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={section}
-              initial={{ opacity: 0, y: 16, scale: 0.992 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -12, scale: 0.992 }}
-              transition={{ duration: 0.36, ease: EASE_SMOOTH }}
-              className="space-y-6"
-            >
+          <motion.div
+            key={section}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.15, ease: EASE_SMOOTH }}
+            className="space-y-6"
+          >
           {/* SECTION: OVERVIEW */}
           {section === "overview" && (
             <div className="space-y-6">
@@ -984,15 +1033,7 @@ export function SkillsHubClient() {
               </FloatingWindow>
 
               <div ref={skillsGridTopRef} className="scroll-mt-24 space-y-5">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={`${selectedCategory}:${sortBy}:${page}:${discoverLoading ? "loading" : "ready"}`}
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.34, ease: EASE_SMOOTH }}
-                    className="space-y-5"
-                  >
+                <div className="space-y-5">
               {discoverError ? (
                 <FloatingWindow showDots={false} animateIn={false} title="Marketplace Status">
                   <div className="p-6 text-center space-y-3">
@@ -1075,8 +1116,7 @@ export function SkillsHubClient() {
                   )}
                 </>
               )}
-                  </motion.div>
-                </AnimatePresence>
+                </div>
               </div>
             </div>
           )}
@@ -1093,13 +1133,10 @@ export function SkillsHubClient() {
                   </FloatingWindow>
                 </div>
               ) : (
-                categories.map((cat, idx) => (
-                  <motion.button
+                categories.map((cat) => (
+                  <button
                     key={cat.slug}
                     type="button"
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.34, delay: Math.min(idx * 0.03, 0.2), ease: EASE_SMOOTH }}
                     onClick={() => {
                       setSelectedCategory(cat.slug);
                       setPage(1);
@@ -1125,7 +1162,7 @@ export function SkillsHubClient() {
                         </p>
                       </div>
                     </FloatingWindow>
-                  </motion.button>
+                  </button>
                 ))
               )}
             </div>
@@ -1141,7 +1178,7 @@ export function SkillsHubClient() {
                       Sign in to Manage Your Saved PromptX Skills
                     </h3>
                     <p className="text-xs text-ink-secondary max-w-md mx-auto">
-                      You can still discover, rewrite, generate, and download skills as guests. Sign in to persist versions, favorites, and imports across devices.
+                      You can still discover, rewrite, generate, and download skills as guests. Sign in to persist versions and imports across devices.
                     </p>
                     <Link href="/auth" className={buttonVariants({ size: "sm" })}>
                       Sign in / Create Account
@@ -1156,17 +1193,6 @@ export function SkillsHubClient() {
                     title="Filter Your Library"
                     rightSlot={
                       <div className="flex flex-wrap gap-2">
-                        <Button
-                          size="sm"
-                          variant={favoritesOnly ? "primary" : "outline"}
-                          onClick={() => setFavoritesOnly((prev) => !prev)}
-                        >
-                          <Heart
-                            className="h-3.5 w-3.5"
-                            fill={favoritesOnly ? "currentColor" : "none"}
-                          />
-                          Favorites
-                        </Button>
                         <Button
                           size="sm"
                           variant="outline"
@@ -1320,8 +1346,7 @@ export function SkillsHubClient() {
               </div>
             </FloatingWindow>
           )}
-            </motion.div>
-          </AnimatePresence>
+          </motion.div>
         </main>
       </div>
 

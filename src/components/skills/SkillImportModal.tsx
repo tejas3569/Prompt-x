@@ -343,17 +343,17 @@ export function SkillImportModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.28, ease: EASE_SMOOTH }}
+      transition={{ duration: 0.14, ease: EASE_SMOOTH }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-6 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Inspect and use skill"
     >
       <motion.div
-        initial={{ opacity: 0, y: 20, scale: 0.965 }}
+        initial={{ opacity: 0, y: 10, scale: 0.985 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 14, scale: 0.975 }}
-        transition={{ duration: 0.35, ease: EASE_SMOOTH }}
+        exit={{ opacity: 0, y: 8, scale: 0.985 }}
+        transition={{ duration: 0.16, ease: EASE_SMOOTH }}
         className="w-full max-w-4xl flex flex-col"
       >
       <FloatingWindow

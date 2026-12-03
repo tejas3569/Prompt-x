@@ -1400,7 +1400,7 @@ const BUILT_SKILLS: MarketplaceSkillDetail[] = ALL_CURATED_SEEDS.map((seed) => {
     isTrending: TRENDING_SLUGS.has(seed.slug),
     isRecent: RECENT_SLUGS.has(seed.slug),
     skillMdContent,
-    readmeContent: skillMdContent,
+    readmeContent: "",
     permissions: null,
     safetyWarnings: scanSkillSafety(skillMdContent),
   };
@@ -1415,6 +1415,44 @@ const BUILT_SKILLS: MarketplaceSkillDetail[] = ALL_CURATED_SEEDS.map((seed) => {
   if (sDiff !== 0) return sDiff;
   return Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured));
 });
+
+function toSkillSummary(item: MarketplaceSkillDetail): MarketplaceSkillSummary {
+  return {
+    slug: item.slug,
+    name: item.name,
+    description: item.description,
+    category: item.category,
+    categorySlug: item.categorySlug,
+    author: item.author,
+    owner: item.owner,
+    repo: item.repo,
+    skillPath: item.skillPath,
+    platforms: item.platforms,
+    tags: item.tags,
+    artifactType: item.artifactType,
+    formatStandard: item.formatStandard,
+    sourceUrl: item.sourceUrl,
+    repoUrl: item.repoUrl,
+    license: item.license,
+    githubStars: item.githubStars,
+    githubForks: item.githubForks,
+    downloads: item.downloads,
+    weeklyInstalls: item.weeklyInstalls,
+    isPaid: item.isPaid,
+    priceAmount: item.priceAmount,
+    priceCurrency: item.priceCurrency,
+    purchaseUrl: item.purchaseUrl,
+    isEligibleForImport: item.isEligibleForImport,
+    eligibilityReason: item.eligibilityReason,
+    updatedAt: item.updatedAt,
+    logoKey: item.logoKey,
+    uses: item.uses,
+    isCurated: item.isCurated,
+    isFeatured: item.isFeatured,
+    isTrending: item.isTrending,
+    isRecent: item.isRecent,
+  };
+}
 
 export function getCuratedCategories(): MarketplaceCategory[] {
   const map = new Map<string, MarketplaceCategory>();
@@ -1513,7 +1551,7 @@ export function queryCuratedCatalog(options: {
   const start = (safePage - 1) * pageSize;
 
   return {
-    skills: matches.slice(start, start + pageSize),
+    skills: matches.slice(start, start + pageSize).map(toSkillSummary),
     categories: getCuratedCategories(),
     totalAvailable,
     page: safePage,
@@ -1526,4 +1564,51 @@ export function getCuratedSkillDetail(
   slug: string
 ): MarketplaceSkillDetail | null {
   return BUILT_SKILLS.find((s) => s.slug === slug.trim()) ?? null;
+}
+
+export function getCuratedDetailsBatch(
+  slugs: string[]
+): Record<string, MarketplaceSkillDetail> {
+  const wanted = new Set(slugs.map((s) => s.trim()).filter(Boolean).slice(0, 24));
+  const out: Record<string, MarketplaceSkillDetail> = {};
+  for (const skill of BUILT_SKILLS) {
+    if (wanted.has(skill.slug)) {
+      out[skill.slug] = skill;
+    }
+  }
+  return out;
+}
+
+export interface InitialCuratedHubData {
+  discoverSkills: MarketplaceSkillSummary[];
+  trendingSkills: MarketplaceSkillSummary[];
+  recentSkills: MarketplaceSkillSummary[];
+  categories: MarketplaceCategory[];
+  totalAvailable: number;
+  totalPages: number;
+  detailsBySlug: Record<string, MarketplaceSkillDetail>;
+}
+
+export function getInitialCuratedHubData(): InitialCuratedHubData {
+  const popular = queryCuratedCatalog({ sort: "popular", page: 1, pageSize: 9 });
+  const trending = queryCuratedCatalog({ sort: "trending", page: 1, pageSize: 6 });
+  const recent = queryCuratedCatalog({ sort: "recent", page: 1, pageSize: 6 });
+
+  const initialSlugs = Array.from(
+    new Set([
+      ...popular.skills.map((s) => s.slug),
+      ...trending.skills.map((s) => s.slug),
+      ...recent.skills.map((s) => s.slug),
+    ])
+  );
+
+  return {
+    discoverSkills: popular.skills,
+    trendingSkills: trending.skills,
+    recentSkills: recent.skills,
+    categories: popular.categories,
+    totalAvailable: popular.totalAvailable,
+    totalPages: popular.totalPages,
+    detailsBySlug: getCuratedDetailsBatch(initialSlugs),
+  };
 }
