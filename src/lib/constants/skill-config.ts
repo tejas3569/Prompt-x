@@ -114,6 +114,7 @@ export const SKILL_CATEGORIES: string[] = [
   "Documents",
   "Data & Analytics",
   "Design & Creative",
+  "Video & Shorts",
   "Writing & Docs",
   "Mobile",
   "Productivity",

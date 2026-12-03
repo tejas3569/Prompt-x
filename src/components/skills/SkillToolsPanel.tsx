@@ -19,7 +19,7 @@ import {
   downloadSkillMarkdownFile,
   SafeSkillMarkdownPreview,
 } from "@/components/skills/SkillPreviewRenderer";
-import { prepareSkillFileForUpload } from "@/lib/skills/file-compress";
+import { prepareSkillFileForUpload, type ExtractedZipSkill } from "@/lib/skills/file-compress";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
@@ -98,6 +98,7 @@ export function SkillToolsPanel({
     []
   );
   const [translatedMd, setTranslatedMd] = useState<string | null>(null);
+  const [zipSubSkills, setZipSubSkills] = useState<ExtractedZipSkill[]>([]);
 
   const handlePickSavedSkill = (id: string) => {
     setSelectedSkillId(id);
@@ -196,6 +197,7 @@ export function SkillToolsPanel({
       setSelectedSkillId("");
       setSkillName(nextName);
       setSkillMd(prepared.content);
+      setZipSubSkills(prepared.extractedSkills ?? []);
       toast(prepared.statusMessage, prepared.wasCompressed ? "success" : "info");
 
       if (activeTool === "analyze" && prepared.content.trim().length >= 10) {
@@ -427,6 +429,34 @@ export function SkillToolsPanel({
                     </label>
                   </div>
                 </div>
+
+                {zipSubSkills.length >= 2 && (
+                  <div className="rounded-xl border border-[#FF7A2D]/35 bg-[#FF7A2D]/5 p-3 space-y-2">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#FF7A2D]">
+                      Extracted {zipSubSkills.length} Sub-Skills From ZIP (Click Any)
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {zipSubSkills.map((sub) => (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          onClick={() => {
+                            setSkillName(sub.name);
+                            setSkillMd(sub.content);
+                            toast(`Loaded "${sub.name}" into editor`, "info");
+                          }}
+                          className={`rounded-lg px-2.5 py-1 text-[11px] border transition-colors ${
+                            skillName === sub.name
+                              ? "border-[#FF7A2D] bg-[#FF7A2D]/15 text-ink font-semibold"
+                              : "border-border-subtle bg-surface text-ink-secondary hover:text-ink"
+                          }`}
+                        >
+                          {sub.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <Textarea
                   label="SKILL.md Content"

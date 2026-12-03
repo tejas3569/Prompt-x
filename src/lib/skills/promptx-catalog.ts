@@ -788,6 +788,423 @@ const CURATED_SEEDS: CuratedSkillSeed[] = [
     outputFormat:
       "Prompt audit notes, hardened system/user template, and parser test cases.",
   },
+  {
+    slug: "voxel-lab-explainer",
+    name: "Voxel Lab Explainer",
+    description:
+      "Plans 3D anatomical and physics 'what happens if' explainer shorts with layered scene beats, narration cues, and clean render scripts.",
+    category: "Video & Shorts",
+    uses: [
+      "Turn science or human-body questions into tight 45-second 3D explainer storyboards",
+      "Sync word-level narration beats with camera zooms and callout labels",
+      "Keep visual metaphors accurate, engaging, and legible on 9:16 vertical screens",
+    ],
+    platforms: ["Claude Code", "Claude", "ChatGPT", "Universal"],
+    tags: ["video", "3d-explainer", "science-shorts", "storyboard"],
+    targetAgent: "Claude Code",
+    isFeatured: true,
+    isRecent: true,
+    popularityRank: 92,
+    purpose:
+      "Generate reproducible 3D science and anatomy explainer short blueprints with clear beat timing, camera motion, and narration synchronization.",
+    triggers: [
+      "When creating a vertical 3D science or medical 'what happens if' explainer short",
+      "When scripting animated organ, physics, or engineering cause-and-effect visuals",
+    ],
+    instructions: [
+      "Open with a direct visual hook in the first 2.5 seconds showing the question in action.",
+      "Keep scene pacing tight (1.5-3s per visual beat) with high-contrast 9:16 safe margins.",
+      "Pair each visual transition with explicit voiceover timestamps and subtle sound cues.",
+    ],
+    workflows: [
+      "Verify factual science/medical claims and summarize key visual mechanisms.",
+      "Map timeline beats (Hook -> Mechanism -> Climax -> Takeaway) across 30-55 seconds.",
+      "Specify lighting, camera orbit targets, and clean subtitle phrasing.",
+    ],
+    examples: [
+      "What happens when you hold your breath underwater -> Beat 1 CO2 buildup overlay -> Beat 2 diaphragm trigger -> Beat 3 blood-oxygen graph.",
+    ],
+    guidelines: [
+      "Avoid visual clutter inside top/bottom mobile platform UI overlays.",
+    ],
+    outputFormat:
+      "Structured 9:16 storyboard table, timed script, caption cues, and scene render checklist.",
+  },
+  {
+    slug: "coldcase-reel-director",
+    name: "ColdCase Reel Director",
+    description:
+      "Crafts atmospheric mystery and true-event documentary shorts using moody chiaroscuro lighting, evidence boards, and suspenseful pacing.",
+    category: "Video & Shorts",
+    uses: [
+      "Structure unsolved-mystery or investigative documentary shorts around concrete evidence",
+      "Design chiaroscuro palette, archival map cutouts, and tension-building sound cues",
+      "Maintain factual accuracy with zero fabricated forensic details",
+    ],
+    platforms: ["Claude Code", "Claude", "Gemini", "Universal"],
+    tags: ["video", "mystery", "documentary", "storytelling"],
+    targetAgent: "Claude Code",
+    isTrending: true,
+    isRecent: true,
+    popularityRank: 89,
+    purpose:
+      "Direct tense, factual investigative vertical documentaries anchored by verified timeline markers and restrained dramatic pacing.",
+    triggers: [
+      "When scripting mysterious historical incidents, cold cases, or investigative timelines",
+      "When designing dark noir motion graphics with dossier overlays",
+    ],
+    instructions: [
+      "Use verified dates, locations, and public-record facts without inventing speculative quotes.",
+      "Build pacing through evidence reveals rather than noisy jump scares.",
+      "Maintain readable serif/monospace typography over dark moody backgrounds.",
+    ],
+    workflows: [
+      "Assemble chronological evidence timeline and verify all timestamps.",
+      "Design noir color palette, spotlight vignette, and evidence-card animations.",
+      "Time spoken narration pauses cleanly right before key clue reveals.",
+    ],
+    examples: [
+      "Maritime disappearance short -> 1962 radar log card -> weather map zoom -> unresolved anomaly reveal.",
+    ],
+    guidelines: [
+      "Separate confirmed records from open hypotheses explicitly in narration.",
+    ],
+    outputFormat:
+      "Verified timeline brief, dark noir style card, voiceover pacing sheet, and caption track.",
+  },
+  {
+    slug: "scanview-anatomy-reel",
+    name: "ScanView Anatomy Reel",
+    description:
+      "Builds crisp 2D cutaway and X-ray diagram animations with clean vector outlines, glowing internal pathways, and step-by-step narration sync.",
+    category: "Video & Shorts",
+    uses: [
+      "Visualize internal mechanical, biological, or electrical flows using 2D X-ray cutaways",
+      "Highlight active internal parts with glowing callout lines and smooth zoom pans",
+      "Explain complex internal mechanics simply for general viewers",
+    ],
+    platforms: ["Claude Code", "Cursor", "ChatGPT", "Universal"],
+    tags: ["video", "x-ray", "diagrams", "animation"],
+    targetAgent: "Cursor",
+    isRecent: true,
+    popularityRank: 86,
+    purpose:
+      "Translate hidden internal processes into clean flat-2D X-ray schematics with legible directional flow arrows and synchronized labels.",
+    triggers: [
+      "When explaining how internal engines, body systems, or software hardware work",
+      "When building flat schematic explainer animations in canvas or SVG",
+    ],
+    instructions: [
+      "Keep outer silhouette muted dark slate while glowing accents highlight only active internals.",
+      "Animate directional particle pulses along pipes, nerves, or signal buses.",
+      "Limit on-screen labels to 3 words max per callout.",
+    ],
+    workflows: [
+      "Deconstruct target object into static housing shell + 2-4 animated internal layers.",
+      "Sequence flow arrows and state highlights in sync with explanation beats.",
+      "Verify contrast and clean font sizing on small phone viewports.",
+    ],
+    examples: [
+      "How noise-canceling headphones work -> outer earcup silhouette + cyan soundwave cancellation curve.",
+    ],
+    guidelines: [
+      "Do not overcrowd the frame with simultaneous callouts; reveal one system per beat.",
+    ],
+    outputFormat:
+      "Layer hierarchy spec, X-ray color tokens, animation timeline, and voiceover cues.",
+  },
+  {
+    slug: "stickcraft-survival",
+    name: "StickCraft Survival",
+    description:
+      "Directs clean minimalist stick-figure survival and 'what would you do if' decision explainers with clear physics diagrams and brisk timing.",
+    category: "Video & Shorts",
+    uses: [
+      "Illustrate emergency survival steps or situational dilemmas using fast stick-figure diagrams",
+      "Contrast common wrong instincts vs correct physics-backed survival actions",
+      "Keep visuals iconic, crystal-clear, and humorous where appropriate",
+    ],
+    platforms: ["Claude Code", "Claude", "ChatGPT", "Universal"],
+    tags: ["video", "stick-figure", "survival", "explainer"],
+    targetAgent: "Universal",
+    isTrending: true,
+    isRecent: true,
+    popularityRank: 88,
+    purpose:
+      "Deliver clear step-by-step situational survival and decision shorts built around bold inked stick figures and crisp cause-effect iconography.",
+    triggers: [
+      "When scripting survival scenarios, physics safety lessons, or decision trees",
+      "When planning fast minimalist vector/canvas character animations",
+    ],
+    instructions: [
+      "Pair every dangerous myth with an explicit visual 'DON'T' mark before demonstrating the safe rule.",
+      "Use simple expressive joint poses and directional force arrows.",
+      "Keep background minimal textured paper so action reads instantaneously.",
+    ],
+    workflows: [
+      "Research accurate safety guidance for the chosen hazard scenario.",
+      "Structure 3-4 fast wrong-choice -> right-choice visual beats.",
+      "Add crisp impact sound triggers and bold single-line captions.",
+    ],
+    examples: [
+      "Rip current escape short -> stick swimmer fighting shore fails -> orthogonal swim arrow succeeds.",
+    ],
+    guidelines: [
+      "Ground all emergency steps in real recognized safety practices.",
+    ],
+    outputFormat:
+      "Beat-by-beat pose breakdown, caption markers, and safety verification note.",
+  },
+  {
+    slug: "paperchronicle-atlas",
+    name: "PaperChronicle Atlas",
+    description:
+      "Storyboards tactile cut-paper history shorts with textured map cutouts, parchment layers, animated route lines, and epoch date counters.",
+    category: "Video & Shorts",
+    uses: [
+      "Transform historical events into tactile layered cut-paper map stories",
+      "Animate marching routes, maritime voyages, and border shifts smoothly",
+      "Pace archival quotes alongside clear geographic context",
+    ],
+    platforms: ["Claude Code", "Claude", "Gemini", "Universal"],
+    tags: ["video", "history", "paper-cutout", "maps"],
+    targetAgent: "Claude",
+    isFeatured: true,
+    isRecent: true,
+    popularityRank: 87,
+    purpose:
+      "Give historical narratives tactile paper-craft warmth using drop-shadow paper cutouts, sepia ink typography, and continuous geographic anchors.",
+    triggers: [
+      "When scripting historical turning points, expeditions, treaties, or empires",
+      "When styling documentary visuals around layered paper textures and vintage maps",
+    ],
+    instructions: [
+      "Anchor viewers geographically within the first 4 seconds before zooming into subplots.",
+      "Simulate soft elevation shadows between overlapping paper map cutouts.",
+      "Animate rolling year counters across scene transitions.",
+    ],
+    workflows: [
+      "Verify key dates, borders, and historical figures from primary timelines.",
+      "Define warm cream, ink, crimson route, and aged brass color tokens.",
+      "Map voiceover beats to continuous camera pan keyframes across the map.",
+    ],
+    examples: [
+      "Silk Road trade origins -> paper cutout camel caravan + dashed crimson route unrolling east-to-west.",
+    ],
+    guidelines: [
+      "Double-check historical dates and geography carefully before rendering.",
+    ],
+    outputFormat:
+      "Historical fact sheet, layered paper-stage visual plan, and synced narration script.",
+  },
+  {
+    slug: "sunnyframe-storytime",
+    name: "SunnyFrame Storytime",
+    description:
+      "Builds cheerful comedy storytime shorts pairing expressive 2D illustrated characters with bright 3D stage backdrops and single-word punch captions.",
+    category: "Video & Shorts",
+    uses: [
+      "Turn funny anecdotes or relatable everyday stories into upbeat animated shorts",
+      "Sync snappy comedy delivery with expressive squash-and-stretch 2D poses",
+      "Render bold one-word-at-a-time dynamic pop captions for high retention",
+    ],
+    platforms: ["Claude Code", "ChatGPT", "Gemini", "Universal"],
+    tags: ["video", "comedy", "storytime", "cartoon"],
+    targetAgent: "Universal",
+    isRecent: true,
+    popularityRank: 85,
+    purpose:
+      "Produce bright, energetic storytime animations with expressive flat cartoon actors placed cleanly inside sunny miniature 3D environments.",
+    triggers: [
+      "When adapting true funny stories, workplace mishaps, or character comedy into Shorts",
+      "When building bouncy single-word synchronized caption overlays",
+    ],
+    instructions: [
+      "Front-load the comedic premise within sentence one.",
+      "Time reaction zooms and cartoonish sound hits directly to punchline syllables.",
+      "Keep backgrounds warm daylight tones so characters pop without visual noise.",
+    ],
+    workflows: [
+      "Tighten story transcript into punchy Setup -> Escalation -> Twist -> Punchline beats.",
+      "Assign character expression keyframes (smug, panicked, deadpan) per beat.",
+      "Generate timing table for bold single-word center captions.",
+    ],
+    examples: [
+      "Accidental reply-all email story -> panicked wide-eye pose -> dramatic gavel SFX on send.",
+    ],
+    guidelines: [
+      "Use original fictionalized character designs cleanly; avoid copying trademarked mascots.",
+    ],
+    outputFormat:
+      "Tight comedic script, character pose matrix, and millisecond word-caption cues.",
+  },
+  {
+    slug: "orbitalatlas-briefing",
+    name: "OrbitalAtlas Briefing",
+    description:
+      "Architects 3D orbital globe flyovers, glowing country fills, river/trade trajectories, pulsing location pins, and stat counters for geopolitics explainers.",
+    category: "Video & Shorts",
+    uses: [
+      "Animate smooth 3D orbital camera flights from global overview down to strait/border choke points",
+      "Display glowing region fills, shipping paths, treaty deals, and live stat counters",
+      "Explain why geography shapes trade, borders, and infrastructure clearly",
+    ],
+    platforms: ["Claude Code", "Cursor", "Claude", "Universal"],
+    tags: ["video", "3d-globe", "geopolitics", "maps"],
+    targetAgent: "Claude Code",
+    isFeatured: true,
+    isTrending: true,
+    popularityRank: 95,
+    purpose:
+      "Produce authoritative 3D globe and cartographic explainer shorts combining accurate coordinates, orbital easing, extruded borders, and concise voiceover framing.",
+    triggers: [
+      "When creating geography facts, border history, shipping chokepoint, or treaty explainer videos",
+      "When planning 3D globe flyovers with animated paths and metric counters",
+    ],
+    instructions: [
+      "Verify real latitude/longitude coordinates, border shapes, and population/area stats before writing keyframes.",
+      "Ease camera altitude and pitch smoothly across globe hops rather than jarring linear cuts.",
+      "Keep overlay HUD badges sleek (country badge, coordinate ticker, stat rollup).",
+    ],
+    workflows: [
+      "Validate geographic claims, treaty dates, and route geometry.",
+      "Plan orbital camera waypoint sequence with globe rotation & zoom curves.",
+      "Align voiceover beats to pin drops, boundary extrusions, and counter animations.",
+    ],
+    examples: [
+      "Panama Canal water lock explainer -> orbital pan over Central America -> glowing lake polygon -> vessel lift stat counter.",
+    ],
+    guidelines: [
+      "Maintain neutral, accurate geopolitical facts and avoid distorted map projections where misleading.",
+    ],
+    outputFormat:
+      "Waypoint flight JSON, geographic fact table, narration script, and overlay HUD cues.",
+  },
+  {
+    slug: "streampulse-clipper",
+    name: "StreamPulse Clipper",
+    description:
+      "Identifies peak viral moments in long streams, crops dynamic 9:16 face/gameplay splits, and renders crisp kinetic captions automatically.",
+    category: "Video & Shorts",
+    uses: [
+      "Find high-energy laughter, clutch plays, or heated debate spikes inside VODs",
+      "Convert 16:9 widescreen gameplay + facecam cleanly into stacked 9:16 vertical clips",
+      "Generate fast ffmpeg trim, loudness normalization, and subtitle burn-in pipelines",
+    ],
+    platforms: ["Claude Code", "Codex", "OpenCode", "Universal"],
+    tags: ["video", "livestream", "ffmpeg", "vertical-clips"],
+    targetAgent: "Claude Code",
+    isTrending: true,
+    isRecent: true,
+    popularityRank: 90,
+    purpose:
+      "Automate multi-hour stream highlight triage into tight, well-framed vertical clips without manual timeline scrubbing.",
+    triggers: [
+      "When extracting viral vertical Shorts from Twitch, YouTube, or Kick VODs",
+      "When stacking separate webcam + screen regions with ffmpeg filtergraphs",
+    ],
+    instructions: [
+      "Score candidate segments using audio RMS bursts, chat velocity spikes, and transcript hooks.",
+      "Separate facecam crop (top 35%) cleanly from focal gameplay action (bottom 65%).",
+      "Leave a crisp 0.4s lead-in and punchy end cut without trailing dead air.",
+    ],
+    workflows: [
+      "Probe media streams and audio peaks to shortlist top 3-5 candidate windows.",
+      "Verify clean speech-to-text transcript boundaries for hook & payoff.",
+      "Generate deterministic ffmpeg filter_complex + EBU R128 loudness pipeline.",
+    ],
+    examples: [
+      "4-hour gaming VOD -> extract 3 38-second clutch segments -> 1080x1920 split crop + ASS word highlights.",
+    ],
+    guidelines: [
+      "Confirm clip boundaries do not chop mid-word or hide core HUD elements.",
+    ],
+    outputFormat:
+      "Ranked timestamp table, verified ffmpeg split-crop command, and caption styling spec.",
+  },
+  {
+    slug: "cutflow-studio-editor",
+    name: "CutFlow Studio Editor",
+    description:
+      "Automates rough-cut cleanup by removing silences/filler pauses, leveling speech loudness, inserting transcript-aligned B-roll, and pacing jump cuts.",
+    category: "Video & Shorts",
+    uses: [
+      "Clean raw talking-head or screen-recording footage into crisp tight edits",
+      "Detect silent gaps, repeated takes, and audio level dips accurately",
+      "Plan subtle zoom punch-ins and illustrative B-roll overlays on topic shifts",
+    ],
+    platforms: ["Claude Code", "Codex", "Cursor", "Universal"],
+    tags: ["video-editing", "ffmpeg", "rough-cut", "audio"],
+    targetAgent: "Claude Code",
+    isFeatured: true,
+    isRecent: true,
+    popularityRank: 91,
+    purpose:
+      "Streamline 16:9 and 9:16 video post-production with transparent, lossless-first cut lists, loudness targets, and reproducible ffmpeg filter pipelines.",
+    triggers: [
+      "When asked to clean up, tighten pacing, normalize voice audio, or rough-cut raw footage",
+      "When automating jump cuts around Whisper word timestamps",
+    ],
+    instructions: [
+      "Always inspect source codec, frame rate, and audio sample rate with ffprobe before crafting edits.",
+      "Trim long pauses > 350ms softly while preserving natural 80-120ms breath cadence.",
+      "Normalize voice tracks cleanly (-14 LUFS web target) and avoid harsh clipping.",
+    ],
+    workflows: [
+      "Generate speech transcript + silence detection map.",
+      "Build non-destructive edit decision list (EDL) prioritizing best take of retakes.",
+      "Add alternating subtle 1.08x punch-in crops on topic emphasis and verify final sync.",
+    ],
+    examples: [
+      "Raw 18-minute tutorial -> strip 5 minutes of dead air & retakes -> 13-minute polished export at -14 LUFS.",
+    ],
+    guidelines: [
+      "Never overwrite original raw footage; always write processed output to a new file path.",
+    ],
+    outputFormat:
+      "Timecoded edit decision list, ffprobe diagnostics checklist, and safe ffmpeg render script.",
+  },
+  {
+    slug: "brickstage-storyboarder",
+    name: "BrickStage Storyboarder",
+    description:
+      "Designs blocky 3D sandbox machinima story shorts with scripted multi-character camera blocking, ambient scene props, and dialogue beat timing.",
+    category: "Video & Shorts",
+    uses: [
+      "Script tight narrative Shorts staged inside blocky 3D sandbox environments",
+      "Plan multi-camera shot blocking (over-shoulder, wide stage, dramatic close-up)",
+      "Align character emotes, props, and voice synthesis timing cleanly",
+    ],
+    platforms: ["Claude Code", "Cursor", "ChatGPT", "Universal"],
+    tags: ["video", "3d-machinima", "storyboarding", "camera-blocking"],
+    targetAgent: "Claude Code",
+    isRecent: true,
+    popularityRank: 83,
+    purpose:
+      "Turn surreal or dramatic narrative premises into staged 3D sandbox machinima shot lists and synced dialogue timelines.",
+    triggers: [
+      "When writing dramatic or comedy stories intended for 3D block-world studio capture",
+      "When scripting scripted camera moves, NPC staging, and skybox lighting shifts",
+    ],
+    instructions: [
+      "Open mid-conflict with a clear visual prop (countdown counter, locked door, dramatic reveal).",
+      "Alternate camera angles every 2-4 seconds to keep blocky scenes dynamic.",
+      "Match voice line durations cleanly to stage walk/emote durations.",
+    ],
+    workflows: [
+      "Outline 45-60s dramatic story arc with crisp dialogue beats.",
+      "Specify stage set props, atmospheric lighting presets, and camera focal points.",
+      "Map shot list + voiceover + subtle foley SFX triggers cleanly.",
+    ],
+    examples: [
+      "Everyone sees floating timers -> wide street tracking shot -> counter drops to zero reveal.",
+    ],
+    guidelines: [
+      "Keep scripts original and cleanly structured for studio playback capture.",
+    ],
+    outputFormat:
+      "Set prop manifest, shot-by-shot camera blocking table, dialogue script, and SFX cue sheet.",
+  },
 ];
 
 const BUILT_SKILLS: MarketplaceSkillDetail[] = CURATED_SEEDS.map((seed) => {

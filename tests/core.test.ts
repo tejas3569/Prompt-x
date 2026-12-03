@@ -51,6 +51,7 @@ import {
 import {
   compactMarkdownSkillText,
   convertZipEntriesToMarkdown,
+  extractIndividualSkillsFromZip,
   formatByteSize,
   MAX_SKILL_CHAR_BUDGET,
 } from "../src/lib/skills/file-compress.ts";
@@ -775,4 +776,44 @@ export const ok = true;
     xmlMockProvider
   );
   assert.equal(translated.ok, true);
+});
+
+test("Video & Shorts curated skills are separate and extractIndividualSkillsFromZip splits multi-skill packs", async () => {
+  const videoRes = queryCuratedCatalog({
+    category: "video-shorts",
+    sort: "all",
+    page: 1,
+    pageSize: 50,
+  });
+  assert.equal(videoRes.totalAvailable, 10);
+  assert.equal(videoRes.skills.length, 10);
+  for (const s of videoRes.skills) {
+    assert.equal(s.category, "Video & Shorts");
+    assert.equal(s.isCurated, true);
+  }
+
+  const multiZip = buildZipArchive([
+    {
+      path: "pack/SKILL.md",
+      content: [
+        "# Master Video Pack",
+        "## Style: Isometric Science\nBuild clean 3D educational scenes with timed voiceover markers and clear labels for mobile viewers.",
+        "## Style: Paper Map Reel\nUse warm parchment layers, inked routes, and epoch counters to tell clear historical stories visually.",
+      ].join("\n\n"),
+    },
+    {
+      path: "pack/styles/noir-documentary.md",
+      content:
+        "# Noir Documentary\nScript suspenseful mystery shorts using verified public timeline evidence, spotlight framing, and pacing beats.",
+    },
+  ]);
+
+  const entries = await extractZipArchive(multiZip);
+  const separated = extractIndividualSkillsFromZip("my-video-pack.zip", entries);
+  const names = separated.map((item) => item.name);
+  assert.ok(separated.length >= 3);
+  assert.ok(names.includes("Master Video Pack"));
+  assert.ok(names.includes("Isometric Science"));
+  assert.ok(names.includes("Paper Map Reel"));
+  assert.ok(names.includes("Noir Documentary"));
 });

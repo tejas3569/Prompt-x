@@ -30,7 +30,8 @@ import {
   downloadSkillZipBundle,
   SafeSkillMarkdownPreview,
 } from "@/components/skills/SkillPreviewRenderer";
-import { prepareSkillFileForUpload } from "@/lib/skills/file-compress";
+import { prepareSkillFileForUpload, type ExtractedZipSkill } from "@/lib/skills/file-compress";
+import { parseSkillMarkdown } from "@/lib/skills/parser";
 import type {
   MarketplaceSkillDetail,
   MarketplaceSkillSummary,
@@ -87,6 +88,8 @@ export function SkillImportModal({
   );
   const [uploadNotice, setUploadNotice] = useState<string | null>(null);
   const [preparingFile, setPreparingFile] = useState(false);
+  const [extractedZipSkills, setExtractedZipSkills] = useState<ExtractedZipSkill[]>([]);
+  const [savingAllExtracted, setSavingAllExtracted] = useState(false);
   const [registryQuery, setRegistryQuery] = useState("");
   const [registryResults, setRegistryResults] = useState<
     MarketplaceSkillSummary[]
@@ -108,6 +111,7 @@ export function SkillImportModal({
       setFileContent(prepared.content);
       setCompressedPayload(prepared.compressedGzipBase64);
       setUploadNotice(prepared.statusMessage);
+      setExtractedZipSkills(prepared.extractedSkills ?? []);
       toast(
         prepared.wasCompressed
           ? prepared.statusMessage
@@ -118,6 +122,72 @@ export function SkillImportModal({
       setError("Failed to read or compress that file. Make sure it contains readable Markdown or text.");
     } finally {
       setPreparingFile(false);
+    }
+  };
+
+  const handleImportSingleExtracted = (item: ExtractedZipSkill) => {
+    const doc = parseSkillMarkdown(item.content, { name: item.name });
+    onProceedToRewrite({
+      sourceType: "file",
+      originalName: item.name,
+      originalDescription: doc.description,
+      originalContent: item.content,
+      category: doc.category,
+      targetAgent: doc.targetAgent,
+      supportedAgents: doc.supportedAgents,
+      tags: doc.tags,
+      sourceName: `Uploaded Pack (${item.relPath})`,
+      sourceUrl: null,
+      repoUrl: null,
+      author: null,
+      license: doc.license,
+      safetyWarnings: doc.safetyWarnings,
+    });
+  };
+
+  const handleSaveAllExtractedSeparately = async () => {
+    if (!user) {
+      toast("Sign in to save extracted skills separately to My Skills.", "info");
+      return;
+    }
+    if (extractedZipSkills.length === 0) return;
+
+    setSavingAllExtracted(true);
+    setError(null);
+    let savedCount = 0;
+    try {
+      for (const item of extractedZipSkills) {
+        const doc = parseSkillMarkdown(item.content, { name: item.name });
+        const res = await fetch("/api/skills", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: item.name,
+            description: doc.description,
+            category: doc.category,
+            target_agent: doc.targetAgent,
+            supported_agents: doc.supportedAgents,
+            tags: doc.tags,
+            origin_type: "imported_raw",
+            skill_md: item.content,
+            safety_warnings: doc.safetyWarnings,
+            change_note: `Extracted separately from ${item.relPath}`,
+          }),
+        });
+        if (res.ok) savedCount += 1;
+      }
+
+      if (savedCount > 0) {
+        toast(`Saved ${savedCount} separate skills to My Skills!`, "success");
+        if (onSaved) await onSaved();
+        onClose();
+      } else {
+        setError("Could not save extracted skills. Check your connection or sign in again.");
+      }
+    } catch {
+      setError("Network error while saving extracted skills.");
+    } finally {
+      setSavingAllExtracted(false);
     }
   };
 
@@ -605,6 +675,55 @@ export function SkillImportModal({
                   {uploadNotice && (
                     <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs text-emerald-300">
                       {uploadNotice}
+                    </div>
+                  )}
+
+                  {extractedZipSkills.length >= 2 && (
+                    <div className="rounded-xl border border-[#FF7A2D]/35 bg-[#FF7A2D]/5 p-4 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div className="text-xs font-semibold text-[#FF7A2D]">
+                            Detected {extractedZipSkills.length} Separate Skills Inside ZIP
+                          </div>
+                          <p className="text-[11px] text-ink-secondary">
+                            Import each extracted skill individually with AI Rewrite, or save all {extractedZipSkills.length} separately right now.
+                          </p>
+                        </div>
+                        <Button
+                          size="sm"
+                          loading={savingAllExtracted}
+                          onClick={handleSaveAllExtractedSeparately}
+                        >
+                          <BookmarkPlus className="h-3.5 w-3.5" />
+                          Save All {extractedZipSkills.length} Separately
+                        </Button>
+                      </div>
+
+                      <div className="max-h-48 overflow-y-auto space-y-2">
+                        {extractedZipSkills.map((item) => (
+                          <div
+                            key={item.id}
+                            className="rounded-lg border border-border-subtle bg-surface px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+                          >
+                            <div className="min-w-0">
+                              <div className="font-medium text-ink truncate">
+                                {item.name}
+                              </div>
+                              <div className="text-[10px] text-ink-muted truncate">
+                                {item.relPath} &middot; {item.wordCount} words
+                              </div>
+                            </div>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleImportSingleExtracted(item)}
+                            >
+                              <Sparkles className="h-3 w-3" />
+                              Rewrite &amp; Import
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
 

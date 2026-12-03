@@ -107,6 +107,15 @@ async function gzipStringToBase64(text: string): Promise<string | undefined> {
   return btoa(binary);
 }
 
+export interface ExtractedZipSkill {
+  id: string;
+  name: string;
+  filename: string;
+  relPath: string;
+  content: string;
+  wordCount: number;
+}
+
 export interface PreparedSkillUpload {
   filename: string;
   content: string;
@@ -115,6 +124,7 @@ export interface PreparedSkillUpload {
   finalBytes: number;
   wasCompressed: boolean;
   statusMessage: string;
+  extractedSkills?: ExtractedZipSkill[];
 }
 
 function rankZipEntry(path: string): number {
@@ -165,6 +175,166 @@ export function convertZipEntriesToMarkdown(
   };
 }
 
+function deriveRelevantSkillName(path: string, content: string): string {
+  const fmMatch = /^---\r?\n[\s\S]*?\bname:\s*["']?([^"'\r\n]+)["']?/i.exec(content);
+  if (fmMatch?.[1]?.trim()) return fmMatch[1].trim();
+
+  const h1Match = /^#\s+(.+)$/m.exec(content);
+  if (h1Match?.[1]?.trim()) return h1Match[1].trim().slice(0, 90);
+
+  const parts = path.replace(/\\/g, "/").split("/").filter(Boolean);
+  const base = parts[parts.length - 1] ?? "Imported Skill";
+  const rawName =
+    base.toLowerCase() === "skill.md" && parts.length >= 2
+      ? parts[parts.length - 2]
+      : base.replace(/\.(md|markdown|txt|mdc)$/i, "");
+
+  return (
+    rawName
+      .replace(/[-_]+/g, " ")
+      .trim()
+      .replace(/\b\w/g, (c) => c.toUpperCase()) || "Imported Skill"
+  );
+}
+
+function splitInlineSubSkills(
+  baseRelPath: string,
+  markdown: string
+): ExtractedZipSkill[] {
+  const lines = markdown.split(/\r?\n/);
+  const matches: Array<{ title: string; startLine: number }> = [];
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const m =
+      /^#{2,3}\s+(?:(?:Style|Sub-?Skill|Mode|Look|Preset|Workflow)\s*(?:#?\d+)?\s*[:—-]\s*)?(.+)$/i.exec(
+        lines[i].trim()
+      );
+    const rawLine = lines[i].trim();
+    if (
+      m &&
+      /^#{2,3}\s+(Style|Sub-?Skill|Look|Preset)\b/i.test(rawLine)
+    ) {
+      const cleanTitle = m[1].trim();
+      if (cleanTitle.length >= 3) {
+        matches.push({ title: cleanTitle, startLine: i });
+      }
+    }
+  }
+
+  if (matches.length < 2) {
+    return [];
+  }
+
+  const subSkills: ExtractedZipSkill[] = [];
+  for (let idx = 0; idx < matches.length; idx += 1) {
+    const start = matches[idx].startLine;
+    const end =
+      idx + 1 < matches.length ? matches[idx + 1].startLine : lines.length;
+    const body = lines.slice(start, end).join("\n").trim();
+    const words = body.split(/\s+/).filter(Boolean).length;
+    if (words < 12) continue;
+
+    const title = matches[idx].title.slice(0, 80);
+    const slug = title
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-");
+    const wrapped = `---\nname: "${title.replace(/"/g, '\\"')}"\n---\n\n# ${title}\n\n${body}`;
+
+    subSkills.push({
+      id: `sub-${idx}-${slug || idx}`,
+      name: title,
+      filename: `${slug || `subskill-${idx + 1}`}.md`,
+      relPath: `${baseRelPath}#${slug || idx + 1}`,
+      content: compactMarkdownSkillText(wrapped).text,
+      wordCount: words,
+    });
+  }
+
+  return subSkills;
+}
+
+export function extractIndividualSkillsFromZip(
+  zipFilename: string,
+  entries: ZipFileEntryInput[]
+): ExtractedZipSkill[] {
+  const mdEntries = entries.filter((e) => {
+    const base = (e.path.split("/").pop() ?? "").toLowerCase();
+    if (
+      /^(attribution\.md|license(\.txt|\.md)?|changelog\.md|contributing\.md|code_of_conduct\.md)$/i.test(
+        base
+      )
+    ) {
+      return false;
+    }
+    return /\.(md|markdown|txt|mdc)$/i.test(base) && e.content.trim().length >= 25;
+  });
+
+  if (mdEntries.length === 0) return [];
+
+  const hasDedicatedSkillFiles = mdEntries.some((e) => {
+    const base = (e.path.split("/").pop() ?? "").toLowerCase();
+    return base === "skill.md" || base === "agents.md" || base === "claude.md";
+  });
+
+  const skillCandidates = mdEntries.filter((e) => {
+    const lower = e.path.toLowerCase();
+    const base = lower.split("/").pop() ?? lower;
+    if (hasDedicatedSkillFiles && base === "readme.md" && mdEntries.length > 1) {
+      return false;
+    }
+    return true;
+  });
+
+  const extracted: ExtractedZipSkill[] = [];
+  const usedNames = new Set<string>();
+
+  for (let idx = 0; idx < skillCandidates.length; idx += 1) {
+    const entry = skillCandidates[idx];
+    let name = deriveRelevantSkillName(entry.path, entry.content);
+    if (usedNames.has(name.toLowerCase())) {
+      name = `${name} (${idx + 1})`;
+    }
+    usedNames.add(name.toLowerCase());
+
+    const base = entry.path.split("/").pop() ?? "SKILL.md";
+    const outFile = base.toLowerCase().endsWith(".md")
+      ? base
+      : `${base.replace(/\.(txt|mdc|markdown)$/i, "")}.md`;
+    const words = entry.content.trim().split(/\s+/).filter(Boolean).length;
+
+    extracted.push({
+      id: `file-${idx}-${outFile}`,
+      name,
+      filename: outFile,
+      relPath: entry.path,
+      content: compactMarkdownSkillText(entry.content).text,
+      wordCount: words,
+    });
+
+    // Also inspect primary SKILL.md for explicitly structured inline sub-styles/sub-skills
+    if (base.toLowerCase() === "skill.md") {
+      const inlineSubs = splitInlineSubSkills(entry.path, entry.content);
+      for (const sub of inlineSubs) {
+        if (!usedNames.has(sub.name.toLowerCase())) {
+          usedNames.add(sub.name.toLowerCase());
+          extracted.push(sub);
+        }
+      }
+    }
+  }
+
+  if (extracted.length === 1 && extracted[0].name === "Imported Skill") {
+    extracted[0].name = zipFilename
+      .replace(/\.zip$/i, "")
+      .replace(/[-_]+/g, " ")
+      .trim();
+  }
+
+  return extracted;
+}
+
 export async function prepareSkillFileForUpload(
   file: File
 ): Promise<PreparedSkillUpload> {
@@ -173,6 +343,7 @@ export async function prepareSkillFileForUpload(
   let rawText = "";
   let convertedFromZip = false;
   let zipEntryCount = 0;
+  let extractedSkills: ExtractedZipSkill[] | undefined;
 
   if (file.name.toLowerCase().endsWith(".zip")) {
     const buf = new Uint8Array(await file.arrayBuffer());
@@ -182,6 +353,10 @@ export async function prepareSkillFileForUpload(
     rawText = converted.markdown;
     convertedFromZip = true;
     zipEntryCount = converted.entryCount;
+    const split = extractIndividualSkillsFromZip(file.name, entries);
+    if (split.length > 0) {
+      extractedSkills = split;
+    }
   } else {
     rawText = await readLargeBlobTextSafely(file);
   }
@@ -203,8 +378,13 @@ export async function prepareSkillFileForUpload(
     ? Math.ceil((compressedGzipBase64.length * 3) / 4)
     : finalUtf8Bytes;
 
+  const extraNote =
+    extractedSkills && extractedSkills.length >= 2
+      ? ` Found ${extractedSkills.length} separate sub-skills you can import individually.`
+      : "";
+
   const statusMessage = convertedFromZip
-    ? `Extracted ${zipEntryCount} file(s) from "${file.name}" and converted to "${targetFilename}" (${formatByteSize(finalWireBytes)}).`
+    ? `Extracted ${zipEntryCount} file(s) from "${file.name}" and converted to "${targetFilename}" (${formatByteSize(finalWireBytes)}).${extraNote}`
     : needsCompression
       ? `Auto-compressed large file (${formatByteSize(originalBytes)} → ${formatByteSize(finalWireBytes)}) and ready to upload.`
       : `Loaded "${targetFilename}" (${formatByteSize(originalBytes)}).`;
@@ -217,5 +397,6 @@ export async function prepareSkillFileForUpload(
     finalBytes: finalWireBytes,
     wasCompressed: needsCompression || convertedFromZip,
     statusMessage,
+    extractedSkills,
   };
 }
