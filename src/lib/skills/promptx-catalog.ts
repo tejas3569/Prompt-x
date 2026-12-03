@@ -6,6 +6,7 @@ import type {
 } from "../../types/skill.ts";
 import { renderCanonicalSkillMd } from "./ai-skills.ts";
 import { scanSkillSafety, slugifySkillName } from "./parser.ts";
+import { evaluateSkillQualityDeterministic } from "./quality.ts";
 import {
   TOP_50_SKILL_SEEDS,
   type CuratedSkillSeed,
@@ -1276,6 +1277,13 @@ const ALL_CURATED_SEEDS: CuratedSkillSeed[] = [
   ...TOP_50_SKILL_SEEDS,
 ];
 
+const QUALITY_SCORE_BY_SLUG = new Map<string, number>();
+
+function computeCompositeSkillScore(item: MarketplaceSkillSummary): number {
+  const quality = QUALITY_SCORE_BY_SLUG.get(item.slug) ?? 80;
+  return Number((quality * 0.45 + item.githubStars * 0.55).toFixed(2));
+}
+
 const BUILT_SKILLS: MarketplaceSkillDetail[] = ALL_CURATED_SEEDS.map((seed) => {
   const skillMdContent = renderCanonicalSkillMd({
     name: seed.name,
@@ -1295,6 +1303,13 @@ const BUILT_SKILLS: MarketplaceSkillDetail[] = ALL_CURATED_SEEDS.map((seed) => {
       outputFormat: seed.outputFormat,
     },
   });
+
+  const qualityReport = evaluateSkillQualityDeterministic(
+    seed.name,
+    skillMdContent,
+    seed.targetAgent
+  );
+  QUALITY_SCORE_BY_SLUG.set(seed.slug, qualityReport.overallScore);
 
   return {
     slug: seed.slug,
@@ -1335,6 +1350,16 @@ const BUILT_SKILLS: MarketplaceSkillDetail[] = ALL_CURATED_SEEDS.map((seed) => {
     permissions: null,
     safetyWarnings: scanSkillSafety(skillMdContent),
   };
+}).sort((a, b) => {
+  const cDiff = computeCompositeSkillScore(b) - computeCompositeSkillScore(a);
+  if (cDiff !== 0) return cDiff;
+  const qDiff =
+    (QUALITY_SCORE_BY_SLUG.get(b.slug) ?? 80) -
+    (QUALITY_SCORE_BY_SLUG.get(a.slug) ?? 80);
+  if (qDiff !== 0) return qDiff;
+  const sDiff = b.githubStars - a.githubStars;
+  if (sDiff !== 0) return sDiff;
+  return Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured));
 });
 
 export function getCuratedCategories(): MarketplaceCategory[] {
@@ -1400,22 +1425,24 @@ export function queryCuratedCatalog(options: {
     return true;
   });
 
-  if (sort === "all") {
-    matches = [...matches];
+  if (sort === "all" || sort === "popular") {
+    matches = [...matches].sort((a, b) => {
+      const cDiff = computeCompositeSkillScore(b) - computeCompositeSkillScore(a);
+      return cDiff !== 0 ? cDiff : b.githubStars - a.githubStars;
+    });
   } else if (sort === "trending") {
     matches = [...matches].sort((a, b) => {
       const tDiff = Number(Boolean(b.isTrending)) - Number(Boolean(a.isTrending));
-      return tDiff !== 0 ? tDiff : b.githubStars - a.githubStars;
+      if (tDiff !== 0) return tDiff;
+      const cDiff = computeCompositeSkillScore(b) - computeCompositeSkillScore(a);
+      return cDiff !== 0 ? cDiff : b.githubStars - a.githubStars;
     });
   } else if (sort === "recent") {
     matches = [...matches].sort((a, b) => {
       const rDiff = Number(Boolean(b.isRecent)) - Number(Boolean(a.isRecent));
-      return rDiff !== 0 ? rDiff : b.githubStars - a.githubStars;
-    });
-  } else {
-    matches = [...matches].sort((a, b) => {
-      const fDiff = Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured));
-      return fDiff !== 0 ? fDiff : b.githubStars - a.githubStars;
+      if (rDiff !== 0) return rDiff;
+      const cDiff = computeCompositeSkillScore(b) - computeCompositeSkillScore(a);
+      return cDiff !== 0 ? cDiff : b.githubStars - a.githubStars;
     });
   }
 

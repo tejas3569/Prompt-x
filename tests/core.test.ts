@@ -830,4 +830,15 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
   for (const s of allRes.skills) {
     assert.ok(s.logoKey && s.logoKey.length > 0);
   }
+  assert.ok(allRes.skills[0].githubStars >= allRes.skills[allRes.skills.length - 1].githubStars);
+  const allSortRes = queryCuratedCatalog({
+    category: "all",
+    sort: "all",
+    page: 1,
+    pageSize: 100,
+  });
+  assert.deepEqual(
+    allSortRes.skills.map((s) => s.slug),
+    allRes.skills.map((s) => s.slug)
+  );
 });

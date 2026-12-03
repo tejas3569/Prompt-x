@@ -187,7 +187,14 @@ function extractHeadingSections(body: string): SkillStructuredSections {
     const headingMatch = /^#{1,3}\s+(.+)$/.exec(line.trim());
     if (headingMatch) {
       const heading = headingMatch[1].toLowerCase();
-      if (heading.includes("trigger") || heading.includes("when to use")) {
+      if (
+        heading.includes("purpose") ||
+        heading.includes("scope") ||
+        heading.includes("overview") ||
+        heading.includes("summary")
+      ) {
+        currentSection = "purpose";
+      } else if (heading.includes("trigger") || heading.includes("when to use")) {
         currentSection = "triggers";
       } else if (
         heading.includes("workflow") ||
