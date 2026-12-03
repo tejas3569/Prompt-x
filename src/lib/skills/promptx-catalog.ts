@@ -790,7 +790,7 @@ const CURATED_SEEDS: CuratedSkillSeed[] = [
   },
   {
     slug: "voxel-lab-explainer",
-    name: "Voxel Lab Explainer",
+    name: "3D Science Faceless Shorts",
     description:
       "Plans 3D anatomical and physics 'what happens if' explainer shorts with layered scene beats, narration cues, and clean render scripts.",
     category: "Video & Shorts",
@@ -832,7 +832,7 @@ const CURATED_SEEDS: CuratedSkillSeed[] = [
   },
   {
     slug: "coldcase-reel-director",
-    name: "ColdCase Reel Director",
+    name: "Mystery Archive Faceless Shorts",
     description:
       "Crafts atmospheric mystery and true-event documentary shorts using moody chiaroscuro lighting, evidence boards, and suspenseful pacing.",
     category: "Video & Shorts",
@@ -874,7 +874,7 @@ const CURATED_SEEDS: CuratedSkillSeed[] = [
   },
   {
     slug: "scanview-anatomy-reel",
-    name: "ScanView Anatomy Reel",
+    name: "X-Ray Diagram Explainer Shorts",
     description:
       "Builds crisp 2D cutaway and X-ray diagram animations with clean vector outlines, glowing internal pathways, and step-by-step narration sync.",
     category: "Video & Shorts",
@@ -915,7 +915,7 @@ const CURATED_SEEDS: CuratedSkillSeed[] = [
   },
   {
     slug: "stickcraft-survival",
-    name: "StickCraft Survival",
+    name: "Stick-Figure Survival Shorts",
     description:
       "Directs clean minimalist stick-figure survival and 'what would you do if' decision explainers with clear physics diagrams and brisk timing.",
     category: "Video & Shorts",
@@ -957,7 +957,7 @@ const CURATED_SEEDS: CuratedSkillSeed[] = [
   },
   {
     slug: "paperchronicle-atlas",
-    name: "PaperChronicle Atlas",
+    name: "Cut-Paper History Map Shorts",
     description:
       "Storyboards tactile cut-paper history shorts with textured map cutouts, parchment layers, animated route lines, and epoch date counters.",
     category: "Video & Shorts",
@@ -999,7 +999,7 @@ const CURATED_SEEDS: CuratedSkillSeed[] = [
   },
   {
     slug: "sunnyframe-storytime",
-    name: "SunnyFrame Storytime",
+    name: "Cartoon Storytime 3D Shorts",
     description:
       "Builds cheerful comedy storytime shorts pairing expressive 2D illustrated characters with bright 3D stage backdrops and single-word punch captions.",
     category: "Video & Shorts",
@@ -1040,7 +1040,7 @@ const CURATED_SEEDS: CuratedSkillSeed[] = [
   },
   {
     slug: "orbitalatlas-briefing",
-    name: "OrbitalAtlas Briefing",
+    name: "3D Globe Map Explainer Shorts",
     description:
       "Architects 3D orbital globe flyovers, glowing country fills, river/trade trajectories, pulsing location pins, and stat counters for geopolitics explainers.",
     category: "Video & Shorts",
@@ -1082,7 +1082,7 @@ const CURATED_SEEDS: CuratedSkillSeed[] = [
   },
   {
     slug: "streampulse-clipper",
-    name: "StreamPulse Clipper",
+    name: "Stream Highlight Clipper",
     description:
       "Identifies peak viral moments in long streams, crops dynamic 9:16 face/gameplay splits, and renders crisp kinetic captions automatically.",
     category: "Video & Shorts",
@@ -1124,7 +1124,7 @@ const CURATED_SEEDS: CuratedSkillSeed[] = [
   },
   {
     slug: "cutflow-studio-editor",
-    name: "CutFlow Studio Editor",
+    name: "AI Rough-Cut Video Editor",
     description:
       "Automates rough-cut cleanup by removing silences/filler pauses, leveling speech loudness, inserting transcript-aligned B-roll, and pacing jump cuts.",
     category: "Video & Shorts",
@@ -1166,7 +1166,7 @@ const CURATED_SEEDS: CuratedSkillSeed[] = [
   },
   {
     slug: "brickstage-storyboarder",
-    name: "BrickStage Storyboarder",
+    name: "3D Block Story Shorts",
     description:
       "Designs blocky 3D sandbox machinima story shorts with scripted multi-character camera blocking, ambient scene props, and dialogue beat timing.",
     category: "Video & Shorts",
@@ -1204,6 +1204,49 @@ const CURATED_SEEDS: CuratedSkillSeed[] = [
     ],
     outputFormat:
       "Set prop manifest, shot-by-shot camera blocking table, dialogue script, and SFX cue sheet.",
+  },
+  {
+    slug: "faceless-shorts-director",
+    name: "Faceless Shorts Director",
+    description:
+      "Plans end-to-end narrated vertical Shorts combining hook writing, voiceover timing, word-synced captions, visual style routing, and ffmpeg render assembly.",
+    category: "Video & Shorts",
+    uses: [
+      "Turn any topic into a complete 30-55s narrated vertical video production plan",
+      "Route visuals smoothly to 3D science, mystery noir, X-ray, survival, cut-paper, cartoon, or 3D globe styles",
+      "Generate clean word-synced caption files and deterministic local TTS/ffmpeg render steps",
+    ],
+    platforms: ["Claude Code", "Claude", "ChatGPT", "Gemini", "Universal"],
+    tags: ["video", "faceless-shorts", "captions", "narration"],
+    targetAgent: "Claude Code",
+    isFeatured: true,
+    isTrending: true,
+    isRecent: true,
+    popularityRank: 97,
+    purpose:
+      "Coordinate full-pipeline vertical faceless video creation from hook research and narration synthesis to frame-synced captions and multi-track audio mixing.",
+    triggers: [
+      "When asked to produce a complete narrated faceless YouTube Short, TikTok, or Reel from a topic",
+      "When coordinating narration pacing, SRT/ASS captions, SFX cues, and style selection together",
+    ],
+    instructions: [
+      "Start with a high-retention visual + spoken hook inside the first 2 seconds.",
+      "Choose the matching visual style track (3D Science, Mystery, X-Ray, Survival, Cut-Paper History, Cartoon Storytime, or 3D Globe) before writing scene prompts.",
+      "Keep vertical 9:16 safe margins unobstructed by bottom caption bars.",
+    ],
+    workflows: [
+      "Verify key topic facts and tighten spoken narration to 90-140 words.",
+      "Select the dedicated visual style pack and map scene changes cleanly per sentence beat.",
+      "Generate word-timed caption track, SFX markers, loudness balance (-14 LUFS), and final 1080x1920 encode check.",
+    ],
+    examples: [
+      "Why deep-sea fish explode at the surface -> Hook script + 3D Science style route + synced SRT captions + ffmpeg render check.",
+    ],
+    guidelines: [
+      "Verify factual claims accurately and respect clean original visual/audio composition.",
+    ],
+    outputFormat:
+      "Complete spoken script, style routing selection, beat-by-beat visual storyboard, caption cues, and render checklist.",
   },
 ];
 

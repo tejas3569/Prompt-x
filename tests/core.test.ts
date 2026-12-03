@@ -785,8 +785,8 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     page: 1,
     pageSize: 50,
   });
-  assert.equal(videoRes.totalAvailable, 10);
-  assert.equal(videoRes.skills.length, 10);
+  assert.equal(videoRes.totalAvailable, 11);
+  assert.equal(videoRes.skills.length, 11);
   for (const s of videoRes.skills) {
     assert.equal(s.category, "Video & Shorts");
     assert.equal(s.isCurated, true);
