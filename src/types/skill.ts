@@ -146,6 +146,8 @@ export interface GeneratedSkillPayload {
   sections: SkillStructuredSections;
   supportingFiles: SkillSupportingFile[];
   safetyWarnings: string[];
+  enhancedPrompt?: string;
+  detectedIntent?: string;
   provider: string;
   model: string;
 }

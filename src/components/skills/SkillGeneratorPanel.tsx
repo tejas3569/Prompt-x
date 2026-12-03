@@ -196,7 +196,7 @@ export function SkillGeneratorPanel({
         }
         badge={
           <Badge variant="accent">
-            {mode === "generator" ? "Zero-Template Synthesis" : "Manual Spec"}
+            {mode === "generator" ? "PromptX Enhanced Pipeline" : "Manual Spec"}
           </Badge>
         }
         className="lg:col-span-5"
@@ -205,7 +205,7 @@ export function SkillGeneratorPanel({
           <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3 text-xs text-ink-secondary leading-relaxed">
             {mode === "generator" ? (
               <>
-                <strong className="text-ink">How to use:</strong> Write what you want your AI assistant to do, pick the AI tool &amp; category, click <em>Generate Complete SKILL.md</em>, then save or export as ZIP.
+                <strong className="text-ink">How it works with PromptX:</strong> Your prompt is first enhanced inside <strong>PromptX Prompt Engine</strong> into a clearer technical specification, and then automatically used to build your complete <code>SKILL.md</code> pack.
               </>
             ) : (
               <>
@@ -219,6 +219,7 @@ export function SkillGeneratorPanel({
                 label="What should this AI skill master?"
                 rows={5}
                 placeholder="e.g., Audit Next.js App Router API routes for authentication leaks, missing Zod input bounds, SQL injection patterns, and rate-limit gaps, then output actionable fix patches."
+                helperText="This prompt will automatically be enhanced by PromptX before your skill is generated."
                 value={goalPrompt}
                 onChange={(e) => setGoalPrompt(e.target.value)}
               />
@@ -291,7 +292,9 @@ export function SkillGeneratorPanel({
                 onClick={handleGenerate}
               >
                 <Wand2 className="h-4 w-4" />
-                Generate Complete SKILL.md
+                {generating
+                  ? "Enhancing Prompt in PromptX & Creating Skill..."
+                  : "Enhance in PromptX & Generate SKILL.md"}
               </Button>
             </>
           ) : (
@@ -434,6 +437,23 @@ export function SkillGeneratorPanel({
           ) : (
             <>
               <div className="space-y-3">
+                {generated?.enhancedPrompt && (
+                  <div className="rounded-xl border border-[#FF7A2D]/30 bg-[#FF7A2D]/5 p-3.5 space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#FF7A2D] flex items-center gap-1.5">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        Prompt Enhanced via PromptX Engine
+                      </span>
+                      {generated.detectedIntent && (
+                        <Badge variant="outline">{generated.detectedIntent}</Badge>
+                      )}
+                    </div>
+                    <p className="text-xs text-ink-secondary whitespace-pre-wrap max-h-28 overflow-y-auto leading-relaxed">
+                      {generated.enhancedPrompt}
+                    </p>
+                  </div>
+                )}
+
                 <Input
                   label="Skill Title"
                   value={name}

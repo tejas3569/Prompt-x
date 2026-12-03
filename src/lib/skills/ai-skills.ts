@@ -420,6 +420,8 @@ export async function generateSkillWithAI(
     includeSupportingFiles: boolean;
     complexity: "focused" | "standard" | "comprehensive";
     existingNames: string[];
+    enhancedPrompt?: string;
+    detectedIntent?: string;
   },
   providerOverride?: AIProvider
 ): Promise<SkillEngineOutcome<GeneratedSkillPayload>> {
@@ -456,8 +458,13 @@ export async function generateSkillWithAI(
 
   const userPrompt = [
     `<GOAL>${input.prompt}</GOAL>`,
+    input.enhancedPrompt
+      ? `<PROMPTX_ENHANCED_SPEC>\n${input.enhancedPrompt.slice(0, 6000)}\n</PROMPTX_ENHANCED_SPEC>`
+      : "",
     `<AVOID_NAMES>${input.existingNames.slice(0, 40).join(", ")}</AVOID_NAMES>`,
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   try {
     const completion = await providerOrErr.complete({
@@ -518,6 +525,8 @@ export async function generateSkillWithAI(
         sections,
         supportingFiles,
         safetyWarnings: scanSkillSafety(skillMd),
+        enhancedPrompt: input.enhancedPrompt,
+        detectedIntent: input.detectedIntent,
         provider: completion.provider,
         model: completion.model,
       },

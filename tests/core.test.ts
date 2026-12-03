@@ -532,6 +532,8 @@ test("generateSkillWithAI creates structured agent skill packs", async () => {
       includeSupportingFiles: true,
       complexity: "comprehensive",
       existingNames: [],
+      enhancedPrompt: "Structured migration risk audit prompt via PromptX",
+      detectedIntent: "Database DDL Safety Review",
     },
     fakeProvider
   );
@@ -540,6 +542,11 @@ test("generateSkillWithAI creates structured agent skill packs", async () => {
   if (!outcome.ok) return;
   assert.equal(outcome.data.name, "Schema Drift Sentinel");
   assert.ok(outcome.data.skillMd.includes("target_agent: \"Claude Code\""));
+  assert.equal(
+    outcome.data.enhancedPrompt,
+    "Structured migration risk audit prompt via PromptX"
+  );
+  assert.equal(outcome.data.detectedIntent, "Database DDL Safety Review");
 });
 
 test("Skill validation schemas block non-GitHub SSRF URLs and invalid inputs", () => {

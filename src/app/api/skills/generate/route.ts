@@ -1,11 +1,51 @@
 import { NextResponse } from "next/server";
+import { enhancePromptWithAI } from "@/lib/ai/engine";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { GenerateSkillRequestSchema } from "@/lib/security/skill-validation";
 import { getClientIp } from "@/lib/security/validation";
 import { generateSkillWithAI } from "@/lib/skills/ai-skills";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import type {
+  AIPlatformTarget,
+  OutputDetailLevel,
+  PromptCategory,
+} from "@/types/prompt";
+import type { SkillTargetAgent } from "@/types/skill";
 
 export const maxDuration = 60;
+
+function mapAgentToPromptPlatform(agent: SkillTargetAgent): AIPlatformTarget {
+  if (agent === "Claude" || agent === "Claude Code") return "claude";
+  if (agent === "ChatGPT" || agent === "Codex") return "chatgpt";
+  if (agent === "Gemini") return "gemini";
+  if (agent === "GitHub Copilot") return "copilot";
+  return "universal";
+}
+
+function mapSkillCategoryToPromptCategory(category: string): PromptCategory {
+  switch (category) {
+    case "Web & Frontend":
+    case "API & Backend":
+    case "DevOps & Cloud":
+    case "Databases":
+    case "Security":
+    case "Testing & QA":
+    case "Git & Workflow":
+    case "Mobile":
+      return "Software Engineering";
+    case "Design & Creative":
+      return "Product & Design";
+    case "Data & Analytics":
+      return "Data & Analysis";
+    case "Writing & Docs":
+    case "Documents":
+      return "Content & Writing";
+    case "Productivity":
+      return "Business & Strategy";
+    default:
+      return "General";
+  }
+}
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -57,9 +97,51 @@ export async function POST(request: Request) {
     new Set([...parsed.data.existingNames, ...dbExistingNames])
   );
 
+  // Stage 1: Connect to PromptX Prompt Architect to enhance the raw prompt first
+  const detailLevel: OutputDetailLevel =
+    parsed.data.complexity === "focused"
+      ? "short"
+      : parsed.data.complexity === "comprehensive"
+        ? "detailed"
+        : "balanced";
+
+  const enhanceOutcome = await enhancePromptWithAI({
+    input: parsed.data.prompt,
+    mode: "expert",
+    platform: mapAgentToPromptPlatform(parsed.data.targetAgent),
+    detailLevel,
+    category: mapSkillCategoryToPromptCategory(parsed.data.category),
+    workflowType: "create",
+    advanced: {
+      outputFormat: `Structured ${parsed.data.targetAgent} agent SKILL.md specification`,
+      generateAlternatives: false,
+    },
+  });
+
+  if (!enhanceOutcome.ok && enhanceOutcome.code === "PROVIDER_NOT_CONFIGURED") {
+    return NextResponse.json(
+      {
+        error: enhanceOutcome.message,
+        code: enhanceOutcome.code,
+        setupHint: enhanceOutcome.setupHint,
+      },
+      { status: enhanceOutcome.status }
+    );
+  }
+
+  const enhancedPrompt = enhanceOutcome.ok
+    ? enhanceOutcome.data.enhancedPrompt
+    : undefined;
+  const detectedIntent = enhanceOutcome.ok
+    ? enhanceOutcome.data.detectedIntent
+    : undefined;
+
+  // Stage 2: Generate complete SKILL.md pack from the PromptX-enhanced brief
   const outcome = await generateSkillWithAI({
     ...parsed.data,
     existingNames: combinedExisting,
+    enhancedPrompt,
+    detectedIntent,
   });
 
   if (!outcome.ok) {
