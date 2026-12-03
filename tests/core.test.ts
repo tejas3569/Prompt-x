@@ -824,5 +824,6 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     pageSize: 12,
   });
   assert.equal(allRes.categories[0]?.slug, "video-shorts");
-  assert.equal(allRes.totalAvailable, 29);
+  assert.equal(allRes.totalAvailable, 30);
+  assert.equal(allRes.skills[0]?.slug, "watermarks-remover");
 });

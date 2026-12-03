@@ -701,7 +701,7 @@ export function SkillsHubClient() {
               highlighted
               animateIn={false}
               title="PromptX Skills Hub · AI Agent Skills Marketplace"
-              badge={<Badge variant="accent">29 Curated</Badge>}
+              badge={<Badge variant="accent">30 Curated</Badge>}
             >
               <div className="p-5 sm:p-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div className="space-y-1.5">
@@ -903,7 +903,7 @@ export function SkillsHubClient() {
                 <FloatingWindow interactive showDots={false} animateIn={false} title="Catalog">
                   <div className="p-4">
                     <div className="text-2xl font-bold text-ink">
-                      {totalAvailable || 29} Curated Skills
+                      {totalAvailable || 30} Curated Skills
                     </div>
                     <div className="mt-1 text-xs text-ink-secondary">
                       {categories.length || 12} engineering categories &amp; uses

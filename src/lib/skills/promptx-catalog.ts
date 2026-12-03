@@ -1206,6 +1206,54 @@ const CURATED_SEEDS: CuratedSkillSeed[] = [
       "Set prop manifest, shot-by-shot camera blocking table, dialogue script, and SFX cue sheet.",
   },
   {
+    slug: "watermarks-remover",
+    name: "Watermarks Remover",
+    description:
+      "Privacy-first hygiene workflow that strips invisible Unicode tracking tokens, hidden document/media metadata (EXIF/XMP/C2PA), and robotic phrasing patterns from content you own.",
+    category: "Security",
+    uses: [
+      "Detect and remove invisible zero-width Unicode characters, soft hyphens, tag codepoints, and bidi overrides from text",
+      "Scrub EXIF, XMP, authoring history, and provenance headers from owned PNG, JPEG, PDF, DOCX, and MP4 exports",
+      "Rewrite stiff machine-patterned sentences cleanly into crisp, natural prose while preserving factual accuracy",
+    ],
+    platforms: ["Claude Code", "Cursor", "ChatGPT", "Claude", "Universal"],
+    tags: ["privacy", "watermarks-remover", "unicode", "metadata-hygiene"],
+    targetAgent: "Universal",
+    isFeatured: true,
+    isTrending: true,
+    isRecent: true,
+    popularityRank: 99,
+    purpose:
+      "Provide deterministic Unicode character auditing, metadata stripping guidance, and natural prose polishing for user-owned drafts and files.",
+    triggers: [
+      "When asked to inspect text for hidden zero-width characters or invisible tracking spaces",
+      "Before publishing owned documents, images, or PDFs that need EXIF/XMP metadata hygiene",
+      "When normalizing repetitive or overly synthetic phrasing into clear editorial writing",
+    ],
+    instructions: [
+      "Scan text first for non-printing codepoints (U+200B..U+200F, U+202A..U+202E, U+2060, U+FEFF, U+E0000..U+E007F) and exotic whitespace.",
+      "Normalize cleaned text to NFC UTF-8 and display a summary diff of removed invisible characters.",
+      "For owned media or document files, generate safe local metadata-stripping steps (exiftool -all= or lossless re-encode) without altering visual fidelity.",
+      "When humanizing draft text, preserve meaning, citations, technical numbers, and voice cleanly.",
+    ],
+    workflows: [
+      "Run Unicode inspection to count and list any invisible or bidirectional control characters.",
+      "Apply deterministic character cleanup and normalize spaces/quotes cleanly.",
+      "Audit local file EXIF/XMP properties if binary assets are supplied and provide safe strip commands.",
+      "Return the cleaned text plus a transparent sanitization report.",
+    ],
+    examples: [
+      "Draft email or markdown note -> strip 14 zero-width chars, replace narrow no-break spaces, output clean UTF-8 copy.",
+      "Portfolio PNG/PDF upload -> inspect metadata tags and export clean metadata-free copy.",
+    ],
+    guidelines: [
+      "Process only user-owned content and drafts; preserve accurate attributions and licenses where required.",
+      "Do not alter visible meaning, code blocks, or factual numbers during whitespace normalization.",
+    ],
+    outputFormat:
+      "Sanitization report (codepoints/metadata found) followed by clean UTF-8 output and verification steps.",
+  },
+  {
     slug: "faceless-shorts-director",
     name: "Faceless Shorts Director",
     description:

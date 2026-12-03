@@ -499,7 +499,7 @@ export function SkillsHubHomeSection() {
         highlighted
         className="border-[#FF7A2D]/50 shadow-[0_0_36px_rgba(255,122,45,0.14)]"
         title="PromptX Skills Hub · Featured"
-        badge={<Badge variant="accent">29 Curated Skills + 5 AI Tools</Badge>}
+        badge={<Badge variant="accent">30 Curated Skills + 5 AI Tools</Badge>}
         rightSlot={
           <Link
             href="/skills"
@@ -521,7 +521,7 @@ export function SkillsHubHomeSection() {
                 Ready-to-Install AI Agent Skills &amp; Video Workflow Packs
               </h2>
               <p className="text-sm text-ink-secondary leading-relaxed">
-                Browse 29 curated PromptX skills across Frontend, APIs, Databases, Security, and Video &amp; Shorts, generate new skills through PromptX&apos;s prompt enhancer, convert .zip skill packs, and audit with 5 AI Skill Tools.
+                Browse 30 curated PromptX skills across Frontend, APIs, Databases, Security, and Video &amp; Shorts, generate new skills through PromptX&apos;s prompt enhancer, convert .zip skill packs, and audit with 5 AI Skill Tools.
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5 shrink-0">
@@ -543,7 +543,7 @@ export function SkillsHubHomeSection() {
             >
               <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <Boxes className="h-4 w-4 text-[#FF7A2D] shrink-0" />
-                <span>29 Curated Skills</span>
+                <span>30 Curated Skills</span>
               </div>
               <p className="text-xs text-ink-secondary leading-relaxed">
                 Original skills with practical uses across Web, Security, Databases, and 11 Video &amp; Shorts styles.
