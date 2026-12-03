@@ -4,10 +4,12 @@ import React, { useState } from "react";
 import {
   CheckCircle2,
   Cpu,
+  FileText,
   Gauge,
   Languages,
   Sparkles,
   Tag,
+  Upload,
   Wand2,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
@@ -29,6 +31,35 @@ import type {
 } from "@/types/skill";
 
 type ToolTab = "analyze" | "improve" | "compatibility" | "suggest_names" | "translate";
+
+const SAMPLE_SKILL_MD = `---
+name: "API Endpoint Reviewer"
+description: "Reviews backend HTTP handlers for input validation, authentication checks, and predictable JSON error handling."
+category: "API & Backend"
+target_agent: "Universal"
+platforms: ["Claude Code", "Cursor", "ChatGPT", "Universal"]
+tags: ["api", "security", "validation"]
+---
+
+# API Endpoint Reviewer
+
+## Purpose
+Verify every new or modified route validates incoming payloads safely and protects user records.
+
+## Trigger Conditions
+- When creating or modifying backend route handlers
+- When reviewing PRs touching authentication or database queries
+
+## Core Instructions
+- Parse JSON inside try/catch and validate with Zod schemas.
+- Enforce authenticated user checks before querying or mutating records.
+- Return clean 400/401/500 responses without leaking stack traces.
+
+## Execution Workflow
+1. Inspect request schema bounds and allowed values.
+2. Verify authentication and per-user ownership filters.
+3. Confirm negative error paths return safe JSON errors.
+`;
 
 export function SkillToolsPanel({
   savedSkills,
@@ -139,6 +170,28 @@ export function SkillToolsPanel({
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleLoadSample = () => {
+    setSelectedSkillId("");
+    setSkillName("API Endpoint Reviewer");
+    setSkillMd(SAMPLE_SKILL_MD);
+    setTargetAgent("Universal");
+    toast("Loaded sample SKILL.md! Now click Run below.", "info");
+  };
+
+  const handleUploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 200_000) {
+      toast("File is too large. Keep SKILL.md under 200 KB.", "error");
+      return;
+    }
+    const text = await file.text();
+    setSelectedSkillId("");
+    setSkillName(file.name.replace(/\.(md|markdown|txt|mdc)$/i, ""));
+    setSkillMd(text);
+    toast(`Loaded "${file.name}" into SKILL.md box!`, "success");
   };
 
   const TOOL_TABS: Array<{
@@ -307,11 +360,49 @@ export function SkillToolsPanel({
                   />
                 )}
 
+                <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3.5 space-y-2">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#FFC63E] flex items-center gap-1.5">
+                    <FileText className="h-3.5 w-3.5" />
+                    How to paste SKILL.md here
+                  </div>
+                  <ol className="space-y-1 text-xs text-ink-secondary pl-4 list-decimal leading-relaxed">
+                    <li>
+                      Open <strong>Discover Skills</strong> (click <em>View &amp; Use &rarr; Copy SKILL.md</em>) or open one of your skills in <strong>My Skills</strong>.
+                    </li>
+                    <li>
+                      Click inside the <strong>SKILL.md Content</strong> box below and press <kbd className="rounded bg-surface px-1 py-0.5 text-[10px] border border-border-strong">Ctrl+V</kbd> (or <kbd className="rounded bg-surface px-1 py-0.5 text-[10px] border border-border-strong">Cmd+V</kbd> on Mac).
+                    </li>
+                    <li>
+                      Or use a quick shortcut right now:
+                    </li>
+                  </ol>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={handleLoadSample}
+                    >
+                      Load Sample SKILL.md
+                    </Button>
+                    <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-border-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-elevated transition-colors">
+                      <Upload className="h-3.5 w-3.5" />
+                      Upload .md File
+                      <input
+                        type="file"
+                        accept=".md,.markdown,.txt,.mdc"
+                        className="sr-only"
+                        onChange={handleUploadFile}
+                      />
+                    </label>
+                  </div>
+                </div>
+
                 <Textarea
                   label="SKILL.md Content"
                   rows={8}
                   className="font-mono text-xs"
-                  placeholder="Paste SKILL.md markdown here..."
+                  placeholder="Click here and press Ctrl+V (or Cmd+V) to paste SKILL.md content..."
                   value={skillMd}
                   onChange={(e) => setSkillMd(e.target.value)}
                 />

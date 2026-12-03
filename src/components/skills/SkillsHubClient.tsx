@@ -170,7 +170,7 @@ export function SkillsHubClient() {
         category: selectedCategory,
         sort: sortBy,
         page: String(page),
-        pageSize: sortBy === "all" ? "50" : "9",
+        pageSize: "9",
       });
       const res = await fetch(`/api/skills/discover?${params.toString()}`);
       const json = await res.json();
@@ -219,7 +219,7 @@ export function SkillsHubClient() {
           category: selectedCategory,
           sort: sortBy,
           page: String(page),
-          pageSize: sortBy === "all" ? "50" : "9",
+          pageSize: "9",
         });
         const res = await fetch(`/api/skills/discover?${params.toString()}`);
         const json = await res.json();
@@ -849,7 +849,11 @@ export function SkillsHubClient() {
                   </h2>
                   <button
                     type="button"
-                    onClick={() => selectSection("discover")}
+                    onClick={() => {
+                      setSortBy("all");
+                      setPage(1);
+                      selectSection("discover");
+                    }}
                     className="text-xs font-medium text-[#FF7A2D] hover:underline"
                   >
                     Browse All Skills &rarr;
@@ -934,7 +938,7 @@ export function SkillsHubClient() {
                         setSortBy(e.target.value as MarketplaceSort);
                       }}
                     >
-                      <option value="all">All (Show All Skills)</option>
+                      <option value="all">All Skills</option>
                       <option value="popular">Popular</option>
                       <option value="trending">Trending</option>
                       <option value="recent">Recent</option>

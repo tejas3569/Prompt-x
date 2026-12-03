@@ -4,7 +4,9 @@ import React, { useState } from "react";
 import {
   AlertTriangle,
   BookmarkPlus,
+  Check,
   CheckCircle2,
+  Copy,
   Download,
   ExternalLink,
   FileArchive,
@@ -86,6 +88,7 @@ export function SkillImportModal({
   const [searchingRegistry, setSearchingRegistry] = useState(false);
   const [importing, setImporting] = useState(false);
   const [savingCurated, setSavingCurated] = useState(false);
+  const [copiedMd, setCopiedMd] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -417,6 +420,26 @@ export function SkillImportModal({
 
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border-subtle">
                       <div className="flex flex-wrap gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={async () => {
+                            await navigator.clipboard.writeText(
+                              marketplaceSkill.skillMdContent ||
+                                marketplaceSkill.readmeContent
+                            );
+                            setCopiedMd(true);
+                            toast("Copied SKILL.md! You can paste it into AI Skill Tools.", "info");
+                            setTimeout(() => setCopiedMd(false), 1800);
+                          }}
+                        >
+                          {copiedMd ? (
+                            <Check className="h-3.5 w-3.5" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                          {copiedMd ? "Copied!" : "Copy SKILL.md"}
+                        </Button>
                         <Button
                           size="sm"
                           variant="outline"
