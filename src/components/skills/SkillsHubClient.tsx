@@ -8,7 +8,6 @@ import {
   Compass,
   CopyPlus,
   Download,
-  ExternalLink,
   FileArchive,
   Flame,
   FolderGit2,
@@ -125,7 +124,7 @@ export function SkillsHubClient() {
 
   // Modals: inspection / GitHub / File upload / AI Rewriter
   const [importModalMode, setImportModalMode] = useState<
-    "marketplace" | "github" | "file" | null
+    "marketplace" | "github" | "file" | "registry" | null
   >(null);
   const [inspectedSkill, setInspectedSkill] =
     useState<MarketplaceSkillDetail | null>(null);
@@ -150,7 +149,7 @@ export function SkillsHubClient() {
       const res = await fetch(`/api/skills/discover?${params.toString()}`);
       const json = await res.json();
       if (!res.ok) {
-        setDiscoverError(json.error ?? "Unable to reach mdskills.ai.");
+        setDiscoverError(json.error ?? "Unable to load PromptX catalog right now.");
         if (Array.isArray(json.categories)) setCategories(json.categories);
         setDiscoverSkills([]);
         return;
@@ -202,7 +201,7 @@ export function SkillsHubClient() {
         const json = await res.json();
         if (!active) return;
         if (!res.ok) {
-          setDiscoverError(json.error ?? "Unable to reach mdskills.ai.");
+          setDiscoverError(json.error ?? "Unable to load PromptX catalog right now.");
           if (Array.isArray(json.categories)) setCategories(json.categories);
           setDiscoverSkills([]);
           return;
@@ -428,10 +427,25 @@ export function SkillsHubClient() {
           <h3 className="text-sm font-semibold text-ink group-hover:text-[#FF7A2D] transition-colors line-clamp-1">
             {item.name}
           </h3>
-          <p className="mt-1 text-xs text-ink-secondary line-clamp-3 leading-relaxed">
-            {item.description || "AI coding agent skill definition."}
+          <p className="mt-1 text-xs text-ink-secondary line-clamp-2 leading-relaxed">
+            {item.description || "Structured AI agent workflow specification."}
           </p>
         </div>
+
+        {item.uses && item.uses.length > 0 && (
+          <div className="rounded-xl border border-border-subtle bg-elevated/40 p-2.5 space-y-1">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#FFC63E]">
+              Key Uses
+            </div>
+            <ul className="space-y-0.5 text-[11px] text-ink-secondary">
+              {item.uses.slice(0, 2).map((u, idx) => (
+                <li key={idx} className="line-clamp-1">
+                  &bull; {u}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-1">
           {item.platforms.slice(0, 4).map((plat) => (
@@ -447,14 +461,14 @@ export function SkillsHubClient() {
 
       <div className="flex items-center justify-between gap-2 pt-3 border-t border-border-subtle">
         <span className="text-[11px] text-ink-muted truncate">
-          {item.author} &middot; {item.license}
+          {item.isCurated ? "PromptX Studio" : `${item.author} · ${item.license}`}
         </span>
         <Button
           size="sm"
           variant="outline"
           onClick={() => void handleOpenMarketplaceInspect(item.slug)}
         >
-          Inspect &amp; Import
+          View &amp; Use
         </Button>
       </div>
     </div>
@@ -577,10 +591,10 @@ export function SkillsHubClient() {
             PromptX Skills Hub &middot; AI Agent Skills Marketplace
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
-            Discover, Transform &amp; Architect AI Agent Skills
+            Discover, Customize &amp; Architect AI Agent Skills
           </h1>
           <p className="text-sm text-ink-secondary max-w-2xl">
-            Browse verified public skills via mdskills.ai, import from GitHub or local SKILL.md files, synthesize original skills with AI, and export ready-to-install packs.
+            Explore curated PromptX skills with practical workflows and use cases, generate custom SKILL.md packs with AI, or transform your own files and repositories.
           </p>
         </div>
 
@@ -647,20 +661,18 @@ export function SkillsHubClient() {
 
           <div className="rounded-2xl border border-border-subtle bg-surface p-4 space-y-2 hidden lg:block">
             <div className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-              Authorized Attribution
+              PromptX Native Library
             </div>
             <p className="text-xs text-ink-secondary leading-relaxed">
-              Catalogue discovery uses the documented public API on mdskills.ai. Paid or restricted listings link back to their original listing.
+              Every built-in skill is engineered directly for PromptX with clear triggers, workflows, and ready-to-export SKILL.md packs.
             </p>
-            <a
-              href="https://www.mdskills.ai/"
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
+              onClick={() => setSection("generator")}
               className="inline-flex items-center gap-1 text-xs font-medium text-[#FF7A2D] hover:underline"
             >
-              Visit mdskills.ai
-              <ExternalLink className="h-3 w-3" />
-            </a>
+              Create Custom Skill with AI &rarr;
+            </button>
           </div>
         </aside>
 
@@ -671,13 +683,13 @@ export function SkillsHubClient() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="rounded-2xl border border-border-subtle bg-surface p-4">
                   <div className="text-xs text-ink-muted uppercase tracking-wider">
-                    Marketplace Source
+                    PromptX Catalog
                   </div>
                   <div className="mt-1 text-2xl font-bold text-ink">
-                    mdskills.ai
+                    {totalAvailable || 18} Curated Skills
                   </div>
                   <div className="mt-1 text-xs text-ink-secondary">
-                    {categories.length || 14}+ live categories &amp; SKILL.md packs
+                    {categories.length || 12} engineering categories &amp; uses
                   </div>
                 </div>
                 <div className="rounded-2xl border border-border-subtle bg-surface p-4">
@@ -782,8 +794,8 @@ export function SkillsHubClient() {
                 >
                   <div className="md:col-span-5">
                     <Input
-                      label="Search mdskills.ai"
-                      placeholder="React, Postgres, security audit, MCP..."
+                      label="Search PromptX Skills"
+                      placeholder="React, Postgres, security audit, testing, docs..."
                       value={discoverQuery}
                       onChange={(e) => setDiscoverQuery(e.target.value)}
                     />
@@ -1151,6 +1163,7 @@ export function SkillsHubClient() {
           loadingMarketplace={loadingInspect}
           marketplaceError={inspectError}
           onClose={() => setImportModalMode(null)}
+          onSaved={loadMySkills}
           onProceedToRewrite={(draft) => {
             setImportModalMode(null);
             setRewriteDraft(draft);

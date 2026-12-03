@@ -43,6 +43,10 @@ import {
   rewriteSkillWithAI,
 } from "../src/lib/skills/ai-skills.ts";
 import { buildZipArchive } from "../src/lib/skills/zip.ts";
+import {
+  getCuratedSkillDetail,
+  queryCuratedCatalog,
+} from "../src/lib/skills/promptx-catalog.ts";
 
 test("buildArchitectPrompts supports all modes, platforms, and detail levels", () => {
   for (const mode of ENHANCEMENT_MODES) {
@@ -580,4 +584,21 @@ test("buildZipArchive writes valid PKZIP local headers and EOCD signature", () =
   const archiveStr = textDecoder.decode(bytes);
   assert.ok(archiveStr.includes("my-skill/SKILL.md"));
   assert.ok(archiveStr.includes("my-skill/LICENSE.txt"));
+});
+
+test("PromptX curated skills catalog returns original skills with uses and SKILL.md", () => {
+  const res = queryCuratedCatalog({ sort: "popular", page: 1, pageSize: 12 });
+  assert.ok(res.totalAvailable >= 18);
+  assert.ok(res.categories.length >= 10);
+  for (const item of res.skills) {
+    assert.equal(item.isCurated, true);
+    assert.equal(item.author, "PromptX Studio");
+    assert.ok((item.uses?.length ?? 0) >= 2);
+    assert.equal(item.name.toLowerCase().includes("mdskills"), false);
+  }
+
+  const detail = getCuratedSkillDetail(res.skills[0].slug);
+  assert.ok(detail);
+  assert.ok(detail.skillMdContent.includes("## Purpose"));
+  assert.ok(detail.skillMdContent.includes("## Execution Workflow"));
 });

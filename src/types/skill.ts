@@ -78,6 +78,11 @@ export interface MarketplaceSkillSummary {
   isEligibleForImport: boolean;
   eligibilityReason: string | null;
   updatedAt: string | null;
+  uses?: string[];
+  isCurated?: boolean;
+  isFeatured?: boolean;
+  isTrending?: boolean;
+  isRecent?: boolean;
 }
 
 export interface MarketplaceSkillDetail extends MarketplaceSkillSummary {

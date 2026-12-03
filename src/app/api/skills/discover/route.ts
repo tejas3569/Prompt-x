@@ -4,6 +4,10 @@ import {
   fetchMarketplaceCategories,
   fetchMarketplaceSkillDetail,
 } from "@/lib/skills/mdskills";
+import {
+  getCuratedSkillDetail,
+  queryCuratedCatalog,
+} from "@/lib/skills/promptx-catalog";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { getClientIp } from "@/lib/security/validation";
 import type { MarketplaceSort } from "@/types/skill";
@@ -21,16 +25,26 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const slug = searchParams.get("slug")?.trim();
+  const source = searchParams.get("source")?.trim() ?? "curated";
 
   if (slug) {
-    const detail = await fetchMarketplaceSkillDetail(slug);
-    if (!detail.ok || !detail.skill) {
-      return NextResponse.json(
-        { error: detail.error ?? "Skill listing not found." },
-        { status: detail.status ?? 404 }
-      );
+    const curated = getCuratedSkillDetail(slug);
+    if (curated) {
+      return NextResponse.json({ skill: curated, source: "promptx" });
     }
-    return NextResponse.json({ skill: detail.skill, source: "mdskills.ai" });
+
+    if (source === "external") {
+      const detail = await fetchMarketplaceSkillDetail(slug);
+      if (!detail.ok || !detail.skill) {
+        return NextResponse.json(
+          { error: detail.error ?? "Skill listing not found." },
+          { status: detail.status ?? 404 }
+        );
+      }
+      return NextResponse.json({ skill: detail.skill, source: "external" });
+    }
+
+    return NextResponse.json({ error: "Skill not found." }, { status: 404 });
   }
 
   const q = searchParams.get("q") ?? "";
@@ -42,30 +56,52 @@ export async function GET(request: Request) {
   const page = Number.parseInt(searchParams.get("page") ?? "1", 10) || 1;
   const pageSize = Number.parseInt(searchParams.get("pageSize") ?? "12", 10) || 12;
 
-  const [listResult, categoriesResult] = await Promise.all([
-    discoverMarketplaceSkills({ q, category, artifactType, sort, page, pageSize }),
-    fetchMarketplaceCategories(),
-  ]);
+  if (source === "external") {
+    const [listResult, categoriesResult] = await Promise.all([
+      discoverMarketplaceSkills({ q, category, artifactType, sort, page, pageSize }),
+      fetchMarketplaceCategories(),
+    ]);
 
-  if (!listResult.ok) {
-    return NextResponse.json(
-      {
-        error: listResult.error ?? "Unable to reach mdskills.ai public catalogue.",
-        categories: categoriesResult.categories,
+    if (!listResult.ok) {
+      return NextResponse.json(
+        {
+          error: listResult.error ?? "Unable to reach external skill directory.",
+          categories: categoriesResult.categories,
+        },
+        { status: 503 }
+      );
+    }
+
+    return NextResponse.json({
+      skills: listResult.skills,
+      categories: categoriesResult.categories,
+      pagination: {
+        page: listResult.page,
+        pageSize: listResult.pageSize,
+        totalAvailable: listResult.totalAvailable,
+        totalPages: listResult.totalPages,
       },
-      { status: 503 }
-    );
+      source: "external",
+    });
   }
 
+  const curatedResult = queryCuratedCatalog({
+    q,
+    category,
+    sort,
+    page,
+    pageSize,
+  });
+
   return NextResponse.json({
-    skills: listResult.skills,
-    categories: categoriesResult.categories,
+    skills: curatedResult.skills,
+    categories: curatedResult.categories,
     pagination: {
-      page: listResult.page,
-      pageSize: listResult.pageSize,
-      totalAvailable: listResult.totalAvailable,
-      totalPages: listResult.totalPages,
+      page: curatedResult.page,
+      pageSize: curatedResult.pageSize,
+      totalAvailable: curatedResult.totalAvailable,
+      totalPages: curatedResult.totalPages,
     },
-    source: "mdskills.ai",
+    source: "promptx",
   });
 }

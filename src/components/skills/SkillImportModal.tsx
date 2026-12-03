@@ -3,10 +3,16 @@
 import React, { useState } from "react";
 import {
   AlertTriangle,
+  BookmarkPlus,
+  CheckCircle2,
+  Download,
   ExternalLink,
+  FileArchive,
   FileText,
   GitBranch,
+  Globe,
   Lock,
+  Search,
   ShieldAlert,
   Sparkles,
   Upload,
@@ -17,8 +23,16 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/FormControls";
 import { FloatingWindow } from "@/components/ui/MotionPrimitives";
-import { SafeSkillMarkdownPreview } from "@/components/skills/SkillPreviewRenderer";
-import type { MarketplaceSkillDetail, SkillTargetAgent } from "@/types/skill";
+import {
+  downloadSkillMarkdownFile,
+  downloadSkillZipBundle,
+  SafeSkillMarkdownPreview,
+} from "@/components/skills/SkillPreviewRenderer";
+import type {
+  MarketplaceSkillDetail,
+  MarketplaceSkillSummary,
+  SkillTargetAgent,
+} from "@/types/skill";
 
 export interface ImportedSourceDraft {
   sourceType: "mdskills" | "github" | "file";
@@ -44,22 +58,34 @@ export function SkillImportModal({
   marketplaceError,
   onClose,
   onProceedToRewrite,
+  onSaved,
 }: {
-  initialMode: "marketplace" | "github" | "file";
+  initialMode: "marketplace" | "github" | "file" | "registry";
   marketplaceSkill: MarketplaceSkillDetail | null;
   loadingMarketplace: boolean;
   marketplaceError: string | null;
   onClose: () => void;
   onProceedToRewrite: (draft: ImportedSourceDraft) => void;
+  onSaved?: () => Promise<void> | void;
 }) {
-  const { toast } = useApp();
-  const [tab, setTab] = useState<"github" | "file">(
-    initialMode === "file" ? "file" : "github"
+  const { user, toast } = useApp();
+  const [tab, setTab] = useState<"github" | "file" | "registry">(
+    initialMode === "file"
+      ? "file"
+      : initialMode === "registry"
+        ? "registry"
+        : "github"
   );
   const [githubUrl, setGithubUrl] = useState("");
   const [fileName, setFileName] = useState("SKILL.md");
   const [fileContent, setFileContent] = useState("");
+  const [registryQuery, setRegistryQuery] = useState("");
+  const [registryResults, setRegistryResults] = useState<
+    MarketplaceSkillSummary[]
+  >([]);
+  const [searchingRegistry, setSearchingRegistry] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [savingCurated, setSavingCurated] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -73,6 +99,52 @@ export function SkillImportModal({
     setFileName(file.name);
     setFileContent(text);
     setError(null);
+  };
+
+  const handleSearchRegistry = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSearchingRegistry(true);
+    try {
+      const params = new URLSearchParams({
+        source: "external",
+        q: registryQuery.trim(),
+        pageSize: "8",
+      });
+      const res = await fetch(`/api/skills/discover?${params.toString()}`);
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error ?? "External directory search is temporarily unavailable.");
+        return;
+      }
+      setRegistryResults(json.skills ?? []);
+    } catch {
+      setError("Network error querying external skill directory.");
+    } finally {
+      setSearchingRegistry(false);
+    }
+  };
+
+  const handleImportExternalSlug = async (slug: string) => {
+    setError(null);
+    setImporting(true);
+    try {
+      const res = await fetch("/api/skills/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sourceType: "mdskills", slug }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error ?? "Unable to import selected skill.");
+        return;
+      }
+      onProceedToRewrite(json as ImportedSourceDraft);
+    } catch {
+      setError("Network error while importing skill.");
+    } finally {
+      setImporting(false);
+    }
   };
 
   const handleRunCustomImport = async () => {
@@ -107,17 +179,57 @@ export function SkillImportModal({
     }
   };
 
-  const handleImportMarketplaceSkill = () => {
+  const handleSaveCuratedDirect = async () => {
+    if (!marketplaceSkill) return;
+    if (!user) {
+      toast("Sign in to save skills to your PromptX library.", "info");
+      return;
+    }
+
+    setSavingCurated(true);
+    try {
+      const res = await fetch("/api/skills", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: marketplaceSkill.name,
+          description: marketplaceSkill.description,
+          category: marketplaceSkill.category,
+          target_agent: "Universal",
+          supported_agents: marketplaceSkill.platforms,
+          tags: marketplaceSkill.tags,
+          origin_type: "created",
+          skill_md: marketplaceSkill.skillMdContent,
+          safety_warnings: marketplaceSkill.safetyWarnings,
+          change_note: `Added ${marketplaceSkill.name} from PromptX Library`,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        toast(json.error ?? "Failed to save skill.", "error");
+        return;
+      }
+      toast(`Saved "${marketplaceSkill.name}" to My Skills!`, "success");
+      if (onSaved) await onSaved();
+      onClose();
+    } catch {
+      toast("Network error while saving skill.", "error");
+    } finally {
+      setSavingCurated(false);
+    }
+  };
+
+  const handleCustomizeWithAI = () => {
     if (!marketplaceSkill) return;
     const effectiveContent =
       marketplaceSkill.skillMdContent || marketplaceSkill.readmeContent;
     if (!marketplaceSkill.isEligibleForImport || !effectiveContent) {
-      toast("This listing cannot be imported automatically.", "error");
+      toast("This item cannot be imported automatically.", "error");
       return;
     }
 
     onProceedToRewrite({
-      sourceType: "mdskills",
+      sourceType: marketplaceSkill.isCurated ? "file" : "mdskills",
       originalName: marketplaceSkill.name,
       originalDescription: marketplaceSkill.description,
       originalContent: effectiveContent,
@@ -125,10 +237,12 @@ export function SkillImportModal({
       targetAgent: "Universal",
       supportedAgents: marketplaceSkill.platforms,
       tags: marketplaceSkill.tags,
-      sourceName: "mdskills.ai Public Catalogue",
-      sourceUrl: marketplaceSkill.sourceUrl,
+      sourceName: marketplaceSkill.isCurated
+        ? "PromptX Curated Skill"
+        : "External Public Directory",
+      sourceUrl: marketplaceSkill.isCurated ? null : marketplaceSkill.sourceUrl,
       repoUrl: marketplaceSkill.repoUrl,
-      author: marketplaceSkill.author,
+      author: marketplaceSkill.isCurated ? "PromptX Studio" : marketplaceSkill.author,
       license: marketplaceSkill.license,
       safetyWarnings: marketplaceSkill.safetyWarnings,
     });
@@ -139,15 +253,17 @@ export function SkillImportModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-6 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      aria-label="Inspect and import skill"
+      aria-label="Inspect and use skill"
     >
       <FloatingWindow
         highlighted
         animateIn={false}
         title={
           initialMode === "marketplace"
-            ? "Marketplace Skill Inspection"
-            : "Import External SKILL.md Source"
+            ? marketplaceSkill?.isCurated
+              ? "PromptX Skill Details & Uses"
+              : "Skill Inspection"
+            : "Import & Transform External Skill"
         }
         rightSlot={
           <button
@@ -167,17 +283,17 @@ export function SkillImportModal({
               <div className="space-y-3 py-8 text-center">
                 <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#FF7A2D] border-t-transparent" />
                 <p className="text-sm text-ink-secondary">
-                  Fetching verified listing details &amp; license metadata from mdskills.ai...
+                  Loading full SKILL.md specification...
                 </p>
               </div>
             ) : marketplaceError || !marketplaceSkill ? (
               <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-5 space-y-3">
                 <div className="flex items-center gap-2 text-rose-300 font-medium text-sm">
                   <AlertTriangle className="h-4 w-4" />
-                  Listing unavailable
+                  Skill unavailable
                 </div>
                 <p className="text-sm text-ink-secondary">
-                  {marketplaceError ?? "Unable to load listing from mdskills.ai."}
+                  {marketplaceError ?? "Unable to load selected skill."}
                 </p>
               </div>
             ) : (
@@ -187,11 +303,13 @@ export function SkillImportModal({
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="accent">{marketplaceSkill.category}</Badge>
                       <Badge variant="outline">
-                        License: {marketplaceSkill.license}
+                        {marketplaceSkill.isCurated
+                          ? "PromptX Built-In"
+                          : `License: ${marketplaceSkill.license}`}
                       </Badge>
                       {marketplaceSkill.isPaid && (
                         <Badge variant="warning">
-                          <Lock className="h-3 w-3" /> Paid Listing
+                          <Lock className="h-3 w-3" /> Restricted Listing
                         </Badge>
                       )}
                     </div>
@@ -199,42 +317,49 @@ export function SkillImportModal({
                       {marketplaceSkill.name}
                     </h2>
                     <p className="text-xs text-ink-muted">
-                      Author: {marketplaceSkill.author} &middot; {marketplaceSkill.githubStars.toLocaleString()} GitHub stars &middot; {marketplaceSkill.downloads.toLocaleString()} downloads
+                      {marketplaceSkill.isCurated
+                        ? "Maintained by PromptX Studio · Ready for instant export or AI tailoring"
+                        : `Author: ${marketplaceSkill.author} · ${marketplaceSkill.githubStars.toLocaleString()} stars`}
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  {!marketplaceSkill.isCurated && marketplaceSkill.repoUrl && (
                     <a
-                      href={marketplaceSkill.sourceUrl}
+                      href={marketplaceSkill.repoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-xl border border-border-strong px-3 py-1.5 text-xs font-medium text-ink-secondary hover:text-ink"
                     >
-                      mdskills.ai
+                      Source Repository
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
-                    {marketplaceSkill.repoUrl && (
-                      <a
-                        href={marketplaceSkill.repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-border-strong px-3 py-1.5 text-xs font-medium text-ink-secondary hover:text-ink"
-                      >
-                        GitHub Repo
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    )}
-                  </div>
+                  )}
                 </div>
 
                 <p className="text-sm text-ink-secondary leading-relaxed">
                   {marketplaceSkill.description}
                 </p>
 
+                {marketplaceSkill.uses && marketplaceSkill.uses.length > 0 && (
+                  <div className="rounded-xl border border-border-subtle bg-elevated/40 p-4 space-y-2">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[#FFC63E]">
+                      Where &amp; Why to Use This Skill
+                    </div>
+                    <ul className="space-y-1.5 text-xs text-ink-secondary">
+                      {marketplaceSkill.uses.map((useCase, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-[#FF7A2D] shrink-0 mt-0.5" />
+                          <span>{useCase}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
                 {marketplaceSkill.platforms.length > 0 && (
                   <div className="space-y-1.5">
                     <div className="text-xs font-medium uppercase tracking-wider text-ink-muted">
-                      Supported AI Agents
+                      Compatible AI Agents
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {marketplaceSkill.platforms.map((p) => (
@@ -246,36 +371,17 @@ export function SkillImportModal({
                   </div>
                 )}
 
-                {marketplaceSkill.permissions && (
-                  <div className="rounded-xl border border-border-subtle bg-elevated/40 p-3 text-xs text-ink-secondary flex flex-wrap items-center gap-3">
-                    <span className="font-semibold text-ink">Declared Capabilities:</span>
-                    {Object.entries(marketplaceSkill.permissions)
-                      .filter(([, allowed]) => Boolean(allowed))
-                      .map(([perm]) => (
-                        <span
-                          key={perm}
-                          className="rounded-md bg-surface px-2 py-0.5 font-mono text-[11px] text-[#FFC63E] border border-border-subtle"
-                        >
-                          {perm}
-                        </span>
-                      ))}
-                  </div>
-                )}
-
                 {marketplaceSkill.safetyWarnings.length > 0 && (
                   <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-3.5 space-y-1.5">
                     <div className="flex items-center gap-2 text-xs font-semibold text-amber-300">
                       <ShieldAlert className="h-4 w-4" />
-                      Untrusted Content Security Notice
+                      Security Advisory
                     </div>
                     <ul className="space-y-1 pl-5 text-xs text-amber-200/90 list-disc">
                       {marketplaceSkill.safetyWarnings.map((w, idx) => (
                         <li key={idx}>{w}</li>
                       ))}
                     </ul>
-                    <p className="text-[11px] text-amber-200/80">
-                      The PromptX AI Skill Rewriter automatically strips unsafe command patterns when creating your original skill.
-                    </p>
                   </div>
                 )}
 
@@ -290,7 +396,7 @@ export function SkillImportModal({
                       rel="noopener noreferrer"
                       className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#FF7A2D] px-3.5 py-2 text-xs font-semibold text-[#121713]"
                     >
-                      View Original Listing
+                      View Source Listing
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   </div>
@@ -298,7 +404,7 @@ export function SkillImportModal({
                   <>
                     <div className="rounded-xl border border-border-subtle bg-elevated/35 p-4 max-h-72 overflow-y-auto">
                       <div className="mb-2 flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                        <span>Source Reference Preview (Read-Only)</span>
+                        <span>SKILL.md Specification Preview</span>
                         <span>{marketplaceSkill.skillPath}</span>
                       </div>
                       <SafeSkillMarkdownPreview
@@ -310,13 +416,55 @@ export function SkillImportModal({
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border-subtle">
-                      <p className="text-xs text-ink-muted">
-                        Attribution &amp; license ({marketplaceSkill.license}) will be preserved automatically.
-                      </p>
-                      <Button onClick={handleImportMarketplaceSkill}>
-                        <Sparkles className="h-4 w-4" />
-                        Import &amp; Rewrite with AI
-                      </Button>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() =>
+                            downloadSkillMarkdownFile(
+                              marketplaceSkill.name,
+                              marketplaceSkill.skillMdContent
+                            )
+                          }
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          Download SKILL.md
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() =>
+                            downloadSkillZipBundle({
+                              name: marketplaceSkill.name,
+                              slug: marketplaceSkill.slug,
+                              skillMd: marketplaceSkill.skillMdContent,
+                            })
+                          }
+                        >
+                          <FileArchive className="h-3.5 w-3.5" />
+                          Export ZIP
+                        </Button>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        {marketplaceSkill.isCurated && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            loading={savingCurated}
+                            onClick={handleSaveCuratedDirect}
+                          >
+                            <BookmarkPlus className="h-3.5 w-3.5" />
+                            Save to My Skills
+                          </Button>
+                        )}
+                        <Button size="sm" onClick={handleCustomizeWithAI}>
+                          <Sparkles className="h-3.5 w-3.5" />
+                          {marketplaceSkill.isCurated
+                            ? "Customize with AI"
+                            : "Rewrite with AI"}
+                        </Button>
+                      </div>
                     </div>
                   </>
                 )}
@@ -324,7 +472,7 @@ export function SkillImportModal({
             )
           ) : (
             <div className="space-y-5">
-              <div className="flex gap-2 border-b border-border-subtle pb-3">
+              <div className="flex flex-wrap gap-2 border-b border-border-subtle pb-3">
                 <button
                   type="button"
                   onClick={() => {
@@ -338,7 +486,7 @@ export function SkillImportModal({
                   }`}
                 >
                   <GitBranch className="h-3.5 w-3.5" />
-                  Public GitHub Repository / File
+                  Public GitHub Repo
                 </button>
                 <button
                   type="button"
@@ -353,7 +501,22 @@ export function SkillImportModal({
                   }`}
                 >
                   <Upload className="h-3.5 w-3.5" />
-                  Upload or Paste SKILL.md
+                  Upload / Paste SKILL.md
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab("registry");
+                    setError(null);
+                  }}
+                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium transition-colors ${
+                    tab === "registry"
+                      ? "bg-[#FF7A2D] text-[#121713] font-semibold"
+                      : "bg-elevated text-ink-secondary hover:text-ink"
+                  }`}
+                >
+                  <Globe className="h-3.5 w-3.5" />
+                  External Directory
                 </button>
               </div>
 
@@ -364,10 +527,10 @@ export function SkillImportModal({
                     placeholder="https://github.com/owner/repo or .../blob/main/SKILL.md"
                     value={githubUrl}
                     onChange={(e) => setGithubUrl(e.target.value)}
-                    helperText="Fetches public SKILL.md, AGENTS.md, or README.md with repository license metadata."
+                    helperText="Imports public Markdown and transforms it into an original PromptX skill with AI."
                   />
                 </div>
-              ) : (
+              ) : tab === "file" ? (
                 <div className="space-y-4">
                   <div className="rounded-xl border border-dashed border-border-strong bg-elevated/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
@@ -400,11 +563,65 @@ export function SkillImportModal({
                   />
                   <Textarea
                     label="SKILL.md Content"
-                    rows={9}
-                    placeholder="Paste your SKILL.md frontmatter and instructions here..."
+                    rows={8}
+                    placeholder="Paste skill Markdown here to transform it into a custom PromptX skill..."
                     value={fileContent}
                     onChange={(e) => setFileContent(e.target.value)}
                   />
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <form onSubmit={handleSearchRegistry} className="flex gap-2 items-end">
+                    <Input
+                      label="Search External Open Directory"
+                      placeholder="React, Postgres, Tailwind, Docker..."
+                      value={registryQuery}
+                      onChange={(e) => setRegistryQuery(e.target.value)}
+                    />
+                    <Button type="submit" loading={searchingRegistry}>
+                      <Search className="h-4 w-4" />
+                      Search
+                    </Button>
+                  </form>
+
+                  <div className="max-h-72 overflow-y-auto space-y-2">
+                    {registryResults.length === 0 ? (
+                      <div className="rounded-xl border border-border-subtle bg-elevated/30 p-6 text-center text-xs text-ink-muted">
+                        Search public open listings to inspect and cleanly rewrite them with the PromptX AI Skill Rewriter.
+                      </div>
+                    ) : (
+                      registryResults.map((item) => (
+                        <div
+                          key={item.slug}
+                          className="rounded-xl border border-border-subtle bg-elevated/30 p-3.5 flex items-center justify-between gap-3"
+                        >
+                          <div className="space-y-1 min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-medium text-ink truncate">
+                                {item.name}
+                              </span>
+                              <Badge variant="outline">{item.license}</Badge>
+                            </div>
+                            <p className="text-xs text-ink-secondary line-clamp-1">
+                              {item.description}
+                            </p>
+                          </div>
+                          {item.isEligibleForImport ? (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              loading={importing}
+                              onClick={() => void handleImportExternalSlug(item.slug)}
+                            >
+                              Import &amp; Rewrite
+                            </Button>
+                          ) : (
+                            <Badge variant="warning">Restricted</Badge>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
                 </div>
               )}
 
@@ -414,23 +631,25 @@ export function SkillImportModal({
                 </div>
               )}
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-border-subtle">
-                <Button variant="ghost" onClick={onClose}>
-                  Cancel
-                </Button>
-                <Button
-                  loading={importing}
-                  disabled={
-                    tab === "github"
-                      ? githubUrl.trim().length < 10
-                      : fileContent.trim().length < 10
-                  }
-                  onClick={handleRunCustomImport}
-                >
-                  <Sparkles className="h-4 w-4" />
-                  Inspect &amp; Rewrite with AI
-                </Button>
-              </div>
+              {tab !== "registry" && (
+                <div className="flex justify-end gap-2 pt-2 border-t border-border-subtle">
+                  <Button variant="ghost" onClick={onClose}>
+                    Cancel
+                  </Button>
+                  <Button
+                    loading={importing}
+                    disabled={
+                      tab === "github"
+                        ? githubUrl.trim().length < 10
+                        : fileContent.trim().length < 10
+                    }
+                    onClick={handleRunCustomImport}
+                  >
+                    <Sparkles className="h-4 w-4" />
+                    Inspect &amp; Rewrite with AI
+                  </Button>
+                </div>
+              )}
             </div>
           )}
         </div>

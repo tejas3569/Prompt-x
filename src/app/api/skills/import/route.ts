@@ -102,7 +102,7 @@ export async function POST(request: Request) {
       {
         error:
           skill.eligibilityReason ??
-          "This mdskills.ai listing is not eligible for automated import.",
+          "This directory listing is not eligible for automated import.",
         purchaseUrl: skill.purchaseUrl,
         sourceUrl: skill.sourceUrl,
       },
@@ -129,7 +129,7 @@ export async function POST(request: Request) {
     targetAgent: doc.targetAgent,
     supportedAgents: skill.platforms,
     tags: skill.tags,
-    sourceName: "mdskills.ai Public Catalogue",
+    sourceName: "External Public Directory",
     sourceUrl: skill.sourceUrl,
     repoUrl: skill.repoUrl,
     author: skill.author,
