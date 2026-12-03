@@ -816,4 +816,15 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
   assert.ok(names.includes("Isometric Science"));
   assert.ok(names.includes("Paper Map Reel"));
   assert.ok(names.includes("Noir Documentary"));
+
+  const videoFirst = queryCuratedCatalog({
+    category: "all",
+    sort: "video-shorts",
+    page: 1,
+    pageSize: 12,
+  });
+  assert.equal(videoFirst.categories[0]?.slug, "video-shorts");
+  for (const s of videoFirst.skills.slice(0, 11)) {
+    assert.equal(s.categorySlug, "video-shorts");
+  }
 });

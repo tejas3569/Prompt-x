@@ -1321,7 +1321,11 @@ export function getCuratedCategories(): MarketplaceCategory[] {
       });
     }
   }
-  return Array.from(map.values());
+  return Array.from(map.values()).sort((a, b) => {
+    if (a.slug === "video-shorts") return -1;
+    if (b.slug === "video-shorts") return 1;
+    return 0;
+  });
 }
 
 export function queryCuratedCatalog(options: {
@@ -1369,7 +1373,16 @@ export function queryCuratedCatalog(options: {
     return true;
   });
 
-  if (sort === "all") {
+  if (sort === "video-shorts") {
+    matches = [...matches].sort((a, b) => {
+      const vDiff =
+        Number(b.categorySlug === "video-shorts") -
+        Number(a.categorySlug === "video-shorts");
+      if (vDiff !== 0) return vDiff;
+      const fDiff = Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured));
+      return fDiff !== 0 ? fDiff : b.githubStars - a.githubStars;
+    });
+  } else if (sort === "all") {
     matches = [...matches];
   } else if (sort === "trending") {
     matches = [...matches].sort((a, b) => {

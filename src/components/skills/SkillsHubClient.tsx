@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -100,7 +101,7 @@ export function SkillsHubClient() {
 
   // PromptX catalog & filter state
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [sortBy, setSortBy] = useState<MarketplaceSort>("popular");
+  const [sortBy, setSortBy] = useState<MarketplaceSort>("video-shorts");
   const [page, setPage] = useState(1);
 
   const panelTopRef = useRef<HTMLElement | null>(null);
@@ -166,14 +167,7 @@ export function SkillsHubClient() {
     setSection(next);
     if (typeof window !== "undefined") {
       requestAnimationFrame(() => {
-        if (next === "overview") {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        } else {
-          panelTopRef.current?.scrollIntoView({
-            behavior: "smooth",
-            block: "start",
-          });
-        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     }
   }, []);
@@ -662,9 +656,22 @@ export function SkillsHubClient() {
   const activeSectionMeta = SIDEBAR_ITEMS.find((item) => item.id === section);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6"
+    >
       {/* Header Banner: Full on Overview, Compact Back-Bar when inside any selected option */}
-      {section === "overview" ? (
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={section === "overview" ? "overview-header" : "panel-header"}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {section === "overview" ? (
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#FF7A2D]/30 bg-[#FF7A2D]/10 px-3 py-1 text-xs font-medium text-[#FF7A2D]">
@@ -757,7 +764,9 @@ export function SkillsHubClient() {
             )}
           </div>
         </div>
-      )}
+          )}
+        </motion.div>
+      </AnimatePresence>
 
       {/* Main Workspace: Overview with Sidebar OR Centered Focused Panel when any option is selected */}
       <div
@@ -839,6 +848,15 @@ export function SkillsHubClient() {
               : "mx-auto w-full max-w-5xl space-y-6 scroll-mt-24"
           }
         >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={section}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-6"
+            >
           {/* SECTION: OVERVIEW */}
           {section === "overview" && (
             <div className="space-y-6">
@@ -1039,6 +1057,7 @@ export function SkillsHubClient() {
                         setSortBy(nextSort);
                       }}
                     >
+                      <option value="video-shorts">Video &amp; Shorts</option>
                       <option value="all">All Skills</option>
                       <option value="popular">Popular</option>
                       <option value="trending">Trending</option>
@@ -1336,6 +1355,8 @@ export function SkillsHubClient() {
               </div>
             </FloatingWindow>
           )}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
 
@@ -1363,6 +1384,6 @@ export function SkillsHubClient() {
           onSaved={loadMySkills}
         />
       )}
-    </div>
+    </motion.div>
   );
 }

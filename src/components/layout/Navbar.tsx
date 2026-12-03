@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  Bookmark,
   Boxes,
   LayoutDashboard,
   LogOut,
@@ -105,10 +106,22 @@ export function Navbar() {
               </Link>
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary hover:text-ink hover:border-border-strong transition-colors"
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "sm",
+                  className: "whitespace-nowrap",
+                })}
               >
-                <UserIcon className="h-3.5 w-3.5 text-ink-muted" />
-                <span className="max-w-[110px] lg:max-w-[140px] truncate">
+                <Bookmark className="h-3.5 w-3.5 text-ink-muted" />
+                Library
+              </Link>
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:text-ink hover:border-border-strong transition-colors"
+                title={user.email ?? "Account"}
+              >
+                <UserIcon className="h-3.5 w-3.5 text-ink-muted shrink-0" />
+                <span className="hidden xl:inline max-w-[120px] truncate">
                   {user.user_metadata?.full_name || user.email}
                 </span>
               </Link>
@@ -156,22 +169,46 @@ export function Navbar() {
         </div>
 
         {/* Mobile Controls */}
-        <div className="flex md:hidden items-center gap-1.5 shrink-0">
+        <div className="flex md:hidden items-center gap-1 shrink-0">
+          {user ? (
+            <Link
+              href="/dashboard"
+              className={buttonVariants({
+                variant: "outline",
+                size: "sm",
+                className: "px-2 text-[11px] whitespace-nowrap",
+              })}
+            >
+              Library
+            </Link>
+          ) : (
+            <Link
+              href="/auth"
+              className={buttonVariants({
+                variant: "outline",
+                size: "sm",
+                className: "px-2 text-[11px] whitespace-nowrap",
+              })}
+            >
+              Sign in
+            </Link>
+          )}
           <Link
             href="/skills"
             className={buttonVariants({
               variant: "outline",
               size: "sm",
-              className: "px-2.5 text-[11px] whitespace-nowrap border-[#FF7A2D]/50 text-[#FF7A2D]",
+              className: "px-2 text-[11px] whitespace-nowrap border-[#FF7A2D]/50 text-[#FF7A2D]",
             })}
           >
-            Skills Hub
+            <span className="sm:hidden">Skills</span>
+            <span className="hidden sm:inline">Skills Hub</span>
           </Link>
           <Link
             href="/studio"
             className={buttonVariants({
               size: "sm",
-              className: "px-2.5 text-[11px] whitespace-nowrap",
+              className: "px-2 text-[11px] whitespace-nowrap",
             })}
           >
             Studio
