@@ -704,3 +704,68 @@ test("evaluateSkillQualityDeterministic scores complete, stub, and unsafe skills
   });
   assert.equal(fallbackAnalysis.ok, true);
 });
+
+test("runSkillToolWithAI improve and translate parse XML-wrapped Markdown containing code blocks cleanly", async () => {
+  const xmlMockProvider = {
+    name: "gemini" as const,
+    label: "Gemini Test",
+    isConfigured: () => true,
+    getModel: () => "gemini-test",
+    async complete(input: { systemPrompt: string }) {
+      if (input.systemPrompt.includes("Translate this SKILL.md")) {
+        return {
+          provider: "gemini" as const,
+          model: "gemini-test",
+          rawText: `<TRANSLATED_SKILL_MD>
+# Habilidad de Prueba
+## Proposito
+Ayuda con validacion API.
+</TRANSLATED_SKILL_MD>`,
+        };
+      }
+      return {
+        provider: "gemini" as const,
+        model: "gemini-test",
+        rawText: `<CHANGES_JSON>
+["Added concrete TypeScript verification block", "Clarified edge-case handling"]
+</CHANGES_JSON>
+<IMPROVED_SKILL_MD>
+---
+name: "Hardened Skill"
+---
+# Hardened Skill
+## Execution Workflow
+\`\`\`ts
+export const ok = true;
+\`\`\`
+</IMPROVED_SKILL_MD>`,
+      };
+    },
+  };
+
+  const improved = await runSkillToolWithAI(
+    {
+      action: "improve",
+      name: "Hardened Skill",
+      skillMd: "# Draft\nCheck API",
+      targetAgent: "Cursor",
+    },
+    xmlMockProvider
+  );
+  assert.equal(improved.ok, true);
+  if (!improved.ok) return;
+  const impData = improved.data as { improvedSkillMd: string; changesMade: string[] };
+  assert.ok(impData.improvedSkillMd.includes("export const ok = true;"));
+  assert.equal(impData.changesMade.length, 2);
+
+  const translated = await runSkillToolWithAI(
+    {
+      action: "translate",
+      name: "Demo",
+      skillMd: "# Demo Skill\nBody",
+      targetLanguage: "Spanish",
+    },
+    xmlMockProvider
+  );
+  assert.equal(translated.ok, true);
+});

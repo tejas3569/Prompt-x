@@ -3,7 +3,9 @@
 import React, { useState } from "react";
 import {
   CheckCircle2,
+  Copy,
   Cpu,
+  Download,
   FileText,
   Gauge,
   Languages,
@@ -13,7 +15,10 @@ import {
   Wand2,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
-import { SafeSkillMarkdownPreview } from "@/components/skills/SkillPreviewRenderer";
+import {
+  downloadSkillMarkdownFile,
+  SafeSkillMarkdownPreview,
+} from "@/components/skills/SkillPreviewRenderer";
 import { prepareSkillFileForUpload } from "@/lib/skills/file-compress";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -586,6 +591,32 @@ export function SkillToolsPanel({
                 <div className="rounded-xl border border-border-subtle bg-elevated/35 p-4 max-h-96 overflow-y-auto">
                   <SafeSkillMarkdownPreview content={improvedResult.improvedSkillMd} />
                 </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(improvedResult.improvedSkillMd);
+                      toast("Copied improved SKILL.md!", "info");
+                    }}
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                    Copy Improved SKILL.md
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      downloadSkillMarkdownFile(
+                        skillName || "improved-skill",
+                        improvedResult.improvedSkillMd
+                      )
+                    }
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Download .md
+                  </Button>
+                </div>
               </div>
             ) : activeTool === "suggest_names" && nameSuggestions.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -605,8 +636,36 @@ export function SkillToolsPanel({
                 ))}
               </div>
             ) : activeTool === "translate" && translatedMd ? (
-              <div className="rounded-xl border border-border-subtle bg-elevated/35 p-4 max-h-[420px] overflow-y-auto">
-                <SafeSkillMarkdownPreview content={translatedMd} />
+              <div className="space-y-4">
+                <div className="rounded-xl border border-border-subtle bg-elevated/35 p-4 max-h-[420px] overflow-y-auto">
+                  <SafeSkillMarkdownPreview content={translatedMd} />
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(translatedMd);
+                      toast("Copied translated SKILL.md!", "info");
+                    }}
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                    Copy Translated SKILL.md
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      downloadSkillMarkdownFile(
+                        `${skillName || "skill"}-${targetLanguage.toLowerCase()}`,
+                        translatedMd
+                      )
+                    }
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Download .md
+                  </Button>
+                </div>
               </div>
             ) : (
               <div className="py-16 text-center text-xs text-ink-muted">

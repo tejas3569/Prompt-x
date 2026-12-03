@@ -729,19 +729,49 @@ export async function runSkillToolWithAI(
 
     if (input.action === "translate") {
       const completion = await providerOrErr.complete({
-        systemPrompt: `Translate this SKILL.md professionally into ${input.targetLanguage} while preserving YAML frontmatter keys, Markdown structure, and code identifiers. Return ONLY JSON: { "translatedSkillMd": "..." }`,
-        userPrompt: input.skillMd.slice(0, 16000),
+        systemPrompt: [
+          `Translate this SKILL.md professionally into ${input.targetLanguage} while preserving YAML frontmatter keys, Markdown headings/lists, and code identifiers.`,
+          "Wrap the translated Markdown inside <TRANSLATED_SKILL_MD> and </TRANSLATED_SKILL_MD> tags (do NOT wrap in JSON).",
+        ].join("\n"),
+        userPrompt: input.skillMd.slice(0, 14000),
         temperature: 0.3,
-        maxTokens: 2800,
+        maxTokens: 3800,
       });
-      const json = extractJsonObject(completion.rawText);
-      const translated = String(json?.translatedSkillMd ?? "").trim();
+
+      const taggedMatch =
+        /<TRANSLATED_SKILL_MD>\s*([\s\S]*?)(?:<\/TRANSLATED_SKILL_MD>|$)/i.exec(
+          completion.rawText
+        );
+      let translated = taggedMatch?.[1]?.trim() ?? "";
+
+      if (!translated) {
+        const json = extractJsonObject(completion.rawText);
+        translated = String(
+          json?.translatedSkillMd ??
+            json?.translated_skill_md ??
+            json?.skillMd ??
+            json?.content ??
+            ""
+        ).trim();
+      }
+
+      if (!translated) {
+        const stripped = completion.rawText
+          .trim()
+          .replace(/^```(?:markdown|md)?\s*/i, "")
+          .replace(/\s*```$/, "")
+          .trim();
+        if (stripped.length >= 20) {
+          translated = stripped;
+        }
+      }
+
       if (!translated) {
         return {
           ok: false,
           code: "INVALID_AI_RESPONSE",
           status: 502,
-          message: "Translation returned empty output.",
+          message: "Translation returned empty output. Please try again.",
         };
       }
       return { ok: true, data: { translatedSkillMd: translated } };
@@ -749,26 +779,88 @@ export async function runSkillToolWithAI(
 
     // "improve"
     const completion = await providerOrErr.complete({
-      systemPrompt: `Upgrade this SKILL.md for ${input.targetAgent}. Strengthen edge cases, trigger specificity, concrete examples, and output formatting while keeping valid frontmatter. Return ONLY JSON: { "improvedSkillMd": "...", "changesMade": ["..."] }`,
-      userPrompt: `${input.focus ? `Focus: ${input.focus}\n\n` : ""}${input.skillMd.slice(0, 16000)}`,
-      temperature: 0.45,
-      maxTokens: 2800,
+      systemPrompt: [
+        `Upgrade this SKILL.md for ${input.targetAgent}. Strengthen trigger specificity, actionable rules, step-by-step workflows, concrete examples, safety guardrails, and output formatting while keeping valid YAML frontmatter.`,
+        "Return your response using EXACTLY these two XML sections (do NOT escape markdown inside JSON):",
+        "<CHANGES_JSON>",
+        '["Short summary of improvement 1", "Short summary of improvement 2", "Short summary of improvement 3"]',
+        "</CHANGES_JSON>",
+        "<IMPROVED_SKILL_MD>",
+        "(complete upgraded SKILL.md markdown here)",
+        "</IMPROVED_SKILL_MD>",
+      ].join("\n"),
+      userPrompt: `${input.focus ? `Focus: ${input.focus}\n\n` : ""}${input.skillMd.slice(0, 14000)}`,
+      temperature: 0.4,
+      maxTokens: 3800,
     });
-    const json = extractJsonObject(completion.rawText);
-    const improvedSkillMd = String(json?.improvedSkillMd ?? "").trim();
+
+    const raw = completion.rawText;
+    const changesMatch = /<CHANGES_JSON>\s*([\s\S]*?)\s*<\/CHANGES_JSON>/i.exec(
+      raw
+    );
+    let changesMade: string[] = [];
+    if (changesMatch?.[1]) {
+      try {
+        const parsedChanges = JSON.parse(changesMatch[1]);
+        changesMade = toStringArray(parsedChanges, 6);
+      } catch {
+        // Fallback below
+      }
+    }
+
+    const mdTagMatch =
+      /<IMPROVED_SKILL_MD>\s*([\s\S]*?)(?:<\/IMPROVED_SKILL_MD>|$)/i.exec(raw);
+    let improvedSkillMd = mdTagMatch?.[1]?.trim() ?? "";
+
+    if (!improvedSkillMd) {
+      const json = extractJsonObject(raw);
+      if (json) {
+        improvedSkillMd = String(
+          json.improvedSkillMd ??
+            json.improved_skill_md ??
+            json.skillMd ??
+            json.markdown ??
+            json.content ??
+            ""
+        ).trim();
+        if (changesMade.length === 0) {
+          changesMade = toStringArray(json.changesMade, 6);
+        }
+      }
+    }
+
+    if (!improvedSkillMd) {
+      const cleaned = raw
+        .replace(/<CHANGES_JSON>[\s\S]*?<\/CHANGES_JSON>/gi, "")
+        .trim()
+        .replace(/^```(?:markdown|md)?\s*/i, "")
+        .replace(/\s*```$/, "")
+        .trim();
+      if (cleaned.length >= 25 && (cleaned.includes("#") || cleaned.includes("---"))) {
+        improvedSkillMd = cleaned;
+      }
+    }
+
     if (!improvedSkillMd) {
       return {
         ok: false,
         code: "INVALID_AI_RESPONSE",
         status: 502,
-        message: "Skill improver returned empty output.",
+        message: "Skill improver returned empty output. Please retry with a shorter section or try again.",
       };
     }
+
     return {
       ok: true,
       data: {
         improvedSkillMd,
-        changesMade: toStringArray(json?.changesMade, 6),
+        changesMade:
+          changesMade.length > 0
+            ? changesMade
+            : [
+                "Sharpened trigger conditions and structured workflow steps",
+                `Aligned guardrails and output formatting for ${input.targetAgent}`,
+              ],
         safetyWarnings: scanSkillSafety(improvedSkillMd),
       },
     };
