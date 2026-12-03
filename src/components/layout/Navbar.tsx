@@ -23,6 +23,13 @@ import { cn } from "@/lib/utils/cn";
 
 const NAV_LINKS = [
   { href: "/studio", label: "Prompt Studio" },
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/settings", label: "Settings" },
+];
+
+const MOBILE_DRAWER_LINKS = [
+  { href: "/studio", label: "Prompt Studio" },
   { href: "/skills", label: "Skills Hub" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "/pricing", label: "Pricing" },
@@ -68,21 +75,16 @@ export function Navbar() {
           className="hidden md:flex items-center gap-0.5 lg:gap-1"
         >
           {NAV_LINKS.map((link) => {
-            const active =
-              pathname === link.href ||
-              (link.href === "/skills" && pathname.startsWith("/skills"));
-            const isSkillsLink = link.href === "/skills";
+            const active = pathname === link.href;
             return (
               <Link
                 key={link.href}
                 href={link.href}
                 className={cn(
                   "relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 lg:px-3 py-2 text-xs lg:text-sm font-medium transition-colors",
-                  isSkillsLink
-                    ? "border border-[#FF7A2D]/50 bg-gradient-to-r from-[#FF7A2D]/12 to-[#FFC63E]/10 text-[#FF7A2D] hover:border-[#FFC63E]/70 hover:from-[#FF7A2D]/18 hover:to-[#FFC63E]/18 shadow-sm shadow-[#FF7A2D]/10"
-                    : active
-                      ? "text-ink"
-                      : "text-ink-secondary hover:text-ink hover:bg-elevated/50"
+                  active
+                    ? "text-ink"
+                    : "text-ink-secondary hover:text-ink hover:bg-elevated/50"
                 )}
               >
                 {active && (
@@ -92,7 +94,6 @@ export function Navbar() {
                     className="absolute inset-0 rounded-lg bg-elevated -z-10"
                   />
                 )}
-                {isSkillsLink && <Boxes className="h-3.5 w-3.5 shrink-0 text-[#FF7A2D]" />}
                 {link.label}
               </Link>
             );
@@ -108,10 +109,10 @@ export function Navbar() {
                 className={buttonVariants({
                   variant: "outline",
                   size: "sm",
-                  className: "border-[#FF7A2D]/55 bg-[#FF7A2D]/10 text-[#FF7A2D] hover:bg-[#FF7A2D]/20 whitespace-nowrap",
+                  className: "border-[#FFC63E]/65 bg-gradient-to-r from-[#FF7A2D]/15 to-[#FFC63E]/15 text-[#FFC63E] hover:from-[#FF7A2D]/25 hover:to-[#FFC63E]/25 hover:border-[#FFC63E] font-semibold shadow-sm shadow-[#FF7A2D]/15 whitespace-nowrap",
                 })}
               >
-                <Boxes className="h-3.5 w-3.5" />
+                <Boxes className="h-3.5 w-3.5 text-[#FF7A2D]" />
                 Skills Hub
               </Link>
               <Link
@@ -119,10 +120,10 @@ export function Navbar() {
                 className={buttonVariants({
                   variant: "outline",
                   size: "sm",
-                  className: "border-[#FFC63E]/60 bg-gradient-to-r from-[#FF7A2D]/12 to-[#FFC63E]/15 text-[#FFC63E] hover:from-[#FF7A2D]/20 hover:to-[#FFC63E]/25 hover:border-[#FFC63E] font-semibold shadow-sm shadow-[#FFC63E]/15 whitespace-nowrap",
+                  className: "whitespace-nowrap",
                 })}
               >
-                <Bookmark className="h-3.5 w-3.5 text-[#FFC63E]" />
+                <Bookmark className="h-3.5 w-3.5 text-ink-muted" />
                 Library
               </Link>
               <Link
@@ -161,10 +162,10 @@ export function Navbar() {
                 className={buttonVariants({
                   variant: "outline",
                   size: "sm",
-                  className: "border-[#FF7A2D]/45 text-[#FF7A2D] hover:bg-[#FF7A2D]/10 whitespace-nowrap",
+                  className: "border-[#FFC63E]/65 bg-gradient-to-r from-[#FF7A2D]/15 to-[#FFC63E]/15 text-[#FFC63E] hover:from-[#FF7A2D]/25 hover:to-[#FFC63E]/25 hover:border-[#FFC63E] font-semibold shadow-sm shadow-[#FF7A2D]/15 whitespace-nowrap",
                 })}
               >
-                <Boxes className="h-3.5 w-3.5" />
+                <Boxes className="h-3.5 w-3.5 text-[#FF7A2D]" />
                 Skills Hub
               </Link>
               <Link
@@ -180,13 +181,24 @@ export function Navbar() {
 
         {/* Mobile Controls */}
         <div className="flex md:hidden items-center gap-1 shrink-0">
+          <Link
+            href="/skills"
+            className={buttonVariants({
+              variant: "outline",
+              size: "sm",
+              className: "px-2 text-[11px] whitespace-nowrap border-[#FFC63E]/65 bg-gradient-to-r from-[#FF7A2D]/15 to-[#FFC63E]/15 text-[#FFC63E] font-semibold shadow-sm shadow-[#FF7A2D]/15",
+            })}
+          >
+            <span className="sm:hidden">Skills</span>
+            <span className="hidden sm:inline">Skills Hub</span>
+          </Link>
           {user ? (
             <Link
               href="/dashboard"
               className={buttonVariants({
                 variant: "outline",
                 size: "sm",
-                className: "px-2 text-[11px] whitespace-nowrap border-[#FFC63E]/60 bg-gradient-to-r from-[#FF7A2D]/12 to-[#FFC63E]/15 text-[#FFC63E] font-semibold",
+                className: "px-2 text-[11px] whitespace-nowrap",
               })}
             >
               Library
@@ -203,17 +215,6 @@ export function Navbar() {
               Sign in
             </Link>
           )}
-          <Link
-            href="/skills"
-            className={buttonVariants({
-              variant: "outline",
-              size: "sm",
-              className: "px-2 text-[11px] whitespace-nowrap border-[#FF7A2D]/55 bg-[#FF7A2D]/10 text-[#FF7A2D]",
-            })}
-          >
-            <span className="sm:hidden">Skills</span>
-            <span className="hidden sm:inline">Skills Hub</span>
-          </Link>
           <Link
             href="/studio"
             className={buttonVariants({
@@ -246,7 +247,7 @@ export function Navbar() {
             className="overflow-hidden border-t border-border-subtle bg-surface md:hidden"
           >
             <div className="space-y-1 px-4 py-4">
-              {NAV_LINKS.map((link) => {
+              {MOBILE_DRAWER_LINKS.map((link) => {
                 const active =
                   pathname === link.href ||
                   (link.href === "/skills" && pathname.startsWith("/skills"));
