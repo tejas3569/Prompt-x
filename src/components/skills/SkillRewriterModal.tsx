@@ -172,17 +172,17 @@ export function SkillRewriterModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+      transition={{ duration: 0.28, ease: EASE_SMOOTH }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 sm:p-5 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="PromptX AI Skill Rewriter"
     >
       <motion.div
-        initial={{ opacity: 0, y: 18, scale: 0.96 }}
+        initial={{ opacity: 0, y: 20, scale: 0.965 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 12, scale: 0.97 }}
-        transition={{ type: "spring", stiffness: 360, damping: 28, mass: 0.75 }}
+        exit={{ opacity: 0, y: 14, scale: 0.975 }}
+        transition={{ duration: 0.35, ease: EASE_SMOOTH }}
         className="w-full max-w-6xl flex flex-col"
       >
       <FloatingWindow

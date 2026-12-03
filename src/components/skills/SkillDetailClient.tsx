@@ -281,7 +281,7 @@ export function SkillDetailClient({ id }: { id: string }) {
         <div className="space-y-1.5">
           <Link
             href="/skills"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-ink"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#FF7A2D]/55 bg-[#FF7A2D]/15 px-3 py-1.5 text-xs font-semibold text-[#FF7A2D] hover:bg-[#FF7A2D]/25 hover:border-[#FF7A2D] transition-colors shadow-sm shadow-[#FF7A2D]/15 w-fit"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Skills Hub
@@ -391,7 +391,7 @@ export function SkillDetailClient({ id }: { id: string }) {
       )}
 
       {qualityReport && (
-        <FloatingWindow animateIn={false} title="AI Quality Score Breakdown">
+        <FloatingWindow showDots={false} animateIn={false} title="AI Quality Score Breakdown">
           <div className="p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
             <div className="flex items-center gap-3">
               <span className="text-2xl font-bold text-[#FF7A2D]">

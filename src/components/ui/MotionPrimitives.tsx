@@ -4,20 +4,20 @@ import React from "react";
 import { motion, type HTMLMotionProps } from "framer-motion";
 import { cn } from "@/lib/utils/cn";
 
-export const EASE_SMOOTH: [number, number, number, number] = [0.22, 1, 0.36, 1];
+export const EASE_SMOOTH: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export const SPRING_TACTILE = {
   type: "spring" as const,
-  stiffness: 320,
-  damping: 28,
-  mass: 0.85,
+  stiffness: 240,
+  damping: 26,
+  mass: 0.9,
 };
 
 export function FadeIn({
   children,
   className,
   delay = 0,
-  y = 10,
+  y = 14,
   ...props
 }: HTMLMotionProps<"div"> & { delay?: number; y?: number }) {
   return (
@@ -25,7 +25,7 @@ export function FadeIn({
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.22, delay: Math.min(delay, 0.08), ease: EASE_SMOOTH }}
+      transition={{ duration: 0.42, delay: Math.min(delay, 0.14), ease: EASE_SMOOTH }}
       className={className}
       {...props}
     >
@@ -53,6 +53,7 @@ export function FloatingWindow({
   animateIn = true,
   highlighted = false,
   interactive = false,
+  showDots = true,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -62,11 +63,12 @@ export function FloatingWindow({
   animateIn?: boolean;
   highlighted?: boolean;
   interactive?: boolean;
+  showDots?: boolean;
 }) {
   const content = (
     <div
       className={cn(
-        "rounded-2xl bg-surface overflow-hidden flex flex-col transition-all duration-200 ease-out",
+        "rounded-2xl bg-surface overflow-hidden flex flex-col transition-all duration-300 ease-out",
         highlighted
           ? "border border-[#636B7B]/55 shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#FF7A2D]/20"
           : "border border-border-strong shadow-xl shadow-black/8 dark:shadow-black/45 ring-1 ring-inset ring-white/40 dark:ring-white/[0.03]",
@@ -78,7 +80,7 @@ export function FloatingWindow({
       {highlighted && (
         <div
           aria-hidden="true"
-          className="h-[2px] w-full shrink-0 bg-[#FF7A2D]"
+          className="h-[2px] w-full shrink-0 bg-gradient-to-r from-[#FF7A2D] via-[#FFC63E] to-[#FF7A2D]/70"
         />
       )}
       {(title || badge || rightSlot) && (
@@ -91,7 +93,14 @@ export function FloatingWindow({
           )}
         >
           <div className="flex items-center gap-2 min-w-0 flex-wrap">
-            <WindowDots />
+            {showDots ? (
+              <WindowDots />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 rounded-full bg-gradient-to-tr from-[#FF7A2D] to-[#FFC63E] shrink-0 shadow-[0_0_8px_rgba(255,122,45,0.55)]"
+              />
+            )}
             {title && (
               <span
                 className={cn(
@@ -119,10 +128,10 @@ export function FloatingWindow({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18, scale: 0.988 }}
+      initial={{ opacity: 0, y: 18, scale: 0.99 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, margin: "-30px" }}
-      transition={SPRING_TACTILE}
+      transition={{ duration: 0.42, ease: EASE_SMOOTH }}
     >
       {content}
     </motion.div>
@@ -145,7 +154,7 @@ export function StaggerContainer({
         hidden: {},
         visible: {
           transition: {
-            staggerChildren: 0.03,
+            staggerChildren: 0.05,
           },
         },
       }}
@@ -166,15 +175,15 @@ export function StaggerCard({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 8 },
+        hidden: { opacity: 0, y: 12 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.2, ease: EASE_SMOOTH },
+          transition: { duration: 0.36, ease: EASE_SMOOTH },
         },
       }}
       whileHover={{ y: -2 }}
-      transition={{ duration: 0.14, ease: EASE_SMOOTH }}
+      transition={{ duration: 0.2, ease: EASE_SMOOTH }}
       className={className}
     >
       {children}

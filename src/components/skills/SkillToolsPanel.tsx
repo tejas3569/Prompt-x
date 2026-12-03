@@ -299,16 +299,17 @@ export function SkillToolsPanel({
 
       <FloatingWindow
         highlighted
+        showDots={false}
         animateIn={false}
         title={`${activeToolMeta.label} — Guide`}
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={activeTool}
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.16, ease: EASE_SMOOTH }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.3, ease: EASE_SMOOTH }}
             className="p-4 space-y-1"
           >
             <p className="text-xs text-ink-secondary">
@@ -513,10 +514,10 @@ export function SkillToolsPanel({
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`${activeTool}:${Boolean(qualityResult)}:${Boolean(compatResult)}:${Boolean(improvedResult)}:${nameSuggestions.length}:${Boolean(translatedMd)}`}
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.34, ease: EASE_SMOOTH }}
                 className="space-y-4"
               >
             {activeTool === "analyze" && qualityResult ? (

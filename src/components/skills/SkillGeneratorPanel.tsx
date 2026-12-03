@@ -468,7 +468,7 @@ export function SkillGeneratorPanel({
                           initial={{ opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: "auto" }}
                           exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+                          transition={{ duration: 0.32, ease: EASE_SMOOTH }}
                           className="overflow-hidden border-t border-[#FF7A2D]/20 px-3.5 py-3 text-xs text-ink-secondary whitespace-pre-wrap max-h-40 overflow-y-auto leading-relaxed"
                         >
                           {generated.enhancedPrompt}
@@ -503,10 +503,10 @@ export function SkillGeneratorPanel({
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={viewMode}
-                    initial={{ opacity: 0, y: 6 }}
+                    initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.16, ease: EASE_SMOOTH }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.3, ease: EASE_SMOOTH }}
                   >
                     {viewMode === "preview" ? (
                       <div className="rounded-xl border border-border-subtle bg-elevated/35 p-4 sm:p-5 max-h-[460px] overflow-y-auto">
