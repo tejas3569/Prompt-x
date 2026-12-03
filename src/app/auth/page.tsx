@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { PasswordInputWithToggle } from "@/components/auth/PasswordStrengthChecklist";
+import { SignOutConfirmModal } from "@/components/auth/SignOutConfirmModal";
 import { useApp } from "@/components/providers/AppProviders";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -32,6 +33,8 @@ export default function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [confirmSignOutOpen, setConfirmSignOutOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{
     type: "error" | "success";
     text: string;
@@ -168,16 +171,30 @@ export default function AuthPage() {
             <Button
               variant="ghost"
               className="w-full text-rose-500"
-              onClick={async () => {
-                await signOut();
-                toast("Signed out.", "info");
-                router.push("/");
-              }}
+              onClick={() => setConfirmSignOutOpen(true)}
             >
               Sign out
             </Button>
           </div>
         </Card>
+
+        <SignOutConfirmModal
+          open={confirmSignOutOpen}
+          loading={signingOut}
+          userEmail={user.email}
+          onCancel={() => setConfirmSignOutOpen(false)}
+          onConfirm={async () => {
+            setSigningOut(true);
+            try {
+              await signOut();
+              setConfirmSignOutOpen(false);
+              toast("Signed out.", "info");
+              router.push("/");
+            } finally {
+              setSigningOut(false);
+            }
+          }}
+        />
       </div>
     );
   }

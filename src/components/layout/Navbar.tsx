@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
+import { SignOutConfirmModal } from "@/components/auth/SignOutConfirmModal";
 import { useApp } from "@/components/providers/AppProviders";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { cn } from "@/lib/utils/cn";
@@ -33,16 +34,25 @@ export function Navbar() {
   const router = useRouter();
   const { user, signOut, toast } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [confirmSignOutOpen, setConfirmSignOutOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
-  const handleSignOut = async () => {
-    await signOut();
-    setMobileOpen(false);
-    toast("Signed out successfully.", "info");
-    router.push("/");
+  const handleConfirmSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOut();
+      setConfirmSignOutOpen(false);
+      setMobileOpen(false);
+      toast("Signed out successfully.", "info");
+      router.push("/");
+    } finally {
+      setSigningOut(false);
+    }
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border-subtle glass-panel">
+    <>
+      <header className="sticky top-0 z-40 border-b border-border-subtle glass-panel">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -68,10 +78,10 @@ export function Navbar() {
                 href={link.href}
                 className={cn(
                   "relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 lg:px-3 py-2 text-xs lg:text-sm font-medium transition-colors",
-                  active
-                    ? "text-ink"
-                    : isSkillsLink
-                      ? "text-[#FF7A2D] hover:bg-[#FF7A2D]/10"
+                  isSkillsLink
+                    ? "border border-[#FF7A2D]/50 bg-gradient-to-r from-[#FF7A2D]/12 to-[#FFC63E]/10 text-[#FF7A2D] hover:border-[#FFC63E]/70 hover:from-[#FF7A2D]/18 hover:to-[#FFC63E]/18 shadow-sm shadow-[#FF7A2D]/10"
+                    : active
+                      ? "text-ink"
                       : "text-ink-secondary hover:text-ink hover:bg-elevated/50"
                 )}
               >
@@ -98,7 +108,7 @@ export function Navbar() {
                 className={buttonVariants({
                   variant: "outline",
                   size: "sm",
-                  className: "border-[#FF7A2D]/45 text-[#FF7A2D] hover:bg-[#FF7A2D]/10 whitespace-nowrap",
+                  className: "border-[#FF7A2D]/55 bg-[#FF7A2D]/10 text-[#FF7A2D] hover:bg-[#FF7A2D]/20 whitespace-nowrap",
                 })}
               >
                 <Boxes className="h-3.5 w-3.5" />
@@ -109,10 +119,10 @@ export function Navbar() {
                 className={buttonVariants({
                   variant: "outline",
                   size: "sm",
-                  className: "whitespace-nowrap",
+                  className: "border-[#FFC63E]/60 bg-gradient-to-r from-[#FF7A2D]/12 to-[#FFC63E]/15 text-[#FFC63E] hover:from-[#FF7A2D]/20 hover:to-[#FFC63E]/25 hover:border-[#FFC63E] font-semibold shadow-sm shadow-[#FFC63E]/15 whitespace-nowrap",
                 })}
               >
-                <Bookmark className="h-3.5 w-3.5 text-ink-muted" />
+                <Bookmark className="h-3.5 w-3.5 text-[#FFC63E]" />
                 Library
               </Link>
               <Link
@@ -128,7 +138,7 @@ export function Navbar() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={handleSignOut}
+                onClick={() => setConfirmSignOutOpen(true)}
                 aria-label="Sign out"
               >
                 <LogOut className="h-4 w-4" />
@@ -176,7 +186,7 @@ export function Navbar() {
               className={buttonVariants({
                 variant: "outline",
                 size: "sm",
-                className: "px-2 text-[11px] whitespace-nowrap",
+                className: "px-2 text-[11px] whitespace-nowrap border-[#FFC63E]/60 bg-gradient-to-r from-[#FF7A2D]/12 to-[#FFC63E]/15 text-[#FFC63E] font-semibold",
               })}
             >
               Library
@@ -198,7 +208,7 @@ export function Navbar() {
             className={buttonVariants({
               variant: "outline",
               size: "sm",
-              className: "px-2 text-[11px] whitespace-nowrap border-[#FF7A2D]/50 text-[#FF7A2D]",
+              className: "px-2 text-[11px] whitespace-nowrap border-[#FF7A2D]/55 bg-[#FF7A2D]/10 text-[#FF7A2D]",
             })}
           >
             <span className="sm:hidden">Skills</span>
@@ -274,7 +284,10 @@ export function Navbar() {
                     <Button
                       variant="outline"
                       className="w-full justify-center"
-                      onClick={handleSignOut}
+                      onClick={() => {
+                        setMobileOpen(false);
+                        setConfirmSignOutOpen(true);
+                      }}
                     >
                       <LogOut className="h-4 w-4" />
                       Sign out
@@ -307,5 +320,14 @@ export function Navbar() {
         )}
       </AnimatePresence>
     </header>
+
+      <SignOutConfirmModal
+        open={confirmSignOutOpen}
+        loading={signingOut}
+        userEmail={user?.email}
+        onCancel={() => setConfirmSignOutOpen(false)}
+        onConfirm={() => void handleConfirmSignOut()}
+      />
+    </>
   );
 }
