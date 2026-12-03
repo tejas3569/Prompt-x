@@ -30,6 +30,7 @@ import {
   downloadSkillZipBundle,
   SafeSkillMarkdownPreview,
 } from "@/components/skills/SkillPreviewRenderer";
+import { prepareSkillFileForUpload } from "@/lib/skills/file-compress";
 import type {
   MarketplaceSkillDetail,
   MarketplaceSkillSummary,
@@ -81,6 +82,11 @@ export function SkillImportModal({
   const [githubUrl, setGithubUrl] = useState("");
   const [fileName, setFileName] = useState("SKILL.md");
   const [fileContent, setFileContent] = useState("");
+  const [compressedPayload, setCompressedPayload] = useState<string | undefined>(
+    undefined
+  );
+  const [uploadNotice, setUploadNotice] = useState<string | null>(null);
+  const [preparingFile, setPreparingFile] = useState(false);
   const [registryQuery, setRegistryQuery] = useState("");
   const [registryResults, setRegistryResults] = useState<
     MarketplaceSkillSummary[]
@@ -94,14 +100,25 @@ export function SkillImportModal({
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 200_000) {
-      toast("File is too large. Keep SKILL.md under 200 KB.", "error");
-      return;
-    }
-    const text = await file.text();
-    setFileName(file.name);
-    setFileContent(text);
     setError(null);
+    setPreparingFile(true);
+    try {
+      const prepared = await prepareSkillFileForUpload(file);
+      setFileName(prepared.filename);
+      setFileContent(prepared.content);
+      setCompressedPayload(prepared.compressedGzipBase64);
+      setUploadNotice(prepared.statusMessage);
+      toast(
+        prepared.wasCompressed
+          ? prepared.statusMessage
+          : `Loaded "${prepared.filename}" cleanly.`,
+        prepared.wasCompressed ? "success" : "info"
+      );
+    } catch {
+      setError("Failed to read or compress that file. Make sure it contains readable Markdown or text.");
+    } finally {
+      setPreparingFile(false);
+    }
   };
 
   const handleSearchRegistry = async (e: React.FormEvent) => {
@@ -157,11 +174,17 @@ export function SkillImportModal({
       const payload =
         tab === "github"
           ? { sourceType: "github", repoUrl: githubUrl.trim() }
-          : {
-              sourceType: "file",
-              filename: fileName.trim() || "SKILL.md",
-              content: fileContent.trim(),
-            };
+          : compressedPayload
+            ? {
+                sourceType: "file",
+                filename: fileName.trim() || "SKILL.md",
+                compressedGzipBase64: compressedPayload,
+              }
+            : {
+                sourceType: "file",
+                filename: fileName.trim() || "SKILL.md",
+                content: fileContent.trim(),
+              };
 
       const res = await fetch("/api/skills/import", {
         method: "POST",
@@ -560,16 +583,16 @@ export function SkillImportModal({
                       <FileText className="h-5 w-5 text-[#FF7A2D]" />
                       <div>
                         <div className="text-sm font-medium text-ink">
-                          Select a local SKILL.md or Markdown file
+                          Select any SKILL.md or Markdown file
                         </div>
                         <div className="text-xs text-ink-muted">
-                          Supported: .md, .markdown, .txt, .mdc (up to 200 KB)
+                          Supported: .md, .markdown, .txt, .mdc — files over 200 KB / 200 MB are automatically compressed for upload
                         </div>
                       </div>
                     </div>
                     <label className="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-border-strong bg-surface px-3.5 py-2 text-xs font-medium text-ink hover:bg-elevated transition-colors">
                       <Upload className="h-3.5 w-3.5" />
-                      Choose File
+                      {preparingFile ? "Compressing..." : "Choose File"}
                       <input
                         type="file"
                         accept=".md,.markdown,.txt,.mdc"
@@ -578,6 +601,12 @@ export function SkillImportModal({
                       />
                     </label>
                   </div>
+
+                  {uploadNotice && (
+                    <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs text-emerald-300">
+                      {uploadNotice}
+                    </div>
+                  )}
 
                   <Input
                     label="Filename"
@@ -589,7 +618,10 @@ export function SkillImportModal({
                     rows={8}
                     placeholder="Paste skill Markdown here to transform it into a custom PromptX skill..."
                     value={fileContent}
-                    onChange={(e) => setFileContent(e.target.value)}
+                    onChange={(e) => {
+                      setFileContent(e.target.value);
+                      setCompressedPayload(undefined);
+                    }}
                   />
                 </div>
               ) : (

@@ -47,6 +47,11 @@ import {
   getCuratedSkillDetail,
   queryCuratedCatalog,
 } from "../src/lib/skills/promptx-catalog.ts";
+import {
+  compactMarkdownSkillText,
+  formatByteSize,
+  MAX_SKILL_CHAR_BUDGET,
+} from "../src/lib/skills/file-compress.ts";
 
 test("buildArchitectPrompts supports all modes, platforms, and detail levels", () => {
   for (const mode of ENHANCEMENT_MODES) {
@@ -605,4 +610,37 @@ test("PromptX curated skills catalog returns original skills with uses and SKILL
   const allRes = queryCuratedCatalog({ sort: "all", page: 1, pageSize: 50 });
   assert.equal(allRes.skills.length, allRes.totalAvailable);
   assert.equal(allRes.totalPages, 1);
+});
+
+test("compactMarkdownSkillText compacts huge skill files cleanly and schema accepts compressed uploads", () => {
+  const hugeContent = [
+    "---\nname: Massive Skill\n---\n# Massive Skill\n## Core Instructions\n",
+    "- Check constraints carefully\n".repeat(4000),
+    "\n![img](data:image/png;base64," + "A".repeat(4000) + ")\n",
+    "\n## Trailing Verification\n1. Run all tests\n",
+  ].join("");
+
+  const { text, wasCompacted } = compactMarkdownSkillText(hugeContent);
+  assert.equal(wasCompacted, true);
+  assert.ok(text.length <= MAX_SKILL_CHAR_BUDGET);
+  assert.ok(text.includes("# Massive Skill"));
+  assert.ok(text.includes("[base64-asset-omitted]"));
+  assert.ok(text.includes("Run all tests"));
+  assert.equal(formatByteSize(210 * 1024 * 1024), "210.00 MB");
+
+  assert.equal(
+    ImportSkillSourceSchema.safeParse({
+      sourceType: "file",
+      filename: "massive.md",
+      compressedGzipBase64: "H4sIAAAAAAAAA+NIzcnJVQQAAAD//w==",
+    }).success,
+    true
+  );
+  assert.equal(
+    ImportSkillSourceSchema.safeParse({
+      sourceType: "file",
+      filename: "empty.md",
+    }).success,
+    false
+  );
 });

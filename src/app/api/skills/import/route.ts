@@ -1,7 +1,9 @@
+import { gunzipSync } from "node:zlib";
 import { NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { ImportSkillSourceSchema } from "@/lib/security/skill-validation";
 import { getClientIp } from "@/lib/security/validation";
+import { compactMarkdownSkillText } from "@/lib/skills/file-compress";
 import { importSkillFromGitHubUrl } from "@/lib/skills/github-import";
 import { fetchMarketplaceSkillDetail } from "@/lib/skills/mdskills";
 import { parseSkillMarkdown } from "@/lib/skills/parser";
@@ -35,16 +37,45 @@ export async function POST(request: Request) {
   const payload = parsedInput.data;
 
   if (payload.sourceType === "file") {
+    let resolvedContent = payload.content ?? "";
+
+    if (payload.compressedGzipBase64) {
+      try {
+        const compressedBuffer = Buffer.from(
+          payload.compressedGzipBase64,
+          "base64"
+        );
+        const decompressed = gunzipSync(compressedBuffer, {
+          maxOutputLength: 2_000_000,
+        }).toString("utf8");
+        resolvedContent = compactMarkdownSkillText(decompressed).text;
+      } catch {
+        return NextResponse.json(
+          { error: "Unable to decompress uploaded gzip skill payload." },
+          { status: 400 }
+        );
+      }
+    } else {
+      resolvedContent = compactMarkdownSkillText(resolvedContent).text;
+    }
+
+    if (resolvedContent.trim().length < 10) {
+      return NextResponse.json(
+        { error: "Uploaded file contains too little readable text." },
+        { status: 400 }
+      );
+    }
+
     const baseName = payload.filename
-      .replace(/\.(md|markdown|txt|mdc)$/i, "")
+      .replace(/\.(md|markdown|txt|mdc|gz)$/i, "")
       .replace(/[-_]+/g, " ")
       .trim();
-    const doc = parseSkillMarkdown(payload.content, { name: baseName });
+    const doc = parseSkillMarkdown(resolvedContent, { name: baseName });
     return NextResponse.json({
       sourceType: "file",
       originalName: doc.name,
       originalDescription: doc.description,
-      originalContent: payload.content,
+      originalContent: resolvedContent,
       category: doc.category,
       targetAgent: doc.targetAgent,
       supportedAgents: doc.supportedAgents,

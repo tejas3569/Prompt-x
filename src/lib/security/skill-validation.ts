@@ -101,8 +101,15 @@ export const ImportSkillSourceSchema = z.discriminatedUnion("sourceType", [
   z.object({
     sourceType: z.literal("file"),
     filename: z.string().trim().min(1).max(160),
-    content: z.string().trim().min(10).max(50000),
-  }),
+    content: z.string().trim().max(60000).optional(),
+    compressedGzipBase64: z.string().max(1_500_000).optional(),
+  }).refine(
+    (val) =>
+      (typeof val.content === "string" && val.content.length >= 10) ||
+      (typeof val.compressedGzipBase64 === "string" &&
+        val.compressedGzipBase64.length >= 12),
+    "Provide valid SKILL.md content or compressed upload payload."
+  ),
 ]);
 
 export const SaveSkillRequestSchema = z.object({

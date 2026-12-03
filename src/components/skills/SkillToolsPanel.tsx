@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
 import { SafeSkillMarkdownPreview } from "@/components/skills/SkillPreviewRenderer";
+import { prepareSkillFileForUpload } from "@/lib/skills/file-compress";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
@@ -183,15 +184,15 @@ export function SkillToolsPanel({
   const handleUploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 200_000) {
-      toast("File is too large. Keep SKILL.md under 200 KB.", "error");
-      return;
+    try {
+      const prepared = await prepareSkillFileForUpload(file);
+      setSelectedSkillId("");
+      setSkillName(prepared.filename.replace(/\.(md|markdown|txt|mdc)$/i, ""));
+      setSkillMd(prepared.content);
+      toast(prepared.statusMessage, prepared.wasCompressed ? "success" : "info");
+    } catch {
+      toast("Failed to read or compress selected file.", "error");
     }
-    const text = await file.text();
-    setSelectedSkillId("");
-    setSkillName(file.name.replace(/\.(md|markdown|txt|mdc)$/i, ""));
-    setSkillMd(text);
-    toast(`Loaded "${file.name}" into SKILL.md box!`, "success");
   };
 
   const TOOL_TABS: Array<{
