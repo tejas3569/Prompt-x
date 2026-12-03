@@ -1,0 +1,235 @@
+"use client";
+
+import React from "react";
+import {
+  Activity,
+  BarChart3,
+  Bot,
+  Briefcase,
+  Clapperboard,
+  Code2,
+  Compass,
+  Cpu,
+  Database,
+  FileCode2,
+  FileSpreadsheet,
+  FileText,
+  Flame,
+  FolderKanban,
+  GitBranch,
+  Globe,
+  Layers,
+  Lock,
+  Megaphone,
+  MessageSquare,
+  Mic,
+  Palette,
+  PenTool,
+  Plug,
+  Presentation,
+  Scale,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Terminal,
+  TestTube2,
+  Wand2,
+  Workflow,
+  Wrench,
+} from "lucide-react";
+import { cn } from "@/lib/utils/cn";
+
+type LogoPalette =
+  | "orange"
+  | "gold"
+  | "emerald"
+  | "cyan"
+  | "violet"
+  | "rose"
+  | "blue"
+  | "amber";
+
+const PALETTE_STYLES: Record<LogoPalette, string> = {
+  orange:
+    "border-[#FF7A2D]/45 bg-gradient-to-br from-[#FF7A2D]/25 via-[#FF7A2D]/10 to-[#FFC63E]/15 text-[#FF7A2D] shadow-[#FF7A2D]/15",
+  gold:
+    "border-[#FFC63E]/45 bg-gradient-to-br from-[#FFC63E]/25 via-[#FFC63E]/10 to-[#FF7A2D]/15 text-[#FFC63E] shadow-[#FFC63E]/15",
+  emerald:
+    "border-emerald-400/40 bg-gradient-to-br from-emerald-500/20 via-emerald-500/10 to-teal-500/15 text-emerald-400 shadow-emerald-500/10",
+  cyan:
+    "border-cyan-400/40 bg-gradient-to-br from-cyan-500/20 via-sky-500/10 to-blue-500/15 text-cyan-400 shadow-cyan-500/10",
+  violet:
+    "border-violet-400/40 bg-gradient-to-br from-violet-500/20 via-purple-500/10 to-fuchsia-500/15 text-violet-300 shadow-violet-500/10",
+  rose:
+    "border-rose-400/40 bg-gradient-to-br from-rose-500/20 via-rose-500/10 to-orange-500/15 text-rose-400 shadow-rose-500/10",
+  blue:
+    "border-blue-400/40 bg-gradient-to-br from-blue-500/20 via-indigo-500/10 to-cyan-500/15 text-blue-400 shadow-blue-500/10",
+  amber:
+    "border-amber-400/40 bg-gradient-to-br from-amber-500/20 via-orange-500/10 to-yellow-500/15 text-amber-300 shadow-amber-500/10",
+};
+
+interface LogoSpec {
+  palette: LogoPalette;
+  renderIcon: (cls: string) => React.ReactNode;
+}
+
+const SLUG_OR_KEY_LOGO_MAP: Record<string, LogoSpec> = {
+  spreadsheet: { palette: "emerald", renderIcon: (c) => <FileSpreadsheet className={c} /> },
+  "xlsx-spreadsheet-architect": { palette: "emerald", renderIcon: (c) => <FileSpreadsheet className={c} /> },
+  "hojas-inteligentes": { palette: "emerald", renderIcon: (c) => <FileSpreadsheet className={c} /> },
+  pdf: { palette: "rose", renderIcon: (c) => <FileText className={c} /> },
+  "pdf-document-studio": { palette: "rose", renderIcon: (c) => <FileText className={c} /> },
+  docx: { palette: "blue", renderIcon: (c) => <FileText className={c} /> },
+  "docx-document-smith": { palette: "blue", renderIcon: (c) => <FileText className={c} /> },
+  "ats-resume-optimizer": { palette: "blue", renderIcon: (c) => <Briefcase className={c} /> },
+  pptx: { palette: "orange", renderIcon: (c) => <Presentation className={c} /> },
+  "pptx-deck-builder": { palette: "orange", renderIcon: (c) => <Presentation className={c} /> },
+  "smart-deck-designer": { palette: "violet", renderIcon: (c) => <Presentation className={c} /> },
+  deck: { palette: "orange", renderIcon: (c) => <Presentation className={c} /> },
+  security: { palette: "rose", renderIcon: (c) => <ShieldCheck className={c} /> },
+  "watermarks-remover": { palette: "orange", renderIcon: (c) => <Lock className={c} /> },
+  "threat-surface-sentinel": { palette: "rose", renderIcon: (c) => <ShieldCheck className={c} /> },
+  video: { palette: "gold", renderIcon: (c) => <Clapperboard className={c} /> },
+  "faceless-shorts-director": { palette: "orange", renderIcon: (c) => <Clapperboard className={c} /> },
+  "reels-shorts-scriptwriter": { palette: "gold", renderIcon: (c) => <Clapperboard className={c} /> },
+  "short-video-hook-forge": { palette: "rose", renderIcon: (c) => <Flame className={c} /> },
+  "tiktok-reels-viral-script": { palette: "cyan", renderIcon: (c) => <Mic className={c} /> },
+  "media-stream-archiver": { palette: "gold", renderIcon: (c) => <Clapperboard className={c} /> },
+  browser: { palette: "cyan", renderIcon: (c) => <Globe className={c} /> },
+  "agent-browser-navigator": { palette: "cyan", renderIcon: (c) => <Globe className={c} /> },
+  "autonomous-browser-agent": { palette: "blue", renderIcon: (c) => <Bot className={c} /> },
+  "playwright-e2e-runner": { palette: "emerald", renderIcon: (c) => <TestTube2 className={c} /> },
+  mcp: { palette: "violet", renderIcon: (c) => <Plug className={c} /> },
+  "mcp-server-builder": { palette: "violet", renderIcon: (c) => <Plug className={c} /> },
+  "claude-sdk-architect": { palette: "orange", renderIcon: (c) => <Cpu className={c} /> },
+  "agent-connect-integrator": { palette: "cyan", renderIcon: (c) => <Workflow className={c} /> },
+  marketing: { palette: "amber", renderIcon: (c) => <Megaphone className={c} /> },
+  "ad-campaign-optimizer": { palette: "gold", renderIcon: (c) => <BarChart3 className={c} /> },
+  "creative-ad-studio": { palette: "orange", renderIcon: (c) => <Sparkles className={c} /> },
+  "instagram-profile-optimizer": { palette: "rose", renderIcon: (c) => <Megaphone className={c} /> },
+  "instagram-carousel-architect": { palette: "violet", renderIcon: (c) => <Layers className={c} /> },
+  "educational-carousel-designer": { palette: "blue", renderIcon: (c) => <Layers className={c} /> },
+  "social-content-calendar": { palette: "amber", renderIcon: (c) => <FolderKanban className={c} /> },
+  "multi-platform-post-adapter": { palette: "cyan", renderIcon: (c) => <Megaphone className={c} /> },
+  seo: { palette: "emerald", renderIcon: (c) => <Search className={c} /> },
+  "comprehensive-seo-auditor": { palette: "emerald", renderIcon: (c) => <Search className={c} /> },
+  "find-skills": { palette: "orange", renderIcon: (c) => <Compass className={c} /> },
+  design: { palette: "violet", renderIcon: (c) => <Palette className={c} /> },
+  "canvas-visual-designer": { palette: "violet", renderIcon: (c) => <Palette className={c} /> },
+  "algorithmic-generative-art": { palette: "cyan", renderIcon: (c) => <Sparkles className={c} /> },
+  "brand-identity-guidelines": { palette: "gold", renderIcon: (c) => <Palette className={c} /> },
+  "three-d-prompt-director": { palette: "orange", renderIcon: (c) => <Layers className={c} /> },
+  "image-upscale-retoucher": { palette: "amber", renderIcon: (c) => <Wand2 className={c} /> },
+  web: { palette: "cyan", renderIcon: (c) => <Code2 className={c} /> },
+  "componentry-loom": { palette: "cyan", renderIcon: (c) => <Code2 className={c} /> },
+  "web-design-systems": { palette: "blue", renderIcon: (c) => <Code2 className={c} /> },
+  "interactive-artifacts-builder": { palette: "violet", renderIcon: (c) => <FileCode2 className={c} /> },
+  "web-artifact-bundler": { palette: "emerald", renderIcon: (c) => <FileCode2 className={c} /> },
+  "wordpress-plugin-builder": { palette: "blue", renderIcon: (c) => <Plug className={c} /> },
+  "legal-contract-drafter": { palette: "amber", renderIcon: (c) => <Scale className={c} /> },
+  "whatsapp-support-copilot": { palette: "emerald", renderIcon: (c) => <MessageSquare className={c} /> },
+  humanizer: { palette: "gold", renderIcon: (c) => <PenTool className={c} /> },
+  "master-prompt-engineer": { palette: "orange", renderIcon: (c) => <Wand2 className={c} /> },
+  "skill-pack-creator": { palette: "gold", renderIcon: (c) => <Wrench className={c} /> },
+  "executive-dashboard-designer": { palette: "blue", renderIcon: (c) => <BarChart3 className={c} /> },
+  "workspace-file-organizer": { palette: "amber", renderIcon: (c) => <FolderKanban className={c} /> },
+  database: { palette: "emerald", renderIcon: (c) => <Database className={c} /> },
+  git: { palette: "orange", renderIcon: (c) => <GitBranch className={c} /> },
+  terminal: { palette: "blue", renderIcon: (c) => <Terminal className={c} /> },
+  analytics: { palette: "cyan", renderIcon: (c) => <Activity className={c} /> },
+};
+
+function resolveSkillLogoSpec(
+  slug?: string,
+  logoKey?: string,
+  category?: string,
+  name?: string
+): LogoSpec {
+  const key = (logoKey || slug || "").toLowerCase().trim();
+  if (key && SLUG_OR_KEY_LOGO_MAP[key]) {
+    return SLUG_OR_KEY_LOGO_MAP[key];
+  }
+  const cleanSlug = (slug || "").toLowerCase().trim();
+  if (cleanSlug && SLUG_OR_KEY_LOGO_MAP[cleanSlug]) {
+    return SLUG_OR_KEY_LOGO_MAP[cleanSlug];
+  }
+
+  const hay = `${cleanSlug} ${category ?? ""} ${name ?? ""}`.toLowerCase();
+  if (hay.includes("video") || hay.includes("short") || hay.includes("reel") || hay.includes("roblox") || hay.includes("stream")) {
+    return { palette: "orange", renderIcon: (c) => <Clapperboard className={c} /> };
+  }
+  if (hay.includes("security") || hay.includes("threat") || hay.includes("watermark")) {
+    return { palette: "rose", renderIcon: (c) => <ShieldCheck className={c} /> };
+  }
+  if (hay.includes("data") || hay.includes("database") || hay.includes("sql") || hay.includes("schema") || hay.includes("analytics")) {
+    return { palette: "emerald", renderIcon: (c) => <Database className={c} /> };
+  }
+  if (hay.includes("api") || hay.includes("backend") || hay.includes("mcp") || hay.includes("route")) {
+    return { palette: "violet", renderIcon: (c) => <Plug className={c} /> };
+  }
+  if (hay.includes("marketing") || hay.includes("growth") || hay.includes("ad") || hay.includes("seo")) {
+    return { palette: "gold", renderIcon: (c) => <Megaphone className={c} /> };
+  }
+  if (hay.includes("design") || hay.includes("creative") || hay.includes("art") || hay.includes("3d")) {
+    return { palette: "violet", renderIcon: (c) => <Palette className={c} /> };
+  }
+  if (hay.includes("doc") || hay.includes("pdf") || hay.includes("writing") || hay.includes("contract") || hay.includes("resume")) {
+    return { palette: "blue", renderIcon: (c) => <FileText className={c} /> };
+  }
+  if (hay.includes("business") || hay.includes("market") || hay.includes("client") || hay.includes("meeting")) {
+    return { palette: "amber", renderIcon: (c) => <Briefcase className={c} /> };
+  }
+  if (hay.includes("test") || hay.includes("qa") || hay.includes("playwright") || hay.includes("browser")) {
+    return { palette: "cyan", renderIcon: (c) => <TestTube2 className={c} /> };
+  }
+  if (hay.includes("devops") || hay.includes("git") || hay.includes("pipeline")) {
+    return { palette: "orange", renderIcon: (c) => <GitBranch className={c} /> };
+  }
+  if (hay.includes("web") || hay.includes("frontend") || hay.includes("react") || hay.includes("tailwind")) {
+    return { palette: "cyan", renderIcon: (c) => <Code2 className={c} /> };
+  }
+  if (hay.includes("prompt") || hay.includes("ai") || hay.includes("skill")) {
+    return { palette: "gold", renderIcon: (c) => <Wand2 className={c} /> };
+  }
+  return { palette: "orange", renderIcon: (c) => <Sparkles className={c} /> };
+}
+
+export function SkillLogo({
+  slug,
+  logoKey,
+  category,
+  name,
+  size = "md",
+  className,
+}: {
+  slug?: string;
+  logoKey?: string;
+  category?: string;
+  name?: string;
+  size?: "sm" | "md" | "lg";
+  className?: string;
+}) {
+  const spec = resolveSkillLogoSpec(slug, logoKey, category, name);
+  const boxCls =
+    size === "sm"
+      ? "h-8 w-8 rounded-lg"
+      : size === "lg"
+        ? "h-12 w-12 rounded-2xl"
+        : "h-10 w-10 rounded-xl";
+  const iconCls =
+    size === "sm" ? "h-4 w-4" : size === "lg" ? "h-6 w-6" : "h-5 w-5";
+
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center border shadow-sm",
+        boxCls,
+        PALETTE_STYLES[spec.palette],
+        className
+      )}
+    >
+      {spec.renderIcon(iconCls)}
+    </span>
+  );
+}

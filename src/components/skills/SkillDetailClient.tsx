@@ -25,6 +25,7 @@ import {
   downloadSkillZipBundle,
   SafeSkillMarkdownPreview,
 } from "@/components/skills/SkillPreviewRenderer";
+import { SkillLogo } from "@/components/skills/SkillLogo";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
@@ -286,7 +287,13 @@ export function SkillDetailClient({ id }: { id: string }) {
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Skills Hub
           </Link>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <SkillLogo
+              slug={skill.slug}
+              category={skill.category}
+              name={skill.name}
+              size="md"
+            />
             <h1 className="text-2xl font-bold text-ink">{skill.name}</h1>
             <Badge variant="accent">v{skill.version_number}</Badge>
             <Badge variant="outline">{skill.origin_type.replace("_", " ")}</Badge>

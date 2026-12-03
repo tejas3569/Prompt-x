@@ -78,6 +78,7 @@ export interface MarketplaceSkillSummary {
   isEligibleForImport: boolean;
   eligibilityReason: string | null;
   updatedAt: string | null;
+  logoKey?: string;
   uses?: string[];
   isCurated?: boolean;
   isFeatured?: boolean;

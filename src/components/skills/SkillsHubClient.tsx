@@ -39,6 +39,7 @@ import {
   downloadSkillZipBundle,
 } from "@/components/skills/SkillPreviewRenderer";
 import { SkillRewriterModal } from "@/components/skills/SkillRewriterModal";
+import { SkillLogo } from "@/components/skills/SkillLogo";
 import { SkillToolsPanel } from "@/components/skills/SkillToolsPanel";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
@@ -503,13 +504,22 @@ export function SkillsHubClient() {
       >
         <div className="p-4 flex-1 flex flex-col justify-between gap-4 min-w-0">
           <div className="space-y-2.5 min-w-0">
-            <div className="min-w-0">
-              <h3 className="text-sm font-semibold text-ink group-hover:text-[#FF7A2D] transition-colors line-clamp-2 break-words leading-snug">
-                {item.name}
-              </h3>
-              <p className="mt-1.5 text-xs text-ink-secondary line-clamp-3 break-words leading-relaxed">
-                {item.description || "Structured AI agent workflow specification."}
-              </p>
+            <div className="min-w-0 flex items-start gap-3">
+              <SkillLogo
+                slug={item.slug}
+                logoKey={item.logoKey}
+                category={item.category}
+                name={item.name}
+                size="md"
+              />
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-semibold text-ink group-hover:text-[#FF7A2D] transition-colors line-clamp-2 break-words leading-snug">
+                  {item.name}
+                </h3>
+                <p className="mt-1 text-xs text-ink-secondary line-clamp-3 break-words leading-relaxed">
+                  {item.description || "Structured AI agent workflow specification."}
+                </p>
+              </div>
             </div>
 
             {item.uses && item.uses.length > 0 && (
@@ -600,15 +610,25 @@ export function SkillsHubClient() {
       >
         <div className="p-4 flex-1 flex flex-col justify-between gap-3.5 min-w-0">
           <div className="space-y-2 min-w-0">
-            <Link
-              href={`/skills/${skill.id}`}
-              className="block text-base font-semibold text-ink hover:text-[#FF7A2D] transition-colors break-words leading-snug"
-            >
-              {skill.name}
-            </Link>
-            <p className="text-xs text-ink-secondary line-clamp-2 break-words leading-relaxed">
-              {skill.description}
-            </p>
+            <div className="flex items-start gap-3 min-w-0">
+              <SkillLogo
+                slug={skill.slug}
+                category={skill.category}
+                name={skill.name}
+                size="md"
+              />
+              <div className="min-w-0 flex-1">
+                <Link
+                  href={`/skills/${skill.id}`}
+                  className="block text-base font-semibold text-ink hover:text-[#FF7A2D] transition-colors break-words leading-snug"
+                >
+                  {skill.name}
+                </Link>
+                <p className="mt-1 text-xs text-ink-secondary line-clamp-2 break-words leading-relaxed">
+                  {skill.description}
+                </p>
+              </div>
+            </div>
 
             {skill.attribution_text && (
               <p className="text-[11px] text-ink-muted line-clamp-1 break-words">
@@ -701,7 +721,7 @@ export function SkillsHubClient() {
               highlighted
               animateIn={false}
               title="PromptX Skills Hub · AI Agent Skills Marketplace"
-              badge={<Badge variant="accent">30 Curated</Badge>}
+              badge={<Badge variant="accent">80 Curated</Badge>}
             >
               <div className="p-5 sm:p-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div className="space-y-1.5">
@@ -903,10 +923,10 @@ export function SkillsHubClient() {
                 <FloatingWindow interactive showDots={false} animateIn={false} title="Catalog">
                   <div className="p-4">
                     <div className="text-2xl font-bold text-ink">
-                      {totalAvailable || 30} Curated Skills
+                      {totalAvailable || 80} Curated Skills
                     </div>
                     <div className="mt-1 text-xs text-ink-secondary">
-                      {categories.length || 12} engineering categories &amp; uses
+                      {categories.length || 16} engineering categories &amp; uses
                     </div>
                   </div>
                 </FloatingWindow>

@@ -31,6 +31,7 @@ import {
   downloadSkillZipBundle,
   SafeSkillMarkdownPreview,
 } from "@/components/skills/SkillPreviewRenderer";
+import { SkillLogo } from "@/components/skills/SkillLogo";
 import { prepareSkillFileForUpload, type ExtractedZipSkill } from "@/lib/skills/file-compress";
 import { parseSkillMarkdown } from "@/lib/skills/parser";
 import type {
@@ -407,28 +408,37 @@ export function SkillImportModal({
             ) : (
               <>
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="accent">{marketplaceSkill.category}</Badge>
-                      <Badge variant="outline">
-                        {marketplaceSkill.isCurated
-                          ? "PromptX Built-In"
-                          : `License: ${marketplaceSkill.license}`}
-                      </Badge>
-                      {marketplaceSkill.isPaid && (
-                        <Badge variant="warning">
-                          <Lock className="h-3 w-3" /> Restricted Listing
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <SkillLogo
+                      slug={marketplaceSkill.slug}
+                      logoKey={marketplaceSkill.logoKey}
+                      category={marketplaceSkill.category}
+                      name={marketplaceSkill.name}
+                      size="lg"
+                    />
+                    <div className="space-y-1.5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant="accent">{marketplaceSkill.category}</Badge>
+                        <Badge variant="outline">
+                          {marketplaceSkill.isCurated
+                            ? "PromptX Built-In"
+                            : `License: ${marketplaceSkill.license}`}
                         </Badge>
-                      )}
+                        {marketplaceSkill.isPaid && (
+                          <Badge variant="warning">
+                            <Lock className="h-3 w-3" /> Restricted Listing
+                          </Badge>
+                        )}
+                      </div>
+                      <h2 className="text-xl font-bold text-ink break-words">
+                        {marketplaceSkill.name}
+                      </h2>
+                      <p className="text-xs text-ink-muted">
+                        {marketplaceSkill.isCurated
+                          ? "Maintained by PromptX Studio · Ready for instant export or AI tailoring"
+                          : `Author: ${marketplaceSkill.author} · ${marketplaceSkill.githubStars.toLocaleString()} stars`}
+                      </p>
                     </div>
-                    <h2 className="text-xl font-bold text-ink">
-                      {marketplaceSkill.name}
-                    </h2>
-                    <p className="text-xs text-ink-muted">
-                      {marketplaceSkill.isCurated
-                        ? "Maintained by PromptX Studio · Ready for instant export or AI tailoring"
-                        : `Author: ${marketplaceSkill.author} · ${marketplaceSkill.githubStars.toLocaleString()} stars`}
-                    </p>
                   </div>
 
                   {!marketplaceSkill.isCurated && marketplaceSkill.repoUrl && (

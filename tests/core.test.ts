@@ -618,7 +618,7 @@ test("PromptX curated skills catalog returns original skills with uses and SKILL
   assert.ok(detail.skillMdContent.includes("## Purpose"));
   assert.ok(detail.skillMdContent.includes("## Execution Workflow"));
 
-  const allRes = queryCuratedCatalog({ sort: "all", page: 1, pageSize: 50 });
+  const allRes = queryCuratedCatalog({ sort: "all", page: 1, pageSize: 100 });
   assert.equal(allRes.skills.length, allRes.totalAvailable);
   assert.equal(allRes.totalPages, 1);
 });
@@ -785,8 +785,8 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     page: 1,
     pageSize: 50,
   });
-  assert.equal(videoRes.totalAvailable, 11);
-  assert.equal(videoRes.skills.length, 11);
+  assert.equal(videoRes.totalAvailable, 14);
+  assert.equal(videoRes.skills.length, 14);
   for (const s of videoRes.skills) {
     assert.equal(s.category, "Video & Shorts");
     assert.equal(s.isCurated, true);
@@ -821,9 +821,13 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     category: "all",
     sort: "popular",
     page: 1,
-    pageSize: 12,
+    pageSize: 100,
   });
   assert.equal(allRes.categories[0]?.slug, "video-shorts");
-  assert.equal(allRes.totalAvailable, 30);
+  assert.equal(allRes.totalAvailable, 80);
+  assert.equal(allRes.skills.length, 80);
   assert.equal(allRes.skills[0]?.slug, "watermarks-remover");
+  for (const s of allRes.skills) {
+    assert.ok(s.logoKey && s.logoKey.length > 0);
+  }
 });

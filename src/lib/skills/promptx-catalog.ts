@@ -6,37 +6,10 @@ import type {
 } from "../../types/skill.ts";
 import { renderCanonicalSkillMd } from "./ai-skills.ts";
 import { scanSkillSafety, slugifySkillName } from "./parser.ts";
-
-interface CuratedSkillSeed {
-  slug: string;
-  name: string;
-  description: string;
-  category: string;
-  uses: string[];
-  platforms: string[];
-  tags: string[];
-  targetAgent:
-    | "Universal"
-    | "Claude Code"
-    | "Cursor"
-    | "Codex"
-    | "ChatGPT"
-    | "Gemini"
-    | "Windsurf"
-    | "GitHub Copilot"
-    | "Claude";
-  isFeatured?: boolean;
-  isTrending?: boolean;
-  isRecent?: boolean;
-  popularityRank: number;
-  purpose: string;
-  triggers: string[];
-  instructions: string[];
-  workflows: string[];
-  examples: string[];
-  guidelines: string[];
-  outputFormat: string;
-}
+import {
+  TOP_50_SKILL_SEEDS,
+  type CuratedSkillSeed,
+} from "./top50-seeds.ts";
 
 const CURATED_SEEDS: CuratedSkillSeed[] = [
   {
@@ -1298,7 +1271,12 @@ const CURATED_SEEDS: CuratedSkillSeed[] = [
   },
 ];
 
-const BUILT_SKILLS: MarketplaceSkillDetail[] = CURATED_SEEDS.map((seed) => {
+const ALL_CURATED_SEEDS: CuratedSkillSeed[] = [
+  ...CURATED_SEEDS,
+  ...TOP_50_SKILL_SEEDS,
+];
+
+const BUILT_SKILLS: MarketplaceSkillDetail[] = ALL_CURATED_SEEDS.map((seed) => {
   const skillMdContent = renderCanonicalSkillMd({
     name: seed.name,
     slug: seed.slug,
@@ -1346,6 +1324,7 @@ const BUILT_SKILLS: MarketplaceSkillDetail[] = CURATED_SEEDS.map((seed) => {
     isEligibleForImport: true,
     eligibilityReason: null,
     updatedAt: "2026-12-01T00:00:00Z",
+    logoKey: seed.logoKey ?? seed.slug,
     uses: seed.uses,
     isCurated: true,
     isFeatured: Boolean(seed.isFeatured),
@@ -1394,7 +1373,7 @@ export function queryCuratedCatalog(options: {
   const category = (options.category ?? "all").trim().toLowerCase();
   const sort: MarketplaceSort = options.sort ?? "popular";
   const page = Math.max(1, options.page ?? 1);
-  const pageSize = Math.min(50, Math.max(3, options.pageSize ?? 12));
+  const pageSize = Math.min(100, Math.max(3, options.pageSize ?? 12));
 
   let matches = BUILT_SKILLS.filter((item) => {
     if (
