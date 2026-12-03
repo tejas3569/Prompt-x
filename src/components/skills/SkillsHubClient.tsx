@@ -704,22 +704,22 @@ export function SkillsHubClient() {
               animateIn={false}
               className="mx-auto w-full max-w-5xl"
               title={`Skills Hub · ${activeSectionMeta?.label ?? "Workspace"}`}
-              rightSlot={
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => selectSection("overview")}
-                  className="border-[#CC5500]/60 bg-[#CC5500]/15 text-[#CC5500] hover:bg-[#CC5500]/25 hover:border-[#CC5500] font-semibold shadow-sm shadow-[#CC5500]/15"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  Back to Skills Hub
-                </Button>
-              }
             >
-              <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-ink">
-                  {activeSectionMeta?.label ?? "Skills Hub"}
-                </h1>
+              <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => selectSection("overview")}
+                    className="border-[#CC5500]/60 bg-[#CC5500]/15 text-[#CC5500] hover:bg-[#CC5500]/25 hover:border-[#CC5500] font-semibold shadow-sm shadow-[#CC5500]/15 shrink-0"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    Back to Skills Hub
+                  </Button>
+                  <h1 className="text-lg sm:text-xl font-bold tracking-tight text-ink">
+                    {activeSectionMeta?.label ?? "Skills Hub"}
+                  </h1>
+                </div>
                 <span className="text-xs text-ink-muted">
                   {section === "discover"
                     ? `${totalAvailable || 80} curated skills`
