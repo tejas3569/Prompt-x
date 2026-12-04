@@ -9,17 +9,13 @@ import {
   Boxes,
   Check,
   ChevronDown,
-  Code2,
   Copy,
-  Cpu,
   FileArchive,
   Gauge,
-  Layers,
   Lock,
   ShieldCheck,
   Sparkles,
   Wand2,
-  Zap,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
 import { Badge } from "@/components/ui/Badge";
@@ -42,57 +38,43 @@ import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import type { EnhancePromptResponse, EnhancementMode } from "@/types/prompt";
 
 const SUPPORTED_PLATFORMS = [
-  { name: "Universal AI", tag: "Default" },
-  { name: "ChatGPT", tag: "GPT-4o / o-series" },
-  { name: "Google Gemini", tag: "Gemini 3.8" },
-  { name: "Claude", tag: "Anthropic" },
-  { name: "DeepSeek", tag: "Reasoning & Code" },
-  { name: "Microsoft Copilot", tag: "Workplace" },
-  { name: "Grok", tag: "xAI" },
+  { name: "Claude Code", tag: "Skills & Chat" },
+  { name: "Cursor", tag: "IDE Agent" },
+  { name: "ChatGPT", tag: "OpenAI" },
+  { name: "Google Gemini", tag: "Gemini" },
+  { name: "DeepSeek", tag: "Reasoning" },
+  { name: "Copilot", tag: "Workplace" },
+  { name: "Universal AI", tag: "Works Anywhere" },
 ];
 
 const FEATURES = [
   {
     code: "01",
-    icon: Cpu,
-    title: "Intent-First AI Engine",
+    icon: Boxes,
+    title: "80+ Ready AI Skills",
     description:
-      "Analyzes what you actually want to achieve before structuring the prompt—never padding with generic fluff.",
+      "Start with tested step-by-step skill packs instead of figuring out complex instructions from scratch.",
   },
   {
     code: "02",
-    icon: Layers,
-    title: "7 Purpose-Built Modes",
+    icon: Sparkles,
+    title: "Plain English to Better Prompts",
     description:
-      "Switch cleanly between Quick, Professional, Expert, Developer, Creative, Academic, and Business frameworks.",
+      "Type a simple idea in everyday words—PromptX turns it into a clear prompt any AI understands.",
   },
   {
     code: "03",
-    icon: Zap,
-    title: "Platform-Agnostic Precision",
+    icon: Wand2,
+    title: "Built-In AI Helpers",
     description:
-      "Default Universal mode generates clean Markdown prompts without relying on single-vendor lock-in.",
+      "Generate a brand-new skill, improve weak rules, translate languages, or check quality with one click.",
   },
   {
     code: "04",
-    icon: Wand2,
-    title: "Transparent Improvement Audit",
-    description:
-      "See exactly what changed and why—clarity upgrades, added context, structural fixes, and missing constraints.",
-  },
-  {
-    code: "05",
-    icon: Code2,
-    title: "Editable, Versioned Studio",
-    description:
-      "Refine generated prompts inline, spin up alternative angles, regenerate variations, and export to .md or .txt.",
-  },
-  {
-    code: "06",
     icon: ShieldCheck,
-    title: "Secure by Architecture",
+    title: "Beginner-Friendly & Safe",
     description:
-      "API keys stay strictly server-side with rate limiting, input validation, and Supabase Row Level Security.",
+      "Try everything free with no sign-up required. Save skills and prompts safely when you create an account.",
   },
 ];
 
@@ -100,23 +82,23 @@ const STEPS = [
   {
     step: "01",
     accent: "bg-[#CC5500]",
-    title: "Enter a Raw Idea or Draft",
+    title: "Pick a Skill or Type an Idea",
     description:
-      "Type a rough thought like \"Make a portfolio website\" or paste an existing prompt that underperforms.",
+      "Browse ready-to-use skills in Skills Hub, or write a quick goal in the box above.",
   },
   {
     step: "02",
     accent: "bg-[#FFC63E]",
-    title: "Choose Mode & Target AI",
+    title: "Let AI Customize It",
     description:
-      "Select an enhancement mode, detail depth, and whether you want Universal compatibility or model-specific tuning.",
+      "Use Transform with AI or choose a simple prompt style so it fits your exact task and favorite AI tool.",
   },
   {
     step: "03",
     accent: "bg-[#636B7B]",
-    title: "Edit, Export, or Save",
+    title: "Copy, Download & Use",
     description:
-      "Review the structured prompt and improvement rationale, customize inline, copy in one click, or save to your library.",
+      "Copy in one click, export clean SKILL.md / .zip files, or save to your personal library.",
   },
 ];
 
@@ -185,18 +167,18 @@ export function HeroPromptLauncher() {
   return (
     <div className="mx-auto max-w-3xl w-full">
       <FloatingWindow
-        title="PromptX Quick Enhancer"
+        title="Quick Prompt Helper"
         badge={
           <Badge
             variant="outline"
             className="border-[#636B7B]/60 text-[#EFF1F0] bg-[#121714]"
           >
-            Universal AI
+            Beginner Friendly
           </Badge>
         }
         rightSlot={
           <span className="hidden sm:inline text-[11px] font-mono text-[#FFC63E]">
-            Mode: {mode}
+            Style: {mode}
           </span>
         }
         highlighted
@@ -204,14 +186,14 @@ export function HeroPromptLauncher() {
       >
         <form onSubmit={handleQuickEnhance} className="p-3 sm:p-4">
           <label htmlFor="hero-prompt-input" className="sr-only">
-            Enter your rough idea or prompt
+            Describe what you want AI to help you with
           </label>
           <textarea
             id="hero-prompt-input"
             rows={2}
             value={idea}
             onChange={(e) => setIdea(e.target.value)}
-            placeholder='Try: "Make a portfolio website" or "Help me debug intermittent slow SQL queries"'
+            placeholder='Describe what you need in plain words, e.g. "Build a portfolio website" or "Write a clear project plan"'
             className="w-full resize-none bg-transparent px-2 py-1 text-sm sm:text-base text-ink placeholder:text-ink-muted focus:outline-none leading-relaxed"
           />
 
@@ -244,7 +226,7 @@ export function HeroPromptLauncher() {
               </Link>
               <Button type="submit" size="md" loading={loading}>
                 <Sparkles className="h-4 w-4" />
-                Enhance My Prompt
+                Improve My Prompt
               </Button>
             </div>
           </div>
@@ -345,14 +327,13 @@ export function BeforeAfterShowcase() {
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end mb-8 lg:mb-10">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500] mb-2">
-              01 / Transformation
+              Simple Example
             </p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-ink">
-              From one vague line to an executive-grade prompt
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+              See how one short idea turns into clear AI instructions
             </h2>
-            <p className="hidden sm:block mt-2.5 max-w-2xl text-sm sm:text-base text-ink-secondary">
-              See how PromptX AI preserves your core intent while adding role clarity,
-              constraints, and structured deliverables.
+            <p className="mt-2 max-w-2xl text-sm sm:text-base text-ink-secondary">
+              You don&apos;t need prompt jargon. Pick a category below to compare what you type vs. what PromptX creates.
             </p>
           </div>
 
@@ -478,7 +459,7 @@ export function BeforeAfterShowcase() {
               animateIn={false}
             >
               <div className="p-4 sm:p-5">
-                <pre className="max-h-[420px] overflow-y-auto whitespace-pre-wrap rounded-xl border border-border-subtle bg-elevated/60 p-4 font-mono text-xs sm:text-[13px] text-ink leading-relaxed">
+                <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border-subtle bg-elevated/60 p-4 font-mono text-xs sm:text-[13px] text-ink leading-relaxed">
                   {current.enhancedOutput}
                 </pre>
               </div>
@@ -496,8 +477,8 @@ export function SkillsHubHomeSection() {
       <FloatingWindow
         highlighted
         className="border-[#CC5500]/65"
-        title="PromptX Skills Hub · Featured"
-        badge={<Badge variant="accent">80 Curated Skills + 5 AI Tools</Badge>}
+        title="Start Here · PromptX AI Skills Hub"
+        badge={<Badge variant="accent">80+ Ready Skills</Badge>}
         rightSlot={
           <Link
             href="/skills"
@@ -513,13 +494,13 @@ export function SkillsHubHomeSection() {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl space-y-2">
               <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500]">
-                Agent Skills Marketplace &amp; Builder
+                What Our Website Is Built For
               </p>
               <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-ink">
-                Ready-to-Install AI Agent Skills &amp; Video Workflow Packs
+                Ready-to-Use AI Skills &amp; Custom Skill Packs
               </h2>
               <p className="text-sm text-ink-secondary leading-relaxed">
-                Browse 80 curated PromptX skills across Frontend, APIs, Documents, Marketing, Security, and Video &amp; Shorts, generate new skills through PromptX&apos;s prompt enhancer, convert .zip skill packs, and audit with 5 AI Skill Tools.
+                AI Skills are reusable instruction guides that teach assistants like Claude Code, Cursor, and ChatGPT how to handle tasks reliably. Pick a tested skill in seconds, tailor it with AI, or create your own—even if it&apos;s your first day.
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5 shrink-0">
@@ -541,10 +522,10 @@ export function SkillsHubHomeSection() {
             >
               <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <Boxes className="h-4 w-4 text-[#CC5500] shrink-0" />
-                <span>80 Curated Skills</span>
+                <span>Pick a Ready Skill</span>
               </div>
               <p className="text-xs text-ink-secondary leading-relaxed">
-                Original skills with practical uses across Web, Security, Databases, and 11 Video &amp; Shorts styles.
+                Browse 80+ beginner-friendly skills across coding, writing, docs, business, and video creation.
               </p>
             </Link>
             <Link
@@ -553,10 +534,10 @@ export function SkillsHubHomeSection() {
             >
               <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <Wand2 className="h-4 w-4 text-[#FFC63E] shrink-0" />
-                <span>PromptX Generator</span>
+                <span>Create With AI</span>
               </div>
               <p className="text-xs text-ink-secondary leading-relaxed">
-                Every skill prompt is enhanced inside PromptX first, then compiled into a complete SKILL.md pack.
+                Describe what you want in plain words—AI builds a complete SKILL.md pack automatically.
               </p>
             </Link>
             <Link
@@ -565,10 +546,10 @@ export function SkillsHubHomeSection() {
             >
               <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <Gauge className="h-4 w-4 text-[#CC5500] shrink-0" />
-                <span>5 AI Skill Tools</span>
+                <span>5 Helpful Skill Tools</span>
               </div>
               <p className="text-xs text-ink-secondary leading-relaxed">
-                Score skill quality (/100), auto-improve rules, audit 9 AI agent compatibility, generate names, or translate.
+                Check skill quality, improve rules automatically, translate languages, or test AI compatibility.
               </p>
             </Link>
             <Link
@@ -577,10 +558,10 @@ export function SkillsHubHomeSection() {
             >
               <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <FileArchive className="h-4 w-4 text-[#FFC63E] shrink-0" />
-                <span>.zip &amp; SKILL.md Sync</span>
+                <span>1-Click Download &amp; Save</span>
               </div>
               <p className="text-xs text-ink-secondary leading-relaxed">
-                Upload large files or multi-skill .zip packs cleanly—auto-compressed, split, versioned, and exportable.
+                Copy SKILL.md, download a clean .zip bundle, or save your favorite skills in My Skills.
               </p>
             </Link>
           </div>
@@ -593,87 +574,15 @@ export function SkillsHubHomeSection() {
 export function FeaturesAndHowItWorks() {
   return (
     <>
-      {/* Supported Platforms Spec Strip */}
-      <section className="border-y border-border-subtle bg-[#0a0d0b]">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <FadeIn>
-            <p className="text-center font-mono text-[11px] uppercase tracking-widest text-ink-muted mb-6">
-              Compatible Across Every Leading AI Model
-            </p>
-          </FadeIn>
-          <StaggerContainer className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-px border border-border-subtle rounded-xl overflow-hidden bg-border-subtle">
-            {SUPPORTED_PLATFORMS.map((platform) => (
-              <StaggerCard key={platform.name} className="hover:translate-y-0 bg-surface">
-                <div className="flex flex-col items-center justify-center px-3 py-4 text-center hover:bg-elevated/60 transition-colors h-full">
-                  <span className="text-sm font-semibold text-ink">
-                    {platform.name}
-                  </span>
-                  <span className="text-[11px] font-mono text-ink-muted mt-1">
-                    {platform.tag}
-                  </span>
-                </div>
-              </StaggerCard>
-            ))}
-          </StaggerContainer>
-        </div>
-      </section>
-
-      {/* Architectural Capabilities Grid */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
-        <FadeIn className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8 sm:mb-10">
-          <div className="max-w-2xl">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500] mb-2">
-              02 / Architecture
-            </p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-ink">
-              Prompt engineering discipline, automated cleanly
-            </h2>
-          </div>
-          <p className="hidden sm:block max-w-md text-sm text-ink-secondary leading-relaxed">
-            Every feature exists to raise signal-to-noise ratio and eliminate
-            trial-and-error rewriting.
-          </p>
-        </FadeIn>
-
-        <FadeIn>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px rounded-2xl border border-border-strong bg-border-subtle overflow-hidden shadow-xl shadow-black/35">
-            {FEATURES.map((feature) => {
-              const Icon = feature.icon;
-              return (
-                <div
-                  key={feature.title}
-                  className="bg-surface p-6 sm:p-7 hover:bg-elevated/45 transition-colors flex flex-col justify-between gap-4 h-full"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs text-ink-muted">
-                      {feature.code}
-                    </span>
-                    <Icon className="h-4 w-4 text-[#CC5500]" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-semibold text-ink">
-                      {feature.title}
-                    </h3>
-                    <p className="mt-2 text-sm text-ink-secondary leading-relaxed">
-                      {feature.description}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </FadeIn>
-      </section>
-
-      {/* How It Works */}
-      <section className="border-t border-border-subtle bg-[#0a0d0b]/60">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
-          <FadeIn className="max-w-2xl mb-10">
+      {/* How It Works — Plain 3-Step Guide */}
+      <section className="border-y border-border-subtle bg-[#0a0d0b]/60">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16 lg:px-8">
+          <FadeIn className="max-w-2xl mb-8">
             <p className="font-mono text-[11px] uppercase tracking-widest text-[#FFC63E] mb-2">
-              03 / Workflow
+              Easy 3-Step Guide
             </p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-ink">
-              Three steps from rough thought to reliable output
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+              How PromptX works for beginners
             </h2>
           </FadeIn>
 
@@ -697,6 +606,77 @@ export function FeaturesAndHowItWorks() {
           </StaggerContainer>
         </div>
       </section>
+
+      {/* Why PromptX Grid */}
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16 lg:px-8">
+        <FadeIn className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8">
+          <div className="max-w-2xl">
+            <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500] mb-2">
+              Skills + Prompts Together
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+              Everything you need without the guesswork
+            </h2>
+          </div>
+          <p className="max-w-md text-sm text-ink-secondary leading-relaxed">
+            Built so anyone can start quickly—no complex setup or prompt jargon required.
+          </p>
+        </FadeIn>
+
+        <FadeIn>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-px rounded-2xl border border-border-strong bg-border-subtle overflow-hidden shadow-xl shadow-black/35">
+            {FEATURES.map((feature) => {
+              const Icon = feature.icon;
+              return (
+                <div
+                  key={feature.title}
+                  className="bg-surface p-6 hover:bg-elevated/45 transition-colors flex flex-col justify-between gap-3 h-full"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs text-ink-muted">
+                      {feature.code}
+                    </span>
+                    <Icon className="h-4 w-4 text-[#CC5500]" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-semibold text-ink">
+                      {feature.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm text-ink-secondary leading-relaxed">
+                      {feature.description}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </FadeIn>
+      </section>
+
+      {/* Supported Platforms Spec Strip */}
+      <section className="border-y border-border-subtle bg-[#0a0d0b]">
+        <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 lg:px-8">
+          <FadeIn>
+            <p className="text-center font-mono text-[11px] uppercase tracking-widest text-ink-muted mb-5">
+              Works Smoothly With Your Favorite AI Tools
+            </p>
+          </FadeIn>
+          <StaggerContainer className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-px border border-border-subtle rounded-xl overflow-hidden bg-border-subtle">
+            {SUPPORTED_PLATFORMS.map((platform) => (
+              <StaggerCard key={platform.name} className="hover:translate-y-0 bg-surface">
+                <div className="flex flex-col items-center justify-center px-3 py-3.5 text-center hover:bg-elevated/60 transition-colors h-full">
+                  <span className="text-sm font-semibold text-ink">
+                    {platform.name}
+                  </span>
+                  <span className="text-[11px] font-mono text-ink-muted mt-1">
+                    {platform.tag}
+                  </span>
+                </div>
+              </StaggerCard>
+            ))}
+          </StaggerContainer>
+        </div>
+      </section>
     </>
   );
 }
@@ -708,10 +688,10 @@ export function FAQSection() {
     <section id="faq" className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
       <FadeIn className="text-center mb-10">
         <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500] mb-2">
-          04 / FAQ
+          Quick Answers
         </p>
         <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
-          Frequently asked questions
+          Common questions for beginners
         </h2>
       </FadeIn>
 
@@ -760,14 +740,14 @@ export function FAQSection() {
       {/* Floating Bottom CTA Window */}
       <div className="mt-14">
         <FloatingWindow
-          title="PromptX Studio"
+          title="Get Started with PromptX"
           highlighted
           badge={
             <Badge
               variant="outline"
               className="border-[#636B7B]/60 text-[#FFC63E] bg-[#121714]"
             >
-              Ready
+              Free to Try
             </Badge>
           }
         >
@@ -776,33 +756,34 @@ export function FAQSection() {
               <Lock className="h-5 w-5" />
             </div>
             <h3 className="text-xl sm:text-2xl font-bold text-ink">
-              Ready to engineer stronger prompts?
+              Ready to try AI Skills &amp; Better Prompts?
             </h3>
-            <p className="hidden sm:block mt-2 max-w-xl mx-auto text-sm text-ink-secondary">
-              Open the Prompt Studio right away as a guest, or sign in to build your
-              searchable library of favorite prompts.
+            <p className="mt-2 max-w-xl mx-auto text-sm text-ink-secondary">
+              Start in Skills Hub right away or open Prompt Studio as a guest—no complex setup needed.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/studio" className={buttonVariants({ size: "lg" })}>
-                <Sparkles className="h-4 w-4" />
-                Launch Prompt Studio
-              </Link>
               <Link
                 href="/skills"
                 className={buttonVariants({
-                  variant: "outline",
                   size: "lg",
-                  className: "border-[#CC5500]/50 text-[#EFF1F0] hover:bg-[#CC5500]/15",
+                  className: "border border-[#FFC63E]/70 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#df620a]",
                 })}
               >
-                <Boxes className="h-4 w-4 text-[#CC5500]" />
-                Open Skills Hub
+                <Boxes className="h-4 w-4" />
+                Explore Skills Hub
+              </Link>
+              <Link
+                href="/studio"
+                className={buttonVariants({ variant: "outline", size: "lg" })}
+              >
+                <Sparkles className="h-4 w-4 text-[#FFC63E]" />
+                Open Prompt Studio
               </Link>
               <Link
                 href="/pricing"
                 className={buttonVariants({ variant: "outline", size: "lg" })}
               >
-                View Plans &amp; Roadmap
+                View Plans
               </Link>
             </div>
           </div>

@@ -19,7 +19,7 @@ import {
 } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
-  title: `${SITE_NAME} — Turn Rough Ideas into Structured AI Prompts`,
+  title: `${SITE_NAME} — AI Skills Hub & Beginner-Friendly Prompt Studio`,
   description: SITE_DESCRIPTION,
   alternates: {
     canonical: "/",
@@ -49,7 +49,7 @@ export default function HomePage() {
           <FadeIn y={8}>
             <div className="mb-3 sm:mb-4 inline-flex items-center gap-2.5 border border-border-subtle bg-[#0a0d0b]/95 px-3.5 py-1 rounded-lg text-[11px] font-mono uppercase tracking-widest text-ink-secondary">
               <span className="h-1.5 w-1.5 rounded-full bg-[#CC5500]" />
-              PromptX AI · Prompt Engineering Workbench
+              PromptX AI · AI Skills Hub &amp; Prompt Studio
             </div>
           </FadeIn>
 
@@ -60,7 +60,7 @@ export default function HomePage() {
             >
               Your Ideas Deserve{" "}
               <span className="relative inline-block text-[#CC5500]">
-                Better Prompts.
+                Better Skills &amp; Prompts.
                 <span
                   aria-hidden="true"
                   className="mt-1 block h-[2px] w-full rounded-full bg-[#CC5500]"
@@ -70,8 +70,8 @@ export default function HomePage() {
           </FadeIn>
 
           <FadeIn y={12} delay={0.06}>
-            <p className="hidden sm:block mx-auto mt-3 max-w-2xl text-sm sm:text-base text-ink-secondary leading-relaxed">
-              Transform simple thoughts into powerful, structured AI prompts and ready-to-use agent skill packs.
+            <p className="mx-auto mt-3 max-w-2xl text-sm sm:text-base text-ink-secondary leading-relaxed">
+              Start with 80+ ready-to-use AI skills, build custom agent packs in minutes, and turn rough thoughts into clear prompts—simple enough for complete beginners.
             </p>
           </FadeIn>
 
@@ -79,12 +79,12 @@ export default function HomePage() {
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3 w-full">
               <Link
                 href="/skills"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#CC5500] bg-[#CC5500] px-4 py-2.5 text-sm font-bold text-[#EFF1F0] shadow-sm transition-colors hover:bg-[#df620a] whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#FFC63E]/70 bg-[#CC5500] px-4 py-2.5 text-sm font-bold text-[#EFF1F0] shadow-[0_0_18px_rgba(204,85,0,0.4)] transition-colors hover:bg-[#df620a] whitespace-nowrap"
               >
                 <Boxes className="h-4 w-4 shrink-0" />
-                <span>Explore PromptX Skills Hub</span>
-                <span className="rounded-full bg-[#020403]/30 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide">
-                  New
+                <span>Explore AI Skills Hub</span>
+                <span className="rounded-full bg-[#020403]/35 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#FFC63E]">
+                  Main
                 </span>
               </Link>
               <Link
@@ -92,7 +92,7 @@ export default function HomePage() {
                 className={buttonVariants({ variant: "outline", size: "md" })}
               >
                 <Sparkles className="h-4 w-4 text-[#FFC63E]" />
-                Prompt Studio Workbench
+                Prompt Studio
               </Link>
             </div>
           </FadeIn>
@@ -102,28 +102,28 @@ export default function HomePage() {
           </FadeIn>
 
           <FadeIn y={8} delay={0.08}>
-            <div className="hidden lg:flex items-center justify-center gap-6 mt-5 text-xs font-mono text-ink-muted">
+            <div className="hidden sm:flex flex-wrap items-center justify-center gap-5 mt-5 text-xs font-mono text-ink-muted">
               <span className="inline-flex items-center gap-2">
-                <span className="h-1 w-1 rounded-full bg-[#CC5500]" />7 Specialized Modes
+                <span className="h-1.5 w-1.5 rounded-full bg-[#CC5500]" />80+ Ready AI Skills
               </span>
               <span className="text-border-strong">/</span>
               <span className="inline-flex items-center gap-2">
-                <span className="h-1 w-1 rounded-full bg-[#FFC63E]" />6 AI Platforms
+                <span className="h-1.5 w-1.5 rounded-full bg-[#FFC63E]" />Easy Prompt Enhancer
               </span>
               <span className="text-border-strong">/</span>
               <span className="inline-flex items-center gap-2">
-                <span className="h-1 w-1 rounded-full bg-[#636B7B]" />Intent Audit &amp; Alternatives
+                <span className="h-1.5 w-1.5 rounded-full bg-[#636B7B]" />Works with ChatGPT, Claude &amp; Cursor
               </span>
               <span className="text-border-strong">/</span>
-              <span>No Sign-Up Required</span>
+              <span>Free · No Sign-Up Needed</span>
             </div>
           </FadeIn>
         </div>
       </section>
 
       <SkillsHubHomeSection />
-      <BeforeAfterShowcase />
       <FeaturesAndHowItWorks />
+      <BeforeAfterShowcase />
       <FAQSection />
     </div>
   );

@@ -1,7 +1,7 @@
 export const SITE_NAME = "PromptX AI";
-export const SITE_TAGLINE = "Intelligent AI Prompt Engineering Platform";
+export const SITE_TAGLINE = "AI Agent Skills Hub & Beginner-Friendly Prompt Studio";
 export const SITE_DESCRIPTION =
-  "Transform simple thoughts and rough instructions into structured, high-precision AI prompts engineered for ChatGPT, Google Gemini, Claude, DeepSeek, Microsoft Copilot, and Grok.";
+  "Discover 80+ ready-to-use AI agent skills, generate custom SKILL.md packs, and turn simple thoughts into clear AI prompts for ChatGPT, Claude, Cursor, and Gemini.";
 
 export function getSiteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_APP_URL?.trim();
@@ -29,24 +29,24 @@ export interface FaqEntry {
 
 export const LANDING_FAQS: FaqEntry[] = [
   {
-    q: "Do I need an account to try PromptX AI?",
-    a: "No. Visitors can open the Prompt Studio or test the hero enhancer right away. Creating a free account unlocks saved prompt history, favorites, dashboard analytics, and synced preferences.",
+    q: "What is an AI Skill and how do beginners use it?",
+    a: "An AI Skill (SKILL.md) is a ready-made instruction guide you give to AI assistants like Claude Code, Cursor, or ChatGPT so they follow proven steps automatically. Simply open Skills Hub, click View & Use on any skill, and copy or download it.",
   },
   {
-    q: "Which AI assistants work with PromptX AI outputs?",
-    a: "All of them. Universal mode is the default and produces clean, model-agnostic prompt structures that perform strongly in ChatGPT, Google Gemini, Claude, DeepSeek, Microsoft Copilot, and Grok.",
+    q: "Do I need an account or coding experience to use PromptX AI?",
+    a: "No. Anyone can browse Skills Hub, test the quick prompt helper, and open Prompt Studio right away. Creating a free account lets you save your own skills and prompts across devices.",
   },
   {
-    q: "Does PromptX AI just wrap my text in a static template?",
-    a: "No. Every enhancement is generated dynamically by an LLM prompt-architect pipeline on the server that inspects your intent, selects only relevant sections, and preserves your original goal.",
+    q: "Which AI assistants work with PromptX Skills and Prompts?",
+    a: "All major assistants—including ChatGPT, Claude, Claude Code, Cursor, Google Gemini, DeepSeek, Microsoft Copilot, and Grok.",
   },
   {
-    q: "How are my API keys and saved prompts protected?",
-    a: "Provider API keys remain strictly on the server in environment variables and are never shipped to the browser. Saved user prompts in Supabase are protected with Row Level Security (RLS) so only you can view or delete your records.",
+    q: "Can I create my own custom skill or improve an existing one?",
+    a: "Yes. Inside Skills Hub you can use AI Skill Generator to describe what you want in plain English, or click Transform with AI on any skill to tailor it for your workflow.",
   },
   {
-    q: "What happens if an AI provider key is not configured yet?",
-    a: "PromptX AI never fabricates fake AI results. If no server API key is configured, it displays a clear setup banner explaining which environment variable to add.",
+    q: "How are my API keys and saved library kept safe?",
+    a: "Provider API keys stay strictly on the server and are never sent to the browser. Your saved skills and prompts in Supabase are isolated with Row Level Security (RLS).",
   },
 ];
 
