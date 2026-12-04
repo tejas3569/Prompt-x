@@ -27,6 +27,7 @@ import {
   StaggerCard,
   StaggerContainer,
 } from "@/components/ui/MotionPrimitives";
+import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import {
   ENHANCEMENT_MODES,
   SHOWCASE_EXAMPLES,
@@ -497,7 +498,15 @@ export function SkillsHubHomeSection() {
                 What Our Website Is Built For
               </p>
               <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-ink">
-                Ready-to-Use AI Skills &amp; Custom Skill Packs
+                <TypewriterSplitText
+                  prefix="Ready-to-Use AI Skills "
+                  highlight="& Custom Skill Packs"
+                  triggerOnView
+                  charDelayMs={24}
+                  startDelayMs={60}
+                  showCaretAfterDone={false}
+                  underlineClassName="bg-[#CC5500]/75"
+                />
               </h2>
               <p className="text-sm text-ink-secondary leading-relaxed">
                 AI Skills are reusable instruction guides that teach assistants like Claude Code, Cursor, and ChatGPT how to handle tasks reliably. Pick a tested skill in seconds, tailor it with AI, or create your own—even if it&apos;s your first day.
@@ -582,7 +591,16 @@ export function FeaturesAndHowItWorks() {
               Easy 3-Step Guide
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
-              How PromptX works for beginners
+              <TypewriterSplitText
+                prefix="How PromptX works "
+                highlight="for beginners"
+                triggerOnView
+                charDelayMs={24}
+                startDelayMs={60}
+                showCaretAfterDone={false}
+                highlightClassName="text-[#FFC63E]"
+                underlineClassName="bg-[#FFC63E]/75"
+              />
             </h2>
           </FadeIn>
 
@@ -756,7 +774,14 @@ export function FAQSection() {
               <Lock className="h-5 w-5" />
             </div>
             <h3 className="text-xl sm:text-2xl font-bold text-ink">
-              Ready to try AI Skills &amp; Better Prompts?
+              <TypewriterSplitText
+                prefix="Ready to try "
+                highlight="AI Skills & Better Prompts?"
+                triggerOnView
+                charDelayMs={24}
+                startDelayMs={60}
+                showCaretAfterDone={false}
+              />
             </h3>
             <p className="mt-2 max-w-xl mx-auto text-sm text-ink-secondary">
               Start in Skills Hub right away or open Prompt Studio as a guest—no complex setup needed.

@@ -13,6 +13,10 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FadeIn } from "@/components/ui/MotionPrimitives";
 import {
+  TypewriterCycle,
+  TypewriterSplitText,
+} from "@/components/ui/TypewriterText";
+import {
   buildHomeJsonLd,
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -47,9 +51,18 @@ export default function HomePage() {
         />
         <div className="relative mx-auto max-w-6xl px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:pt-4 lg:pb-10 lg:px-8 text-center">
           <FadeIn y={8}>
-            <div className="mb-3 sm:mb-4 inline-flex items-center gap-2.5 border border-border-subtle bg-[#0a0d0b]/95 px-3.5 py-1 rounded-lg text-[11px] font-mono uppercase tracking-widest text-ink-secondary">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#CC5500]" />
-              PromptX AI · AI Skills Hub &amp; Prompt Studio
+            <div className="mb-3 sm:mb-4 inline-flex max-w-full flex-wrap items-center justify-center gap-2 border border-border-subtle bg-[#0a0d0b]/95 px-3.5 py-1 rounded-lg text-[11px] font-mono uppercase tracking-widest text-ink-secondary">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#CC5500] shrink-0" />
+              <span>PromptX AI &middot;</span>
+              <TypewriterCycle
+                phrases={[
+                  "AI Skills Hub & Prompt Studio",
+                  "80+ Ready AI Agent Skills",
+                  "Beginner-Friendly Prompt Helper",
+                  "1-Click SKILL.md & .zip Packs",
+                ]}
+                className="text-[#EFF1F0]"
+              />
             </div>
           </FadeIn>
 
@@ -58,14 +71,12 @@ export default function HomePage() {
               id="hero-heading"
               className="mx-auto max-w-3xl text-balance text-3xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-[3.25rem] leading-[1.12]"
             >
-              Your Ideas Deserve{" "}
-              <span className="relative inline-block text-[#CC5500]">
-                Better Skills &amp; Prompts.
-                <span
-                  aria-hidden="true"
-                  className="mt-1 block h-[2px] w-full rounded-full bg-[#CC5500]"
-                />
-              </span>
+              <TypewriterSplitText
+                prefix="Your Ideas Deserve "
+                highlight="Better Skills & Prompts."
+                charDelayMs={26}
+                startDelayMs={90}
+              />
             </h1>
           </FadeIn>
 
