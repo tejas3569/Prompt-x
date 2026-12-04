@@ -120,7 +120,7 @@ export function Navbar() {
                 className={buttonVariants({
                   variant: "outline",
                   size: "sm",
-                  className: "whitespace-nowrap",
+                  className: "border-[#FFC63E]/75 bg-[#FFC63E]/12 text-[#FFC63E] hover:bg-[#FFC63E]/22 hover:border-[#FFC63E] hover:text-[#FFC63E] font-bold shadow-[0_0_14px_rgba(255,198,62,0.28)] whitespace-nowrap",
                 })}
               >
                 <Sparkles className="h-3.5 w-3.5 text-[#FFC63E]" />
@@ -181,7 +181,11 @@ export function Navbar() {
               </Link>
               <Link
                 href="/studio"
-                className={buttonVariants({ variant: "outline", size: "sm", className: "whitespace-nowrap" })}
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "sm",
+                  className: "border-[#FFC63E]/75 bg-[#FFC63E]/12 text-[#FFC63E] hover:bg-[#FFC63E]/22 hover:border-[#FFC63E] hover:text-[#FFC63E] font-bold shadow-[0_0_14px_rgba(255,198,62,0.28)] whitespace-nowrap",
+                })}
               >
                 <Sparkles className="h-3.5 w-3.5 text-[#FFC63E]" />
                 Full Studio
@@ -229,8 +233,9 @@ export function Navbar() {
           <Link
             href="/studio"
             className={buttonVariants({
+              variant: "outline",
               size: "sm",
-              className: "px-2 text-[11px] whitespace-nowrap",
+              className: "px-2 text-[11px] whitespace-nowrap border-[#FFC63E]/75 bg-[#FFC63E]/12 text-[#FFC63E] hover:bg-[#FFC63E]/22 hover:border-[#FFC63E] hover:text-[#FFC63E] font-bold shadow-[0_0_12px_rgba(255,198,62,0.28)]",
             })}
           >
             Studio
