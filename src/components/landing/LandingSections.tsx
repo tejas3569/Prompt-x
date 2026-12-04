@@ -497,10 +497,12 @@ export function SkillsHubHomeSection() {
               <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500]">
                 What Our Website Is Built For
               </p>
-              <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-ink">
+              <h2 className="text-[1.25rem] sm:text-2xl lg:text-3xl font-bold tracking-tight text-ink leading-[1.26]">
                 <TypewriterSplitText
-                  prefix="Ready-to-Use AI Skills "
-                  highlight="& Custom Skill Packs"
+                  prefix="Ready-to-Use AI Skills &"
+                  highlight="Custom Skill Packs"
+                  breakBeforeHighlight
+                  showUnderline
                   triggerOnView
                   charDelayMs={24}
                   startDelayMs={60}
@@ -588,10 +590,13 @@ export function FeaturesAndHowItWorks() {
             <p className="font-mono text-[11px] uppercase tracking-widest text-[#FFC63E] mb-2">
               Easy 3-Step Guide
             </p>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+            <h2 className="text-[1.4rem] sm:text-3xl font-bold tracking-tight text-ink leading-[1.26]">
               <TypewriterSplitText
-                prefix="How PromptX works "
+                prefix="How PromptX works"
                 highlight="for beginners"
+                breakBeforeHighlight
+                showUnderline
+                underlineColorClass="bg-[#FFC63E]"
                 triggerOnView
                 charDelayMs={24}
                 startDelayMs={60}
@@ -769,10 +774,12 @@ export function FAQSection() {
             <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-border-subtle bg-elevated text-ink">
               <Lock className="h-5 w-5" />
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-ink">
+            <h3 className="text-[1.3rem] sm:text-2xl font-bold text-ink leading-[1.28]">
               <TypewriterSplitText
-                prefix="Ready to try "
+                prefix="Ready to try"
                 highlight="AI Skills & Better Prompts?"
+                breakBeforeHighlight
+                showUnderline
                 triggerOnView
                 charDelayMs={24}
                 startDelayMs={60}

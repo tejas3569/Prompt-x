@@ -13,7 +13,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FadeIn } from "@/components/ui/MotionPrimitives";
 import {
-  TypewriterOnce,
+  TypewriterCycle,
   TypewriterSplitText,
 } from "@/components/ui/TypewriterText";
 import {
@@ -54,10 +54,13 @@ export default function HomePage() {
             <div className="mb-3 sm:mb-4 inline-flex max-w-full items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap border border-border-subtle bg-[#0a0d0b]/95 px-3 sm:px-3.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-mono uppercase tracking-wider sm:tracking-widest text-ink-secondary">
               <span className="h-1.5 w-1.5 rounded-full bg-[#CC5500] shrink-0" />
               <span className="shrink-0">PromptX AI &middot;</span>
-              <TypewriterOnce
-                text="AI Skills & Prompts"
-                charDelayMs={36}
-                startDelayMs={60}
+              <TypewriterCycle
+                phrases={[
+                  "AI Skills & Prompts",
+                  "80+ Ready AI Skills",
+                  "1-Click Skill Packs",
+                  "Beginner Prompt Hub",
+                ]}
                 className="text-[#EFF1F0]"
               />
             </div>

@@ -17,9 +17,9 @@ interface TypewriterSplitTextProps {
 }
 
 /**
- * Two-tone typing animation with zero layout shift during typing, progressive
- * synchronized underline option, and pure native inline DOM rendering once done
- * so alignment always matches standard HTML typography on every viewport.
+ * Two-tone typing animation with reserved layout ghost (zero vertical jump),
+ * dedicated Line-2 highlight with synchronized growing bottom line, and clean
+ * final native DOM layout once typing completes.
  */
 export function TypewriterSplitText({
   prefix,
@@ -100,7 +100,6 @@ export function TypewriterSplitText({
   const highlightProgressPct =
     highlight.length > 0 ? Math.min(100, (highlightChars / highlight.length) * 100) : 100;
 
-  // Render clean native flow once typing finishes so final typography has zero overlay drift
   if (isDone) {
     return (
       <span ref={containerRef} className={cn("block w-full", className)}>
@@ -129,10 +128,8 @@ export function TypewriterSplitText({
 
   return (
     <span ref={containerRef} className={cn("relative block w-full", className)}>
-      {/* Full text exposed cleanly for SEO crawlers & assistive tools */}
       <span className="sr-only">{fullText}</span>
 
-      {/* Invisible ghost reserves exact multi-line height so content below never jumps */}
       <span aria-hidden="true" className="invisible block w-full select-none">
         {cleanPrefix}
         {breakBeforeHighlight ? <br /> : null}
@@ -154,7 +151,6 @@ export function TypewriterSplitText({
         </span>
       </span>
 
-      {/* Active typing layer aligned identically with parent text-align */}
       <span aria-hidden="true" className="absolute inset-x-0 top-0 block w-full">
         {typedPrefix}
         {visibleChars <= cleanPrefix.length && (
@@ -190,68 +186,79 @@ export function TypewriterSplitText({
   );
 }
 
-interface TypewriterOnceProps {
-  text: string;
-  charDelayMs?: number;
-  startDelayMs?: number;
+interface TypewriterCycleProps {
+  phrases: string[];
+  typeDelayMs?: number;
+  eraseDelayMs?: number;
+  holdMs?: number;
   className?: string;
 }
 
 /**
- * Single-line typing reveal inside a width-reserved inline box so outer badges
- * and flanking icons never wobble horizontally or wrap onto a second line.
+ * Single-line rotating typewriter text with fixed horizontal slot width matching
+ * the longest phrase so surrounding badge elements never shift or wrap lines.
  */
-export function TypewriterOnce({
-  text,
-  charDelayMs = 34,
-  startDelayMs = 80,
+export function TypewriterCycle({
+  phrases,
+  typeDelayMs = 38,
+  eraseDelayMs = 20,
+  holdMs = 2000,
   className,
-}: TypewriterOnceProps) {
-  const [visible, setVisible] = useState(0);
+}: TypewriterCycleProps) {
+  const [phraseIndex, setPhraseIndex] = useState(0);
+  const [subLen, setSubLen] = useState(() => phrases[0]?.length ?? 0);
+  const [deleting, setDeleting] = useState(false);
+
+  const longestPhrase = phrases.reduce(
+    (longest, cur) => (cur.length > longest.length ? cur : longest),
+    phrases[0] ?? ""
+  );
+  const currentPhrase = phrases[phraseIndex] ?? "";
 
   useEffect(() => {
+    if (phrases.length <= 1) return;
+
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
 
-    let intervalId: number | undefined;
-    const startTimer = window.setTimeout(() => {
-      if (prefersReduced) {
-        setVisible(text.length);
+    let delay = deleting ? eraseDelayMs : typeDelayMs;
+    if (!deleting && subLen >= currentPhrase.length) {
+      delay = holdMs;
+    } else if (deleting && subLen <= 0) {
+      delay = 200;
+    }
+
+    const timer = window.setTimeout(() => {
+      if (!deleting && subLen >= currentPhrase.length) {
+        setDeleting(true);
         return;
       }
+      if (deleting && subLen <= 0) {
+        setDeleting(false);
+        setPhraseIndex((prev) => (prev + 1) % phrases.length);
+        return;
+      }
+      setSubLen((prev) => prev + (deleting ? -1 : 1));
+    }, delay);
 
-      intervalId = window.setInterval(() => {
-        setVisible((prev) => {
-          if (prev >= text.length) {
-            if (intervalId !== undefined) window.clearInterval(intervalId);
-            return prev;
-          }
-          return prev + 1;
-        });
-      }, charDelayMs);
-    }, startDelayMs);
-
-    return () => {
-      window.clearTimeout(startTimer);
-      if (intervalId !== undefined) window.clearInterval(intervalId);
-    };
-  }, [charDelayMs, startDelayMs, text.length]);
-
-  const done = visible >= text.length;
-
-  if (done) {
-    return <span className={cn("whitespace-nowrap", className)}>{text}</span>;
-  }
+    return () => window.clearTimeout(timer);
+  }, [currentPhrase.length, deleting, eraseDelayMs, holdMs, phrases.length, subLen, typeDelayMs]);
 
   return (
-    <span className={cn("relative inline-block whitespace-nowrap", className)}>
-      <span className="sr-only">{text}</span>
+    <span className={cn("relative inline-block whitespace-nowrap text-left", className)}>
+      <span className="sr-only">{phrases[0] ?? ""}</span>
+      {/* Reserves fixed single-line slot width for longest phrase */}
       <span aria-hidden="true" className="invisible select-none">
-        {text}
+        {longestPhrase}
+        <span className="ml-1 inline-block w-[2px]" />
       </span>
-      <span aria-hidden="true" className="absolute left-0 top-0 inline-flex items-center whitespace-nowrap">
-        <span>{text.slice(0, visible)}</span>
+      <span
+        aria-hidden="true"
+        className="absolute left-0 top-0 inline-flex items-center whitespace-nowrap"
+      >
+        <span>{currentPhrase.slice(0, subLen)}</span>
         <span className="ml-0.5 inline-block h-[0.95em] w-[1.5px] bg-[#CC5500] animate-pulse shrink-0" />
       </span>
     </span>
