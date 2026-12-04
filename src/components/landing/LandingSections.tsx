@@ -504,8 +504,6 @@ export function SkillsHubHomeSection() {
                   triggerOnView
                   charDelayMs={24}
                   startDelayMs={60}
-                  showCaretAfterDone={false}
-                  underlineColorClass="decoration-[#CC5500]/75"
                 />
               </h2>
               <p className="text-sm text-ink-secondary leading-relaxed">
@@ -597,9 +595,7 @@ export function FeaturesAndHowItWorks() {
                 triggerOnView
                 charDelayMs={24}
                 startDelayMs={60}
-                showCaretAfterDone={false}
                 highlightClassName="text-[#FFC63E]"
-                underlineColorClass="decoration-[#FFC63E]/75"
               />
             </h2>
           </FadeIn>
@@ -780,7 +776,6 @@ export function FAQSection() {
                 triggerOnView
                 charDelayMs={24}
                 startDelayMs={60}
-                showCaretAfterDone={false}
               />
             </h3>
             <p className="mt-2 max-w-xl mx-auto text-sm text-ink-secondary">

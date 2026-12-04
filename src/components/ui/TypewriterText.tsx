@@ -8,29 +8,29 @@ interface TypewriterSplitTextProps {
   highlight: string;
   breakBeforeHighlight?: boolean;
   highlightClassName?: string;
+  showUnderline?: boolean;
   underlineColorClass?: string;
   charDelayMs?: number;
   startDelayMs?: number;
   triggerOnView?: boolean;
-  showCaretAfterDone?: boolean;
   className?: string;
 }
 
 /**
- * Renders a two-tone typing headline with a block overlay matching parent alignment
- * (centered or left-aligned), progressive character-by-character underline drawing,
- * zero layout height jump, and complete SSR text for SEO & screen readers.
+ * Two-tone typing animation with zero layout shift during typing, progressive
+ * synchronized underline option, and pure native inline DOM rendering once done
+ * so alignment always matches standard HTML typography on every viewport.
  */
 export function TypewriterSplitText({
   prefix,
   highlight,
   breakBeforeHighlight = false,
   highlightClassName = "text-[#CC5500]",
-  underlineColorClass = "decoration-[#CC5500]",
-  charDelayMs = 30,
-  startDelayMs = 100,
+  showUnderline = false,
+  underlineColorClass = "bg-[#CC5500]",
+  charDelayMs = 28,
+  startDelayMs = 90,
   triggerOnView = false,
-  showCaretAfterDone = true,
   className,
 }: TypewriterSplitTextProps) {
   const fullText = `${prefix}${breakBeforeHighlight ? " " : ""}${highlight}`;
@@ -93,128 +93,167 @@ export function TypewriterSplitText({
     };
   }, [charDelayMs, startDelayMs, started, totalLen]);
 
+  const isDone = visibleChars >= totalLen;
   const typedPrefix = cleanPrefix.slice(0, Math.min(visibleChars, cleanPrefix.length));
   const highlightChars = Math.max(0, visibleChars - cleanPrefix.length);
   const typedHighlight = highlight.slice(0, highlightChars);
-  const isDone = visibleChars >= totalLen;
-  const showCaret = !isDone || showCaretAfterDone;
+  const highlightProgressPct =
+    highlight.length > 0 ? Math.min(100, (highlightChars / highlight.length) * 100) : 100;
 
-  const zeroWidthCaret = (accentClass: string) => (
-    <span aria-hidden="true" className="relative inline-block w-0 align-baseline">
-      <span
-        className={cn(
-          "inline-block h-[0.82em] w-[2.5px] sm:w-[3px] translate-y-[0.08em] ml-0.5",
-          accentClass,
-          isDone ? "animate-[pulse_1.2s_ease-in-out_infinite] opacity-75" : "animate-pulse"
-        )}
-      />
-    </span>
-  );
+  // Render clean native flow once typing finishes so final typography has zero overlay drift
+  if (isDone) {
+    return (
+      <span ref={containerRef} className={cn("block w-full", className)}>
+        {cleanPrefix}
+        {breakBeforeHighlight ? <br /> : null}
+        <span
+          className={cn(
+            highlightClassName,
+            showUnderline && "relative inline-block pb-1"
+          )}
+        >
+          {highlight}
+          {showUnderline && (
+            <span
+              aria-hidden="true"
+              className={cn(
+                "mt-1 block h-[2.5px] sm:h-[3px] w-full rounded-full",
+                underlineColorClass
+              )}
+            />
+          )}
+        </span>
+      </span>
+    );
+  }
 
   return (
     <span ref={containerRef} className={cn("relative block w-full", className)}>
-      {/* Full text exposed strictly to screen readers & SEO crawlers */}
+      {/* Full text exposed cleanly for SEO crawlers & assistive tools */}
       <span className="sr-only">{fullText}</span>
 
-      {/* Invisible static layout ghost matching parent text-align & exact height */}
+      {/* Invisible ghost reserves exact multi-line height so content below never jumps */}
       <span aria-hidden="true" className="invisible block w-full select-none">
         {cleanPrefix}
         {breakBeforeHighlight ? <br /> : null}
         <span
           className={cn(
             highlightClassName,
-            "underline decoration-2 sm:decoration-[3px] underline-offset-[6px]",
-            underlineColorClass
+            showUnderline && "relative inline-block pb-1"
           )}
         >
           {highlight}
+          {showUnderline && (
+            <span
+              className={cn(
+                "mt-1 block h-[2.5px] sm:h-[3px] w-full rounded-full",
+                underlineColorClass
+              )}
+            />
+          )}
         </span>
       </span>
 
-      {/* Live typed overlay aligned identically on top of ghost */}
+      {/* Active typing layer aligned identically with parent text-align */}
       <span aria-hidden="true" className="absolute inset-x-0 top-0 block w-full">
         {typedPrefix}
-        {visibleChars <= cleanPrefix.length && showCaret && zeroWidthCaret("bg-[#CC5500]")}
+        {visibleChars <= cleanPrefix.length && (
+          <span className="relative inline-block w-0 align-baseline">
+            <span className="inline-block h-[0.8em] w-[2.5px] sm:w-[3px] translate-y-[0.08em] ml-0.5 bg-[#CC5500] animate-pulse" />
+          </span>
+        )}
         {breakBeforeHighlight && visibleChars > cleanPrefix.length ? <br /> : null}
         {highlightChars > 0 && (
           <span
             className={cn(
               highlightClassName,
-              "underline decoration-2 sm:decoration-[3px] underline-offset-[6px]",
-              underlineColorClass
+              showUnderline && "relative inline-block pb-1"
             )}
           >
             {typedHighlight}
+            <span className="relative inline-block w-0 align-baseline">
+              <span className="inline-block h-[0.8em] w-[2.5px] sm:w-[3px] translate-y-[0.08em] ml-0.5 bg-[#FFC63E] animate-pulse" />
+            </span>
+            {showUnderline && (
+              <span
+                className={cn(
+                  "mt-1 block h-[2.5px] sm:h-[3px] rounded-full transition-[width] duration-75",
+                  underlineColorClass
+                )}
+                style={{ width: `${highlightProgressPct}%` }}
+              />
+            )}
           </span>
         )}
-        {visibleChars > cleanPrefix.length && showCaret && zeroWidthCaret("bg-[#FFC63E]")}
       </span>
     </span>
   );
 }
 
-interface TypewriterCycleProps {
-  phrases: string[];
-  typeDelayMs?: number;
-  eraseDelayMs?: number;
-  holdMs?: number;
+interface TypewriterOnceProps {
+  text: string;
+  charDelayMs?: number;
+  startDelayMs?: number;
   className?: string;
 }
 
 /**
- * Single-line rotating typewriter text for compact status pills.
+ * Single-line typing reveal inside a width-reserved inline box so outer badges
+ * and flanking icons never wobble horizontally or wrap onto a second line.
  */
-export function TypewriterCycle({
-  phrases,
-  typeDelayMs = 40,
-  eraseDelayMs = 22,
-  holdMs = 2100,
+export function TypewriterOnce({
+  text,
+  charDelayMs = 34,
+  startDelayMs = 80,
   className,
-}: TypewriterCycleProps) {
-  const [phraseIndex, setPhraseIndex] = useState(0);
-  const [subLen, setSubLen] = useState(() => phrases[0]?.length ?? 0);
-  const [deleting, setDeleting] = useState(false);
-
-  const currentPhrase = phrases[phraseIndex] ?? "";
+}: TypewriterOnceProps) {
+  const [visible, setVisible] = useState(0);
 
   useEffect(() => {
-    if (phrases.length <= 1) return;
-
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
 
-    let delay = deleting ? eraseDelayMs : typeDelayMs;
-    if (!deleting && subLen >= currentPhrase.length) {
-      delay = holdMs;
-    } else if (deleting && subLen <= 0) {
-      delay = 220;
-    }
-
-    const timer = window.setTimeout(() => {
-      if (!deleting && subLen >= currentPhrase.length) {
-        setDeleting(true);
+    let intervalId: number | undefined;
+    const startTimer = window.setTimeout(() => {
+      if (prefersReduced) {
+        setVisible(text.length);
         return;
       }
-      if (deleting && subLen <= 0) {
-        setDeleting(false);
-        setPhraseIndex((prev) => (prev + 1) % phrases.length);
-        return;
-      }
-      setSubLen((prev) => prev + (deleting ? -1 : 1));
-    }, delay);
 
-    return () => window.clearTimeout(timer);
-  }, [currentPhrase.length, deleting, eraseDelayMs, holdMs, phrases.length, subLen, typeDelayMs]);
+      intervalId = window.setInterval(() => {
+        setVisible((prev) => {
+          if (prev >= text.length) {
+            if (intervalId !== undefined) window.clearInterval(intervalId);
+            return prev;
+          }
+          return prev + 1;
+        });
+      }, charDelayMs);
+    }, startDelayMs);
+
+    return () => {
+      window.clearTimeout(startTimer);
+      if (intervalId !== undefined) window.clearInterval(intervalId);
+    };
+  }, [charDelayMs, startDelayMs, text.length]);
+
+  const done = visible >= text.length;
+
+  if (done) {
+    return <span className={cn("whitespace-nowrap", className)}>{text}</span>;
+  }
 
   return (
-    <span className={cn("inline-flex items-center whitespace-nowrap", className)}>
-      <span>{currentPhrase.slice(0, subLen)}</span>
-      <span
-        aria-hidden="true"
-        className="ml-1 inline-block h-[1em] w-[1.5px] bg-[#CC5500] animate-pulse shrink-0"
-      />
+    <span className={cn("relative inline-block whitespace-nowrap", className)}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true" className="invisible select-none">
+        {text}
+      </span>
+      <span aria-hidden="true" className="absolute left-0 top-0 inline-flex items-center whitespace-nowrap">
+        <span>{text.slice(0, visible)}</span>
+        <span className="ml-0.5 inline-block h-[0.95em] w-[1.5px] bg-[#CC5500] animate-pulse shrink-0" />
+      </span>
     </span>
   );
 }
