@@ -43,11 +43,11 @@ export default function HomePage() {
         {/* Subtle back ambient glow behind Hero matter (flat blurred circles, zero gradients) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-8 sm:top-10 -translate-x-1/2 h-52 w-[26rem] sm:w-[40rem] rounded-full bg-[#CC5500]/22 blur-[90px]"
+          className="pointer-events-none transform-gpu absolute left-1/2 top-8 sm:top-10 -translate-x-1/2 h-52 w-[26rem] sm:w-[40rem] rounded-full bg-[#CC5500]/22 blur-[90px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-16 -translate-x-1/2 h-28 w-64 sm:w-80 rounded-full bg-[#FFC63E]/12 blur-[70px]"
+          className="pointer-events-none transform-gpu absolute left-1/2 top-16 -translate-x-1/2 h-28 w-64 sm:w-80 rounded-full bg-[#FFC63E]/12 blur-[70px]"
         />
         <div className="relative mx-auto max-w-6xl px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:pt-4 lg:pb-10 lg:px-8 text-center">
           <div className="mb-3 sm:mb-4 inline-flex max-w-full items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap border border-border-subtle bg-[#0a0d0b]/95 px-3 sm:px-3.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-mono uppercase tracking-wider sm:tracking-widest text-ink-secondary">
@@ -73,8 +73,8 @@ export default function HomePage() {
               highlight="Better Skills & Prompts."
               breakBeforeHighlight
               showUnderline
-              charDelayMs={34}
-              startDelayMs={180}
+              charDelayMs={22}
+              startDelayMs={120}
             />
           </h1>
 

@@ -18,9 +18,8 @@ interface TypewriterSplitTextProps {
 }
 
 /**
- * Two-tone typing animation with reserved layout ghost (zero vertical jump),
- * dedicated Line-2 highlight with synchronized growing bottom line, and clean
- * final native DOM layout once typing completes.
+ * Two-tone typing animation locked to display refresh via requestAnimationFrame
+ * with GPU-composited scaleX underline growth and clean native DOM once done.
  */
 export function TypewriterSplitText({
   prefix,
@@ -30,8 +29,8 @@ export function TypewriterSplitText({
   highlightClassName = "text-[#CC5500]",
   showUnderline = false,
   underlineColorClass = "bg-[#CC5500]",
-  charDelayMs = 28,
-  startDelayMs = 90,
+  charDelayMs = 24,
+  startDelayMs = 120,
   triggerOnView = false,
   className,
 }: TypewriterSplitTextProps) {
@@ -58,7 +57,7 @@ export function TypewriterSplitText({
           observer.disconnect();
         }
       },
-      { threshold: 0.2 }
+      { threshold: 0.15 }
     );
     observer.observe(node);
     return () => observer.disconnect();
@@ -67,31 +66,38 @@ export function TypewriterSplitText({
   useEffect(() => {
     if (!started) return;
 
-    let intervalId: number | undefined;
-    const startTimer = window.setTimeout(() => {
-      intervalId = window.setInterval(() => {
-        setVisibleChars((prev) => {
-          if (prev >= totalLen) {
-            if (intervalId !== undefined) window.clearInterval(intervalId);
-            return prev;
-          }
-          return prev + 1;
-        });
-      }, charDelayMs);
-    }, startDelayMs);
+    let rafId = 0;
+    let originTime = 0;
 
-    return () => {
-      window.clearTimeout(startTimer);
-      if (intervalId !== undefined) window.clearInterval(intervalId);
+    const tick = (now: number) => {
+      if (originTime === 0) {
+        originTime = now + startDelayMs;
+      }
+
+      if (now < originTime) {
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+
+      const elapsed = now - originTime;
+      const nextCount = Math.min(totalLen, Math.floor(elapsed / charDelayMs) + 1);
+      setVisibleChars((prev) => (nextCount > prev ? nextCount : prev));
+
+      if (nextCount < totalLen) {
+        rafId = window.requestAnimationFrame(tick);
+      }
     };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
   }, [charDelayMs, startDelayMs, started, totalLen]);
 
   const isDone = visibleChars >= totalLen;
   const typedPrefix = cleanPrefix.slice(0, Math.min(visibleChars, cleanPrefix.length));
   const highlightChars = Math.max(0, visibleChars - cleanPrefix.length);
   const typedHighlight = highlight.slice(0, highlightChars);
-  const highlightProgressPct =
-    highlight.length > 0 ? Math.min(100, (highlightChars / highlight.length) * 100) : 100;
+  const highlightScale =
+    highlight.length > 0 ? Math.min(1, highlightChars / highlight.length) : 1;
 
   const wrapperLayoutClass = inline
     ? "inline-block whitespace-nowrap"
@@ -153,7 +159,7 @@ export function TypewriterSplitText({
         {typedPrefix}
         {visibleChars <= cleanPrefix.length && (
           <span className="relative inline-block w-0 align-baseline">
-            <span className="inline-block h-[0.8em] w-[2.5px] sm:w-[3px] translate-y-[0.08em] ml-0.5 bg-[#CC5500] animate-pulse" />
+            <span className="inline-block h-[0.8em] w-[2.5px] sm:w-[3px] translate-y-[0.08em] ml-0.5 bg-[#CC5500]" />
           </span>
         )}
         {breakBeforeHighlight && visibleChars > cleanPrefix.length ? <br /> : null}
@@ -166,15 +172,15 @@ export function TypewriterSplitText({
           >
             {typedHighlight}
             <span className="relative inline-block w-0 align-baseline">
-              <span className="inline-block h-[0.8em] w-[2.5px] sm:w-[3px] translate-y-[0.08em] ml-0.5 bg-[#FFC63E] animate-pulse" />
+              <span className="inline-block h-[0.8em] w-[2.5px] sm:w-[3px] translate-y-[0.08em] ml-0.5 bg-[#FFC63E]" />
             </span>
             {showUnderline && (
               <span
                 className={cn(
-                  "mt-1 block h-[2.5px] sm:h-[3px] rounded-full transition-[width] duration-75",
+                  "mt-1 block h-[2.5px] sm:h-[3px] w-full rounded-full origin-left transform-gpu",
                   underlineColorClass
                 )}
-                style={{ width: `${highlightProgressPct}%` }}
+                style={{ transform: `scaleX(${highlightScale})` }}
               />
             )}
           </span>
@@ -198,9 +204,9 @@ interface TypewriterCycleProps {
  */
 export function TypewriterCycle({
   phrases,
-  typeDelayMs = 38,
+  typeDelayMs = 36,
   eraseDelayMs = 20,
-  holdMs = 2000,
+  holdMs = 2200,
   className,
 }: TypewriterCycleProps) {
   const [phraseIndex, setPhraseIndex] = useState(0);
@@ -220,7 +226,7 @@ export function TypewriterCycle({
     if (!deleting && subLen >= currentPhrase.length) {
       delay = holdMs;
     } else if (deleting && subLen <= 0) {
-      delay = 200;
+      delay = 220;
     }
 
     const timer = window.setTimeout(() => {
@@ -242,7 +248,6 @@ export function TypewriterCycle({
   return (
     <span className={cn("relative inline-block whitespace-nowrap text-left", className)}>
       <span className="sr-only">{phrases[0] ?? ""}</span>
-      {/* Reserves fixed single-line slot width for longest phrase */}
       <span aria-hidden="true" className="invisible select-none">
         {longestPhrase}
         <span className="ml-1 inline-block w-[2px]" />
