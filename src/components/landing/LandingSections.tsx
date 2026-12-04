@@ -504,8 +504,8 @@ export function SkillsHubHomeSection() {
                   breakBeforeHighlight
                   showUnderline
                   triggerOnView
-                  charDelayMs={24}
-                  startDelayMs={60}
+                  charDelayMs={30}
+                  startDelayMs={240}
                 />
               </h2>
               <p className="text-sm text-ink-secondary leading-relaxed">
@@ -606,8 +606,8 @@ export function FeaturesAndHowItWorks() {
                 showUnderline
                 underlineColorClass="bg-[#FFC63E]"
                 triggerOnView
-                charDelayMs={24}
-                startDelayMs={60}
+                charDelayMs={30}
+                startDelayMs={240}
                 highlightClassName="text-[#FFC63E]"
               />
             </h2>
@@ -790,8 +790,8 @@ export function FAQSection() {
                 breakBeforeHighlight
                 showUnderline
                 triggerOnView
-                charDelayMs={24}
-                startDelayMs={60}
+                charDelayMs={30}
+                startDelayMs={240}
               />
             </h3>
             <p className="mt-2 max-w-xl mx-auto text-sm text-ink-secondary">

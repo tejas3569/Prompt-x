@@ -429,8 +429,8 @@ export function PromptStudio() {
                 highlight="Studio"
                 inline
                 showUnderline
-                charDelayMs={34}
-                startDelayMs={60}
+                charDelayMs={42}
+                startDelayMs={180}
               />
             </h1>
             {health?.ai?.configured ? (

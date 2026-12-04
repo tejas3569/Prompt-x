@@ -67,17 +67,8 @@ export function TypewriterSplitText({
   useEffect(() => {
     if (!started) return;
 
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     let intervalId: number | undefined;
     const startTimer = window.setTimeout(() => {
-      if (prefersReduced) {
-        setVisibleChars(totalLen);
-        return;
-      }
-
       intervalId = window.setInterval(() => {
         setVisibleChars((prev) => {
           if (prev >= totalLen) {
@@ -224,11 +215,6 @@ export function TypewriterCycle({
 
   useEffect(() => {
     if (phrases.length <= 1) return;
-
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
 
     let delay = deleting ? eraseDelayMs : typeDelayMs;
     if (!deleting && subLen >= currentPhrase.length) {
