@@ -120,10 +120,10 @@ export function Navbar() {
                 className={buttonVariants({
                   variant: "outline",
                   size: "sm",
-                  className: "border-[#FFC63E]/75 bg-[#FFC63E]/12 text-[#FFC63E] hover:bg-[#FFC63E]/22 hover:border-[#FFC63E] hover:text-[#FFC63E] font-bold shadow-[0_0_14px_rgba(255,198,62,0.28)] whitespace-nowrap",
+                  className: "border-2 border-[#FFC63E] ring-2 ring-[#FFC63E]/45 bg-[#FFC63E]/20 text-[#FFE89E] hover:bg-[#FFC63E]/30 hover:border-[#FFE89E] hover:text-[#FFF3C4] font-extrabold shadow-[0_0_22px_rgba(255,198,62,0.48)] whitespace-nowrap",
                 })}
               >
-                <Sparkles className="h-3.5 w-3.5 text-[#FFC63E]" />
+                <Sparkles className="h-3.5 w-3.5 text-[#FFE082]" />
                 Full Studio
               </Link>
               <Link
@@ -184,10 +184,10 @@ export function Navbar() {
                 className={buttonVariants({
                   variant: "outline",
                   size: "sm",
-                  className: "border-[#FFC63E]/75 bg-[#FFC63E]/12 text-[#FFC63E] hover:bg-[#FFC63E]/22 hover:border-[#FFC63E] hover:text-[#FFC63E] font-bold shadow-[0_0_14px_rgba(255,198,62,0.28)] whitespace-nowrap",
+                  className: "border-2 border-[#FFC63E] ring-2 ring-[#FFC63E]/45 bg-[#FFC63E]/20 text-[#FFE89E] hover:bg-[#FFC63E]/30 hover:border-[#FFE89E] hover:text-[#FFF3C4] font-extrabold shadow-[0_0_22px_rgba(255,198,62,0.48)] whitespace-nowrap",
                 })}
               >
-                <Sparkles className="h-3.5 w-3.5 text-[#FFC63E]" />
+                <Sparkles className="h-3.5 w-3.5 text-[#FFE082]" />
                 Full Studio
               </Link>
             </>
@@ -196,18 +196,7 @@ export function Navbar() {
 
         {/* Mobile Controls */}
         <div className="flex md:hidden items-center gap-1 shrink-0">
-          {user ? (
-            <Link
-              href="/dashboard"
-              className={buttonVariants({
-                variant: "outline",
-                size: "sm",
-                className: "px-2 text-[11px] whitespace-nowrap",
-              })}
-            >
-              Library
-            </Link>
-          ) : (
+          {!user && (
             <Link
               href="/auth"
               className={buttonVariants({
@@ -235,11 +224,23 @@ export function Navbar() {
             className={buttonVariants({
               variant: "outline",
               size: "sm",
-              className: "px-2 text-[11px] whitespace-nowrap border-[#FFC63E]/75 bg-[#FFC63E]/12 text-[#FFC63E] hover:bg-[#FFC63E]/22 hover:border-[#FFC63E] hover:text-[#FFC63E] font-bold shadow-[0_0_12px_rgba(255,198,62,0.28)]",
+              className: "px-2.5 text-[11px] whitespace-nowrap border-2 border-[#FFC63E] ring-2 ring-[#FFC63E]/45 bg-[#FFC63E]/20 text-[#FFE89E] hover:bg-[#FFC63E]/30 hover:text-[#FFF3C4] font-extrabold shadow-[0_0_18px_rgba(255,198,62,0.48)]",
             })}
           >
             Studio
           </Link>
+          {user && (
+            <Link
+              href="/dashboard"
+              className={buttonVariants({
+                variant: "outline",
+                size: "sm",
+                className: "px-2 text-[11px] whitespace-nowrap",
+              })}
+            >
+              Library
+            </Link>
+          )}
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
