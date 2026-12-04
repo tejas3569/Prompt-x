@@ -505,7 +505,7 @@ export function SkillsHubHomeSection() {
                   charDelayMs={24}
                   startDelayMs={60}
                   showCaretAfterDone={false}
-                  underlineClassName="bg-[#CC5500]/75"
+                  underlineColorClass="decoration-[#CC5500]/75"
                 />
               </h2>
               <p className="text-sm text-ink-secondary leading-relaxed">
@@ -599,7 +599,7 @@ export function FeaturesAndHowItWorks() {
                 startDelayMs={60}
                 showCaretAfterDone={false}
                 highlightClassName="text-[#FFC63E]"
-                underlineClassName="bg-[#FFC63E]/75"
+                underlineColorClass="decoration-[#FFC63E]/75"
               />
             </h2>
           </FadeIn>

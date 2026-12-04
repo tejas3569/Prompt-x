@@ -51,15 +51,15 @@ export default function HomePage() {
         />
         <div className="relative mx-auto max-w-6xl px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:pt-4 lg:pb-10 lg:px-8 text-center">
           <FadeIn y={8}>
-            <div className="mb-3 sm:mb-4 inline-flex max-w-full flex-wrap items-center justify-center gap-2 border border-border-subtle bg-[#0a0d0b]/95 px-3.5 py-1 rounded-lg text-[11px] font-mono uppercase tracking-widest text-ink-secondary">
+            <div className="mb-3 sm:mb-4 inline-flex max-w-full items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap overflow-hidden border border-border-subtle bg-[#0a0d0b]/95 px-3 sm:px-3.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-mono uppercase tracking-wider sm:tracking-widest text-ink-secondary">
               <span className="h-1.5 w-1.5 rounded-full bg-[#CC5500] shrink-0" />
-              <span>PromptX AI &middot;</span>
+              <span className="shrink-0">PromptX AI &middot;</span>
               <TypewriterCycle
                 phrases={[
-                  "AI Skills Hub & Prompt Studio",
-                  "80+ Ready AI Agent Skills",
-                  "Beginner-Friendly Prompt Helper",
-                  "1-Click SKILL.md & .zip Packs",
+                  "AI Skills & Prompts",
+                  "80+ Ready AI Skills",
+                  "Beginner Prompt Hub",
+                  "1-Click Skill Packs",
                 ]}
                 className="text-[#EFF1F0]"
               />
@@ -69,12 +69,13 @@ export default function HomePage() {
           <FadeIn y={12} delay={0.04}>
             <h1
               id="hero-heading"
-              className="mx-auto max-w-3xl text-balance text-3xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-[3.25rem] leading-[1.12]"
+              className="mx-auto max-w-4xl text-[1.6rem] sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-ink leading-[1.22]"
             >
               <TypewriterSplitText
-                prefix="Your Ideas Deserve "
+                prefix="Your Ideas Deserve"
                 highlight="Better Skills & Prompts."
-                charDelayMs={26}
+                breakBeforeHighlight
+                charDelayMs={28}
                 startDelayMs={90}
               />
             </h1>
