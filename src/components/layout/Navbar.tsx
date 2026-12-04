@@ -60,10 +60,10 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-border-subtle glass-panel">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-2.5 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC5500] rounded-lg"
+          className="shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC5500] rounded-lg"
           aria-label="PromptX AI Home"
         >
           <BrandLogo />
@@ -101,15 +101,15 @@ export function Navbar() {
         </nav>
 
         {/* Desktop Actions */}
-        <div className="hidden md:flex items-center gap-2 shrink-0">
+        <div className="hidden md:flex items-center gap-2.5 lg:gap-3 shrink-0">
           {user ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5 lg:gap-3">
               <Link
                 href="/skills"
                 className={buttonVariants({
                   variant: "primary",
                   size: "sm",
-                  className: "border-2 border-[#FFC63E] ring-2 ring-[#CC5500]/65 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#e36409] hover:border-[#FFE082] font-extrabold shadow-[0_0_24px_rgba(204,85,0,0.65),0_0_10px_rgba(255,198,62,0.45)] whitespace-nowrap",
+                  className: "border-2 border-[#FFC63E] bg-[#CC5500] text-[#EFF1F0] hover:bg-[#e36409] hover:border-[#FFE082] font-extrabold shadow-[0_0_12px_rgba(204,85,0,0.45)] whitespace-nowrap",
                 })}
               >
                 <Boxes className="h-3.5 w-3.5 text-[#FFE082]" />
@@ -120,7 +120,7 @@ export function Navbar() {
                 className={buttonVariants({
                   variant: "outline",
                   size: "sm",
-                  className: "border-2 border-[#FFC63E] ring-2 ring-[#FFC63E]/45 bg-[#FFC63E]/20 text-[#FFE89E] hover:bg-[#FFC63E]/30 hover:border-[#FFE89E] hover:text-[#FFF3C4] font-extrabold shadow-[0_0_22px_rgba(255,198,62,0.48)] whitespace-nowrap",
+                  className: "border-2 border-[#FFC63E] bg-[#FFC63E]/18 text-[#FFE89E] hover:bg-[#FFC63E]/28 hover:border-[#FFE89E] hover:text-[#FFF3C4] font-extrabold shadow-[0_0_10px_rgba(255,198,62,0.35)] whitespace-nowrap",
                 })}
               >
                 <Sparkles className="h-3.5 w-3.5 text-[#FFE082]" />
@@ -173,7 +173,7 @@ export function Navbar() {
                 className={buttonVariants({
                   variant: "primary",
                   size: "sm",
-                  className: "border-2 border-[#FFC63E] ring-2 ring-[#CC5500]/65 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#e36409] hover:border-[#FFE082] font-extrabold shadow-[0_0_24px_rgba(204,85,0,0.65),0_0_10px_rgba(255,198,62,0.45)] whitespace-nowrap",
+                  className: "border-2 border-[#FFC63E] bg-[#CC5500] text-[#EFF1F0] hover:bg-[#e36409] hover:border-[#FFE082] font-extrabold shadow-[0_0_12px_rgba(204,85,0,0.45)] whitespace-nowrap",
                 })}
               >
                 <Boxes className="h-3.5 w-3.5 text-[#FFE082]" />
@@ -184,7 +184,7 @@ export function Navbar() {
                 className={buttonVariants({
                   variant: "outline",
                   size: "sm",
-                  className: "border-2 border-[#FFC63E] ring-2 ring-[#FFC63E]/45 bg-[#FFC63E]/20 text-[#FFE89E] hover:bg-[#FFC63E]/30 hover:border-[#FFE89E] hover:text-[#FFF3C4] font-extrabold shadow-[0_0_22px_rgba(255,198,62,0.48)] whitespace-nowrap",
+                  className: "border-2 border-[#FFC63E] bg-[#FFC63E]/18 text-[#FFE89E] hover:bg-[#FFC63E]/28 hover:border-[#FFE89E] hover:text-[#FFF3C4] font-extrabold shadow-[0_0_10px_rgba(255,198,62,0.35)] whitespace-nowrap",
                 })}
               >
                 <Sparkles className="h-3.5 w-3.5 text-[#FFE082]" />
@@ -195,7 +195,7 @@ export function Navbar() {
         </div>
 
         {/* Mobile Controls */}
-        <div className="flex md:hidden items-center gap-1 shrink-0">
+        <div className="flex md:hidden items-center gap-2 shrink-0">
           {!user && (
             <Link
               href="/auth"
@@ -213,7 +213,7 @@ export function Navbar() {
             className={buttonVariants({
               variant: "primary",
               size: "sm",
-              className: "px-2.5 text-[11px] whitespace-nowrap border-2 border-[#FFC63E] ring-2 ring-[#CC5500]/60 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#e36409] font-extrabold shadow-[0_0_20px_rgba(204,85,0,0.65),0_0_8px_rgba(255,198,62,0.45)]",
+              className: "px-2 text-[11px] whitespace-nowrap border-2 border-[#FFC63E] bg-[#CC5500] text-[#EFF1F0] hover:bg-[#e36409] font-extrabold shadow-[0_0_10px_rgba(204,85,0,0.42)]",
             })}
           >
             <span className="sm:hidden">Skills</span>
@@ -224,7 +224,7 @@ export function Navbar() {
             className={buttonVariants({
               variant: "outline",
               size: "sm",
-              className: "px-2.5 text-[11px] whitespace-nowrap border-2 border-[#FFC63E] ring-2 ring-[#FFC63E]/45 bg-[#FFC63E]/20 text-[#FFE89E] hover:bg-[#FFC63E]/30 hover:text-[#FFF3C4] font-extrabold shadow-[0_0_18px_rgba(255,198,62,0.48)]",
+              className: "px-2 text-[11px] whitespace-nowrap border-2 border-[#FFC63E] bg-[#FFC63E]/18 text-[#FFE89E] hover:bg-[#FFC63E]/28 hover:text-[#FFF3C4] font-extrabold shadow-[0_0_8px_rgba(255,198,62,0.32)]",
             })}
           >
             Studio
