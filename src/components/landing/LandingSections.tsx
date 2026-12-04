@@ -24,6 +24,7 @@ import {
   EASE_SMOOTH,
   FadeIn,
   FloatingWindow,
+  ScrollReveal,
   StaggerCard,
   StaggerContainer,
 } from "@/components/ui/MotionPrimitives";
@@ -371,14 +372,14 @@ export function BeforeAfterShowcase() {
       <AnimatePresence mode="wait">
         <motion.div
           key={current.id}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.22, ease: EASE_SMOOTH }}
+          initial={{ opacity: 0, y: 14, scale: 0.992 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -8, scale: 0.994 }}
+          transition={{ duration: 0.32, ease: EASE_SMOOTH }}
           className="grid grid-cols-1 gap-5 lg:grid-cols-12"
         >
           {/* Before Floating Card */}
-          <div className="lg:col-span-4">
+          <ScrollReveal className="lg:col-span-4">
             <FloatingWindow
               title="Original Input"
               rightSlot={
@@ -423,10 +424,10 @@ export function BeforeAfterShowcase() {
                 </div>
               </div>
             </FloatingWindow>
-          </div>
+          </ScrollReveal>
 
           {/* After Floating Card */}
-          <div className="lg:col-span-8">
+          <ScrollReveal delay={0.08} className="lg:col-span-8">
             <FloatingWindow
               title="Enhanced Output"
               highlighted
@@ -465,7 +466,7 @@ export function BeforeAfterShowcase() {
                 </pre>
               </div>
             </FloatingWindow>
-          </div>
+          </ScrollReveal>
         </motion.div>
       </AnimatePresence>
     </section>
@@ -489,7 +490,6 @@ export function SkillsHubHomeSection() {
             Explore Skills Hub
           </Link>
         }
-        animateIn={false}
       >
         <div className="bg-surface p-5 sm:p-8 space-y-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -524,56 +524,64 @@ export function SkillsHubHomeSection() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Link
-              href="/skills"
-              className="rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#CC5500] hover:bg-[#CC5500]/10"
-            >
-              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                <Boxes className="h-4 w-4 text-[#CC5500] shrink-0" />
-                <span>Pick a Ready Skill</span>
-              </div>
-              <p className="text-xs text-ink-secondary leading-relaxed">
-                Browse 80+ beginner-friendly skills across coding, writing, docs, business, and video creation.
-              </p>
-            </Link>
-            <Link
-              href="/skills"
-              className="rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
-            >
-              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                <Wand2 className="h-4 w-4 text-[#FFC63E] shrink-0" />
-                <span>Create With AI</span>
-              </div>
-              <p className="text-xs text-ink-secondary leading-relaxed">
-                Describe what you want in plain words—AI builds a complete SKILL.md pack automatically.
-              </p>
-            </Link>
-            <Link
-              href="/skills"
-              className="rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#CC5500] hover:bg-[#CC5500]/10"
-            >
-              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                <Gauge className="h-4 w-4 text-[#CC5500] shrink-0" />
-                <span>5 Helpful Skill Tools</span>
-              </div>
-              <p className="text-xs text-ink-secondary leading-relaxed">
-                Check skill quality, improve rules automatically, translate languages, or test AI compatibility.
-              </p>
-            </Link>
-            <Link
-              href="/skills"
-              className="rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
-            >
-              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                <FileArchive className="h-4 w-4 text-[#FFC63E] shrink-0" />
-                <span>1-Click Download &amp; Save</span>
-              </div>
-              <p className="text-xs text-ink-secondary leading-relaxed">
-                Copy SKILL.md, download a clean .zip bundle, or save your favorite skills in My Skills.
-              </p>
-            </Link>
-          </div>
+          <StaggerContainer className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <StaggerCard>
+              <Link
+                href="/skills"
+                className="block h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#CC5500] hover:bg-[#CC5500]/10"
+              >
+                <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <Boxes className="h-4 w-4 text-[#CC5500] shrink-0" />
+                  <span>Pick a Ready Skill</span>
+                </div>
+                <p className="text-xs text-ink-secondary leading-relaxed">
+                  Browse 80+ beginner-friendly skills across coding, writing, docs, business, and video creation.
+                </p>
+              </Link>
+            </StaggerCard>
+            <StaggerCard>
+              <Link
+                href="/skills"
+                className="block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
+              >
+                <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <Wand2 className="h-4 w-4 text-[#FFC63E] shrink-0" />
+                  <span>Create With AI</span>
+                </div>
+                <p className="text-xs text-ink-secondary leading-relaxed">
+                  Describe what you want in plain words—AI builds a complete SKILL.md pack automatically.
+                </p>
+              </Link>
+            </StaggerCard>
+            <StaggerCard>
+              <Link
+                href="/skills"
+                className="block h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#CC5500] hover:bg-[#CC5500]/10"
+              >
+                <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <Gauge className="h-4 w-4 text-[#CC5500] shrink-0" />
+                  <span>5 Helpful Skill Tools</span>
+                </div>
+                <p className="text-xs text-ink-secondary leading-relaxed">
+                  Check skill quality, improve rules automatically, translate languages, or test AI compatibility.
+                </p>
+              </Link>
+            </StaggerCard>
+            <StaggerCard>
+              <Link
+                href="/skills"
+                className="block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
+              >
+                <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <FileArchive className="h-4 w-4 text-[#FFC63E] shrink-0" />
+                  <span>1-Click Download &amp; Save</span>
+                </div>
+                <p className="text-xs text-ink-secondary leading-relaxed">
+                  Copy SKILL.md, download a clean .zip bundle, or save your favorite skills in My Skills.
+                </p>
+              </Link>
+            </StaggerCard>
+          </StaggerContainer>
         </div>
       </FloatingWindow>
     </section>
@@ -718,10 +726,10 @@ export function FAQSection() {
         {LANDING_FAQS.map((item, idx) => {
           const isOpen = openIndex === idx;
           return (
-            <div
-              key={item.q}
-              className="rounded-2xl border border-border-subtle bg-surface overflow-hidden transition-colors hover:border-border-strong"
-            >
+            <ScrollReveal key={item.q} delay={idx * 0.05}>
+              <div
+                className="rounded-2xl border border-border-subtle bg-surface overflow-hidden transition-colors hover:border-border-strong"
+              >
               <button
                 type="button"
                 onClick={() => setOpenIndex(isOpen ? null : idx)}
@@ -751,7 +759,8 @@ export function FAQSection() {
                   </motion.div>
                 )}
               </AnimatePresence>
-            </div>
+              </div>
+            </ScrollReveal>
           );
         })}
       </div>

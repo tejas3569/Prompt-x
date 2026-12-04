@@ -43,7 +43,11 @@ import type { InitialCuratedHubData } from "@/lib/skills/promptx-catalog";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/FormControls";
-import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
+import {
+  EASE_SMOOTH,
+  FloatingWindow,
+  ScrollReveal,
+} from "@/components/ui/MotionPrimitives";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
   TypewriterCycle,
@@ -537,7 +541,7 @@ export function SkillsHubClient({
   }, [libraryCategory, librarySearch, mySkills]);
 
   const renderMarketplaceCard = (item: MarketplaceSkillSummary) => (
-    <div
+    <ScrollReveal
       key={item.slug}
       className="min-w-0 flex"
       onMouseEnter={() => void fetchSkillDetailCached(item.slug)}
@@ -625,11 +629,11 @@ export function SkillsHubClient({
           </div>
         </div>
       </FloatingWindow>
-    </div>
+    </ScrollReveal>
   );
 
   const renderSavedSkillCard = (skill: PromptXSkill) => (
-    <div key={skill.id} className="min-w-0 flex">
+    <ScrollReveal key={skill.id} className="min-w-0 flex">
       <FloatingWindow
         interactive
         showDots={false}
@@ -732,16 +736,16 @@ export function SkillsHubClient({
           </div>
         </div>
       </FloatingWindow>
-    </div>
+    </ScrollReveal>
   );
 
   const activeSectionMeta = SIDEBAR_ITEMS.find((item) => item.id === section);
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.16, ease: EASE_SMOOTH }}
+      transition={{ duration: 0.38, ease: EASE_SMOOTH }}
       className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6"
     >
       {/* Sub-panel Top Header Bar (only rendered when inside an opened option; Overview starts straight with Workspace & Skills) */}
@@ -749,10 +753,10 @@ export function SkillsHubClient({
         {section !== "overview" && (
           <motion.div
             key={`panel-header-${section}`}
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.14, ease: EASE_SMOOTH }}
+            transition={{ duration: 0.3, ease: EASE_SMOOTH }}
           >
             <FloatingWindow
               highlighted
@@ -845,7 +849,7 @@ export function SkillsHubClient({
               </nav>
             </FloatingWindow>
 
-            <FloatingWindow showDots={false} animateIn={false} title="PromptX Native Library" className="hidden lg:flex">
+            <FloatingWindow showDots={false} title="PromptX Native Library" className="hidden lg:flex">
               <div className="p-4 space-y-2">
                 <p className="text-xs text-ink-secondary leading-relaxed">
                   Every built-in skill is engineered directly for PromptX with clear triggers, workflows, and ready-to-export SKILL.md packs.
@@ -872,9 +876,9 @@ export function SkillsHubClient({
         >
           <motion.div
             key={section}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.15, ease: EASE_SMOOTH }}
+            initial={{ opacity: 0, y: 16, scale: 0.992 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.36, ease: EASE_SMOOTH }}
             className="space-y-6"
           >
           {/* SECTION: OVERVIEW */}
@@ -991,7 +995,7 @@ export function SkillsHubClient({
 
               {/* Bottom Summary Floating Cards: Catalog, Saved Library, Export Packs */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 pt-2">
-                <FloatingWindow interactive showDots={false} animateIn={false} title="Catalog">
+                <FloatingWindow interactive showDots={false} title="Catalog">
                   <div className="p-4">
                     <div className="text-2xl font-bold text-ink">
                       {totalAvailable || 80} Curated Skills
@@ -1001,7 +1005,7 @@ export function SkillsHubClient({
                     </div>
                   </div>
                 </FloatingWindow>
-                <FloatingWindow interactive showDots={false} animateIn={false} title="Saved Library">
+                <FloatingWindow interactive showDots={false} title="Saved Library">
                   <div className="p-4">
                     <div className="text-2xl font-bold text-[#CC5500]">
                       {mySkills.length}
@@ -1012,7 +1016,7 @@ export function SkillsHubClient({
                     </div>
                   </div>
                 </FloatingWindow>
-                <FloatingWindow interactive showDots={false} animateIn={false} title="Export Packs">
+                <FloatingWindow interactive showDots={false} title="Export Packs">
                   <div className="p-4">
                     <div className="text-2xl font-bold text-[#FFC63E]">
                       SKILL.md + ZIP
@@ -1031,7 +1035,6 @@ export function SkillsHubClient({
             <div className="space-y-5">
               <FloatingWindow
                 highlighted
-                animateIn={false}
                 title="Filter & Sort Catalog"
                 rightSlot={
                   <span className="text-[11px] text-ink-muted">
@@ -1080,7 +1083,13 @@ export function SkillsHubClient({
               </FloatingWindow>
 
               <div ref={skillsGridTopRef} className="scroll-mt-24 space-y-5">
-                <div className="space-y-5">
+                <motion.div
+                  key={`${selectedCategory}:${sortBy}:${page}:${discoverLoading ? "loading" : "ready"}`}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.34, ease: EASE_SMOOTH }}
+                  className="space-y-5"
+                >
               {discoverError ? (
                 <FloatingWindow showDots={false} animateIn={false} title="Marketplace Status">
                   <div className="p-6 text-center space-y-3">
@@ -1163,7 +1172,7 @@ export function SkillsHubClient({
                   )}
                 </>
               )}
-                </div>
+                </motion.div>
               </div>
             </div>
           )}
@@ -1180,36 +1189,37 @@ export function SkillsHubClient({
                   </FloatingWindow>
                 </div>
               ) : (
-                categories.map((cat) => (
-                  <button
-                    key={cat.slug}
-                    type="button"
-                    onClick={() => {
-                      setSelectedCategory(cat.slug);
-                      setPage(1);
-                      selectSection("discover");
-                    }}
-                    className="text-left flex"
-                  >
-                    <FloatingWindow
-                      interactive
-                      showDots={false}
-                      animateIn={false}
-                      title={cat.name}
-                      rightSlot={
-                        <span className="text-[11px] font-medium text-[#CC5500]">
-                          Open &rarr;
-                        </span>
-                      }
-                      className="w-full"
+                categories.map((cat, idx) => (
+                  <ScrollReveal key={cat.slug} delay={(idx % 3) * 0.05} className="flex">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory(cat.slug);
+                        setPage(1);
+                        selectSection("discover");
+                      }}
+                      className="text-left flex w-full"
                     >
-                      <div className="p-4">
-                        <p className="text-xs text-ink-secondary leading-relaxed">
-                          {cat.description}
-                        </p>
-                      </div>
-                    </FloatingWindow>
-                  </button>
+                      <FloatingWindow
+                        interactive
+                        showDots={false}
+                        animateIn={false}
+                        title={cat.name}
+                        rightSlot={
+                          <span className="text-[11px] font-medium text-[#CC5500]">
+                            Open &rarr;
+                          </span>
+                        }
+                        className="w-full"
+                      >
+                        <div className="p-4">
+                          <p className="text-xs text-ink-secondary leading-relaxed">
+                            {cat.description}
+                          </p>
+                        </div>
+                      </FloatingWindow>
+                    </button>
+                  </ScrollReveal>
                 ))
               )}
             </div>
@@ -1219,7 +1229,7 @@ export function SkillsHubClient({
           {section === "my-skills" && (
             <div className="space-y-5">
               {!user ? (
-                <FloatingWindow highlighted showDots={false} animateIn={false} title="PromptX Account Sync">
+                <FloatingWindow highlighted showDots={false} title="PromptX Account Sync">
                   <div className="p-8 text-center space-y-3">
                     <h3 className="text-base font-semibold text-ink">
                       Sign in to Manage Your Saved PromptX Skills
@@ -1236,7 +1246,6 @@ export function SkillsHubClient({
                 <>
                   <FloatingWindow
                     showDots={false}
-                    animateIn={false}
                     title="Filter Your Library"
                     rightSlot={
                       <div className="flex flex-wrap gap-2">
@@ -1319,7 +1328,7 @@ export function SkillsHubClient({
                   )}
 
                   {importLogs.length > 0 && (
-                    <FloatingWindow showDots={false} animateIn={false} title="Recent Import Logs">
+                    <FloatingWindow showDots={false} title="Recent Import Logs">
                       <div className="divide-y divide-border-subtle">
                         {importLogs.slice(0, 8).map((log) => (
                           <div
@@ -1372,7 +1381,7 @@ export function SkillsHubClient({
 
           {/* SECTION: SETTINGS */}
           {section === "settings" && (
-            <FloatingWindow showDots={false} animateIn={false} title="Skills Hub Governance & Defaults">
+            <FloatingWindow showDots={false} title="Skills Hub Governance & Defaults">
               <div className="p-6 space-y-4">
                 <div className="space-y-1">
                   <h3 className="text-sm font-semibold text-ink">

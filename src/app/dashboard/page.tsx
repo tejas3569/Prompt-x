@@ -392,9 +392,10 @@ export default function DashboardPage() {
           {filteredPrompts.map((item, idx) => (
             <motion.div
               key={item.id}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.36, delay: Math.min(idx * 0.04, 0.24), ease: [0.16, 1, 0.3, 1] }}
+              initial={{ opacity: 0, y: 22, scale: 0.986 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.62, delay: (idx % 2) * 0.06, ease: [0.16, 1, 0.3, 1] }}
               whileHover={{ y: -3 }}
               className="h-full"
             >

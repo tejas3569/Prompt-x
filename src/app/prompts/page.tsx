@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge } from "@/components/ui/Badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
+import { FadeIn, ScrollReveal } from "@/components/ui/MotionPrimitives";
 import { PROMPTX_GUIDES } from "@/lib/seo/guides";
 import { getSiteUrl, SITE_NAME } from "@/lib/seo/site";
 
@@ -55,7 +56,7 @@ export default function PromptsHubPage() {
     <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-10">
       <JsonLd data={collectionSchema} />
 
-      <div className="max-w-3xl space-y-4">
+      <FadeIn className="max-w-3xl space-y-4">
         <Badge variant="outline">PromptX AI Knowledge Hub</Badge>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
           PromptX Prompt Engineering Guides
@@ -71,37 +72,38 @@ export default function PromptsHubPage() {
             Open PromptX Studio
           </Link>
         </div>
-      </div>
+      </FadeIn>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {PROMPTX_GUIDES.map((guide) => (
-          <Card
-            key={guide.slug}
-            className="p-6 flex flex-col justify-between gap-4 hover:border-border-strong transition-colors shadow-md"
-          >
-            <div className="space-y-3">
-              <Badge variant="outline">{guide.badge}</Badge>
-              <h2 className="text-lg font-semibold text-ink">{guide.headline}</h2>
-              <p className="text-sm text-ink-secondary leading-relaxed">
-                {guide.shortDescription}
-              </p>
-            </div>
-            <div className="flex items-center justify-between gap-2 pt-3 border-t border-border-subtle">
-              <Link
-                href={`/prompts/${guide.slug}`}
-                className="text-sm font-medium text-[var(--accent-link)] hover:underline inline-flex items-center gap-1"
-              >
-                Read PromptX guide
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-              <Link
-                href={`/studio?mode=${guide.mode}&idea=${encodeURIComponent(guide.rawExample)}`}
-                className="text-xs text-ink-muted hover:text-ink"
-              >
-                Try in Studio
-              </Link>
-            </div>
-          </Card>
+        {PROMPTX_GUIDES.map((guide, idx) => (
+          <ScrollReveal key={guide.slug} delay={(idx % 3) * 0.06} className="h-full">
+            <Card
+              className="h-full p-6 flex flex-col justify-between gap-4 hover:border-border-strong hover:-translate-y-1 transition-all duration-300 shadow-md"
+            >
+              <div className="space-y-3">
+                <Badge variant="outline">{guide.badge}</Badge>
+                <h2 className="text-lg font-semibold text-ink">{guide.headline}</h2>
+                <p className="text-sm text-ink-secondary leading-relaxed">
+                  {guide.shortDescription}
+                </p>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-3 border-t border-border-subtle">
+                <Link
+                  href={`/prompts/${guide.slug}`}
+                  className="text-sm font-medium text-[var(--accent-link)] hover:underline inline-flex items-center gap-1"
+                >
+                  Read PromptX guide
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href={`/studio?mode=${guide.mode}&idea=${encodeURIComponent(guide.rawExample)}`}
+                  className="text-xs text-ink-muted hover:text-ink"
+                >
+                  Try in Studio
+                </Link>
+              </div>
+            </Card>
+          </ScrollReveal>
         ))}
       </div>
     </div>

@@ -492,9 +492,10 @@ export function PromptStudio() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         {/* LEFT COLUMN: Original Idea & Controls */}
         <motion.section
-          initial={{ opacity: 0, y: 14, scale: 0.99 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0, y: 22, scale: 0.986 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.08 }}
+          transition={{ duration: 0.62, ease: [0.16, 1, 0.3, 1] }}
           aria-label="Prompt configuration and input"
           className="lg:col-span-5 rounded-2xl border border-[#636B7B]/50 bg-surface overflow-hidden shadow-2xl shadow-black/12 dark:shadow-black/55 ring-1 ring-[#CC5500]/15"
         >
@@ -811,9 +812,10 @@ export function PromptStudio() {
 
         {/* RIGHT COLUMN: Editable Enhanced Output & Analysis */}
         <motion.section
-          initial={{ opacity: 0, y: 16, scale: 0.99 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.4, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0, y: 24, scale: 0.986 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.08 }}
+          transition={{ duration: 0.66, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
           aria-label="Enhanced prompt output"
           className="lg:col-span-7 rounded-2xl border border-[#636B7B]/55 bg-surface overflow-hidden shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/20 min-h-[540px] flex flex-col"
         >
@@ -1043,6 +1045,15 @@ export function PromptStudio() {
                 </div>
               </div>
 
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeTab}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                  className="flex-1 flex flex-col"
+                >
               {activeTab === "prompt" && (
                 <div className="flex-1 flex flex-col gap-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1198,6 +1209,8 @@ export function PromptStudio() {
                   ))}
                 </div>
               )}
+                </motion.div>
+              </AnimatePresence>
               </motion.div>
             )}
           </AnimatePresence>

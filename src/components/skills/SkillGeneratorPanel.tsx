@@ -189,7 +189,6 @@ export function SkillGeneratorPanel({
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       <FloatingWindow
         highlighted
-        animateIn={false}
         title={
           mode === "generator"
             ? "Automatic AI Skill Generator"
@@ -388,7 +387,6 @@ export function SkillGeneratorPanel({
       </FloatingWindow>
 
       <FloatingWindow
-        animateIn={false}
         title="Generated / Custom SKILL.md Output"
         rightSlot={
           skillMd ? (
