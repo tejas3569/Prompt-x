@@ -73,8 +73,8 @@ export default function HomePage() {
               highlight="Better Skills & Prompts."
               breakBeforeHighlight
               showUnderline
-              charDelayMs={22}
-              startDelayMs={120}
+              charDelayMs={42}
+              startDelayMs={260}
             />
           </h1>
 

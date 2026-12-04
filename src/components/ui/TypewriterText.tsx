@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils/cn";
 
 interface TypewriterSplitTextProps {
@@ -18,8 +18,9 @@ interface TypewriterSplitTextProps {
 }
 
 /**
- * Two-tone typing animation locked to display refresh via requestAnimationFrame
- * with GPU-composited scaleX underline growth and clean native DOM once done.
+ * Zero-rerender, VSYNC-locked typing animation using direct DOM textContent
+ * and GPU-composited scaleX underline growth so typing runs smoothly on both
+ * mobile and laptop layouts without stuttering.
  */
 export function TypewriterSplitText({
   prefix,
@@ -29,8 +30,8 @@ export function TypewriterSplitText({
   highlightClassName = "text-[#CC5500]",
   showUnderline = false,
   underlineColorClass = "bg-[#CC5500]",
-  charDelayMs = 24,
-  startDelayMs = 120,
+  charDelayMs = 40,
+  startDelayMs = 240,
   triggerOnView = false,
   className,
 }: TypewriterSplitTextProps) {
@@ -39,104 +40,141 @@ export function TypewriterSplitText({
   const totalLen = cleanPrefix.length + highlight.length;
 
   const containerRef = useRef<HTMLSpanElement | null>(null);
-  const [visibleChars, setVisibleChars] = useState(0);
-  const [started, setStarted] = useState(!triggerOnView);
+  const prefixTextRef = useRef<HTMLSpanElement | null>(null);
+  const prefixCaretRef = useRef<HTMLSpanElement | null>(null);
+  const highlightWrapRef = useRef<HTMLSpanElement | null>(null);
+  const highlightTextRef = useRef<HTMLSpanElement | null>(null);
+  const highlightCaretRef = useRef<HTMLSpanElement | null>(null);
+  const underlineRef = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
-    if (!triggerOnView || started) return;
-    const node = containerRef.current;
-    if (!node || typeof IntersectionObserver === "undefined") {
-      const fallback = window.setTimeout(() => setStarted(true), 40);
-      return () => window.clearTimeout(fallback);
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setStarted(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.15 }
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [started, triggerOnView]);
-
-  useEffect(() => {
-    if (!started) return;
-
+    let cancelled = false;
     let rafId = 0;
-    let originTime = 0;
+    let observer: IntersectionObserver | null = null;
+    let fallbackTimer = 0;
 
-    const tick = (now: number) => {
-      if (originTime === 0) {
-        originTime = now + startDelayMs;
+    const resetVisual = () => {
+      if (prefixTextRef.current) prefixTextRef.current.textContent = "";
+      if (prefixCaretRef.current) prefixCaretRef.current.style.display = "inline-block";
+      if (highlightWrapRef.current) {
+        highlightWrapRef.current.style.display = breakBeforeHighlight ? "none" : "none";
       }
-
-      if (now < originTime) {
-        rafId = window.requestAnimationFrame(tick);
-        return;
-      }
-
-      const elapsed = now - originTime;
-      const nextCount = Math.min(totalLen, Math.floor(elapsed / charDelayMs) + 1);
-      setVisibleChars((prev) => (nextCount > prev ? nextCount : prev));
-
-      if (nextCount < totalLen) {
-        rafId = window.requestAnimationFrame(tick);
-      }
+      if (highlightTextRef.current) highlightTextRef.current.textContent = "";
+      if (highlightCaretRef.current) highlightCaretRef.current.style.display = "none";
+      if (underlineRef.current) underlineRef.current.style.transform = "scaleX(0)";
     };
 
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [charDelayMs, startDelayMs, started, totalLen]);
+    resetVisual();
 
-  const isDone = visibleChars >= totalLen;
-  const typedPrefix = cleanPrefix.slice(0, Math.min(visibleChars, cleanPrefix.length));
-  const highlightChars = Math.max(0, visibleChars - cleanPrefix.length);
-  const typedHighlight = highlight.slice(0, highlightChars);
-  const highlightScale =
-    highlight.length > 0 ? Math.min(1, highlightChars / highlight.length) : 1;
+    const startTyping = () => {
+      if (cancelled) return;
+      let originTime = 0;
+      let lastRendered = -1;
+
+      const tick = (now: number) => {
+        if (cancelled) return;
+        if (originTime === 0) {
+          originTime = now + startDelayMs;
+        }
+
+        if (now < originTime) {
+          rafId = window.requestAnimationFrame(tick);
+          return;
+        }
+
+        const elapsed = now - originTime;
+        const count = Math.min(totalLen, Math.floor(elapsed / charDelayMs) + 1);
+
+        if (count !== lastRendered) {
+          lastRendered = count;
+          const prefixLen = Math.min(count, cleanPrefix.length);
+          const highlightLen = Math.max(0, count - cleanPrefix.length);
+          const isDone = count >= totalLen;
+
+          if (prefixTextRef.current) {
+            prefixTextRef.current.textContent = cleanPrefix.slice(0, prefixLen);
+          }
+
+          if (highlightLen === 0) {
+            if (prefixCaretRef.current) {
+              prefixCaretRef.current.style.display = "inline-block";
+            }
+            if (highlightWrapRef.current) {
+              highlightWrapRef.current.style.display = "none";
+            }
+          } else {
+            if (prefixCaretRef.current) {
+              prefixCaretRef.current.style.display = "none";
+            }
+            if (highlightWrapRef.current) {
+              highlightWrapRef.current.style.display = "inline-block";
+            }
+            if (highlightTextRef.current) {
+              highlightTextRef.current.textContent = highlight.slice(0, highlightLen);
+            }
+            if (highlightCaretRef.current) {
+              highlightCaretRef.current.style.display = isDone ? "none" : "inline-block";
+            }
+            if (underlineRef.current && highlight.length > 0) {
+              const scale = Math.min(1, highlightLen / highlight.length);
+              underlineRef.current.style.transform = `scaleX(${scale})`;
+            }
+          }
+        }
+
+        if (count < totalLen) {
+          rafId = window.requestAnimationFrame(tick);
+        }
+      };
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    if (!triggerOnView) {
+      startTyping();
+    } else {
+      const node = containerRef.current;
+      if (!node || typeof IntersectionObserver === "undefined") {
+        fallbackTimer = window.setTimeout(startTyping, 40);
+      } else {
+        observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              observer?.disconnect();
+              startTyping();
+            }
+          },
+          { threshold: 0.15 }
+        );
+        observer.observe(node);
+      }
+    }
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(fallbackTimer);
+      observer?.disconnect();
+    };
+  }, [breakBeforeHighlight, charDelayMs, cleanPrefix, highlight, startDelayMs, totalLen, triggerOnView]);
 
   const wrapperLayoutClass = inline
     ? "inline-block whitespace-nowrap"
     : "block w-full";
   const overlayPosClass = inline ? "left-0 top-0" : "inset-x-0 top-0";
 
-  if (isDone) {
-    return (
-      <span ref={containerRef} className={cn(wrapperLayoutClass, className)}>
-        {cleanPrefix}
-        {breakBeforeHighlight ? <br /> : null}
-        <span
-          className={cn(
-            highlightClassName,
-            showUnderline && "relative inline-block pb-1"
-          )}
-        >
-          {highlight}
-          {showUnderline && (
-            <span
-              aria-hidden="true"
-              className={cn(
-                "mt-1 block h-[2.5px] sm:h-[3px] w-full rounded-full",
-                underlineColorClass
-              )}
-            />
-          )}
-        </span>
-      </span>
-    );
-  }
-
   return (
     <span ref={containerRef} className={cn("relative", wrapperLayoutClass, className)}>
+      {/* Full text exposed strictly for SEO crawlers & assistive tools */}
       <span className="sr-only">{fullText}</span>
 
+      {/* Invisible ghost reserves exact multi-line dimensions cleanly */}
       <span aria-hidden="true" className={cn("invisible select-none", wrapperLayoutClass)}>
-        {cleanPrefix}
-        {breakBeforeHighlight ? <br /> : null}
+        {breakBeforeHighlight ? (
+          <span className="block">{cleanPrefix}</span>
+        ) : (
+          cleanPrefix
+        )}
         <span
           className={cn(
             highlightClassName,
@@ -155,36 +193,46 @@ export function TypewriterSplitText({
         </span>
       </span>
 
+      {/* Direct-DOM VSYNC typing overlay */}
       <span aria-hidden="true" className={cn("absolute", overlayPosClass, wrapperLayoutClass)}>
-        {typedPrefix}
-        {visibleChars <= cleanPrefix.length && (
-          <span className="relative inline-block w-0 align-baseline">
-            <span className="inline-block h-[0.8em] w-[2.5px] sm:w-[3px] translate-y-[0.08em] ml-0.5 bg-[#CC5500]" />
-          </span>
-        )}
-        {breakBeforeHighlight && visibleChars > cleanPrefix.length ? <br /> : null}
-        {highlightChars > 0 && (
-          <span
-            className={cn(
-              highlightClassName,
-              showUnderline && "relative inline-block pb-1"
-            )}
-          >
-            {typedHighlight}
-            <span className="relative inline-block w-0 align-baseline">
-              <span className="inline-block h-[0.8em] w-[2.5px] sm:w-[3px] translate-y-[0.08em] ml-0.5 bg-[#FFC63E]" />
+        {breakBeforeHighlight ? (
+          <span className="block">
+            <span ref={prefixTextRef} />
+            <span ref={prefixCaretRef} className="relative inline-block w-0 align-baseline">
+              <span className="inline-block h-[0.8em] w-[2.5px] sm:w-[3px] translate-y-[0.08em] ml-0.5 bg-[#CC5500]" />
             </span>
-            {showUnderline && (
-              <span
-                className={cn(
-                  "mt-1 block h-[2.5px] sm:h-[3px] w-full rounded-full origin-left transform-gpu",
-                  underlineColorClass
-                )}
-                style={{ transform: `scaleX(${highlightScale})` }}
-              />
-            )}
           </span>
+        ) : (
+          <>
+            <span ref={prefixTextRef} />
+            <span ref={prefixCaretRef} className="relative inline-block w-0 align-baseline">
+              <span className="inline-block h-[0.8em] w-[2.5px] sm:w-[3px] translate-y-[0.08em] ml-0.5 bg-[#CC5500]" />
+            </span>
+          </>
         )}
+        <span
+          ref={highlightWrapRef}
+          style={{ display: "none" }}
+          className={cn(
+            highlightClassName,
+            showUnderline && "relative inline-block pb-1"
+          )}
+        >
+          <span ref={highlightTextRef} />
+          <span ref={highlightCaretRef} className="relative inline-block w-0 align-baseline">
+            <span className="inline-block h-[0.8em] w-[2.5px] sm:w-[3px] translate-y-[0.08em] ml-0.5 bg-[#FFC63E]" />
+          </span>
+          {showUnderline && (
+            <span
+              ref={underlineRef}
+              className={cn(
+                "mt-1 block h-[2.5px] sm:h-[3px] w-full rounded-full origin-left transform-gpu",
+                underlineColorClass
+              )}
+              style={{ transform: "scaleX(0)" }}
+            />
+          )}
+        </span>
       </span>
     </span>
   );
@@ -199,51 +247,64 @@ interface TypewriterCycleProps {
 }
 
 /**
- * Single-line rotating typewriter text with fixed horizontal slot width matching
- * the longest phrase so surrounding badge elements never shift or wrap lines.
+ * Single-line rotating typewriter text updating DOM directly without React
+ * re-renders, inside a fixed horizontal slot width matching the longest phrase.
  */
 export function TypewriterCycle({
   phrases,
-  typeDelayMs = 36,
-  eraseDelayMs = 20,
-  holdMs = 2200,
+  typeDelayMs = 46,
+  eraseDelayMs = 24,
+  holdMs = 2400,
   className,
 }: TypewriterCycleProps) {
-  const [phraseIndex, setPhraseIndex] = useState(0);
-  const [subLen, setSubLen] = useState(() => phrases[0]?.length ?? 0);
-  const [deleting, setDeleting] = useState(false);
+  const textRef = useRef<HTMLSpanElement | null>(null);
 
   const longestPhrase = phrases.reduce(
     (longest, cur) => (cur.length > longest.length ? cur : longest),
     phrases[0] ?? ""
   );
-  const currentPhrase = phrases[phraseIndex] ?? "";
 
   useEffect(() => {
     if (phrases.length <= 1) return;
 
-    let delay = deleting ? eraseDelayMs : typeDelayMs;
-    if (!deleting && subLen >= currentPhrase.length) {
-      delay = holdMs;
-    } else if (deleting && subLen <= 0) {
-      delay = 220;
-    }
+    let cancelled = false;
+    let timer = 0;
+    let phraseIndex = 0;
+    let subLen = phrases[0]?.length ?? 0;
+    let deleting = false;
 
-    const timer = window.setTimeout(() => {
-      if (!deleting && subLen >= currentPhrase.length) {
-        setDeleting(true);
+    const step = () => {
+      if (cancelled) return;
+      const phrase = phrases[phraseIndex] ?? "";
+
+      if (!deleting && subLen >= phrase.length) {
+        deleting = true;
+        timer = window.setTimeout(step, holdMs);
         return;
       }
+
       if (deleting && subLen <= 0) {
-        setDeleting(false);
-        setPhraseIndex((prev) => (prev + 1) % phrases.length);
+        deleting = false;
+        phraseIndex = (phraseIndex + 1) % phrases.length;
+        timer = window.setTimeout(step, 260);
         return;
       }
-      setSubLen((prev) => prev + (deleting ? -1 : 1));
-    }, delay);
 
-    return () => window.clearTimeout(timer);
-  }, [currentPhrase.length, deleting, eraseDelayMs, holdMs, phrases.length, subLen, typeDelayMs]);
+      subLen += deleting ? -1 : 1;
+      if (textRef.current) {
+        textRef.current.textContent = phrase.slice(0, subLen);
+      }
+
+      timer = window.setTimeout(step, deleting ? eraseDelayMs : typeDelayMs);
+    };
+
+    timer = window.setTimeout(step, holdMs);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [eraseDelayMs, holdMs, phrases, typeDelayMs]);
 
   return (
     <span className={cn("relative inline-block whitespace-nowrap text-left", className)}>
@@ -256,7 +317,7 @@ export function TypewriterCycle({
         aria-hidden="true"
         className="absolute left-0 top-0 inline-flex items-center whitespace-nowrap"
       >
-        <span>{currentPhrase.slice(0, subLen)}</span>
+        <span ref={textRef}>{phrases[0] ?? ""}</span>
         <span className="ml-0.5 inline-block h-[0.95em] w-[1.5px] bg-[#CC5500] animate-pulse shrink-0" />
       </span>
     </span>

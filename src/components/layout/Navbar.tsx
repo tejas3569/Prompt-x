@@ -109,10 +109,10 @@ export function Navbar() {
                 className={buttonVariants({
                   variant: "primary",
                   size: "sm",
-                  className: "border border-[#FFC63E]/70 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#df620a] font-bold shadow-[0_0_16px_rgba(204,85,0,0.4)] whitespace-nowrap",
+                  className: "border-2 border-[#FFC63E] ring-2 ring-[#CC5500]/65 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#e36409] hover:border-[#FFE082] font-extrabold shadow-[0_0_24px_rgba(204,85,0,0.65),0_0_10px_rgba(255,198,62,0.45)] whitespace-nowrap",
                 })}
               >
-                <Boxes className="h-3.5 w-3.5" />
+                <Boxes className="h-3.5 w-3.5 text-[#FFE082]" />
                 Skills Hub
               </Link>
               <Link
@@ -173,10 +173,10 @@ export function Navbar() {
                 className={buttonVariants({
                   variant: "primary",
                   size: "sm",
-                  className: "border border-[#FFC63E]/70 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#df620a] font-bold shadow-[0_0_16px_rgba(204,85,0,0.4)] whitespace-nowrap",
+                  className: "border-2 border-[#FFC63E] ring-2 ring-[#CC5500]/65 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#e36409] hover:border-[#FFE082] font-extrabold shadow-[0_0_24px_rgba(204,85,0,0.65),0_0_10px_rgba(255,198,62,0.45)] whitespace-nowrap",
                 })}
               >
-                <Boxes className="h-3.5 w-3.5" />
+                <Boxes className="h-3.5 w-3.5 text-[#FFE082]" />
                 Skills Hub
               </Link>
               <Link
@@ -224,7 +224,7 @@ export function Navbar() {
             className={buttonVariants({
               variant: "primary",
               size: "sm",
-              className: "px-2 text-[11px] whitespace-nowrap border border-[#FFC63E]/70 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#df620a] font-bold shadow-[0_0_12px_rgba(204,85,0,0.4)]",
+              className: "px-2.5 text-[11px] whitespace-nowrap border-2 border-[#FFC63E] ring-2 ring-[#CC5500]/60 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#e36409] font-extrabold shadow-[0_0_20px_rgba(204,85,0,0.65),0_0_8px_rgba(255,198,62,0.45)]",
             })}
           >
             <span className="sm:hidden">Skills</span>
