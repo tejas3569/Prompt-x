@@ -29,6 +29,10 @@ import { Input, Select, Textarea } from "@/components/ui/FormControls";
 import { WindowDots } from "@/components/ui/MotionPrimitives";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
+  TypewriterCycle,
+  TypewriterSplitText,
+} from "@/components/ui/TypewriterText";
+import {
   AI_PLATFORMS,
   ENHANCEMENT_MODES,
   OUTPUT_DETAIL_LEVELS,
@@ -404,10 +408,30 @@ export function PromptStudio() {
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 flex-1 flex flex-col gap-5">
       {/* Studio Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2.5">
+        <div className="space-y-1.5 min-w-0">
+          <div className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-lg border border-border-subtle bg-[#0a0d0b] px-2.5 py-1 text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-ink-secondary">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#CC5500] shrink-0" />
+            <span className="shrink-0">Full Studio &middot;</span>
+            <TypewriterCycle
+              phrases={[
+                "7 Prompt Modes",
+                "Universal AI Target",
+                "Instant AI Audits",
+                "1-Click .md Export",
+              ]}
+              className="text-[#EFF1F0]"
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-              Prompt Studio
+              <TypewriterSplitText
+                prefix="Prompt "
+                highlight="Studio"
+                inline
+                showUnderline
+                charDelayMs={34}
+                startDelayMs={60}
+              />
             </h1>
             {health?.ai?.configured ? (
               <Badge variant="success">
@@ -418,7 +442,7 @@ export function PromptStudio() {
               <Badge variant="warning">AI Key Setup Required</Badge>
             ) : null}
           </div>
-          <p className="text-xs sm:text-sm text-ink-secondary mt-1">
+          <p className="text-xs sm:text-sm text-ink-secondary">
             Craft, audit, and refine structured AI prompts tailored to your exact goal.
           </p>
         </div>

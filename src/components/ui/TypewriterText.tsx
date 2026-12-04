@@ -7,6 +7,7 @@ interface TypewriterSplitTextProps {
   prefix: string;
   highlight: string;
   breakBeforeHighlight?: boolean;
+  inline?: boolean;
   highlightClassName?: string;
   showUnderline?: boolean;
   underlineColorClass?: string;
@@ -25,6 +26,7 @@ export function TypewriterSplitText({
   prefix,
   highlight,
   breakBeforeHighlight = false,
+  inline = false,
   highlightClassName = "text-[#CC5500]",
   showUnderline = false,
   underlineColorClass = "bg-[#CC5500]",
@@ -100,9 +102,14 @@ export function TypewriterSplitText({
   const highlightProgressPct =
     highlight.length > 0 ? Math.min(100, (highlightChars / highlight.length) * 100) : 100;
 
+  const wrapperLayoutClass = inline
+    ? "inline-block whitespace-nowrap"
+    : "block w-full";
+  const overlayPosClass = inline ? "left-0 top-0" : "inset-x-0 top-0";
+
   if (isDone) {
     return (
-      <span ref={containerRef} className={cn("block w-full", className)}>
+      <span ref={containerRef} className={cn(wrapperLayoutClass, className)}>
         {cleanPrefix}
         {breakBeforeHighlight ? <br /> : null}
         <span
@@ -127,10 +134,10 @@ export function TypewriterSplitText({
   }
 
   return (
-    <span ref={containerRef} className={cn("relative block w-full", className)}>
+    <span ref={containerRef} className={cn("relative", wrapperLayoutClass, className)}>
       <span className="sr-only">{fullText}</span>
 
-      <span aria-hidden="true" className="invisible block w-full select-none">
+      <span aria-hidden="true" className={cn("invisible select-none", wrapperLayoutClass)}>
         {cleanPrefix}
         {breakBeforeHighlight ? <br /> : null}
         <span
@@ -151,7 +158,7 @@ export function TypewriterSplitText({
         </span>
       </span>
 
-      <span aria-hidden="true" className="absolute inset-x-0 top-0 block w-full">
+      <span aria-hidden="true" className={cn("absolute", overlayPosClass, wrapperLayoutClass)}>
         {typedPrefix}
         {visibleChars <= cleanPrefix.length && (
           <span className="relative inline-block w-0 align-baseline">

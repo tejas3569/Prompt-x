@@ -45,6 +45,10 @@ import { Button, buttonVariants } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/FormControls";
 import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
 import { Skeleton } from "@/components/ui/Skeleton";
+import {
+  TypewriterCycle,
+  TypewriterSplitText,
+} from "@/components/ui/TypewriterText";
 import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import type {
   MarketplaceCategory,
@@ -876,6 +880,49 @@ export function SkillsHubClient({
           {/* SECTION: OVERVIEW */}
           {section === "overview" && (
             <div className="space-y-6">
+              {/* Skills Hub Welcome Typing Strip */}
+              <div className="rounded-2xl border border-border-subtle bg-surface/85 px-4 py-4 sm:px-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="space-y-1.5 min-w-0">
+                  <div className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-lg border border-border-subtle bg-[#0a0d0b] px-2.5 py-1 text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-ink-secondary">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#CC5500] shrink-0" />
+                    <span className="shrink-0">Skills Hub &middot;</span>
+                    <TypewriterCycle
+                      phrases={[
+                        "80+ Ready AI Skills",
+                        "5 Built-In AI Tools",
+                        "1-Click Skill Packs",
+                        "Beginner Skill Hub",
+                      ]}
+                      className="text-[#EFF1F0]"
+                    />
+                  </div>
+                  <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-ink leading-[1.28]">
+                    <TypewriterSplitText
+                      prefix="Ready-to-Use AI Skills &"
+                      highlight="Custom Skill Packs."
+                      breakBeforeHighlight
+                      showUnderline
+                      charDelayMs={24}
+                      startDelayMs={60}
+                    />
+                  </h1>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <Button size="sm" onClick={() => selectSection("generator")}>
+                    <Wand2 className="h-3.5 w-3.5" />
+                    Generate Skill
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => selectSection("discover")}
+                  >
+                    <Compass className="h-3.5 w-3.5" />
+                    Browse All
+                  </Button>
+                </div>
+              </div>
+
               {/* Featured Skills */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
