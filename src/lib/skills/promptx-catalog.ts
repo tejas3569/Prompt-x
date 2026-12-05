@@ -1324,6 +1324,7 @@ const TRENDING_SLUGS = new Set([
 
 const RECENT_SLUGS = new Set([
   "cartoon-whatif-3d-reel",
+  "rapid-3d-explainer-cuts",
   "code-stickman-explainer",
   "cosmos-flatvector-explainer",
   "animated-3d-map-route",

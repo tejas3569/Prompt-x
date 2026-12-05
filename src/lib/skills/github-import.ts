@@ -1,5 +1,6 @@
 import type { ParsedSkillDocument } from "../../types/skill.ts";
 import { parseSkillMarkdown } from "./parser.ts";
+import type { ExtractedZipSkill } from "./file-compress.ts";
 
 const TIMEOUT_MS = 10_000;
 const USER_AGENT = "PromptX-SkillsHub/1.0 (+https://promptx-rho.vercel.app)";
@@ -25,6 +26,7 @@ export interface GitHubImportResult {
   author?: string;
   license?: string;
   fetchedFilePath?: string;
+  discoveredSkills?: ExtractedZipSkill[];
 }
 
 async function fetchTextSafe(
@@ -175,16 +177,15 @@ export async function importSkillFromGitHubUrl(
   }
 
   const branchesToTry = Array.from(new Set([defaultBranch, "main", "master"]));
-  const filesToTry = [
+  const primarySkillFiles = [
     "SKILL.md",
     ".claude/SKILL.md",
     "skills/SKILL.md",
     "AGENTS.md",
-    "README.md",
   ];
 
   for (const branch of branchesToTry) {
-    for (const filePath of filesToTry) {
+    for (const filePath of primarySkillFiles) {
       const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${filePath}`;
       const rawRes = await fetchTextSafe(rawUrl);
       if (rawRes.ok && rawRes.text.trim().length >= 15) {
@@ -206,6 +207,111 @@ export async function importSkillFromGitHubUrl(
           fetchedFilePath: filePath,
         };
       }
+    }
+  }
+
+  // Probe repository file tree for multi-skill packs (e.g., skills/<name>/SKILL.md)
+  for (const branch of branchesToTry) {
+    const treeRes = await fetchTextSafe(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/${encodeURIComponent(branch)}?recursive=1`,
+      "application/vnd.github+json"
+    );
+    if (!treeRes.ok || !treeRes.text) continue;
+    try {
+      const treeJson = JSON.parse(treeRes.text) as {
+        tree?: Array<{ path?: string; type?: string }>;
+      };
+      const skillPaths = (treeJson.tree ?? [])
+        .filter(
+          (entry) =>
+            entry.type === "blob" &&
+            typeof entry.path === "string" &&
+            /(^|\/)SKILL\.md$/i.test(entry.path)
+        )
+        .map((entry) => entry.path as string)
+        .slice(0, 20);
+
+      if (skillPaths.length > 0) {
+        const fetchedEntries = await Promise.all(
+          skillPaths.map(async (filePath) => {
+            const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${filePath}`;
+            const rawRes = await fetchTextSafe(rawUrl);
+            if (!rawRes.ok || rawRes.text.trim().length < 15) return null;
+            const folderParts = filePath.split("/");
+            const fallbackSlug =
+              folderParts.length >= 2
+                ? folderParts[folderParts.length - 2]
+                : repo;
+            const parsed = parseSkillMarkdown(rawRes.text, {
+              name: fallbackSlug,
+              description: repoDescription,
+              license: repoLicense,
+              tags: topics,
+            });
+            return {
+              filePath,
+              rawText: rawRes.text,
+              parsed,
+              wordCount: rawRes.text.trim().split(/\s+/).length,
+            };
+          })
+        );
+
+        const valid = fetchedEntries.filter(
+          (item): item is NonNullable<typeof item> => Boolean(item)
+        );
+        if (valid.length > 0) {
+          const primary = valid[0];
+          const discoveredSkills: ExtractedZipSkill[] = valid.map((item, idx) => ({
+            id: `gh-${idx + 1}`,
+            name: item.parsed.name || `Skill ${idx + 1}`,
+            filename: item.filePath.split("/").pop() || "SKILL.md",
+            relPath: item.filePath,
+            content: item.rawText,
+            wordCount: item.wordCount,
+          }));
+          return {
+            ok: true,
+            rawContent: primary.rawText,
+            parsed: primary.parsed,
+            sourceUrl: canonicalRepoUrl,
+            repoUrl: canonicalRepoUrl,
+            author: owner,
+            license:
+              primary.parsed.license !== "Unspecified"
+                ? primary.parsed.license
+                : repoLicense,
+            fetchedFilePath: primary.filePath,
+            discoveredSkills,
+          };
+        }
+      }
+    } catch {
+      // Fallback to README probe below
+    }
+  }
+
+  for (const branch of branchesToTry) {
+    const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/README.md`;
+    const rawRes = await fetchTextSafe(rawUrl);
+    if (rawRes.ok && rawRes.text.trim().length >= 15) {
+      const parsed = parseSkillMarkdown(rawRes.text, {
+        name: repo,
+        description: repoDescription,
+        license: repoLicense,
+        tags: topics,
+      });
+      return {
+        ok: true,
+        rawContent: rawRes.text,
+        parsed,
+        sourceUrl: canonicalRepoUrl,
+        repoUrl: canonicalRepoUrl,
+        author: owner,
+        license:
+          parsed.license !== "Unspecified" ? parsed.license : repoLicense,
+        fetchedFilePath: "README.md",
+      };
     }
   }
 

@@ -93,6 +93,12 @@ export function SkillImportModal({
   const [uploadNotice, setUploadNotice] = useState<string | null>(null);
   const [preparingFile, setPreparingFile] = useState(false);
   const [extractedZipSkills, setExtractedZipSkills] = useState<ExtractedZipSkill[]>([]);
+  const [githubSkills, setGithubSkills] = useState<ExtractedZipSkill[]>([]);
+  const [githubRepoMeta, setGithubRepoMeta] = useState<{
+    repoUrl: string | null;
+    author: string | null;
+    license: string | null;
+  } | null>(null);
   const [savingAllExtracted, setSavingAllExtracted] = useState(false);
   const [registryQuery, setRegistryQuery] = useState("");
   const [registryResults, setRegistryResults] = useState<
@@ -129,10 +135,13 @@ export function SkillImportModal({
     }
   };
 
-  const handleImportSingleExtracted = (item: ExtractedZipSkill) => {
+  const handleImportSingleExtracted = (
+    item: ExtractedZipSkill,
+    sourceKind: "file" | "github" = "file"
+  ) => {
     const doc = parseSkillMarkdown(item.content, { name: item.name });
     onProceedToRewrite({
-      sourceType: "file",
+      sourceType: sourceKind,
       originalName: item.name,
       originalDescription: doc.description,
       originalContent: item.content,
@@ -140,27 +149,33 @@ export function SkillImportModal({
       targetAgent: doc.targetAgent,
       supportedAgents: doc.supportedAgents,
       tags: doc.tags,
-      sourceName: `Uploaded Pack (${item.relPath})`,
-      sourceUrl: null,
-      repoUrl: null,
-      author: null,
-      license: doc.license,
+      sourceName:
+        sourceKind === "github"
+          ? `GitHub (${item.relPath})`
+          : `Uploaded Pack (${item.relPath})`,
+      sourceUrl: sourceKind === "github" ? (githubRepoMeta?.repoUrl ?? null) : null,
+      repoUrl: sourceKind === "github" ? (githubRepoMeta?.repoUrl ?? null) : null,
+      author: sourceKind === "github" ? (githubRepoMeta?.author ?? null) : null,
+      license: doc.license !== "Unspecified" ? doc.license : (githubRepoMeta?.license ?? doc.license),
       safetyWarnings: doc.safetyWarnings,
     });
   };
 
-  const handleSaveAllExtractedSeparately = async () => {
+  const handleSaveAllExtractedSeparately = async (
+    itemsToSave: ExtractedZipSkill[] = extractedZipSkills,
+    sourceKind: "file" | "github" = "file"
+  ) => {
     if (!user) {
       toast("Sign in to save extracted skills separately to My Skills.", "info");
       return;
     }
-    if (extractedZipSkills.length === 0) return;
+    if (itemsToSave.length === 0) return;
 
     setSavingAllExtracted(true);
     setError(null);
     let savedCount = 0;
     try {
-      for (const item of extractedZipSkills) {
+      for (const item of itemsToSave) {
         const doc = parseSkillMarkdown(item.content, { name: item.name });
         const res = await fetch("/api/skills", {
           method: "POST",
@@ -175,6 +190,12 @@ export function SkillImportModal({
             origin_type: "imported_raw",
             skill_md: item.content,
             safety_warnings: doc.safetyWarnings,
+            original_repo_url: sourceKind === "github" ? githubRepoMeta?.repoUrl : undefined,
+            original_author: sourceKind === "github" ? githubRepoMeta?.author : undefined,
+            original_license:
+              sourceKind === "github"
+                ? (doc.license !== "Unspecified" ? doc.license : githubRepoMeta?.license)
+                : doc.license,
             change_note: `Extracted separately from ${item.relPath}`,
           }),
         });
@@ -256,13 +277,33 @@ export function SkillImportModal({
                 content: fileContent.trim(),
               };
 
-      const res = await safeJsonFetch<ImportedSourceDraft>("/api/skills/import", {
+      const res = await safeJsonFetch<
+        ImportedSourceDraft & { discoveredSkills?: ExtractedZipSkill[] }
+      >("/api/skills/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       if (!res.ok) {
         setError(res.error);
+        return;
+      }
+
+      if (
+        tab === "github" &&
+        Array.isArray(res.data.discoveredSkills) &&
+        res.data.discoveredSkills.length >= 2
+      ) {
+        setGithubSkills(res.data.discoveredSkills);
+        setGithubRepoMeta({
+          repoUrl: res.data.repoUrl ?? githubUrl.trim(),
+          author: res.data.author ?? null,
+          license: res.data.license ?? null,
+        });
+        toast(
+          `Found ${res.data.discoveredSkills.length} individual skills in this GitHub repository!`,
+          "success"
+        );
         return;
       }
 
@@ -660,9 +701,61 @@ export function SkillImportModal({
                     label="Public GitHub URL"
                     placeholder="https://github.com/owner/repo or .../blob/main/SKILL.md"
                     value={githubUrl}
-                    onChange={(e) => setGithubUrl(e.target.value)}
-                    helperText="Imports public Markdown and transforms it into an original PromptX skill with AI."
+                    onChange={(e) => {
+                      setGithubUrl(e.target.value);
+                      if (githubSkills.length > 0) setGithubSkills([]);
+                    }}
+                    helperText="Imports single SKILL.md files or discovers multi-skill GitHub repositories individually."
                   />
+
+                  {githubSkills.length >= 2 && (
+                    <div className="rounded-xl border border-[#CC5500]/35 bg-[#CC5500]/5 p-4 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div className="text-xs font-semibold text-[#CC5500]">
+                            Detected {githubSkills.length} Individual Skills in Repository
+                          </div>
+                          <p className="text-[11px] text-ink-secondary">
+                            Import any skill individually with Transform with AI, or save all {githubSkills.length} separately right now.
+                          </p>
+                        </div>
+                        <Button
+                          size="sm"
+                          loading={savingAllExtracted}
+                          onClick={() => void handleSaveAllExtractedSeparately(githubSkills, "github")}
+                        >
+                          <BookmarkPlus className="h-3.5 w-3.5" />
+                          Save All {githubSkills.length} Separately
+                        </Button>
+                      </div>
+
+                      <div className="max-h-56 overflow-y-auto space-y-2">
+                        {githubSkills.map((item) => (
+                          <div
+                            key={item.id}
+                            className="rounded-lg border border-border-subtle bg-surface px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+                          >
+                            <div className="min-w-0">
+                              <div className="font-medium text-ink truncate">
+                                {item.name}
+                              </div>
+                              <div className="text-[10px] text-ink-muted truncate">
+                                {item.relPath} &middot; {item.wordCount} words
+                              </div>
+                            </div>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleImportSingleExtracted(item, "github")}
+                            >
+                              <Sparkles className="h-3 w-3" />
+                              Rewrite &amp; Import
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : tab === "file" ? (
                 <div className="space-y-4">
@@ -710,7 +803,7 @@ export function SkillImportModal({
                         <Button
                           size="sm"
                           loading={savingAllExtracted}
-                          onClick={handleSaveAllExtractedSeparately}
+                          onClick={() => void handleSaveAllExtractedSeparately(extractedZipSkills, "file")}
                         >
                           <BookmarkPlus className="h-3.5 w-3.5" />
                           Save All {extractedZipSkills.length} Separately

@@ -60,6 +60,7 @@ import {
   MAX_SKILL_CHAR_BUDGET,
 } from "../src/lib/skills/file-compress.ts";
 import { evaluateSkillQualityDeterministic } from "../src/lib/skills/quality.ts";
+import { importSkillFromGitHubUrl } from "../src/lib/skills/github-import.ts";
 
 test("buildArchitectPrompts supports all modes, platforms, and detail levels", () => {
   for (const mode of ENHANCEMENT_MODES) {
@@ -789,8 +790,8 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     page: 1,
     pageSize: 50,
   });
-  assert.equal(videoRes.totalAvailable, 24);
-  assert.equal(videoRes.skills.length, 24);
+  assert.equal(videoRes.totalAvailable, 25);
+  assert.equal(videoRes.skills.length, 25);
   for (const s of videoRes.skills) {
     assert.equal(s.category, "Video & Shorts");
     assert.equal(s.isCurated, true);
@@ -828,8 +829,8 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     pageSize: 100,
   });
   assert.equal(allRes.categories[0]?.slug, "video-shorts");
-  assert.equal(allRes.totalAvailable, 90);
-  assert.equal(allRes.skills.length, 90);
+  assert.equal(allRes.totalAvailable, 91);
+  assert.equal(allRes.skills.length, 91);
   assert.equal(allRes.skills[0]?.slug, "watermarks-remover");
   for (const s of allRes.skills) {
     assert.ok(s.logoKey && s.logoKey.length > 0);
@@ -845,6 +846,7 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     "step-climb-motion-graphics",
     "code-stickman-explainer",
     "cartoon-whatif-3d-reel",
+    "rapid-3d-explainer-cuts",
   ];
   for (const animSlug of importedAnimSlugs) {
     assert.ok(allRes.skills.some((s) => s.slug === animSlug));
@@ -908,4 +910,53 @@ test("safe-fetch handles non-JSON HTML error pages and HTTP errors gracefully", 
 
   assert.ok(mapHttpStatusToFriendlyError(401).includes("sign in"));
   assert.ok(mapHttpStatusToFriendlyError(429).includes("Rate limit"));
+});
+
+test("importSkillFromGitHubUrl discovers individual skills in a multi-skill GitHub repository", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+    if (url.includes("/git/trees/main?recursive=1")) {
+      return new Response(
+        JSON.stringify({
+          tree: [
+            { path: "skills/breakdown/SKILL.md", type: "blob" },
+            { path: "skills/zach-3d-films/SKILL.md", type: "blob" },
+            { path: "README.md", type: "blob" },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }
+    if (url.endsWith("/main/skills/breakdown/SKILL.md")) {
+      return new Response(
+        "---\nname: Breakdown Animation\ndescription: Exploded 3D hardware cuts\n---\n# Breakdown Animation\n\n## Workflow\nBuild exploded assemblies.\n",
+        { status: 200, headers: { "Content-Type": "text/plain" } },
+      );
+    }
+    if (url.endsWith("/main/skills/zach-3d-films/SKILL.md")) {
+      return new Response(
+        "---\nname: Zach 3D Films\ndescription: Fast 3D explainer cuts\n---\n# Zach 3D Films\n\n## Workflow\nRender 1.5s beats.\n",
+        { status: 200, headers: { "Content-Type": "text/plain" } },
+      );
+    }
+    return new Response("Not Found", { status: 404 });
+  }) as typeof fetch;
+
+  try {
+    const result = await importSkillFromGitHubUrl(
+      "https://github.com/artemnovitckii/claude-animation-skills",
+    );
+    assert.equal(result.ok, true);
+    assert.ok(result.discoveredSkills);
+    assert.equal(result.discoveredSkills.length, 2);
+    assert.deepEqual(
+      result.discoveredSkills.map((s) => s.relPath),
+      ["skills/breakdown/SKILL.md", "skills/zach-3d-films/SKILL.md"],
+    );
+    assert.equal(result.parsed?.name, "Breakdown Animation");
+    assert.ok(result.rawContent?.includes("Build exploded assemblies."));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

@@ -114,6 +114,7 @@ export async function POST(request: Request) {
       license: gh.license ?? "Unspecified",
       safetyWarnings: gh.parsed.safetyWarnings,
       sections: gh.parsed.sections,
+      discoveredSkills: gh.discoveredSkills,
     });
   }
 

@@ -424,4 +424,45 @@ export const ANIMATION_SKILL_SEEDS: CuratedSkillSeed[] = [
     outputFormat:
       "Shot-by-shot 3D edit table, caption timing map, material/FX checklist, and Three.js render pipeline.",
   },
+  {
+    slug: "rapid-3d-explainer-cuts",
+    logoKey: "rapid-3d-explainer-cuts",
+    name: "3D Rapid Explainer Cuts",
+    description:
+      "Pairs rapid 'could X stop Y' 3D projectile and object-collision test reels with slow-motion impact deformation frames, whip-pan transitions, and synced 1-3 word captions.",
+    category: "Video & Shorts",
+    uses: [
+      "Stage side-by-side 'Could X stop Y' durability & physics comparison shots in Three.js",
+      "Time tight slow-motion failure/survival beats with sparks, red ripple overlays, and whip cuts",
+      "Reuse an established 3D cartoon shot engine with fast script & voiceover timing swaps",
+    ],
+    platforms: ["Claude Code", "Cursor", "ChatGPT", "Universal"],
+    tags: ["video", "3d-explainer", "threejs", "what-if", "physics"],
+    targetAgent: "Claude Code",
+    popularityRank: 90,
+    purpose:
+      "Spin up fast 'Could X stop Y' vertical 3D comparison shorts atop reusable procedural character, weapon, projectile, and impact shot modules.",
+    triggers: [
+      "When asked to build a rapid 'could X stop Y' or 'vs' 3D animated comparison short",
+      "When reusing procedural 3D cartoon impact shots with alternate narration & props",
+    ],
+    instructions: [
+      "Keep comparison progression escalating smoothly from weak material tests to peak impact climax.",
+      "Synchronize bold white 1-3 word lower-third captions strictly against voiceover word boundaries.",
+      "Share core character/material/environment modules cleanly while customizing props and shot beats per scenario.",
+    ],
+    workflows: [
+      "Define headline matchup question and 3 escalating comparison scenarios.",
+      "Map voiceover timestamps cleanly to impact frames, camera shakes, and red ripple accents.",
+      "Verify Playwright + WebGL frame timing cleanly before final MP4 render.",
+    ],
+    examples: [
+      "Could medieval armor stop a modern round -> copper deflection vs ballistic vest vs hardened steel test cuts.",
+    ],
+    guidelines: [
+      "Fact-check physical resistance properties honestly and preserve MIT attribution cleanly.",
+    ],
+    outputFormat:
+      "Matchup shot progression table, caption cue timings, and WebGL impact checklist.",
+  },
 ];

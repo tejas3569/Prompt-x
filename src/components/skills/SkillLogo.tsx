@@ -105,6 +105,7 @@ const SLUG_OR_KEY_LOGO_MAP: Record<string, LogoSpec> = {
   "step-climb-motion-graphics": { palette: "gold", renderIcon: (c) => <Activity className={c} /> },
   "code-stickman-explainer": { palette: "orange", renderIcon: (c) => <PenTool className={c} /> },
   "cartoon-whatif-3d-reel": { palette: "orange", renderIcon: (c) => <Clapperboard className={c} /> },
+  "rapid-3d-explainer-cuts": { palette: "gold", renderIcon: (c) => <Flame className={c} /> },
   browser: { palette: "cyan", renderIcon: (c) => <Globe className={c} /> },
   "agent-browser-navigator": { palette: "cyan", renderIcon: (c) => <Globe className={c} /> },
   "autonomous-browser-agent": { palette: "blue", renderIcon: (c) => <Bot className={c} /> },
