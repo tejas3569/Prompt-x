@@ -623,7 +623,7 @@ test("PromptX curated skills catalog returns original skills with uses and SKILL
   assert.ok(detail.skillMdContent.includes("## Purpose"));
   assert.ok(detail.skillMdContent.includes("## Execution Workflow"));
 
-  const allRes = queryCuratedCatalog({ sort: "all", page: 1, pageSize: 100 });
+  const allRes = queryCuratedCatalog({ sort: "all", page: 1, pageSize: 150 });
   assert.equal(allRes.skills.length, allRes.totalAvailable);
   assert.equal(allRes.totalPages, 1);
 });
@@ -790,8 +790,8 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     page: 1,
     pageSize: 50,
   });
-  assert.equal(videoRes.totalAvailable, 25);
-  assert.equal(videoRes.skills.length, 25);
+  assert.equal(videoRes.totalAvailable, 37);
+  assert.equal(videoRes.skills.length, 37);
   for (const s of videoRes.skills) {
     assert.equal(s.category, "Video & Shorts");
     assert.equal(s.isCurated, true);
@@ -826,11 +826,11 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     category: "all",
     sort: "popular",
     page: 1,
-    pageSize: 100,
+    pageSize: 150,
   });
   assert.equal(allRes.categories[0]?.slug, "video-shorts");
-  assert.equal(allRes.totalAvailable, 91);
-  assert.equal(allRes.skills.length, 91);
+  assert.equal(allRes.totalAvailable, 103);
+  assert.equal(allRes.skills.length, 103);
   assert.equal(allRes.skills[0]?.slug, "watermarks-remover");
   for (const s of allRes.skills) {
     assert.ok(s.logoKey && s.logoKey.length > 0);
@@ -847,6 +847,18 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     "code-stickman-explainer",
     "cartoon-whatif-3d-reel",
     "rapid-3d-explainer-cuts",
+    "stickman-multi-style-director",
+    "art-motion-painter",
+    "launch-film-frame-director",
+    "vox-collage-motion-director",
+    "procedural-canvas-animator",
+    "local-voice-timing-studio",
+    "cinematic-continuous-camera-film",
+    "url-to-explainer-video",
+    "agent-roughcut-motion-editor",
+    "progressive-stroke-whiteboard",
+    "html-gsap-shutter-explainer",
+    "manim-kinetic-theorem-studio",
   ];
   for (const animSlug of importedAnimSlugs) {
     assert.ok(allRes.skills.some((s) => s.slug === animSlug));
@@ -858,6 +870,17 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     page: 1,
     pageSize: 9,
   });
+  assert.ok(trendingRes.skills.every((s) => s.isTrending === true));
+
+  const videoTrendingRes = queryCuratedCatalog({
+    category: "video-shorts:trending",
+    page: 1,
+    pageSize: 15,
+  });
+  assert.equal(videoTrendingRes.totalAvailable, 37);
+  assert.ok(videoTrendingRes.skills.slice(0, 10).every((s) => s.category === "Video & Shorts" && s.isTrending === true));
+  assert.ok(videoTrendingRes.skills.some((s) => s.slug === "stickman-multi-style-director"));
+  assert.ok(videoTrendingRes.skills.some((s) => s.slug === "vox-collage-motion-director"));
   const recentRes = queryCuratedCatalog({
     category: "all",
     sort: "recent",

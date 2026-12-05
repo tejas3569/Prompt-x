@@ -781,7 +781,7 @@ export function SkillsHubClient({
                 </div>
                 <span className="text-xs text-ink-muted">
                   {section === "discover"
-                    ? `${totalAvailable || 90} curated skills`
+                    ? `${totalAvailable || 103} curated skills`
                     : "PromptX Skills Workspace"}
                 </span>
               </div>
@@ -892,7 +892,7 @@ export function SkillsHubClient({
                     <span className="shrink-0">Skills Hub &middot;</span>
                     <TypewriterCycle
                       phrases={[
-                        "90+ Ready AI Skills",
+                        "100+ Ready AI Skills",
                         "5 Built-In AI Tools",
                         "1-Click Skill Packs",
                         "Beginner Skill Hub",
@@ -998,7 +998,7 @@ export function SkillsHubClient({
                 <FloatingWindow interactive showDots={false} title="Catalog">
                   <div className="p-4">
                     <div className="text-2xl font-bold text-ink">
-                      {totalAvailable || 90} Curated Skills
+                      {totalAvailable || 103} Curated Skills
                     </div>
                     <div className="mt-1 text-xs text-ink-secondary">
                       {categories.length || 16} engineering categories &amp; uses
@@ -1043,42 +1043,147 @@ export function SkillsHubClient({
                   </span>
                 }
               >
-                <div className="p-4 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-12 items-end">
-                  <div className="md:col-span-7">
-                    <Select
-                      label="Browse by Category"
-                      value={selectedCategory}
-                      onChange={(e) => {
-                        const nextCat = e.target.value;
-                        applyDiscoverCacheIfPresent(nextCat, sortBy, 1);
-                        setPage(1);
-                        setSelectedCategory(nextCat);
-                      }}
-                    >
-                      <option value="all">All Categories</option>
-                      {categories.map((cat) => (
-                        <option key={cat.slug} value={cat.slug}>
-                          {cat.name}
+                <div className="p-4 space-y-3.5">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-12 items-end">
+                    <div className="md:col-span-7">
+                      <Select
+                        label="Browse by Category"
+                        value={
+                          selectedCategory === "video-shorts" && sortBy === "trending"
+                            ? "video-shorts:trending"
+                            : selectedCategory === "all" && sortBy === "trending"
+                              ? "trending"
+                              : selectedCategory
+                        }
+                        onChange={(e) => {
+                          const nextVal = e.target.value;
+                          if (nextVal === "video-shorts:trending") {
+                            applyDiscoverCacheIfPresent("video-shorts", "trending", 1);
+                            setSelectedCategory("video-shorts");
+                            setSortBy("trending");
+                            setPage(1);
+                            return;
+                          }
+                          if (nextVal === "trending") {
+                            applyDiscoverCacheIfPresent("all", "trending", 1);
+                            setSelectedCategory("all");
+                            setSortBy("trending");
+                            setPage(1);
+                            return;
+                          }
+                          applyDiscoverCacheIfPresent(nextVal, sortBy, 1);
+                          setPage(1);
+                          setSelectedCategory(nextVal);
+                        }}
+                      >
+                        <option value="all">All Categories</option>
+                        <option value="video-shorts:trending">
+                          Video &amp; Shorts &middot; Trending
                         </option>
-                      ))}
-                    </Select>
+                        <option value="trending">All Categories &middot; Trending</option>
+                        {categories.map((cat) => (
+                          <option key={cat.slug} value={cat.slug}>
+                            {cat.name}
+                          </option>
+                        ))}
+                      </Select>
+                    </div>
+                    <div className="md:col-span-5">
+                      <Select
+                        label="Sort Order"
+                        value={sortBy}
+                        onChange={(e) => {
+                          const nextSort = e.target.value as MarketplaceSort;
+                          applyDiscoverCacheIfPresent(selectedCategory, nextSort, 1);
+                          setPage(1);
+                          setSortBy(nextSort);
+                        }}
+                      >
+                        <option value="all">All Skills</option>
+                        <option value="popular">Popular</option>
+                        <option value="trending">Trending</option>
+                        <option value="recent">Recent</option>
+                      </Select>
+                    </div>
                   </div>
-                  <div className="md:col-span-5">
-                    <Select
-                      label="Sort Order"
-                      value={sortBy}
-                      onChange={(e) => {
-                        const nextSort = e.target.value as MarketplaceSort;
-                        applyDiscoverCacheIfPresent(selectedCategory, nextSort, 1);
+
+                  {/* Quick Category & Trending Pills */}
+                  <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-border-subtle">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        applyDiscoverCacheIfPresent("video-shorts", "trending", 1);
+                        setSelectedCategory("video-shorts");
+                        setSortBy("trending");
                         setPage(1);
-                        setSortBy(nextSort);
                       }}
+                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium transition-colors border ${
+                        selectedCategory === "video-shorts" && sortBy === "trending"
+                          ? "bg-[#CC5500]/20 text-[#FF944D] border-[#CC5500]/60 shadow-sm shadow-[#CC5500]/15"
+                          : "bg-elevated/50 text-ink-secondary border-border-subtle hover:border-[#CC5500]/45 hover:text-ink"
+                      }`}
                     >
-                      <option value="all">All Skills</option>
-                      <option value="popular">Popular</option>
-                      <option value="trending">Trending</option>
-                      <option value="recent">Recent</option>
-                    </Select>
+                      <Flame className="h-3 w-3 text-[#CC5500]" />
+                      Video &amp; Shorts &middot; Trending
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        applyDiscoverCacheIfPresent("all", "trending", 1);
+                        setSelectedCategory("all");
+                        setSortBy("trending");
+                        setPage(1);
+                      }}
+                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium transition-colors border ${
+                        selectedCategory === "all" && sortBy === "trending"
+                          ? "bg-[#FFC63E]/20 text-[#FFC63E] border-[#FFC63E]/50"
+                          : "bg-elevated/50 text-ink-secondary border-border-subtle hover:border-[#FFC63E]/40 hover:text-ink"
+                      }`}
+                    >
+                      <Sparkles className="h-3 w-3 text-[#FFC63E]" />
+                      Trending
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        applyDiscoverCacheIfPresent("all", "all", 1);
+                        setSelectedCategory("all");
+                        setSortBy("all");
+                        setPage(1);
+                      }}
+                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium transition-colors border ${
+                        selectedCategory === "all" && sortBy !== "trending"
+                          ? "bg-[#CC5500]/15 text-ink border-[#CC5500]/40"
+                          : "bg-elevated/50 text-ink-secondary border-border-subtle hover:text-ink"
+                      }`}
+                    >
+                      All Categories
+                    </button>
+                    {categories.slice(0, 6).map((cat) => {
+                      const isActive =
+                        selectedCategory === cat.slug &&
+                        !(cat.slug === "video-shorts" && sortBy === "trending");
+                      return (
+                        <button
+                          key={cat.slug}
+                          type="button"
+                          onClick={() => {
+                            const nextSort = sortBy === "trending" ? "all" : sortBy;
+                            applyDiscoverCacheIfPresent(cat.slug, nextSort, 1);
+                            setSelectedCategory(cat.slug);
+                            setSortBy(nextSort);
+                            setPage(1);
+                          }}
+                          className={`inline-flex items-center rounded-full px-3 py-1 text-[11px] font-medium transition-colors border ${
+                            isActive
+                              ? "bg-[#CC5500]/15 text-[#FF944D] border-[#CC5500]/50"
+                              : "bg-elevated/40 text-ink-secondary border-border-subtle hover:border-border-strong hover:text-ink"
+                          }`}
+                        >
+                          {cat.name}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </FloatingWindow>
@@ -1180,49 +1285,127 @@ export function SkillsHubClient({
 
           {/* SECTION: CATEGORIES */}
           {section === "categories" && (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {categories.length === 0 ? (
-                <div className="sm:col-span-2 xl:col-span-3">
-                  <FloatingWindow animateIn={false} title="Categories">
-                    <div className="p-8 text-center text-xs text-ink-secondary">
-                      Categories could not be loaded right now. Check the Discover tab or retry.
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    applyDiscoverCacheIfPresent("video-shorts", "trending", 1);
+                    setSelectedCategory("video-shorts");
+                    setSortBy("trending");
+                    setPage(1);
+                    selectSection("discover");
+                  }}
+                  className="text-left flex w-full"
+                >
+                  <FloatingWindow
+                    interactive
+                    highlighted
+                    showDots={false}
+                    animateIn={false}
+                    title="Video & Shorts · Trending"
+                    badge={
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#CC5500]/20 px-2 py-0.5 text-[10px] font-semibold text-[#FF944D]">
+                        <Flame className="h-3 w-3" />
+                        Hot Now
+                      </span>
+                    }
+                    rightSlot={
+                      <span className="text-[11px] font-medium text-[#CC5500]">
+                        Explore Trending &rarr;
+                      </span>
+                    }
+                    className="w-full"
+                  >
+                    <div className="p-4">
+                      <p className="text-xs text-ink-secondary leading-relaxed">
+                        Top trending explainer-video, stickman, Vox paper-collage, GSAP motion, 3D WebGL, and faceless Shorts skills ready to run.
+                      </p>
                     </div>
                   </FloatingWindow>
-                </div>
-              ) : (
-                categories.map((cat, idx) => (
-                  <ScrollReveal key={cat.slug} delay={(idx % 3) * 0.05} className="flex">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedCategory(cat.slug);
-                        setPage(1);
-                        selectSection("discover");
-                      }}
-                      className="text-left flex w-full"
-                    >
-                      <FloatingWindow
-                        interactive
-                        showDots={false}
-                        animateIn={false}
-                        title={cat.name}
-                        rightSlot={
-                          <span className="text-[11px] font-medium text-[#CC5500]">
-                            Open &rarr;
-                          </span>
-                        }
-                        className="w-full"
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    applyDiscoverCacheIfPresent("all", "trending", 1);
+                    setSelectedCategory("all");
+                    setSortBy("trending");
+                    setPage(1);
+                    selectSection("discover");
+                  }}
+                  className="text-left flex w-full"
+                >
+                  <FloatingWindow
+                    interactive
+                    showDots={false}
+                    animateIn={false}
+                    title="All Categories · Trending"
+                    badge={
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#FFC63E]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FFC63E]">
+                        <Sparkles className="h-3 w-3" />
+                        Curated
+                      </span>
+                    }
+                    rightSlot={
+                      <span className="text-[11px] font-medium text-[#CC5500]">
+                        Open Trending &rarr;
+                      </span>
+                    }
+                    className="w-full"
+                  >
+                    <div className="p-4">
+                      <p className="text-xs text-ink-secondary leading-relaxed">
+                        Fastest-rising PromptX skills across Video &amp; Shorts, frontend, browser automation, SEO, and marketing workflows.
+                      </p>
+                    </div>
+                  </FloatingWindow>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {categories.length === 0 ? (
+                  <div className="sm:col-span-2 xl:col-span-3">
+                    <FloatingWindow animateIn={false} title="Categories">
+                      <div className="p-8 text-center text-xs text-ink-secondary">
+                        Categories could not be loaded right now. Check the Discover tab or retry.
+                      </div>
+                    </FloatingWindow>
+                  </div>
+                ) : (
+                  categories.map((cat, idx) => (
+                    <ScrollReveal key={cat.slug} delay={(idx % 3) * 0.05} className="flex">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedCategory(cat.slug);
+                          setPage(1);
+                          selectSection("discover");
+                        }}
+                        className="text-left flex w-full"
                       >
-                        <div className="p-4">
-                          <p className="text-xs text-ink-secondary leading-relaxed">
-                            {cat.description}
-                          </p>
-                        </div>
-                      </FloatingWindow>
-                    </button>
-                  </ScrollReveal>
-                ))
-              )}
+                        <FloatingWindow
+                          interactive
+                          showDots={false}
+                          animateIn={false}
+                          title={cat.name}
+                          rightSlot={
+                            <span className="text-[11px] font-medium text-[#CC5500]">
+                              Open &rarr;
+                            </span>
+                          }
+                          className="w-full"
+                        >
+                          <div className="p-4">
+                            <p className="text-xs text-ink-secondary leading-relaxed">
+                              {cat.description}
+                            </p>
+                          </div>
+                        </FloatingWindow>
+                      </button>
+                    </ScrollReveal>
+                  ))
+                )}
+              </div>
             </div>
           )}
 

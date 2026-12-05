@@ -12,6 +12,7 @@ import {
   type CuratedSkillSeed,
 } from "./top50-seeds.ts";
 import { ANIMATION_SKILL_SEEDS } from "./animation-seeds.ts";
+import { EXPLAINER_TOPIC_SKILL_SEEDS } from "./explainer-seeds.ts";
 
 const CURATED_SEEDS: CuratedSkillSeed[] = [
   {
@@ -1277,6 +1278,7 @@ const ALL_CURATED_SEEDS: CuratedSkillSeed[] = [
   ...CURATED_SEEDS,
   ...TOP_50_SKILL_SEEDS,
   ...ANIMATION_SKILL_SEEDS,
+  ...EXPLAINER_TOPIC_SKILL_SEEDS,
 ];
 
 const QUALITY_SCORE_BY_SLUG = new Map<string, number>();
@@ -1305,6 +1307,17 @@ const POPULAR_SLUGS = new Set([
 ]);
 
 const TRENDING_SLUGS = new Set([
+  "stickman-multi-style-director",
+  "art-motion-painter",
+  "vox-collage-motion-director",
+  "launch-film-frame-director",
+  "procedural-canvas-animator",
+  "cinematic-continuous-camera-film",
+  "manim-kinetic-theorem-studio",
+  "exploded-device-breakdown",
+  "cosmos-flatvector-explainer",
+  "animated-3d-map-route",
+  "cartoon-whatif-3d-reel",
   "short-video-hook-forge",
   "agent-browser-navigator",
   "web-design-systems",
@@ -1323,6 +1336,18 @@ const TRENDING_SLUGS = new Set([
 ]);
 
 const RECENT_SLUGS = new Set([
+  "stickman-multi-style-director",
+  "art-motion-painter",
+  "launch-film-frame-director",
+  "vox-collage-motion-director",
+  "procedural-canvas-animator",
+  "local-voice-timing-studio",
+  "cinematic-continuous-camera-film",
+  "url-to-explainer-video",
+  "agent-roughcut-motion-editor",
+  "progressive-stroke-whiteboard",
+  "html-gsap-shutter-explainer",
+  "manim-kinetic-theorem-studio",
   "cartoon-whatif-3d-reel",
   "rapid-3d-explainer-cuts",
   "code-stickman-explainer",
@@ -1500,10 +1525,20 @@ export function queryCuratedCatalog(options: {
   totalPages: number;
 } {
   const q = (options.q ?? "").trim().toLowerCase();
-  const category = (options.category ?? "all").trim().toLowerCase();
-  const sort: MarketplaceSort = options.sort ?? "popular";
+  const rawCategory = (options.category ?? "all").trim().toLowerCase();
+  const isCompoundVideoTrending =
+    rawCategory === "video-shorts:trending" || rawCategory === "video-shorts-trending";
+  const category = isCompoundVideoTrending
+    ? "video-shorts"
+    : rawCategory === "trending"
+      ? "all"
+      : rawCategory;
+  const sort: MarketplaceSort =
+    isCompoundVideoTrending || rawCategory === "trending"
+      ? "trending"
+      : options.sort ?? "popular";
   const page = Math.max(1, options.page ?? 1);
-  const pageSize = Math.min(100, Math.max(3, options.pageSize ?? 12));
+  const pageSize = Math.min(200, Math.max(3, options.pageSize ?? 12));
 
   let matches = BUILT_SKILLS.filter((item) => {
     if (
