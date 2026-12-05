@@ -9,13 +9,13 @@ export function BrandLogo({
   showTagline?: boolean;
 }) {
   return (
-    <div className={cn("inline-flex items-center gap-2 shrink-0", className)}>
-      <div className="relative flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-[#020403] text-[#EFF1F0] shadow-sm ring-1 ring-[#636B7B]/40">
+    <div className={cn("inline-flex items-center gap-1.5 sm:gap-2 shrink-0", className)}>
+      <div className="relative flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-[#020403] text-[#EFF1F0] shadow-sm ring-1 ring-[#636B7B]/40">
         <svg
           viewBox="0 0 24 24"
           fill="none"
           aria-hidden="true"
-          className="h-4 w-4 sm:h-5 sm:w-5"
+          className="h-3.5 w-3.5 sm:h-5 sm:w-5"
         >
           <path
             d="M5 7.5L10.5 12L5 16.5"
@@ -37,7 +37,7 @@ export function BrandLogo({
         </svg>
       </div>
       <div className="flex flex-col leading-none">
-        <span className="text-sm sm:text-base font-bold tracking-tight text-ink whitespace-nowrap">
+        <span className="text-[13px] sm:text-base font-bold tracking-tight text-ink whitespace-nowrap">
           PromptX{" "}
           <span className="text-[#CC5500]">AI</span>
         </span>

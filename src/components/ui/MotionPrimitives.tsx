@@ -24,7 +24,7 @@ export function FadeIn({
     <motion.div
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
+      viewport={{ once: true, amount: "some" }}
       transition={{ duration: 0.65, delay: Math.min(delay, 0.25), ease: EASE_SMOOTH }}
       className={className}
       {...props}
@@ -46,7 +46,7 @@ export function ScrollReveal({
     <motion.div
       initial={{ opacity: 0, y, scale }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.06 }}
+      viewport={{ once: true, amount: "some" }}
       transition={{ duration: 0.66, delay: Math.min(delay, 0.24), ease: EASE_SMOOTH }}
       className={className}
       {...props}
@@ -110,18 +110,18 @@ export function FloatingWindow({
   interactive?: boolean;
   showDots?: boolean;
 }) {
-  const content = (
-    <div
-      className={cn(
-        "rounded-2xl bg-surface overflow-hidden flex flex-col transition-all duration-300 ease-out",
-        highlighted
-          ? "border border-[#636B7B]/55 shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/25"
-          : "border border-border-strong shadow-xl shadow-black/8 dark:shadow-black/45 ring-1 ring-inset ring-white/40 dark:ring-white/[0.03]",
-        interactive &&
-          "hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/25 dark:hover:shadow-black/70 hover:border-[#CC5500]/55 hover:ring-[#CC5500]/20",
-        className
-      )}
-    >
+  const containerClassName = cn(
+    "rounded-2xl bg-surface overflow-hidden flex flex-col transition-all duration-300 ease-out",
+    highlighted
+      ? "border border-[#636B7B]/55 shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/25"
+      : "border border-border-strong shadow-xl shadow-black/8 dark:shadow-black/45 ring-1 ring-inset ring-white/40 dark:ring-white/[0.03]",
+    interactive &&
+      "hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/25 dark:hover:shadow-black/70 hover:border-[#CC5500]/55 hover:ring-[#CC5500]/20",
+    className
+  );
+
+  const innerContent = (
+    <>
       {highlighted && (
         <div
           aria-hidden="true"
@@ -166,19 +166,22 @@ export function FloatingWindow({
         </div>
       )}
       {children}
-    </div>
+    </>
   );
 
-  if (!animateIn) return content;
+  if (!animateIn) {
+    return <div className={containerClassName}>{innerContent}</div>;
+  }
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 24, scale: 0.986 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.08 }}
+      viewport={{ once: true, amount: "some" }}
       transition={{ duration: 0.64, ease: EASE_SMOOTH }}
+      className={containerClassName}
     >
-      {content}
+      {innerContent}
     </motion.div>
   );
 }
@@ -194,7 +197,7 @@ export function StaggerContainer({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.08 }}
+      viewport={{ once: true, amount: "some" }}
       variants={{
         hidden: {},
         visible: {

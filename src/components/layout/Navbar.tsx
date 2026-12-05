@@ -60,7 +60,7 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-border-subtle glass-panel">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-2.5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1.5 sm:gap-2 px-2 sm:px-6 lg:px-8">
         <Link
           href="/"
           className="shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC5500] rounded-lg"
@@ -72,7 +72,7 @@ export function Navbar() {
         {/* Desktop Nav */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-0.5 lg:gap-1"
+          className="hidden lg:flex items-center gap-0.5 xl:gap-1"
         >
           {NAV_LINKS.map((link) => {
             const active = pathname === link.href;
@@ -101,7 +101,7 @@ export function Navbar() {
         </nav>
 
         {/* Desktop Actions */}
-        <div className="hidden md:flex items-center gap-2.5 lg:gap-3 shrink-0">
+        <div className="hidden lg:flex items-center gap-2 xl:gap-3 shrink-0">
           {user ? (
             <div className="flex items-center gap-2.5 lg:gap-3">
               <Link
@@ -194,15 +194,15 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile Controls */}
-        <div className="flex md:hidden items-center gap-2 shrink-0">
+        {/* Mobile & Tablet Controls */}
+        <div className="flex lg:hidden items-center gap-1.5 sm:gap-2.5 shrink-0">
           {!user && (
             <Link
               href="/auth"
               className={buttonVariants({
                 variant: "outline",
                 size: "sm",
-                className: "px-2 text-[11px] whitespace-nowrap",
+                className: "px-2 sm:px-3 text-[11px] sm:text-xs whitespace-nowrap",
               })}
             >
               Sign in
@@ -213,7 +213,7 @@ export function Navbar() {
             className={buttonVariants({
               variant: "primary",
               size: "sm",
-              className: "px-2 text-[11px] whitespace-nowrap border-2 border-[#FFC63E] bg-[#CC5500] text-[#EFF1F0] hover:bg-[#e36409] font-extrabold shadow-[0_0_10px_rgba(204,85,0,0.42)]",
+              className: "px-2 sm:px-3 text-[11px] sm:text-xs whitespace-nowrap border-2 border-[#FFC63E] bg-[#CC5500] text-[#EFF1F0] hover:bg-[#e36409] font-extrabold shadow-[0_0_10px_rgba(204,85,0,0.42)]",
             })}
           >
             <span className="sm:hidden">Skills</span>
@@ -224,7 +224,7 @@ export function Navbar() {
             className={buttonVariants({
               variant: "outline",
               size: "sm",
-              className: "px-2 text-[11px] whitespace-nowrap border-2 border-[#FFC63E] bg-[#FFC63E]/18 text-[#FFE89E] hover:bg-[#FFC63E]/28 hover:text-[#FFF3C4] font-extrabold shadow-[0_0_8px_rgba(255,198,62,0.32)]",
+              className: "px-2 sm:px-3 text-[11px] sm:text-xs whitespace-nowrap border-2 border-[#FFC63E] bg-[#FFC63E]/18 text-[#FFE89E] hover:bg-[#FFC63E]/28 hover:text-[#FFF3C4] font-extrabold shadow-[0_0_8px_rgba(255,198,62,0.32)]",
             })}
           >
             Studio
@@ -235,7 +235,7 @@ export function Navbar() {
               className={buttonVariants({
                 variant: "outline",
                 size: "sm",
-                className: "px-2 text-[11px] whitespace-nowrap",
+                className: "px-2 sm:px-3 text-[11px] sm:text-xs whitespace-nowrap",
               })}
             >
               Library
@@ -246,7 +246,7 @@ export function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-surface text-ink"
+            className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-border-subtle bg-surface text-ink shrink-0"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -261,7 +261,7 @@ export function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.18 }}
-            className="overflow-hidden border-t border-border-subtle bg-surface md:hidden"
+            className="overflow-hidden border-t border-border-subtle bg-surface lg:hidden"
           >
             <div className="space-y-1 px-4 py-4">
               {MOBILE_DRAWER_LINKS.map((link) => {

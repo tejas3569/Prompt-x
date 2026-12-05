@@ -306,6 +306,7 @@ export function SkillToolsPanel({
       <FloatingWindow
         highlighted
         showDots={false}
+        animateIn={false}
         title={`${activeToolMeta.label} — Guide`}
       >
         <AnimatePresence mode="wait" initial={false}>
@@ -330,6 +331,7 @@ export function SkillToolsPanel({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <FloatingWindow
           highlighted
+          animateIn={false}
           title="Input Configuration"
           className="lg:col-span-5"
         >
@@ -510,6 +512,7 @@ export function SkillToolsPanel({
         </FloatingWindow>
 
         <FloatingWindow
+          animateIn={false}
           title="Tool Diagnostics & Output"
           className="lg:col-span-7"
         >

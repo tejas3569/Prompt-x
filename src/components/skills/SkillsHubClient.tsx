@@ -1035,6 +1035,7 @@ export function SkillsHubClient({
             <div className="space-y-5">
               <FloatingWindow
                 highlighted
+                animateIn={false}
                 title="Filter & Sort Catalog"
                 rightSlot={
                   <span className="text-[11px] text-ink-muted">
@@ -1229,7 +1230,7 @@ export function SkillsHubClient({
           {section === "my-skills" && (
             <div className="space-y-5">
               {!user ? (
-                <FloatingWindow highlighted showDots={false} title="PromptX Account Sync">
+                <FloatingWindow highlighted showDots={false} animateIn={false} title="PromptX Account Sync">
                   <div className="p-8 text-center space-y-3">
                     <h3 className="text-base font-semibold text-ink">
                       Sign in to Manage Your Saved PromptX Skills
@@ -1246,6 +1247,7 @@ export function SkillsHubClient({
                 <>
                   <FloatingWindow
                     showDots={false}
+                    animateIn={false}
                     title="Filter Your Library"
                     rightSlot={
                       <div className="flex flex-wrap gap-2">
@@ -1328,7 +1330,7 @@ export function SkillsHubClient({
                   )}
 
                   {importLogs.length > 0 && (
-                    <FloatingWindow showDots={false} title="Recent Import Logs">
+                    <FloatingWindow showDots={false} animateIn={false} title="Recent Import Logs">
                       <div className="divide-y divide-border-subtle">
                         {importLogs.slice(0, 8).map((log) => (
                           <div
@@ -1381,7 +1383,7 @@ export function SkillsHubClient({
 
           {/* SECTION: SETTINGS */}
           {section === "settings" && (
-            <FloatingWindow showDots={false} title="Skills Hub Governance & Defaults">
+            <FloatingWindow showDots={false} animateIn={false} title="Skills Hub Governance & Defaults">
               <div className="p-6 space-y-4">
                 <div className="space-y-1">
                   <h3 className="text-sm font-semibold text-ink">
