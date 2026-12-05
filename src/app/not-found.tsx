@@ -23,7 +23,7 @@ export default function NotFoundPage() {
               We couldn&apos;t find that page
             </h1>
             <p className="text-sm text-ink-secondary max-w-md mx-auto leading-relaxed">
-              The link may have moved or the saved item is no longer available. Jump back into Prompt Studio or explore 80 curated skills.
+              The link may have moved or the saved item is no longer available. Jump back into Prompt Studio or explore 90 curated skills.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">

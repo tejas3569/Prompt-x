@@ -56,7 +56,7 @@ export default function HomePage() {
             <TypewriterCycle
               phrases={[
                 "AI Skills & Prompts",
-                "80+ Ready AI Skills",
+                "90+ Ready AI Skills",
                 "1-Click Skill Packs",
                 "Beginner Prompt Hub",
               ]}
@@ -80,7 +80,7 @@ export default function HomePage() {
 
           <FadeIn y={12} delay={0.06}>
             <p className="mx-auto mt-3 max-w-2xl text-sm sm:text-base text-ink-secondary leading-relaxed">
-              Start with 80+ ready-to-use AI skills, build custom agent packs in minutes, and turn rough thoughts into clear prompts—simple enough for complete beginners.
+              Start with 90+ ready-to-use AI skills, build custom agent packs in minutes, and turn rough thoughts into clear prompts—simple enough for complete beginners.
             </p>
           </FadeIn>
 
@@ -113,7 +113,7 @@ export default function HomePage() {
           <FadeIn y={8} delay={0.08}>
             <div className="hidden sm:flex flex-wrap items-center justify-center gap-5 mt-5 text-xs font-mono text-ink-muted">
               <span className="inline-flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#CC5500]" />80+ Ready AI Skills
+                <span className="h-1.5 w-1.5 rounded-full bg-[#CC5500]" />90+ Ready AI Skills
               </span>
               <span className="text-border-strong">/</span>
               <span className="inline-flex items-center gap-2">

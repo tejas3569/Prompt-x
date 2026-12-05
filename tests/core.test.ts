@@ -789,8 +789,8 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     page: 1,
     pageSize: 50,
   });
-  assert.equal(videoRes.totalAvailable, 14);
-  assert.equal(videoRes.skills.length, 14);
+  assert.equal(videoRes.totalAvailable, 24);
+  assert.equal(videoRes.skills.length, 24);
   for (const s of videoRes.skills) {
     assert.equal(s.category, "Video & Shorts");
     assert.equal(s.isCurated, true);
@@ -828,11 +828,26 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     pageSize: 100,
   });
   assert.equal(allRes.categories[0]?.slug, "video-shorts");
-  assert.equal(allRes.totalAvailable, 80);
-  assert.equal(allRes.skills.length, 80);
+  assert.equal(allRes.totalAvailable, 90);
+  assert.equal(allRes.skills.length, 90);
   assert.equal(allRes.skills[0]?.slug, "watermarks-remover");
   for (const s of allRes.skills) {
     assert.ok(s.logoKey && s.logoKey.length > 0);
+  }
+  const importedAnimSlugs = [
+    "exploded-device-breakdown",
+    "branching-choice-lineart",
+    "animated-growth-chart-reel",
+    "cosmos-flatvector-explainer",
+    "retro-lowpoly-shorts",
+    "animated-3d-map-route",
+    "voxel-cottage-builder",
+    "step-climb-motion-graphics",
+    "code-stickman-explainer",
+    "cartoon-whatif-3d-reel",
+  ];
+  for (const animSlug of importedAnimSlugs) {
+    assert.ok(allRes.skills.some((s) => s.slug === animSlug));
   }
   assert.ok(allRes.skills[0].githubStars >= allRes.skills[allRes.skills.length - 1].githubStars);
   const trendingRes = queryCuratedCatalog({

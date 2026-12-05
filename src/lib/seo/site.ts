@@ -1,7 +1,7 @@
 export const SITE_NAME = "PromptX AI";
 export const SITE_TAGLINE = "AI Agent Skills Hub & Beginner-Friendly Prompt Studio";
 export const SITE_DESCRIPTION =
-  "Discover 80+ ready-to-use AI agent skills, generate custom SKILL.md packs, and turn simple thoughts into clear AI prompts for ChatGPT, Claude, Cursor, and Gemini.";
+  "Discover 90+ ready-to-use AI agent skills, generate custom SKILL.md packs, and turn simple thoughts into clear AI prompts for ChatGPT, Claude, Cursor, and Gemini.";
 
 export function getSiteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_APP_URL?.trim();

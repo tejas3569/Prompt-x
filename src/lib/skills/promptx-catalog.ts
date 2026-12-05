@@ -11,6 +11,7 @@ import {
   TOP_50_SKILL_SEEDS,
   type CuratedSkillSeed,
 } from "./top50-seeds.ts";
+import { ANIMATION_SKILL_SEEDS } from "./animation-seeds.ts";
 
 const CURATED_SEEDS: CuratedSkillSeed[] = [
   {
@@ -1275,6 +1276,7 @@ const CURATED_SEEDS: CuratedSkillSeed[] = [
 const ALL_CURATED_SEEDS: CuratedSkillSeed[] = [
   ...CURATED_SEEDS,
   ...TOP_50_SKILL_SEEDS,
+  ...ANIMATION_SKILL_SEEDS,
 ];
 
 const QUALITY_SCORE_BY_SLUG = new Map<string, number>();
@@ -1321,6 +1323,16 @@ const TRENDING_SLUGS = new Set([
 ]);
 
 const RECENT_SLUGS = new Set([
+  "cartoon-whatif-3d-reel",
+  "code-stickman-explainer",
+  "cosmos-flatvector-explainer",
+  "animated-3d-map-route",
+  "exploded-device-breakdown",
+  "animated-growth-chart-reel",
+  "voxel-cottage-builder",
+  "branching-choice-lineart",
+  "retro-lowpoly-shorts",
+  "step-climb-motion-graphics",
   "whatsapp-support-copilot",
   "three-d-prompt-director",
   "algorithmic-generative-art",

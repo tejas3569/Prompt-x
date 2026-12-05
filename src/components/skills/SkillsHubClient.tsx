@@ -781,7 +781,7 @@ export function SkillsHubClient({
                 </div>
                 <span className="text-xs text-ink-muted">
                   {section === "discover"
-                    ? `${totalAvailable || 80} curated skills`
+                    ? `${totalAvailable || 90} curated skills`
                     : "PromptX Skills Workspace"}
                 </span>
               </div>
@@ -892,7 +892,7 @@ export function SkillsHubClient({
                     <span className="shrink-0">Skills Hub &middot;</span>
                     <TypewriterCycle
                       phrases={[
-                        "80+ Ready AI Skills",
+                        "90+ Ready AI Skills",
                         "5 Built-In AI Tools",
                         "1-Click Skill Packs",
                         "Beginner Skill Hub",
@@ -998,7 +998,7 @@ export function SkillsHubClient({
                 <FloatingWindow interactive showDots={false} title="Catalog">
                   <div className="p-4">
                     <div className="text-2xl font-bold text-ink">
-                      {totalAvailable || 80} Curated Skills
+                      {totalAvailable || 90} Curated Skills
                     </div>
                     <div className="mt-1 text-xs text-ink-secondary">
                       {categories.length || 16} engineering categories &amp; uses
