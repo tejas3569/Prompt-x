@@ -53,7 +53,7 @@ const FEATURES = [
   {
     code: "01",
     icon: Boxes,
-    title: "90+ Ready AI Skills",
+    title: "100+ Ready AI Skills",
     description:
       "Start with tested step-by-step skill packs instead of figuring out complex instructions from scratch.",
   },
@@ -480,7 +480,7 @@ export function SkillsHubHomeSection() {
         highlighted
         className="border-[#CC5500]/65"
         title="Start Here · PromptX AI Skills Hub"
-        badge={<Badge variant="accent">90+ Ready Skills</Badge>}
+        badge={<Badge variant="accent">100+ Ready Skills</Badge>}
         rightSlot={
           <Link
             href="/skills"
@@ -535,7 +535,7 @@ export function SkillsHubHomeSection() {
                   <span>Pick a Ready Skill</span>
                 </div>
                 <p className="text-xs text-ink-secondary leading-relaxed">
-                  Browse 90+ beginner-friendly skills across coding, writing, docs, business, and video creation.
+                  Browse 100+ beginner-friendly skills across coding, writing, docs, business, and video creation.
                 </p>
               </Link>
             </StaggerCard>
