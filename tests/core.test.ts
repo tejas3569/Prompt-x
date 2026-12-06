@@ -362,6 +362,13 @@ test("SEO & GEO builders produce valid schema graphs synced with FAQs", () => {
     "FAQPage",
   ]);
 
+  const orgNode = homeGraph.find((item) => item["@type"] === "Organization") as {
+    logo: { "@type": string; url: string; width: number; height: number };
+  };
+  assert.equal(orgNode.logo["@type"], "ImageObject");
+  assert.ok(orgNode.logo.url.endsWith("/icon-512.png"));
+  assert.ok(orgNode.logo.width >= 112 && orgNode.logo.height >= 112);
+
   const faqNode = homeGraph.find((item) => item["@type"] === "FAQPage") as {
     mainEntity: Array<{ name: string }>;
   };

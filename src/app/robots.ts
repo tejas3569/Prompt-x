@@ -10,6 +10,17 @@ export default function robots(): MetadataRoute.Robots {
     "/skills",
     "/prompts",
     "/pricing",
+    "/favicon.ico",
+    "/icon",
+    "/icon.svg",
+    "/icon-48.png",
+    "/icon-96.png",
+    "/icon-144.png",
+    "/icon-192.png",
+    "/icon-512.png",
+    "/apple-icon",
+    "/opengraph-image",
+    "/manifest.webmanifest",
     "/llms.txt",
     "/llms-full.txt",
   ];
@@ -24,6 +35,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: [
           "Googlebot",
+          "Googlebot-Image",
           "Bingbot",
           "OAI-SearchBot",
           "ChatGPT-User",

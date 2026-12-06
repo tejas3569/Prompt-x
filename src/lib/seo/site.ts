@@ -67,7 +67,16 @@ export function buildHomeJsonLd() {
       ],
       url: siteUrl,
       description: SITE_DESCRIPTION,
-      logo: `${siteUrl}/icon`,
+      logo: {
+        "@type": "ImageObject",
+        "@id": `${siteUrl}/#logo`,
+        url: `${siteUrl}/icon-512.png`,
+        contentUrl: `${siteUrl}/icon-512.png`,
+        width: 512,
+        height: 512,
+        caption: SITE_NAME,
+      },
+      image: `${siteUrl}/icon-512.png`,
     },
     {
       "@context": "https://schema.org",
