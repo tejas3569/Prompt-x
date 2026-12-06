@@ -612,4 +612,467 @@ export const MIRROIR_SKILL_SEEDS: CuratedSkillSeed[] = [
     outputFormat:
       "Budget configuration, board state -> engine move log, coordinate calibration summary, and match result.",
   },
+  {
+    slug: "ios-calendar-scheduler",
+    logoKey: "ios-calendar-scheduler",
+    name: "iPhone Calendar Schedule & Event Assistant",
+    description:
+      "Reads today's or this month's agenda cleanly from iOS Calendar without altering state, and creates new timed events with location only after explicit user confirmation.",
+    category: "Productivity",
+    uses: [
+      "Read daily and monthly schedules directly from iPhone Calendar without cloud calendar OAuth",
+      "Check free time slots before scheduling new commitments or standups",
+      "Add events with title, date, start time, and optional location gated by explicit Save approval",
+    ],
+    platforms: ["Claude Code", "Claude", "OpenClaw", "Universal"],
+    tags: ["calendar", "scheduling", "ios", "productivity", "assistant"],
+    targetAgent: "Claude Code",
+    popularityRank: 88,
+    purpose:
+      "Cover both read-only agenda lookup and guarded event creation in native iOS Calendar so agents verify availability cleanly before writing appointments.",
+    triggers: [
+      "When asked what is on today's iPhone Calendar or to find an open slot this month",
+      "When adding a timed event, meeting, or appointment to native iOS Calendar",
+    ],
+    instructions: [
+      "Open **Calendar** and verify whether Today or a target month view is shown via `describe_screen` (`text_only: true` when reading).",
+      "List chronological event times, titles, and locations without altering any entries during lookup requests.",
+      "For new events, fill Title, Start Time, and optional Location, display the complete form summary, and wait for user approval before tapping `Add`.",
+    ],
+    workflows: [
+      "Launch Calendar, switch to target date if needed, and extract visible schedule items.",
+      "Identify conflicts or confirm availability if creating a new calendar entry.",
+      "Populate event details accurately via UI fields and ask final confirmation before saving.",
+    ],
+    examples: [
+      "Check Friday schedule and add 2pm Dentist -> Lists Friday events, previews Dentist form, waits for save sign-off.",
+    ],
+    guidelines: [
+      "Adapted cleanly from Apache-2.0 Calendar skills in jfarcand/mirroir-skills (`check-today.md`, `create-event.md`).",
+      "Respect `locale` date formatting differences cleanly (`en_US` vs `fr_CA`).",
+    ],
+    outputFormat:
+      "Chronological daily agenda table or pre-save Calendar event confirmation sheet.",
+  },
+  {
+    slug: "ios-notes-reminders-assistant",
+    logoKey: "ios-notes-reminders-assistant",
+    name: "iPhone Notes & Reminders Capture",
+    description:
+      "Drafts structured notes in Apple Notes (respecting title-first line conventions and header button bounds) alongside Today/Scheduled task reads and gated Reminder creation.",
+    category: "Productivity",
+    uses: [
+      "Write structured iPhone Notes where the first line formats cleanly as the bold title",
+      "Read Reminders `Today` and `Scheduled` smart lists without flipping completion checkboxes",
+      "Add dated or timed tasks into Reminders only after confirming title and schedule with the user",
+    ],
+    platforms: ["Claude Code", "Claude", "OpenClaw", "Universal"],
+    tags: ["notes", "reminders", "tasks", "ios", "productivity"],
+    targetAgent: "Claude Code",
+    popularityRank: 87,
+    purpose:
+      "Unify iOS Notes capture and Apple Reminders task tracking with measured UI quirks handled reliably (such as unlabeled compose buttons when reopening old notes).",
+    triggers: [
+      "When asked to jot down a note in iPhone Notes or check/add items in Apple Reminders",
+      "When turning action items from an email or meeting into iPhone tasks",
+    ],
+    instructions: [
+      "When opening **Notes**, remember iOS often reopens the last viewed note; navigate back or target the compose icon cleanly before typing.",
+      "Always write the note heading as the very first line before body bullets so Apple Notes auto-titles it cleanly.",
+      "In **Reminders**, read `Today` or `Scheduled` smart lists strictly read-only, and require confirmation before saving new timed reminders.",
+    ],
+    workflows: [
+      "Classify request as Note creation, Reminders read, or Reminder creation.",
+      "Execute screen read or compose step cleanly while guarding against accidental checkmarks.",
+      "Verify saved Note title or upcoming Reminder due slot in the smart list.",
+    ],
+    examples: [
+      "Save sprint checklist in Notes + Remind me Friday 9am to submit invoice -> Drafts Note and stages confirmed Reminder.",
+    ],
+    guidelines: [
+      "Adapted cleanly from Apache-2.0 Notes & Reminders skills in jfarcand/mirroir-skills.",
+      "Keep notes structured cleanly with short scannable lines.",
+    ],
+    outputFormat:
+      "Created Note summary, Today/Scheduled Reminders list, or confirmation-gated new reminder card.",
+  },
+  {
+    slug: "ios-clock-alarm-timer",
+    logoKey: "ios-clock-alarm-timer",
+    name: "iPhone Clock Alarm & Timer Automator",
+    description:
+      "Navigates native iOS Clock tabs to configure parameterized wake-up/focus alarms (`${ALARM_LABEL}`) and start verified countdown timers confirmed by active Pause controls.",
+    category: "Mobile",
+    uses: [
+      "Create labeled alarms in the iOS Clock Alarm tab with repeatable parameterized time & label values",
+      "Switch to the Timer tab, start countdown timers, and assert active countdown via Pause visibility",
+      "Compile deterministic Clock actions cleanly into `.compiled.json` test scripts",
+    ],
+    platforms: ["Claude Code", "Codex", "OpenClaw", "Universal"],
+    tags: ["clock", "alarm", "timer", "ios", "mobile"],
+    targetAgent: "Claude Code",
+    popularityRank: 84,
+    purpose:
+      "Provide reliable automation for native iOS Clock alarms and Pomodoro/cooking countdown timers with clear post-action verification.",
+    triggers: [
+      "When asked to set a labeled alarm or start a countdown timer on an iPhone",
+      "When testing multi-tab native Clock workflows in mirroir-mcp",
+    ],
+    instructions: [
+      "Launch **Clock** and confirm tab state (`Alarm` vs `Timer`) before tapping `+` or setting dials.",
+      "When creating an alarm, populate Label cleanly (`${ALARM_LABEL:-Wake Up}`), review AM/PM & repeat settings, and confirm Save.",
+      "When starting a timer, verify `Pause` appears on screen to prove the countdown actually started.",
+    ],
+    workflows: [
+      "Open native Clock and navigate directly to Alarm or Timer.",
+      "Configure alarm label/time OR dial countdown duration and tap Start/Save.",
+      "Assert enabled alarm toggle or live `Pause` button timer state.",
+    ],
+    examples: [
+      "Set 'Deep Work' 25m timer + 07:30 Standup alarm -> Verifies Pause active and Standup alarm toggle ON.",
+    ],
+    guidelines: [
+      "Adapted cleanly from Apache-2.0 Clock skills in jfarcand/mirroir-skills (`set-alarm.md`, `set-timer.md`).",
+      "Leave existing user alarms untouched when toggling or adding a new entry.",
+    ],
+    outputFormat:
+      "Configured Alarm/Timer state verification and optional compiled `.compiled.json` steps.",
+  },
+  {
+    slug: "ios-weather-maps-route-scout",
+    logoKey: "ios-weather-maps-route-scout",
+    name: "iOS Weather & Maps Travel Time Scout",
+    description:
+      "Reads current local or saved-city forecasts in Apple Weather and pulls read-only driving ETA & distance telemetry from Apple Maps without starting live turn-by-turn guidance.",
+    category: "Mobile",
+    uses: [
+      "Fetch high/low temperatures, rain timing, and multi-day outlooks from native iOS Weather",
+      "Add and monitor extra travel cities in Weather when requested",
+      "Look up car travel time and mileage to any destination in Apple Maps strictly read-only",
+    ],
+    platforms: ["Claude Code", "Claude", "OpenClaw", "Universal"],
+    tags: ["weather", "maps", "travel-time", "ios", "read-only"],
+    targetAgent: "Claude Code",
+    popularityRank: 85,
+    purpose:
+      "Combine native Apple Weather forecasting with Apple Maps route telemetry so agents answer weather and drive-time questions using real on-device data.",
+    triggers: [
+      "When asked for today's weather forecast, travel city forecast, or driving distance/time in Apple Maps",
+      "When composing pre-departure context before scheduling meetings or errands",
+    ],
+    instructions: [
+      "In **Weather**, read the active primary location cleanly (`query` for degree symbols `°` or rain hours) without mutating saved cities unless asked.",
+      "In **Maps**, search the destination, preview Directions/Drive ETA, record exact minutes and distance, and stop cleanly before tapping Go.",
+      "Wait for dynamic ETA cards to finish resolving instead of reading stale loading spinners.",
+    ],
+    workflows: [
+      "Launch Weather (or search/add city if specified) and summarize conditions + hourly rain window.",
+      "Launch Apple Maps, enter destination address or venue name, and open Drive route preview.",
+      "Capture travel minutes and distance cleanly and exit without triggering active navigation.",
+    ],
+    examples: [
+      "Should I umbrella & how long to Downtown? -> 14C afternoon showers, 22 min drive (11.4 km) via Apple Maps.",
+    ],
+    guidelines: [
+      "Adapted cleanly from Apache-2.0 Weather & Maps skills in jfarcand/mirroir-skills.",
+      "Leave turn-by-turn voice guidance unstarted during ETA checks.",
+    ],
+    outputFormat:
+      "Concise Weather summary card plus verified Apple Maps drive duration & distance.",
+  },
+  {
+    slug: "ios-phone-photos-bridge",
+    logoKey: "ios-phone-photos-bridge",
+    name: "Missed Calls & Recent Photo Share Bridge",
+    description:
+      "Reviews recent Missed Calls in iOS Phone safely before ever placing a callback, and shares the newest Apple Photos capture via long-press Share Sheet to Messages with approval.",
+    category: "Mobile",
+    uses: [
+      "Switch Phone Recents directly to `Missed` filter and summarize callers + timestamps safely",
+      "Place callbacks strictly only after explicit caller identity & user confirmation",
+      "Share the newest screenshot or photo from Apple Photos via `long_press` into Messages",
+    ],
+    platforms: ["Claude Code", "Claude", "OpenClaw", "Universal"],
+    tags: ["phone", "photos", "imessage", "long-press", "ios"],
+    targetAgent: "Claude Code",
+    popularityRank: 84,
+    purpose:
+      "Handle high-care personal phone & media actions—missed call review and recent photo sharing—without risking accidental dials or unintended recipients.",
+    triggers: [
+      "When asked who missed calling recently on iPhone or to share the latest photo/screenshot",
+      "When automating `long_press` Photos share-sheet menus into Messages",
+    ],
+    instructions: [
+      "In **Phone**, navigate to `Recents`, tap `Missed`, and read visible callers cleanly (`read-only`). Never tap a row directly if single-tap initiates an immediate call—confirm first!",
+      "In **Photos**, locate the latest tile (bottom-right or top depending on grid order), use `long_press`, tap `Share`, pick Messages, and halt before pressing Send.",
+      "Wait for user go-ahead on both recipient identity and attachment preview before dispatching.",
+    ],
+    workflows: [
+      "Inspect Missed calls tab in Phone and present caller list + call times.",
+      "For photo sending: open Photos, `long_press` newest asset -> Share -> Messages composer.",
+      "Pause with full recipient + caption preview for explicit send/dial approval.",
+    ],
+    examples: [
+      "Any missed calls + text latest whiteboard photo to Alex -> Lists 2 missed calls; stages whiteboard photo to Alex for approval.",
+    ],
+    guidelines: [
+      "Adapted cleanly from Apache-2.0 Phone & Photos skills in jfarcand/mirroir-skills.",
+      "Never initiate outbound phone calls autonomously without explicit per-number sign-off.",
+    ],
+    outputFormat:
+      "Missed calls summary table or confirmed Messages photo share preview.",
+  },
+  {
+    slug: "ios-linkedin-daily-digest",
+    logoKey: "ios-linkedin-daily-digest",
+    name: "LinkedIn Feed & Requests Safe Digest",
+    description:
+      "Scans recent iPhone LinkedIn notifications and pending connection requests strictly read-only—summarizing who reached out without accepting, ignoring, liking, or messaging.",
+    category: "Marketing & Growth",
+    uses: [
+      "Review the last 24 hours of LinkedIn notifications, post engagement, and connection invites",
+      "Extract requester names, headlines, and shared context safely with zero mutations",
+      "Present a clean daily networking triage report before taking any social action",
+    ],
+    platforms: ["Claude Code", "Claude", "OpenClaw", "Universal"],
+    tags: ["linkedin", "networking", "digest", "read-only", "social"],
+    targetAgent: "Claude Code",
+    popularityRank: 86,
+    purpose:
+      "Help busy founders, creators, and job seekers catch up on LinkedIn activity via real iPhone UI reading without brittle web scraping or unapproved profile interactions.",
+    triggers: [
+      "When asked to summarize LinkedIn notifications, DMs, or connection invitations from today",
+      "When running a daily read-only networking check across mobile social apps",
+    ],
+    instructions: [
+      "Open **LinkedIn**, inspect `Notifications` and `My Network` invitation previews cleanly (`read-only`).",
+      "Avoid tapping Accept, Ignore, Like, Connect, or Send buttons during digest collection.",
+      "Extract requester role/company context alongside engagement highlights so the user chooses follow-ups manually.",
+    ],
+    workflows: [
+      "Launch iOS LinkedIn app and navigate to Notifications tab.",
+      "Read recent engagement, comments, and job/post alerts across one bounded scroll.",
+      "Check pending invitations in My Network without modifying acceptance state.",
+      "Deliver grouped digest: High-Signal Invites, Comment Replies, and Profile Views.",
+    ],
+    examples: [
+      "LinkedIn daily catch-up -> 3 recruiter/founder invites + 2 comments needing replies summarized cleanly.",
+    ],
+    guidelines: [
+      "Adapted cleanly from Apache-2.0 LinkedIn skill in jfarcand/mirroir-skills (`linkedin/daily-digest.md`).",
+      "Strictly zero-write mode unless the user explicitly asks to reply afterwards.",
+    ],
+    outputFormat:
+      "Grouped Markdown LinkedIn networking digest with actionable follow-up suggestions.",
+  },
+  {
+    slug: "ios-health-fitness-strava-tracker",
+    logoKey: "ios-health-fitness-strava-tracker",
+    name: "Apple Fitness, Health & Strava Digest",
+    description:
+      "Reads Move rings, steps, distance, Santé (Apple Health) summaries, and followed friends' Strava workouts from yesterday into a read-only personal wellness briefing.",
+    category: "Data & Analytics",
+    uses: [
+      "Pull Move calories, Exercise minutes, steps, and weekly running totals straight from iOS Fitness / Santé",
+      "Summarize yesterday's Strava club or friends activities (athlete, distance, pace, elapsed time)",
+      "Read localized FR/EN Health screens cleanly with zero kudos/comment side effects",
+    ],
+    platforms: ["Claude Code", "Claude", "OpenClaw", "Universal"],
+    tags: ["fitness", "apple-health", "strava", "analytics", "ios"],
+    targetAgent: "Claude Code",
+    popularityRank: 86,
+    purpose:
+      "Consolidate personal activity tracking across Apple Fitness, Health (Santé), and Strava directly from iOS into clear daily telemetry without granting third-party health cloud access.",
+    triggers: [
+      "When asked for today's Apple Fitness rings/steps, Apple Health summary, or Strava friends recap",
+      "When analyzing personal workout consistency across on-device iOS apps",
+    ],
+    instructions: [
+      "Launch **Fitness** / **Santé** (`Health`), verify Summary tab (`Résumé` in `fr_FR`), and extract Move calories, Steps, Distance, and latest workout read-only.",
+      "In **Strava**, scan the Following feed strictly read-only without tapping Kudos or commenting unless asked.",
+      "Treat health numbers privately—do not transmit or log metrics externally beyond the active local response.",
+    ],
+    workflows: [
+      "Open Apple Fitness / Health summary and read daily rings, step count, distance, and recent workout card.",
+      "Optionally open Strava feed and record followed athletes' workouts from the past 24 hours.",
+      "Synthesize an easy-to-read Personal & Social Activity Digest table.",
+    ],
+    examples: [
+      "Fitness + Strava check -> Move 540 kcal, 8,920 steps, 3 friends ran 5-10km yesterday.",
+    ],
+    guidelines: [
+      "Adapted cleanly from Apache-2.0 Fitness, Santé & Strava skills in jfarcand/mirroir-skills.",
+      "Never post comments, give kudos, or alter Health targets unless requested.",
+    ],
+    outputFormat:
+      "Structured Daily Rings/Health metrics card + yesterday's Strava activity recap.",
+  },
+  {
+    slug: "ios-doordash-deals-scout",
+    logoKey: "ios-doordash-deals-scout",
+    name: "Local DoorDash Deals & Promo Finder",
+    description:
+      "Browses nearby DoorDash promos, $0 delivery offers, and free-item bundles strictly read-only on your iPhone—never adding to cart or placing orders.",
+    category: "Business & Strategy",
+    uses: [
+      "Compare nearby DoorDash store discounts, free-delivery tags, and spend-X-save-Y promos",
+      "Extract merchant ratings, delivery ETAs, and promo conditions cleanly for side-by-side comparison",
+      "Guarantee zero cart mutations or checkout triggers during deal discovery",
+    ],
+    platforms: ["Claude Code", "Claude", "OpenClaw", "Universal"],
+    tags: ["doordash", "deals", "comparison", "read-only", "ios"],
+    targetAgent: "Claude Code",
+    popularityRank: 83,
+    purpose:
+      "Scout live local delivery discounts and bundle offers directly in the user's real DoorDash location feed while remaining strictly read-only.",
+    triggers: [
+      "When asked to find the best nearby DoorDash deals, discounts, or $0 delivery fee offers",
+      "When comparing promo terms across local restaurants quickly without ordering",
+    ],
+    instructions: [
+      "Open **DoorDash**, verify the active delivery address, and browse Offers / Deals sections (`read-only`).",
+      "Record restaurant name, promo headline (e.g. `20% off $25+`, `$0 Delivery`), ETA, and rating across a short scroll.",
+      "Never tap `Add to Cart` or checkout actions—only present ranked options back to the user.",
+    ],
+    workflows: [
+      "Launch DoorDash and verify current address header.",
+      "Navigate to Deals/Offers filter and scan top promo listings.",
+      "Normalize minimum spend and discount rules into a ranked comparison table.",
+    ],
+    examples: [
+      "Find dinner deals nearby -> Ranks top 6 local DoorDash promos by effective discount & lowest minimum spend.",
+    ],
+    guidelines: [
+      "Adapted cleanly from Apache-2.0 DoorDash skill in jfarcand/mirroir-skills (`doordash/deals.md`).",
+      "Zero purchasing or cart modification permitted during research.",
+    ],
+    outputFormat:
+      "Ranked Markdown table of nearby DoorDash promos with minimums, discounts, and ETAs.",
+  },
+  {
+    slug: "ios-settings-appstore-manager",
+    logoKey: "ios-settings-appstore-manager",
+    name: "iPhone Storage, Info & App Store Manager",
+    description:
+      "Inventories installed iPhone apps & storage footprints, inspects system About details (EN/FR), and handles conditional App Store search/installs or approval-locked app uninstalls safely.",
+    category: "Mobile",
+    uses: [
+      "Navigate Settings > General > iPhone Storage to audit installed apps and reclaim heavy storage hogs",
+      "Inspect iOS version, model, and capacity safely across English/French Settings screens",
+      "Handle dynamic App Store `GET` vs paid price buttons conditionally and guard uninstall actions strictly",
+    ],
+    platforms: ["Claude Code", "Claude", "OpenClaw", "Universal"],
+    tags: ["ios-settings", "app-store", "storage", "device-info", "mobile"],
+    targetAgent: "Claude Code",
+    popularityRank: 85,
+    purpose:
+      "Manage high-privilege iPhone device utility tasks—app storage inventories, system About diagnostics, and App Store installation—with strict opt-in permission boundaries.",
+    triggers: [
+      "When asked to list large apps eating iPhone storage, verify iOS version, or install an App Store app",
+      "When uninstalling an unused iOS app only upon explicit user initiation and confirmation",
+    ],
+    instructions: [
+      "Follow strict Settings boundary: only open **Settings** when the user explicitly requests Settings/Storage/About inspection or app uninstall.",
+      "In **App Store**, read search results carefully—tap `Get` only for confirmed free apps and stop immediately if a purchase price or payment confirmation appears.",
+      "Never confirm paid App Store charges or destructive app removals without explicit final user approval.",
+    ],
+    workflows: [
+      "Route request to Storage Audit (`Settings > General > iPhone Storage`), About Info, App Store Install, or Uninstall.",
+      "Capture inventory list across bounded scrolls or conditionally verify free `Get` download status.",
+      "Report storage sizes, install completion, or await confirmation prior to destructive actions.",
+    ],
+    examples: [
+      "Audit biggest iPhone storage apps -> Lists top 15 apps + sizes cleanly for manual user cleanup decisions.",
+    ],
+    guidelines: [
+      "Adapted cleanly from Apache-2.0 Settings & App Store skills in jfarcand/mirroir-skills.",
+      "Handle `fr_CA`/`fr_FR` localized labels (`Réglages`, `Général`, `Informations`) alongside English gracefully.",
+    ],
+    outputFormat:
+      "Installed app storage table, device diagnostics card, or conditional App Store action report.",
+  },
+  {
+    slug: "ios-findmy-location-notifier",
+    logoKey: "ios-findmy-location-notifier",
+    name: "Find My Departure & Vehicle Status Watcher",
+    description:
+      "Checks Find My (Localiser) shared locations to notify approved contacts on departure or live driving ETA, and audits vehicle diagnostics/recalls cleanly from companion apps like MySubaru.",
+    category: "Automation",
+    uses: [
+      "Verify whether a sharing contact has left a saved place in Apple Find My (`Localiser`) per check cycle",
+      "Prepare contextual driving-ETA or departure alerts in Messages gated behind user confirmation",
+      "Check connected car diagnostics, service intervals, and recall notices strictly read-only",
+    ],
+    platforms: ["Claude Code", "Claude", "OpenClaw", "Universal"],
+    tags: ["find-my", "localiser", "vehicle", "cross-app", "automation"],
+    targetAgent: "Claude Code",
+    popularityRank: 83,
+    purpose:
+      "Perform privacy-conscious status checks across Apple Find My and connected vehicle dashboards without ever mutating remote locks, engine start controls, or unapproved texts.",
+    triggers: [
+      "When asked to check if someone sharing location in Find My left a place and prepare an ETA text",
+      "When reading connected car diagnostics, recalls, or maintenance intervals safely",
+    ],
+    instructions: [
+      "In **Find My / Localiser**, run one read-only location check per invocation, compare against target place name, and stage any Messages notification only if departure/ETA conditions match.",
+      "In vehicle companion apps (**MySubaru**, etc.), read diagnostics, fuel/range, recalls, and service intervals ONLY; strictly prohibit tapping remote lock, unlock, horn, or engine start.",
+      "Respect localized labels (`Personnes`, `Localiser`, `Messages`) cleanly.",
+    ],
+    workflows: [
+      "Open target app (Find My / Localiser or companion vehicle app) and verify read-only home screen.",
+      "Extract current location zone or vehicle diagnostic/recall summary.",
+      "If cross-app alert applies, draft Messages notification and halt for explicit send confirmation.",
+    ],
+    examples: [
+      "Check MySubaru recalls + check if Alex left Office -> Reports 0 recalls, confirms departure, stages ready-to-send text.",
+    ],
+    guidelines: [
+      "Adapted cleanly from Apache-2.0 location & vehicle skills in jfarcand/mirroir-skills (`find-my-left-place.md`, `vehicle-status.md`).",
+      "Zero autonomous vehicle actuation or background stalking—strict single-check explicit consent model.",
+    ],
+    outputFormat:
+      "Point-in-time status report and optional confirmation-gated iMessage draft.",
+  },
+  {
+    slug: "ios-scene-game-qa-probe",
+    logoKey: "ios-scene-game-qa-probe",
+    name: "Real-Device Scene Game & Expo Debug QA",
+    description:
+      "Automates real-time action/scene mobile QA probes (Brawl Stars virtual controls, frame/token budgets, `QUITTER`/`Vaincu` win/loss detection) plus React Native shake-debug menu checks in Expo Go.",
+    category: "Testing & QA",
+    uses: [
+      "Run bounded real-time scene probes (`max_frames`, `max_tokens`, `max_seconds`) with multi-control gestures",
+      "Assert scene terminal outcomes cleanly (`success` / `fail` visible state tokens) in runner CI smoke checks",
+      "Trigger Expo Go React Native developer debug menus cleanly via `shake` gesture assertions",
+    ],
+    platforms: ["Claude Code", "Codex", "Cursor", "Universal"],
+    tags: ["game-qa", "scene-testing", "expo-go", "debug-menu", "mobile-qa"],
+    targetAgent: "Claude Code",
+    popularityRank: 85,
+    purpose:
+      "Provide reusable QA probe templates for continuous real-time iOS scene apps/games and native React Native debug-gesture verification.",
+    triggers: [
+      "When benchmarking frame rate, control responsiveness, or token budgets on an iOS canvas/game scene",
+      "When verifying Expo Go shake debug menu opening in automated iOS test suites",
+    ],
+    instructions: [
+      "Configure explicit `budget` ceilings (`max_frames`, `max_tokens`, `max_seconds`) before launching real-time scene probes so runs never spiral.",
+      "Declare clear `success` and `fail` visible screen text tokens prior to control interaction.",
+      "For Expo Go debug tests, wait for `${APP_SCREEN:-Home}` confirmation before invoking the simulated hardware `shake` gesture.",
+    ],
+    workflows: [
+      "Load scene probe budgets and win/fail terminal screen assertions (or Expo Go target app state).",
+      "Execute bounded real-time control inputs (`move`, `fire`) or native `shake` debug trigger.",
+      "Assert expected overlay/menu/result token and emit compiled smoke verdict.",
+    ],
+    examples: [
+      "Expo Go shake debug smoke check + 12-frame Brawl Stars scene token probe -> Both pass within resource caps.",
+    ],
+    guidelines: [
+      "Adapted cleanly from Apache-2.0 scene-game & Expo testing skills in jfarcand/mirroir-skills (`brawl-stars/*`, `shake-debug-menu.md`).",
+      "Use synthetic fixtures (`runner/samples/game-scene`) whenever validating runner logic in CI.",
+    ],
+    outputFormat:
+      "Budget utilization metrics, frame assertion log, and deterministic smoke check status.",
+  },
 ];

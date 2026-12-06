@@ -1342,6 +1342,17 @@ const TRENDING_SLUGS = new Set([
 ]);
 
 const RECENT_SLUGS = new Set([
+  "ios-calendar-scheduler",
+  "ios-notes-reminders-assistant",
+  "ios-clock-alarm-timer",
+  "ios-weather-maps-route-scout",
+  "ios-phone-photos-bridge",
+  "ios-linkedin-daily-digest",
+  "ios-health-fitness-strava-tracker",
+  "ios-doordash-deals-scout",
+  "ios-settings-appstore-manager",
+  "ios-findmy-location-notifier",
+  "ios-scene-game-qa-probe",
   "mirroir-iphone-mcp-driver",
   "mirroir-skill-compiler",
   "ios-morning-briefing-chain",

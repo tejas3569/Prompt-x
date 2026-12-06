@@ -829,8 +829,8 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     pageSize: 150,
   });
   assert.equal(allRes.categories[0]?.slug, "video-shorts");
-  assert.equal(allRes.totalAvailable, 117);
-  assert.equal(allRes.skills.length, 117);
+  assert.equal(allRes.totalAvailable, 128);
+  assert.equal(allRes.skills.length, 128);
   assert.equal(allRes.skills[0]?.slug, "watermarks-remover");
   for (const s of allRes.skills) {
     assert.ok(s.logoKey && s.logoKey.length > 0);
@@ -873,6 +873,17 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     "ios-instagram-latest-story",
     "ios-tiktok-feed-analyst",
     "ios-board-game-engine-agent",
+    "ios-calendar-scheduler",
+    "ios-notes-reminders-assistant",
+    "ios-clock-alarm-timer",
+    "ios-weather-maps-route-scout",
+    "ios-phone-photos-bridge",
+    "ios-linkedin-daily-digest",
+    "ios-health-fitness-strava-tracker",
+    "ios-doordash-deals-scout",
+    "ios-settings-appstore-manager",
+    "ios-findmy-location-notifier",
+    "ios-scene-game-qa-probe",
   ];
   for (const animSlug of importedAnimSlugs) {
     assert.ok(allRes.skills.some((s) => s.slug === animSlug));
