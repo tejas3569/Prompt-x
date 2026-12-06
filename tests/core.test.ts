@@ -790,8 +790,8 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     page: 1,
     pageSize: 50,
   });
-  assert.equal(videoRes.totalAvailable, 37);
-  assert.equal(videoRes.skills.length, 37);
+  assert.equal(videoRes.totalAvailable, 38);
+  assert.equal(videoRes.skills.length, 38);
   for (const s of videoRes.skills) {
     assert.equal(s.category, "Video & Shorts");
     assert.equal(s.isCurated, true);
@@ -829,8 +829,8 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     pageSize: 150,
   });
   assert.equal(allRes.categories[0]?.slug, "video-shorts");
-  assert.equal(allRes.totalAvailable, 103);
-  assert.equal(allRes.skills.length, 103);
+  assert.equal(allRes.totalAvailable, 117);
+  assert.equal(allRes.skills.length, 117);
   assert.equal(allRes.skills[0]?.slug, "watermarks-remover");
   for (const s of allRes.skills) {
     assert.ok(s.logoKey && s.logoKey.length > 0);
@@ -859,6 +859,20 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     "progressive-stroke-whiteboard",
     "html-gsap-shutter-explainer",
     "manim-kinetic-theorem-studio",
+    "mirroir-iphone-mcp-driver",
+    "mirroir-skill-compiler",
+    "ios-morning-briefing-chain",
+    "ios-standup-autoposter",
+    "ios-commute-eta-messenger",
+    "ios-expo-visual-regression",
+    "mirroir-fake-screen-ci-harness",
+    "ios-mail-smart-triage",
+    "ios-whatsapp-unread-digest",
+    "ios-slack-unread-scanner",
+    "ios-spotify-ai-dj",
+    "ios-instagram-latest-story",
+    "ios-tiktok-feed-analyst",
+    "ios-board-game-engine-agent",
   ];
   for (const animSlug of importedAnimSlugs) {
     assert.ok(allRes.skills.some((s) => s.slug === animSlug));
@@ -877,7 +891,7 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     page: 1,
     pageSize: 15,
   });
-  assert.equal(videoTrendingRes.totalAvailable, 37);
+  assert.equal(videoTrendingRes.totalAvailable, 38);
   assert.ok(videoTrendingRes.skills.slice(0, 10).every((s) => s.category === "Video & Shorts" && s.isTrending === true));
   assert.ok(videoTrendingRes.skills.some((s) => s.slug === "stickman-multi-style-director"));
   assert.ok(videoTrendingRes.skills.some((s) => s.slug === "vox-collage-motion-director"));
