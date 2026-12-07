@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SkillsHubClient } from "@/components/skills/SkillsHubClient";
-import { getInitialCuratedHubData } from "@/lib/skills/promptx-catalog";
+import { getInitialCuratedHubData } from "@/lib/skills/skillwick-catalog";
 
 export const metadata: Metadata = {
   title: "PromptX Skills Hub — AI Agent Skills Marketplace & Generator",

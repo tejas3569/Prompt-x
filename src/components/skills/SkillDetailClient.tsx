@@ -38,7 +38,7 @@ import {
 import { copyTextToClipboard } from "@/lib/utils/export";
 import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import type {
-  PromptXSkill,
+  SkillwickSkill,
   SkillQualityReport,
   SkillTargetAgent,
   SkillVersionRecord,
@@ -48,7 +48,7 @@ export function SkillDetailClient({ id }: { id: string }) {
   const router = useRouter();
   const { user, toast } = useApp();
 
-  const [skill, setSkill] = useState<PromptXSkill | null>(null);
+  const [skill, setSkill] = useState<SkillwickSkill | null>(null);
   const [versions, setVersions] = useState<SkillVersionRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -80,7 +80,7 @@ export function SkillDetailClient({ id }: { id: string }) {
       }
       try {
         const res = await safeJsonFetch<{
-          skill?: PromptXSkill;
+          skill?: SkillwickSkill;
           versions?: SkillVersionRecord[];
         }>(`/api/skills/${encodeURIComponent(id)}`);
         if (!active) return;
@@ -111,7 +111,7 @@ export function SkillDetailClient({ id }: { id: string }) {
     setSaving(true);
     try {
       const res = await safeJsonFetch<{
-        skill?: PromptXSkill;
+        skill?: SkillwickSkill;
         versions?: SkillVersionRecord[];
       }>(`/api/skills/${skill.id}`, {
         method: "PATCH",
@@ -144,7 +144,7 @@ export function SkillDetailClient({ id }: { id: string }) {
     setSaving(true);
     try {
       const res = await safeJsonFetch<{
-        skill?: PromptXSkill;
+        skill?: SkillwickSkill;
         versions?: SkillVersionRecord[];
       }>(`/api/skills/${skill.id}`, {
         method: "PATCH",
@@ -170,7 +170,7 @@ export function SkillDetailClient({ id }: { id: string }) {
 
   const handleToggleFavorite = async () => {
     if (!skill) return;
-    const res = await safeJsonFetch<{ skill?: PromptXSkill }>(
+    const res = await safeJsonFetch<{ skill?: SkillwickSkill }>(
       `/api/skills/${skill.id}`,
       {
         method: "PATCH",

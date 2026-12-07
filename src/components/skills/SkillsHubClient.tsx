@@ -39,7 +39,7 @@ import {
 import { SkillRewriterModal } from "@/components/skills/SkillRewriterModal";
 import { SkillLogo } from "@/components/skills/SkillLogo";
 import { SkillToolsPanel } from "@/components/skills/SkillToolsPanel";
-import type { InitialCuratedHubData } from "@/lib/skills/promptx-catalog";
+import type { InitialCuratedHubData } from "@/lib/skills/skillwick-catalog";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/FormControls";
@@ -59,7 +59,7 @@ import type {
   MarketplaceSkillDetail,
   MarketplaceSkillSummary,
   MarketplaceSort,
-  PromptXSkill,
+  SkillwickSkill,
   SkillImportLogRecord,
 } from "@/types/skill";
 
@@ -167,7 +167,7 @@ export function SkillsHubClient({
   const [discoverError, setDiscoverError] = useState<string | null>(null);
 
   // User library state
-  const [mySkills, setMySkills] = useState<PromptXSkill[]>([]);
+  const [mySkills, setMySkills] = useState<SkillwickSkill[]>([]);
   const [importLogs, setImportLogs] = useState<SkillImportLogRecord[]>([]);
   const [libraryLoading, setLibraryLoading] = useState(false);
   const [librarySearch, setLibrarySearch] = useState("");
@@ -265,7 +265,7 @@ export function SkillsHubClient({
     setLibraryLoading(true);
     try {
       const res = await safeJsonFetch<{
-        skills?: PromptXSkill[];
+        skills?: SkillwickSkill[];
         importLogs?: SkillImportLogRecord[];
       }>("/api/skills");
       if (res.ok) {
@@ -431,7 +431,7 @@ export function SkillsHubClient({
       }
       try {
         const res = await safeJsonFetch<{
-          skills?: PromptXSkill[];
+          skills?: SkillwickSkill[];
           importLogs?: SkillImportLogRecord[];
         }>("/api/skills");
         if (!active) return;
@@ -473,7 +473,7 @@ export function SkillsHubClient({
     }
   };
 
-  const handleDuplicateSkill = async (skill: PromptXSkill) => {
+  const handleDuplicateSkill = async (skill: SkillwickSkill) => {
     const res = await safeJsonFetch("/api/skills", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -506,7 +506,7 @@ export function SkillsHubClient({
     }
   };
 
-  const handleDeleteSkill = async (skill: PromptXSkill) => {
+  const handleDeleteSkill = async (skill: SkillwickSkill) => {
     const res = await safeJsonFetch(`/api/skills/${skill.id}`, {
       method: "DELETE",
     });
@@ -632,7 +632,7 @@ export function SkillsHubClient({
     </ScrollReveal>
   );
 
-  const renderSavedSkillCard = (skill: PromptXSkill) => (
+  const renderSavedSkillCard = (skill: SkillwickSkill) => (
     <ScrollReveal key={skill.id} className="min-w-0 flex">
       <FloatingWindow
         interactive

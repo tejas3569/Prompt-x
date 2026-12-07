@@ -8,11 +8,11 @@ import { Badge } from "@/components/ui/Badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
 import { FloatingWindow } from "@/components/ui/MotionPrimitives";
-import { getGuideBySlug, PROMPTX_GUIDES } from "@/lib/seo/guides";
+import { getGuideBySlug, SKILLWICK_GUIDES } from "@/lib/seo/guides";
 import { getSiteUrl, SITE_NAME } from "@/lib/seo/site";
 
 export function generateStaticParams() {
-  return PROMPTX_GUIDES.map((guide) => ({ slug: guide.slug }));
+  return SKILLWICK_GUIDES.map((guide) => ({ slug: guide.slug }));
 }
 
 export async function generateMetadata({
@@ -49,7 +49,7 @@ export default async function PromptGuideDetailPage({
   if (!guide) notFound();
 
   const siteUrl = getSiteUrl();
-  const related = PROMPTX_GUIDES.filter((g) => g.slug !== guide.slug).slice(0, 3);
+  const related = SKILLWICK_GUIDES.filter((g) => g.slug !== guide.slug).slice(0, 3);
 
   const structuredData = [
     {

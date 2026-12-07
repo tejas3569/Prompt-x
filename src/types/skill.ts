@@ -153,7 +153,7 @@ export interface GeneratedSkillPayload {
   model: string;
 }
 
-export interface PromptXSkill {
+export interface SkillwickSkill {
   id: string;
   user_id: string;
   slug: string;

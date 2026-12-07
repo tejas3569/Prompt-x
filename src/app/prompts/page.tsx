@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
 import { FadeIn, ScrollReveal } from "@/components/ui/MotionPrimitives";
-import { PROMPTX_GUIDES } from "@/lib/seo/guides";
+import { SKILLWICK_GUIDES } from "@/lib/seo/guides";
 import { getSiteUrl, SITE_NAME } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
@@ -44,7 +44,7 @@ export default function PromptsHubPage() {
     url: `${siteUrl}/prompts`,
     description:
       "Collection of PromptX AI prompt engineering guides for ChatGPT, Gemini, Claude, DeepSeek, Copilot, and specialized workflows.",
-    hasPart: PROMPTX_GUIDES.map((g) => ({
+    hasPart: SKILLWICK_GUIDES.map((g) => ({
       "@type": "WebPage",
       name: g.title,
       url: `${siteUrl}/prompts/${g.slug}`,
@@ -75,7 +75,7 @@ export default function PromptsHubPage() {
       </FadeIn>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {PROMPTX_GUIDES.map((guide, idx) => (
+        {SKILLWICK_GUIDES.map((guide, idx) => (
           <ScrollReveal key={guide.slug} delay={(idx % 3) * 0.06} className="h-full">
             <Card
               className="h-full p-6 flex flex-col justify-between gap-4 hover:border-border-strong hover:-translate-y-1 transition-all duration-300 shadow-md"

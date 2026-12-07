@@ -7,7 +7,7 @@ export async function GET() {
 
   return NextResponse.json({
     ok: true,
-    service: "PromptX AI",
+    service: "Skillwick AI",
     ai: aiStatus,
     supabaseConfigured: isSupabaseConfigured(),
     timestamp: new Date().toISOString(),

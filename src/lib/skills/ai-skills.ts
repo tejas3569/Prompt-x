@@ -464,7 +464,7 @@ export async function generateSkillWithAI(
   const userPrompt = [
     `<GOAL>${input.prompt}</GOAL>`,
     input.enhancedPrompt
-      ? `<PROMPTX_ENHANCED_SPEC>\n${input.enhancedPrompt.slice(0, 6000)}\n</PROMPTX_ENHANCED_SPEC>`
+      ? `<SKILLWICK_ENHANCED_SPEC>\n${input.enhancedPrompt.slice(0, 6000)}\n</SKILLWICK_ENHANCED_SPEC>`
       : "",
     `<AVOID_NAMES>${input.existingNames.slice(0, 40).join(", ")}</AVOID_NAMES>`,
   ]

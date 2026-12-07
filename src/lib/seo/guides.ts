@@ -1,6 +1,6 @@
 import type { AIPlatformTarget, EnhancementMode } from "@/types/prompt";
 
-export interface PromptXGuide {
+export interface SkillwickGuide {
   slug: string;
   title: string;
   headline: string;
@@ -15,7 +15,7 @@ export interface PromptXGuide {
   faqs: Array<{ q: string; a: string }>;
 }
 
-export const PROMPTX_GUIDES: PromptXGuide[] = [
+export const SKILLWICK_GUIDES: SkillwickGuide[] = [
   {
     slug: "promptx-for-chatgpt",
     title: "PromptX for ChatGPT — AI Prompt Optimizer",
@@ -387,6 +387,6 @@ Write an engaging opening scene set in a Martian archive where an archivist unco
   },
 ];
 
-export function getGuideBySlug(slug: string): PromptXGuide | undefined {
-  return PROMPTX_GUIDES.find((g) => g.slug === slug);
+export function getGuideBySlug(slug: string): SkillwickGuide | undefined {
+  return SKILLWICK_GUIDES.find((g) => g.slug === slug);
 }

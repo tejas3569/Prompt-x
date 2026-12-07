@@ -32,7 +32,7 @@ import {
   SKILL_TARGET_AGENTS,
 } from "@/lib/constants/skill-config";
 import type {
-  PromptXSkill,
+  SkillwickSkill,
   SkillCompatibilityReport,
   SkillNameSuggestion,
   SkillQualityReport,
@@ -74,7 +74,7 @@ export function SkillToolsPanel({
   savedSkills,
   existingNames,
 }: {
-  savedSkills: PromptXSkill[];
+  savedSkills: SkillwickSkill[];
   existingNames: string[];
 }) {
   const { toast } = useApp();

@@ -8,7 +8,7 @@ import {
   getCuratedDetailsBatch,
   getCuratedSkillDetail,
   queryCuratedCatalog,
-} from "@/lib/skills/promptx-catalog";
+} from "@/lib/skills/skillwick-catalog";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { getClientIp } from "@/lib/security/validation";
 import { unexpectedApiErrorResponse } from "@/lib/security/api-error";
@@ -41,7 +41,7 @@ export async function GET(request: Request) {
       .map((s) => s.trim())
       .filter(Boolean);
     return NextResponse.json(
-      { skills: getCuratedDetailsBatch(slugList), source: "promptx" },
+      { skills: getCuratedDetailsBatch(slugList), source: "skillwick" },
       { headers: curatedCacheHeaders }
     );
   }
@@ -50,7 +50,7 @@ export async function GET(request: Request) {
     const curated = getCuratedSkillDetail(slug);
     if (curated) {
       return NextResponse.json(
-        { skill: curated, source: "promptx" },
+        { skill: curated, source: "skillwick" },
         { headers: curatedCacheHeaders }
       );
     }
@@ -135,7 +135,7 @@ export async function GET(request: Request) {
         totalAvailable: curatedResult.totalAvailable,
         totalPages: curatedResult.totalPages,
       },
-      source: "promptx",
+      source: "skillwick",
     },
     { headers: curatedCacheHeaders }
   );

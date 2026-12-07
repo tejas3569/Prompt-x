@@ -16,12 +16,12 @@ const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 // Persist across hot reloads in dev without leaking unbounded memory
 const globalForRateLimit = globalThis as unknown as {
-  __promptxRateLimitStore?: Map<string, RateWindow>;
+  __skillwickRateLimitStore?: Map<string, RateWindow>;
 };
 
 const store =
-  globalForRateLimit.__promptxRateLimitStore ??
-  (globalForRateLimit.__promptxRateLimitStore = new Map<string, RateWindow>());
+  globalForRateLimit.__skillwickRateLimitStore ??
+  (globalForRateLimit.__skillwickRateLimitStore = new Map<string, RateWindow>());
 
 function parsePositiveInt(raw: string | undefined, fallback: number): number {
   if (!raw) return fallback;

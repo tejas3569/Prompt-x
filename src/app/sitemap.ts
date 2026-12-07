@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { PROMPTX_GUIDES } from "@/lib/seo/guides";
+import { SKILLWICK_GUIDES } from "@/lib/seo/guides";
 import { getSiteUrl } from "@/lib/seo/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -39,7 +39,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  const guideRoutes: MetadataRoute.Sitemap = PROMPTX_GUIDES.map((guide) => ({
+  const guideRoutes: MetadataRoute.Sitemap = SKILLWICK_GUIDES.map((guide) => ({
     url: `${siteUrl}/prompts/${guide.slug}`,
     lastModified,
     changeFrequency: "monthly",

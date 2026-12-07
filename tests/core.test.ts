@@ -13,7 +13,7 @@ import {
   getSiteUrl,
   LANDING_FAQS,
 } from "../src/lib/seo/site.ts";
-import { getGuideBySlug, PROMPTX_GUIDES } from "../src/lib/seo/guides.ts";
+import { getGuideBySlug, SKILLWICK_GUIDES } from "../src/lib/seo/guides.ts";
 import { normalizeSupabaseUrl } from "../src/lib/supabase/config.ts";
 import {
   AI_PLATFORMS,
@@ -51,7 +51,7 @@ import { buildZipArchive, extractZipArchive } from "../src/lib/skills/zip.ts";
 import {
   getCuratedSkillDetail,
   queryCuratedCatalog,
-} from "../src/lib/skills/promptx-catalog.ts";
+} from "../src/lib/skills/skillwick-catalog.ts";
 import {
   compactMarkdownSkillText,
   convertZipEntriesToMarkdown,
@@ -377,10 +377,10 @@ test("SEO & GEO builders produce valid schema graphs synced with FAQs", () => {
   assert.equal(buildStudioJsonLd()["@type"], "WebApplication");
   assert.equal(buildPricingJsonLd()["@type"], "WebPage");
 
-  const slugs = new Set(PROMPTX_GUIDES.map((g) => g.slug));
-  assert.equal(slugs.size, PROMPTX_GUIDES.length);
-  assert.ok(PROMPTX_GUIDES.length >= 9);
-  for (const g of PROMPTX_GUIDES) {
+  const slugs = new Set(SKILLWICK_GUIDES.map((g) => g.slug));
+  assert.equal(slugs.size, SKILLWICK_GUIDES.length);
+  assert.ok(SKILLWICK_GUIDES.length >= 9);
+  for (const g of SKILLWICK_GUIDES) {
     assert.ok(g.slug.startsWith("promptx-"));
     assert.equal(getGuideBySlug(g.slug)?.title, g.title);
   }
@@ -620,7 +620,7 @@ test("PromptX curated skills catalog returns original skills with uses and SKILL
   assert.ok(res.categories.length >= 10);
   for (const item of res.skills) {
     assert.equal(item.isCurated, true);
-    assert.equal(item.author, "PromptX Studio");
+    assert.equal(item.author, "Skillwick Studio");
     assert.ok((item.uses?.length ?? 0) >= 2);
     assert.equal(item.name.toLowerCase().includes("mdskills"), false);
   }

@@ -1,5 +1,5 @@
 -- ==============================================================================
--- PromptX AI - Supabase PostgreSQL Schema & Row Level Security
+-- Skillwick AI - Supabase PostgreSQL Schema & Row Level Security
 -- Run this script in your Supabase Project SQL Editor.
 -- ==============================================================================
 
@@ -164,7 +164,7 @@ grant select, insert, update, delete on table public.profiles to authenticated;
 grant select, insert, update, delete on table public.prompts to authenticated;
 
 -- ------------------------------------------------------------------------------
--- 5. PromptX Skills Hub Tables (Skills, Versions, Import Logs)
+-- 5. Skillwick Skills Hub Tables (Skills, Versions, Import Logs)
 -- ------------------------------------------------------------------------------
 create table if not exists public.skills (
   id uuid primary key default gen_random_uuid(),

@@ -1440,9 +1440,9 @@ const BUILT_SKILLS: MarketplaceSkillDetail[] = ALL_CURATED_SEEDS.map((seed) => {
     description: seed.description,
     category: seed.category,
     categorySlug: slugifySkillName(seed.category),
-    author: "PromptX Studio",
-    owner: "promptx",
-    repo: "promptx-skills",
+    author: "Skillwick Studio",
+    owner: "skillwick",
+    repo: "skillwick-skills",
     skillPath: `skills/${seed.slug}/SKILL.md`,
     platforms: seed.platforms,
     tags: seed.tags,
@@ -1450,7 +1450,7 @@ const BUILT_SKILLS: MarketplaceSkillDetail[] = ALL_CURATED_SEEDS.map((seed) => {
     formatStandard: "skill_md",
     sourceUrl: `/skills`,
     repoUrl: null,
-    license: "PromptX Standard",
+    license: "Skillwick Standard",
     githubStars: seed.popularityRank,
     githubForks: 0,
     downloads: seed.popularityRank * 14,
@@ -1530,7 +1530,7 @@ export function getCuratedCategories(): MarketplaceCategory[] {
       map.set(s.categorySlug, {
         slug: s.categorySlug,
         name: s.category,
-        description: `Curated PromptX skills for ${s.category.toLowerCase()} workflows and automation.`,
+        description: `Curated Skillwick skills for ${s.category.toLowerCase()} workflows and automation.`,
       });
     }
   }
