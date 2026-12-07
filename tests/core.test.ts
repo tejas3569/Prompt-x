@@ -381,7 +381,7 @@ test("SEO & GEO builders produce valid schema graphs synced with FAQs", () => {
   assert.equal(slugs.size, SKILLWICK_GUIDES.length);
   assert.ok(SKILLWICK_GUIDES.length >= 9);
   for (const g of SKILLWICK_GUIDES) {
-    assert.ok(g.slug.startsWith("promptx-"));
+    assert.ok(g.slug.startsWith("skillwick-"));
     assert.equal(getGuideBySlug(g.slug)?.title, g.title);
   }
 });

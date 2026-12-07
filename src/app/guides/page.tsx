@@ -11,43 +11,43 @@ import { SKILLWICK_GUIDES } from "@/lib/seo/guides";
 import { getSiteUrl, SITE_NAME } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
-  title: "PromptX Guides — Prompt Engineering for Every AI & Mode",
+  title: "Skillwick Guides — Prompt Engineering for Every AI & Mode",
   description:
-    "Explore PromptX AI prompt engineering guides for ChatGPT, Google Gemini, Claude, DeepSeek, Microsoft Copilot, Developer Mode, Business, Academic, and Creative workflows.",
+    "Explore Skillwick AI prompt engineering guides for ChatGPT, Google Gemini, Claude, DeepSeek, Microsoft Copilot, Developer Mode, Business, Academic, and Creative workflows.",
   keywords: [
-    "PromptX",
-    "PromptX AI",
-    "PromptX guides",
-    "PromptX prompt templates",
-    "PromptX for ChatGPT",
-    "PromptX for Gemini",
-    "PromptX for Claude",
-    "PromptX Developer Mode",
+    "Skillwick",
+    "Skillwick AI",
+    "Skillwick Guides",
+    "Skillwick prompt templates",
+    "Skillwick for ChatGPT",
+    "Skillwick for Gemini",
+    "Skillwick for Claude",
+    "Skillwick Developer Mode",
   ],
   alternates: {
-    canonical: "/prompts",
+    canonical: "/guides",
   },
   openGraph: {
-    title: "PromptX Guides & Use Cases — PromptX AI",
+    title: "Skillwick Guides & Use Cases — Skillwick AI",
     description:
-      "Dedicated PromptX prompt optimization guides across every leading AI assistant and engineering mode.",
-    url: "/prompts",
+      "Dedicated Skillwick prompt optimization guides across every leading AI assistant and engineering mode.",
+    url: "/guides",
   },
 };
 
-export default function PromptsHubPage() {
+export default function GuidesHubPage() {
   const siteUrl = getSiteUrl();
   const collectionSchema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: `${SITE_NAME} Prompt Engineering Guides`,
-    url: `${siteUrl}/prompts`,
+    url: `${siteUrl}/guides`,
     description:
-      "Collection of PromptX AI prompt engineering guides for ChatGPT, Gemini, Claude, DeepSeek, Copilot, and specialized workflows.",
+      "Collection of Skillwick AI prompt engineering guides for ChatGPT, Gemini, Claude, DeepSeek, Copilot, and specialized workflows.",
     hasPart: SKILLWICK_GUIDES.map((g) => ({
       "@type": "WebPage",
       name: g.title,
-      url: `${siteUrl}/prompts/${g.slug}`,
+      url: `${siteUrl}/guides/${g.slug}`,
       description: g.shortDescription,
     })),
   };
@@ -57,19 +57,19 @@ export default function PromptsHubPage() {
       <JsonLd data={collectionSchema} />
 
       <FadeIn className="max-w-3xl space-y-4">
-        <Badge variant="outline">PromptX AI Knowledge Hub</Badge>
+        <Badge variant="outline">Skillwick AI Knowledge Hub</Badge>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
-          PromptX Prompt Engineering Guides
+          Skillwick Prompt Engineering Guides
         </h1>
         <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
-          Learn how <strong>PromptX AI</strong> (PromptX) transforms rough ideas into
+          Learn how <strong>Skillwick AI</strong> (Skillwick) transforms rough ideas into
           structured prompts tailored for every major AI assistant and specialized
-          workflow—free to launch inside PromptX Studio.
+          workflow—free to launch inside Skillwick Studio.
         </p>
         <div className="pt-1">
           <Link href="/studio" className={buttonVariants({ size: "lg" })}>
             <Sparkles className="h-4 w-4" />
-            Open PromptX Studio
+            Open Skillwick Studio
           </Link>
         </div>
       </FadeIn>
@@ -89,10 +89,10 @@ export default function PromptsHubPage() {
               </div>
               <div className="flex items-center justify-between gap-2 pt-3 border-t border-border-subtle">
                 <Link
-                  href={`/prompts/${guide.slug}`}
+                  href={`/guides/${guide.slug}`}
                   className="text-sm font-medium text-[var(--accent-link)] hover:underline inline-flex items-center gap-1"
                 >
-                  Read PromptX guide
+                  Read guide
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
                 <Link

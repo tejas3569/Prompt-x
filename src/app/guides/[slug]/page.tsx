@@ -27,19 +27,19 @@ export async function generateMetadata({
   return {
     title: guide.title,
     description: guide.shortDescription,
-    keywords: [...guide.keywords, "PromptX", "PromptX AI"],
+    keywords: [...guide.keywords, "Skillwick", "Skillwick AI"],
     alternates: {
-      canonical: `/prompts/${guide.slug}`,
+      canonical: `/guides/${guide.slug}`,
     },
     openGraph: {
       title: `${guide.title} | ${SITE_NAME}`,
       description: guide.shortDescription,
-      url: `/prompts/${guide.slug}`,
+      url: `/guides/${guide.slug}`,
     },
   };
 }
 
-export default async function PromptGuideDetailPage({
+export default async function GuideDetailPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -56,18 +56,18 @@ export default async function PromptGuideDetailPage({
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "PromptX AI", item: siteUrl },
+        { "@type": "ListItem", position: 1, name: "Skillwick AI", item: siteUrl },
         {
           "@type": "ListItem",
           position: 2,
-          name: "PromptX Guides",
-          item: `${siteUrl}/prompts`,
+          name: "Skillwick Guides",
+          item: `${siteUrl}/guides`,
         },
         {
           "@type": "ListItem",
           position: 3,
           name: guide.headline,
-          item: `${siteUrl}/prompts/${guide.slug}`,
+          item: `${siteUrl}/guides/${guide.slug}`,
         },
       ],
     },
@@ -88,11 +88,11 @@ export default async function PromptGuideDetailPage({
 
       <div className="space-y-4">
         <Link
-          href="/prompts"
+          href="/guides"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          All PromptX Guides
+          All Skillwick Guides
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -113,18 +113,18 @@ export default async function PromptGuideDetailPage({
             className={buttonVariants({ size: "lg" })}
           >
             <Sparkles className="h-4 w-4" />
-            Try This in PromptX Studio
+            Try This in Skillwick Studio
           </Link>
         </div>
       </div>
 
-      {/* Why PromptX */}
+      {/* Why Skillwick */}
       <Card className="p-6 space-y-3">
         <h2 className="text-lg font-semibold text-ink">
-          Why use PromptX AI for {guide.badge.replace(" Compatible", "")}
+          Why use Skillwick AI for {guide.badge.replace(" Compatible", "")}
         </h2>
         <ul className="space-y-2">
-          {guide.whyPromptXHelps.map((point) => (
+          {guide.whySkillwickHelps.map((point) => (
             <li
               key={point}
               className="flex items-start gap-2.5 text-sm text-ink-secondary"
@@ -150,7 +150,7 @@ export default async function PromptGuideDetailPage({
 
         <div className="lg:col-span-8">
           <FloatingWindow
-            title="After (PromptX Output)"
+            title="After (Skillwick Output)"
             highlighted
             rightSlot={
               <Link
@@ -187,12 +187,12 @@ export default async function PromptGuideDetailPage({
 
       {/* Related Guides */}
       <div className="pt-4 border-t border-border-subtle space-y-4">
-        <h2 className="text-lg font-semibold text-ink">More PromptX Guides</h2>
+        <h2 className="text-lg font-semibold text-ink">More Skillwick Guides</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {related.map((item) => (
             <Link
               key={item.slug}
-              href={`/prompts/${item.slug}`}
+              href={`/guides/${item.slug}`}
               className="rounded-xl border border-border-subtle bg-surface p-4 hover:border-border-strong transition-colors space-y-1.5"
             >
               <span className="text-[11px] font-medium text-ink-muted">

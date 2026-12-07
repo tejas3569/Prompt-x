@@ -33,7 +33,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/prompts" className="hover:text-ink transition-colors">
+                <Link href="/guides" className="hover:text-ink transition-colors">
                   Skillwick Guides
                 </Link>
               </li>
@@ -57,7 +57,7 @@ export function Footer() {
             <ul className="space-y-2 text-sm text-ink-secondary">
               <li>
                 <Link
-                  href="/prompts/promptx-for-chatgpt"
+                  href="/guides/skillwick-for-chatgpt"
                   className="hover:text-ink transition-colors"
                 >
                   Skillwick for ChatGPT
@@ -65,7 +65,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/prompts/promptx-for-gemini"
+                  href="/guides/skillwick-for-gemini"
                   className="hover:text-ink transition-colors"
                 >
                   Skillwick for Gemini
@@ -73,7 +73,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/prompts/promptx-for-claude"
+                  href="/guides/skillwick-for-claude"
                   className="hover:text-ink transition-colors"
                 >
                   Skillwick for Claude
@@ -81,7 +81,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/prompts/promptx-developer-prompts"
+                  href="/guides/skillwick-developer-prompts"
                   className="hover:text-ink transition-colors"
                 >
                   Skillwick Developer Mode

@@ -9,7 +9,7 @@ export interface SkillwickGuide {
   mode: EnhancementMode;
   platform: AIPlatformTarget;
   keywords: string[];
-  whyPromptXHelps: string[];
+  whySkillwickHelps: string[];
   rawExample: string;
   enhancedExample: string;
   faqs: Array<{ q: string; a: string }>;
@@ -17,22 +17,22 @@ export interface SkillwickGuide {
 
 export const SKILLWICK_GUIDES: SkillwickGuide[] = [
   {
-    slug: "promptx-for-chatgpt",
-    title: "PromptX for ChatGPT — AI Prompt Optimizer",
-    headline: "Use PromptX AI to Write Better ChatGPT Prompts",
+    slug: "skillwick-for-chatgpt",
+    title: "Skillwick for ChatGPT — AI Prompt Optimizer",
+    headline: "Use Skillwick AI to Write Better ChatGPT Prompts",
     shortDescription:
       "Transform brief ideas into structured ChatGPT prompts with clear role framing, numbered instructions, constraints, and exact output formatting.",
     badge: "ChatGPT Compatible",
     mode: "professional",
     platform: "chatgpt",
     keywords: [
-      "PromptX ChatGPT",
-      "PromptX for ChatGPT",
+      "Skillwick ChatGPT",
+      "Skillwick for ChatGPT",
       "ChatGPT prompt enhancer",
       "ChatGPT prompt optimizer",
-      "PromptX AI ChatGPT",
+      "Skillwick AI ChatGPT",
     ],
-    whyPromptXHelps: [
+    whySkillwickHelps: [
       "Replaces vague one-liners with explicit role, objective, and task hierarchy suited for GPT models.",
       "Eliminates guesswork by defining output format (tables, checklists, code, or executive summary).",
       "Preserves your original goal without adding bloated boilerplate.",
@@ -57,31 +57,31 @@ Write a concise cold email introducing a productized UI/UX design service to ear
 Provide 2 distinct email variants plus a 1-sentence follow-up message.`,
     faqs: [
       {
-        q: "How does PromptX optimize prompts specifically for ChatGPT?",
-        a: "When ChatGPT compatibility is selected in PromptX Studio, the engine structures role framing, numbered steps, and explicit output constraints aligned with GPT instruction hierarchy.",
+        q: "How does Skillwick optimize prompts specifically for ChatGPT?",
+        a: "When ChatGPT compatibility is selected in Skillwick Studio, the engine structures role framing, numbered steps, and explicit output constraints aligned with GPT instruction hierarchy.",
       },
       {
-        q: "Can I edit the PromptX output before pasting into ChatGPT?",
-        a: "Yes. Every enhanced prompt in PromptX Studio is fully editable inline, with one-click Copy to Clipboard and .md/.txt export.",
+        q: "Can I edit the output before pasting into ChatGPT?",
+        a: "Yes. Every enhanced prompt in Skillwick Studio is fully editable inline, with one-click Copy to Clipboard and .md/.txt export.",
       },
     ],
   },
   {
-    slug: "promptx-for-gemini",
-    title: "PromptX for Google Gemini — Structured Prompt Builder",
-    headline: "Engineer High-Precision Google Gemini Prompts with PromptX",
+    slug: "skillwick-for-gemini",
+    title: "Skillwick for Google Gemini — Structured Prompt Builder",
+    headline: "Engineer High-Precision Google Gemini Prompts with Skillwick",
     shortDescription:
-      "Structure context, multi-part tasks, and explicit output rubrics for Google Gemini using PromptX AI.",
+      "Structure context, multi-part tasks, and explicit output rubrics for Google Gemini using Skillwick AI.",
     badge: "Gemini Compatible",
     mode: "professional",
     platform: "gemini",
     keywords: [
-      "PromptX Gemini",
-      "PromptX for Gemini",
+      "Skillwick Gemini",
+      "Skillwick for Gemini",
       "Google Gemini prompt enhancer",
       "Gemini prompt engineering",
     ],
-    whyPromptXHelps: [
+    whySkillwickHelps: [
       "Foregrounds the primary objective and background context at the top of the prompt.",
       "Breaks complex multi-part questions into clean, ordered reasoning sections.",
       "Adds verification criteria and formatting instructions tailored for synthesis.",
@@ -103,27 +103,27 @@ Provide a practical, unbiased comparison between client-side React (SPA) and Nex
 Start with a 3-bullet executive recommendation, followed by a comparison table and clear decision triggers ("Choose React SPA if... / Choose Next.js if...").`,
     faqs: [
       {
-        q: "Do PromptX prompts work across Gemini, ChatGPT, and Claude?",
-        a: "Yes. PromptX defaults to Universal AI compatibility and also offers dedicated Gemini optimization.",
+        q: "Do Skillwick prompts work across Gemini, ChatGPT, and Claude?",
+        a: "Yes. Skillwick defaults to Universal AI compatibility and also offers dedicated Gemini optimization.",
       },
     ],
   },
   {
-    slug: "promptx-for-claude",
-    title: "PromptX for Claude — Precision Prompt Engineering",
-    headline: "Craft Clear, Nuanced Claude Prompts with PromptX AI",
+    slug: "skillwick-for-claude",
+    title: "Skillwick for Claude — Precision Prompt Engineering",
+    headline: "Craft Clear, Nuanced Claude Prompts with Skillwick AI",
     shortDescription:
       "Generate cleanly delimited, constraint-driven prompts designed for Anthropic Claude accuracy and depth.",
     badge: "Claude Compatible",
     mode: "expert",
     platform: "claude",
     keywords: [
-      "PromptX Claude",
-      "PromptX for Claude",
+      "Skillwick Claude",
+      "Skillwick for Claude",
       "Claude prompt optimizer",
       "Anthropic Claude prompt builder",
     ],
-    whyPromptXHelps: [
+    whySkillwickHelps: [
       "Structures clear section boundaries, negative constraints, and explicit success criteria.",
       "Prevents overly verbose or generic replies by defining exact scope and tone.",
       "Ideal for code review, architecture specs, and long-form technical writing.",
@@ -146,27 +146,27 @@ Identify concrete security vulnerabilities, validation gaps, and error-handling 
 - Rank findings by severity (Critical, High, Medium, Low) with exact remediation snippets.`,
     faqs: [
       {
-        q: "Does PromptX preserve my existing prompt when improving it for Claude?",
-        a: "Yes. Use Improve Draft mode in PromptX Studio to upgrade your existing prompt while keeping every original requirement intact.",
+        q: "Does Skillwick preserve my existing prompt when improving it for Claude?",
+        a: "Yes. Use Improve Draft mode in Skillwick Studio to upgrade your existing prompt while keeping every original requirement intact.",
       },
     ],
   },
   {
-    slug: "promptx-for-deepseek",
-    title: "PromptX for DeepSeek — Technical & Coding Prompt Builder",
-    headline: "Build Analytical & Coding Prompts for DeepSeek with PromptX",
+    slug: "skillwick-for-deepseek",
+    title: "Skillwick for DeepSeek — Technical & Coding Prompt Builder",
+    headline: "Build Analytical & Coding Prompts for DeepSeek with Skillwick",
     shortDescription:
       "Turn brief programming or math questions into structured, constraint-checked prompts optimized for DeepSeek.",
     badge: "DeepSeek Compatible",
     mode: "developer",
     platform: "deepseek",
     keywords: [
-      "PromptX DeepSeek",
-      "PromptX for DeepSeek",
+      "Skillwick DeepSeek",
+      "Skillwick for DeepSeek",
       "DeepSeek prompt enhancer",
       "DeepSeek coding prompt builder",
     ],
-    whyPromptXHelps: [
+    whySkillwickHelps: [
       "Clarifies technical assumptions, language/framework versions, and edge cases.",
       "Specifies test cases and verification steps alongside code generation.",
       "Reduces back-and-forth debugging loops.",
@@ -187,27 +187,27 @@ Implement an in-memory sliding-window rate limiter utility in TypeScript with ze
 Provide the complete TypeScript module plus 3 unit test cases covering allowed requests, blocked requests, and window reset.`,
     faqs: [
       {
-        q: "Which PromptX mode works best with DeepSeek?",
+        q: "Which mode works best with DeepSeek?",
         a: "Developer Mode paired with DeepSeek compatibility adds technical constraints, edge cases, and verification expectations.",
       },
     ],
   },
   {
-    slug: "promptx-for-copilot",
-    title: "PromptX for Microsoft Copilot — Workplace Prompt Optimizer",
-    headline: "Upgrade Microsoft Copilot Prompts with PromptX AI",
+    slug: "skillwick-for-copilot",
+    title: "Skillwick for Microsoft Copilot — Workplace Prompt Optimizer",
+    headline: "Upgrade Microsoft Copilot Prompts with Skillwick AI",
     shortDescription:
       "Turn rough workplace notes into crisp, action-oriented prompts for Microsoft Copilot deliverables.",
     badge: "Copilot Compatible",
     mode: "business",
     platform: "copilot",
     keywords: [
-      "PromptX Copilot",
-      "PromptX Microsoft Copilot",
+      "Skillwick Copilot",
+      "Skillwick Microsoft Copilot",
       "Copilot prompt enhancer",
       "workplace AI prompt builder",
     ],
-    whyPromptXHelps: [
+    whySkillwickHelps: [
       "Frames workplace context, stakeholders, and exact deliverable structure (tables, summaries, action items).",
       "Keeps tone professional and concise for executive and team communication.",
     ],
@@ -228,27 +228,27 @@ Transform raw Q3 engineering notes into a concise 1-page leadership update.
 - Keep total length under 250 words and avoid technical jargon where business impact is clearer.`,
     faqs: [
       {
-        q: "Can teams export PromptX prompts for documentation?",
-        a: "Yes. PromptX Studio exports any enhanced prompt as clean Markdown (.md) or plain text (.txt).",
+        q: "Can teams export prompts for documentation?",
+        a: "Yes. Skillwick Studio exports any enhanced prompt as clean Markdown (.md) or plain text (.txt).",
       },
     ],
   },
   {
-    slug: "promptx-developer-prompts",
-    title: "PromptX Developer Mode — Coding & Architecture Prompts",
-    headline: "PromptX Developer Mode for Software Engineering",
+    slug: "skillwick-developer-prompts",
+    title: "Skillwick Developer Mode — Coding & Architecture Prompts",
+    headline: "Skillwick Developer Mode for Software Engineering",
     shortDescription:
-      "Generate comprehensive software engineering, debugging, website, and API prompts using PromptX Developer Mode.",
+      "Generate comprehensive software engineering, debugging, website, and API prompts using Skillwick Developer Mode.",
     badge: "Developer Mode",
     mode: "developer",
     platform: "universal",
     keywords: [
-      "PromptX Developer Mode",
+      "Skillwick Developer Mode",
       "AI coding prompt generator",
-      "PromptX website prompt",
+      "Skillwick website prompt",
       "software architecture prompt builder",
     ],
-    whyPromptXHelps: [
+    whySkillwickHelps: [
       "Adds stack boundaries, security hygiene, error handling, and responsive/accessibility criteria.",
       "Converts short build ideas like 'Make a portfolio website' into full engineering specs.",
     ],
@@ -274,21 +274,21 @@ Provide component structure and production-ready Next.js + TypeScript + Tailwind
     ],
   },
   {
-    slug: "promptx-business-prompts",
-    title: "PromptX Business Mode — Strategy & Marketing Prompts",
-    headline: "PromptX Business Mode for Founders, Marketing & Strategy",
+    slug: "skillwick-business-prompts",
+    title: "Skillwick Business Mode — Strategy & Marketing Prompts",
+    headline: "Skillwick Business Mode for Founders, Marketing & Strategy",
     shortDescription:
       "Turn rough business ideas into structured GTM plans, positioning docs, and ROI-focused AI prompts.",
     badge: "Business Mode",
     mode: "business",
     platform: "universal",
     keywords: [
-      "PromptX Business Mode",
+      "Skillwick Business Mode",
       "AI marketing prompt generator",
       "SaaS GTM prompt builder",
-      "PromptX business prompts",
+      "Skillwick business prompts",
     ],
-    whyPromptXHelps: [
+    whySkillwickHelps: [
       "Clarifies Ideal Customer Profile (ICP), budget/team constraints, and measurable KPIs.",
       "Eliminates generic marketing fluff in favor of actionable launch steps.",
     ],
@@ -305,27 +305,27 @@ Create a focused 30-day launch roadmap to acquire the first 50 qualified users o
 - Launch announcement and cold outreach templates`,
     faqs: [
       {
-        q: "Can I customize tone and target audience in PromptX?",
+        q: "Can I customize tone and target audience in Skillwick?",
         a: "Yes. Expand Advanced Customization in Prompt Studio to specify tone, target audience, constraints, and output format.",
       },
     ],
   },
   {
-    slug: "promptx-academic-prompts",
-    title: "PromptX Academic Mode — Research & Learning Prompts",
-    headline: "PromptX Academic Mode for Deep Learning & Research",
+    slug: "skillwick-academic-prompts",
+    title: "Skillwick Academic Mode — Research & Learning Prompts",
+    headline: "Skillwick Academic Mode for Deep Learning & Research",
     shortDescription:
-      "Structure complex study, intuition-building, and research synthesis prompts with PromptX Academic Mode.",
+      "Structure complex study, intuition-building, and research synthesis prompts with Skillwick Academic Mode.",
     badge: "Academic Mode",
     mode: "academic",
     platform: "universal",
     keywords: [
-      "PromptX Academic Mode",
+      "Skillwick Academic Mode",
       "AI study prompt builder",
       "research prompt optimizer",
-      "PromptX learning prompts",
+      "Skillwick learning prompts",
     ],
-    whyPromptXHelps: [
+    whySkillwickHelps: [
       "Pairs intuitive mental models with formal rigor, examples, and counterexamples.",
       "Requests step-by-step verification and knowledge-check questions.",
     ],
@@ -344,26 +344,26 @@ Explain scaled dot-product self-attention clearly from first principles.
     faqs: [
       {
         q: "Can I choose short or detailed output depth?",
-        a: "Yes. PromptX Studio lets you switch between Short, Balanced, and Detailed output levels.",
+        a: "Yes. Skillwick Studio lets you switch between Short, Balanced, and Detailed output levels.",
       },
     ],
   },
   {
-    slug: "promptx-creative-prompts",
-    title: "PromptX Creative Mode — Storytelling & Brand Prompts",
-    headline: "PromptX Creative Mode for Writing, Storytelling & Brand Voice",
+    slug: "skillwick-creative-prompts",
+    title: "Skillwick Creative Mode — Storytelling & Brand Prompts",
+    headline: "Skillwick Creative Mode for Writing, Storytelling & Brand Voice",
     shortDescription:
       "Elevate creative briefs, fiction concepts, and content hooks while preserving your unique voice.",
     badge: "Creative Mode",
     mode: "creative",
     platform: "universal",
     keywords: [
-      "PromptX Creative Mode",
+      "Skillwick Creative Mode",
       "AI storytelling prompt generator",
       "creative writing prompt optimizer",
-      "PromptX creative prompts",
+      "Skillwick creative prompts",
     ],
-    whyPromptXHelps: [
+    whySkillwickHelps: [
       "Establishes narrative tension, sensory style, pacing, and originality constraints.",
       "Avoids cliché AI phrasing while protecting your story premise.",
     ],
@@ -380,7 +380,7 @@ Write an engaging opening scene set in a Martian archive where an archivist unco
 - Avoid generic sci-fi clichés; keep prose tight (~650 words).`,
     faqs: [
       {
-        q: "Can PromptX generate alternative creative angles?",
+        q: "Can Skillwick generate alternative creative angles?",
         a: "Yes. Enable 'Also generate 2 alternative prompt versions' under Advanced Customization in Prompt Studio.",
       },
     ],
