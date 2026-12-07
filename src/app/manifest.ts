@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
-import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo/site";
+import { SITE_DESCRIPTION } from "@/lib/seo/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${SITE_NAME} — Prompt Engineering Platform`,
-    short_name: "PromptX",
+    name: "Skillwick AI",
+    short_name: "Skillwick",
     description: SITE_DESCRIPTION,
     start_url: "/",
     display: "standalone",

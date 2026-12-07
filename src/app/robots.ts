@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
     "/",
     "/studio",
     "/skills",
-    "/prompts",
+    "/guides",
     "/pricing",
     "/favicon.ico",
     "/icon",

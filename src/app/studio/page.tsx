@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     canonical: "/studio",
   },
   openGraph: {
-    title: "Prompt Studio — PromptX AI",
+    title: "Prompt Studio — Skillwick AI",
     description:
       "Turn raw ideas or rough drafts into structured prompts for ChatGPT, Gemini, Claude, DeepSeek, Copilot, and Grok.",
     url: "/studio",

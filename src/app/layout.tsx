@@ -7,7 +7,6 @@ import {
   getSiteUrl,
   SITE_DESCRIPTION,
   SITE_NAME,
-  SITE_TAGLINE,
 } from "@/lib/seo/site";
 import "./globals.css";
 
@@ -32,22 +31,22 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    default: "Skillwick AI: AI Agent Skills Hub & Beginner-Friendly Prompt Studio",
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   category: "Technology",
   keywords: [
-    "PromptX",
-    "PromptX AI",
-    "PromptX Studio",
-    "PromptX prompt generator",
-    "PromptX prompt optimizer",
-    "PromptX prompt enhancer",
-    "PromptX for ChatGPT",
-    "PromptX for Gemini",
-    "PromptX for Claude",
+    "Skillwick",
+    "Skillwick AI",
+    "Skillwick Studio",
+    "Skillwick prompt generator",
+    "Skillwick prompt optimizer",
+    "Skillwick prompt enhancer",
+    "Skillwick for ChatGPT",
+    "Skillwick for Gemini",
+    "Skillwick for Claude",
     "AI prompt engineering",
     "prompt optimizer",
     "improve AI prompts",
@@ -63,12 +62,12 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: siteUrl,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    title: "Skillwick AI: AI Agent Skills Hub & Beginner-Friendly Prompt Studio",
     description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    title: "Skillwick AI: AI Agent Skills Hub & Beginner-Friendly Prompt Studio",
     description: SITE_DESCRIPTION,
   },
   robots: {

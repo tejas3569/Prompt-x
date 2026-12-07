@@ -12,12 +12,12 @@ import { buildPricingJsonLd } from "@/lib/seo/site";
 export const metadata: Metadata = {
   title: "Pricing & Roadmap",
   description:
-    "Transparent PromptX AI pricing: Free tier live today with all 7 enhancement modes, 6 AI compatibility targets, exports, and saved prompt library, alongside planned Pro and Premium roadmap tiers.",
+    "Transparent Skillwick AI pricing: Free tier live today with all 7 enhancement modes, 6 AI compatibility targets, exports, and saved prompt library, alongside planned Pro and Premium roadmap tiers.",
   alternates: {
     canonical: "/pricing",
   },
   openGraph: {
-    title: "Pricing & Roadmap — PromptX AI",
+    title: "Pricing & Roadmap — Skillwick AI",
     description:
       "Start free today with full Prompt Studio access. Clear separation between live Free capabilities and planned Pro/Premium tiers.",
     url: "/pricing",

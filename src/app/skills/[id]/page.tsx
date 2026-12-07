@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { SkillDetailClient } from "@/components/skills/SkillDetailClient";
 
 export const metadata: Metadata = {
-  title: "Skill Editor — PromptX Skills Hub",
+  title: "Skill Editor — Skillwick Skills Hub",
   description:
-    "Edit, version, score, translate, and export AI agent skills in PromptX Skills Hub.",
+    "Edit, version, score, translate, and export AI agent skills in Skillwick Skills Hub.",
 };
 
 export default async function SkillDetailPage({

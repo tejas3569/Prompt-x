@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "PromptX AI — Intelligent AI Prompt Engineering Platform";
+export const alt = "Skillwick AI: Intelligent AI Prompt Engineering Platform";
 export const size = {
   width: 1200,
   height: 630,
@@ -58,7 +58,7 @@ export default function OpenGraphImage() {
                 letterSpacing: -0.5,
               }}
             >
-              <span>PromptX</span>
+              <span>Skillwick</span>
               <span style={{ color: "#CC5500" }}>AI</span>
             </div>
           </div>
@@ -76,7 +76,7 @@ export default function OpenGraphImage() {
               color: "#FFC63E",
             }}
           >
-            Prompt Engineering Platform
+            Light the spark. Build better AI skills.
           </div>
         </div>
 
@@ -91,7 +91,7 @@ export default function OpenGraphImage() {
               maxWidth: 960,
             }}
           >
-            Your Ideas Deserve Better Prompts.
+            AI skills and prompts, ready to use.
           </div>
           <div
             style={{

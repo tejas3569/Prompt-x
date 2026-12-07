@@ -1,7 +1,8 @@
-export const SITE_NAME = "PromptX AI";
-export const SITE_TAGLINE = "AI Agent Skills Hub & Beginner-Friendly Prompt Studio";
+export const SITE_NAME = "Skillwick AI";
+export const SITE_TAGLINE = "AI skills and prompts, ready to use.";
+export const SITE_SUB_TAGLINE = "Light the spark. Build better AI skills.";
 export const SITE_DESCRIPTION =
-  "Discover 100+ ready-to-use AI agent skills, generate custom SKILL.md packs, and turn simple thoughts into clear AI prompts for ChatGPT, Claude, Cursor, and Gemini.";
+  "Discover 100+ ready-to-use AI agent skills, build custom SKILL.md packs, and turn simple ideas into clear prompts for ChatGPT, Claude, Cursor and Gemini. Free to start.";
 
 export function getSiteUrl(): string {
   const site = process.env.NEXT_PUBLIC_SITE_URL?.trim();
@@ -38,11 +39,11 @@ export const LANDING_FAQS: FaqEntry[] = [
     a: "An AI Skill (SKILL.md) is a ready-made instruction guide you give to AI assistants like Claude Code, Cursor, or ChatGPT so they follow proven steps automatically. Simply open Skills Hub, click View & Use on any skill, and copy or download it.",
   },
   {
-    q: "Do I need an account or coding experience to use PromptX AI?",
-    a: "No. Anyone can browse Skills Hub, test the quick prompt helper, and open Prompt Studio right away. Creating a free account lets you save your own skills and prompts across devices.",
+    q: "Do I need an account or coding experience to use Skillwick AI?",
+    a: "No. Anyone can browse Skills Hub, test the quick prompt helper, and open Skillwick Studio right away. Creating a free account lets you save your own skills and prompts across devices.",
   },
   {
-    q: "Which AI assistants work with PromptX Skills and Prompts?",
+    q: "Which AI assistants work with Skillwick Skills and Prompts?",
     a: "All major assistants—including ChatGPT, Claude, Claude Code, Cursor, Google Gemini, DeepSeek, Microsoft Copilot, and Grok.",
   },
   {
@@ -65,10 +66,10 @@ export function buildHomeJsonLd() {
       "@id": `${siteUrl}/#organization`,
       name: SITE_NAME,
       alternateName: [
-        "PromptX",
-        "PromptX Studio",
-        "PromptX Prompt Optimizer",
-        "PromptX Prompt Generator",
+        "Skillwick",
+        "Skillwick Studio",
+        "Skillwick prompt generator",
+        "Skillwick prompt optimizer",
       ],
       url: siteUrl,
       description: SITE_DESCRIPTION,
@@ -88,7 +89,7 @@ export function buildHomeJsonLd() {
       "@type": "WebSite",
       "@id": `${siteUrl}/#website`,
       name: SITE_NAME,
-      alternateName: "PromptX",
+      alternateName: "Skillwick",
       url: siteUrl,
       description: SITE_DESCRIPTION,
       publisher: { "@id": `${siteUrl}/#organization` },
@@ -106,7 +107,7 @@ export function buildHomeJsonLd() {
       "@type": "SoftwareApplication",
       "@id": `${siteUrl}/#application`,
       name: SITE_NAME,
-      alternateName: ["PromptX", "PromptX Studio"],
+      alternateName: ["Skillwick", "Skillwick Studio"],
       applicationCategory: "DeveloperApplication",
       applicationSubCategory: "AI Prompt Engineering Platform",
       operatingSystem: "Web",
@@ -130,7 +131,7 @@ export function buildHomeJsonLd() {
     {
       "@context": "https://schema.org",
       "@type": "HowTo",
-      name: "How to turn a rough idea into a structured AI prompt with PromptX AI",
+      name: "How to turn a rough idea into a structured AI prompt with Skillwick AI",
       description:
         "Three-step workflow to engineer high-precision prompts compatible with ChatGPT, Gemini, Claude, DeepSeek, Copilot, and Grok.",
       step: [
@@ -138,7 +139,7 @@ export function buildHomeJsonLd() {
           "@type": "HowToStep",
           position: 1,
           name: "Enter a Raw Idea or Draft",
-          text: "Type a brief instruction or paste an existing prompt into the PromptX AI editor.",
+          text: "Type a brief instruction or paste an existing prompt into the Skillwick Studio editor.",
           url: `${siteUrl}/studio`,
         },
         {
@@ -200,7 +201,7 @@ export function buildPricingJsonLd() {
     name: `Pricing & Roadmap — ${SITE_NAME}`,
     url: `${siteUrl}/pricing`,
     description:
-      "Transparent PromptX AI Free tier (live today) alongside planned Pro and Premium roadmap milestones.",
+      "Transparent Skillwick AI Free tier (live today) alongside planned Pro and Premium roadmap milestones.",
     mainEntity: {
       "@type": "Offer",
       name: "PromptX AI Free Plan",

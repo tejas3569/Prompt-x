@@ -19,11 +19,10 @@ import {
 import {
   buildHomeJsonLd,
   SITE_DESCRIPTION,
-  SITE_NAME,
 } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
-  title: `${SITE_NAME} — AI Skills Hub & Beginner-Friendly Prompt Studio`,
+  title: "Skillwick AI: AI Agent Skills Hub & Beginner-Friendly Prompt Studio",
   description: SITE_DESCRIPTION,
   alternates: {
     canonical: "/",

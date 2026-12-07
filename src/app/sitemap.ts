@@ -26,7 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.92,
     },
     {
-      url: `${siteUrl}/prompts`,
+      url: `${siteUrl}/guides`,
       lastModified,
       changeFrequency: "weekly",
       priority: 0.9,
