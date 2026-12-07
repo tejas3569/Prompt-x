@@ -204,7 +204,7 @@ export function buildPricingJsonLd() {
       "Transparent Skillwick AI Free tier (live today) alongside planned Pro and Premium roadmap milestones.",
     mainEntity: {
       "@type": "Offer",
-      name: "PromptX AI Free Plan",
+      name: "Skillwick AI Free Plan",
       price: "0",
       priceCurrency: "USD",
       availability: "https://schema.org/InStock",

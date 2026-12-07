@@ -31,7 +31,7 @@ export function slugifyFilename(title: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
-  return cleaned || "promptx-enhanced-prompt";
+  return cleaned || "skillwick-enhanced-prompt";
 }
 
 export function downloadPromptFile(options: {
@@ -52,7 +52,7 @@ export function downloadPromptFile(options: {
     const metaLines = [
       `# ${title}`,
       "",
-      `- Generated with: **PromptX AI**`,
+      `- Generated with: **Skillwick AI**`,
       mode ? `- Mode: \`${mode}\`` : null,
       platform ? `- Target Platform: \`${platform}\`` : null,
       "",
@@ -63,7 +63,7 @@ export function downloadPromptFile(options: {
     ].filter((line) => line !== null);
     content = metaLines.join("\n");
   } else {
-    content = `${title}\n${"=".repeat(Math.min(title.length, 60))}\n\n${enhancedPrompt}\n`;
+    content = `${title}\n${"=".repeat(Math.min(title.length, 60))}\nGenerated with Skillwick AI\n\n${enhancedPrompt}\n`;
   }
 
   const blob = new Blob([content], {

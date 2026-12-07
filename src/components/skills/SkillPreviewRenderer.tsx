@@ -62,7 +62,7 @@ export function downloadSkillZipBundle(params: {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `${folder}-skill-pack.zip`;
+  a.download = `skillwick-${folder}.zip`;
   a.click();
   URL.revokeObjectURL(url);
 }

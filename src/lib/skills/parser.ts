@@ -15,7 +15,7 @@ export function slugifySkillName(input: string): string {
     .replace(/[\s_]+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
-  return cleaned || "promptx-skill";
+  return cleaned || "skillwick-skill";
 }
 
 export function isTrivialRename(
@@ -106,7 +106,7 @@ const SAFETY_RULES: SafetyRule[] = [
   },
   {
     pattern: /<\s*script\b|javascript:/i,
-    warning: "Contains inline script markup; PromptX renders content safely as text/Markdown only.",
+    warning: "Contains inline script markup; Skillwick renders content safely as text/Markdown only.",
   },
 ];
 

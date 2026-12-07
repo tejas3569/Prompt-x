@@ -190,6 +190,8 @@ export function renderCanonicalSkillMd(params: {
     blocks.push("## Provenance & Attribution", params.attributionText, "");
   }
 
+  blocks.push("---", "_Generated with Skillwick AI_");
+
   return blocks.join("\n").trim() + "\n";
 }
 

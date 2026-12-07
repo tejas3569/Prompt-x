@@ -345,7 +345,7 @@ test("validateStrongPassword rejects weak passwords and accepts strong ones", ()
   assert.equal(validateStrongPassword("Ab1!").valid, false);
   assert.equal(validateStrongPassword("lowercase123!").valid, false);
   assert.equal(validateStrongPassword("NoSpecial123").valid, false);
-  assert.equal(validateStrongPassword("PromptX!2026").valid, true);
+  assert.equal(validateStrongPassword("Skillwick!2026").valid, true);
 });
 
 test("SEO & GEO builders produce valid schema graphs synced with FAQs", () => {
@@ -545,7 +545,7 @@ test("generateSkillWithAI creates structured agent skill packs", async () => {
       includeSupportingFiles: true,
       complexity: "comprehensive",
       existingNames: [],
-      enhancedPrompt: "Structured migration risk audit prompt via PromptX",
+      enhancedPrompt: "Structured migration risk audit prompt via Skillwick",
       detectedIntent: "Database DDL Safety Review",
     },
     fakeProvider
@@ -555,9 +555,10 @@ test("generateSkillWithAI creates structured agent skill packs", async () => {
   if (!outcome.ok) return;
   assert.equal(outcome.data.name, "Schema Drift Sentinel");
   assert.ok(outcome.data.skillMd.includes("target_agent: \"Claude Code\""));
+  assert.ok(outcome.data.skillMd.includes("Generated with Skillwick AI"));
   assert.equal(
     outcome.data.enhancedPrompt,
-    "Structured migration risk audit prompt via PromptX"
+    "Structured migration risk audit prompt via Skillwick"
   );
   assert.equal(outcome.data.detectedIntent, "Database DDL Safety Review");
 });
@@ -614,7 +615,7 @@ test("buildZipArchive writes valid PKZIP local headers and EOCD signature", () =
   assert.ok(archiveStr.includes("my-skill/LICENSE.txt"));
 });
 
-test("PromptX curated skills catalog returns original skills with uses and SKILL.md", () => {
+test("Skillwick curated skills catalog returns original skills with uses and SKILL.md", () => {
   const res = queryCuratedCatalog({ sort: "popular", page: 1, pageSize: 12 });
   assert.ok(res.totalAvailable >= 18);
   assert.ok(res.categories.length >= 10);
