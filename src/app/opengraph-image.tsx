@@ -34,21 +34,26 @@ export default function OpenGraphImage() {
           <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
             <div
               style={{
-                width: 44,
-                height: 44,
-                borderRadius: 10,
+                width: 52,
+                height: 52,
+                borderRadius: 12,
                 background: "#050606",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <svg width="44" height="44" viewBox="0 0 512 512" fill="none">
+              <svg width="52" height="52" viewBox="0 0 512 512" fill="none">
+                <defs>
+                  <linearGradient id="sw-og-grad" x1="256" y1="74" x2="256" y2="430" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#FFB020" />
+                    <stop offset="100%" stopColor="#FF6B1A" />
+                  </linearGradient>
+                </defs>
                 <path
-                  d="M310 82C250 112 208 176 160 264H248L256 374C298 328 332 276 352 220H268C272 170 288 122 310 82Z"
-                  fill="#FF6B1A"
+                  d="M312 74C250 106 206 172 158 258H246C242 320 243 374 247 416C247.8 424.5 251.4 430 256 430C260.6 430 264.2 424.5 265 416C267 386 270 356 286 330C316 288 338 250 354 216H268C272 166 288 118 312 74Z"
+                  fill="url(#sw-og-grad)"
                 />
-                <rect x="249" y="388" width="14" height="40" rx="7" fill="#EFF1F0" />
               </svg>
             </div>
             <div
@@ -62,7 +67,7 @@ export default function OpenGraphImage() {
               }}
             >
               <span>Skillwick</span>
-              <span style={{ color: "#CC5500" }}>AI</span>
+              <span style={{ color: "#FF6B1A" }}>AI</span>
             </div>
           </div>
 

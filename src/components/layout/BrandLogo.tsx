@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import { cn } from "@/lib/utils/cn";
 
 export function BrandLogo({
@@ -8,6 +8,8 @@ export function BrandLogo({
   className?: string;
   showTagline?: boolean;
 }) {
+  const gradId = useId();
+
   return (
     <div className={cn("inline-flex items-center gap-1.5 sm:gap-2 shrink-0", className)}>
       <div className="relative flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-[22%] bg-[#050606]">
@@ -17,12 +19,19 @@ export function BrandLogo({
           aria-hidden="true"
           className="h-7 w-7 sm:h-9 sm:w-9"
         >
+          <defs>
+            <linearGradient id={gradId} x1="256" y1="80" x2="256" y2="376" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FFB020" />
+              <stop offset="100%" stopColor="#FF6B1A" />
+            </linearGradient>
+          </defs>
           <rect width="512" height="512" rx="112" fill="#050606" />
-          <path
-            d="M310 82C250 112 208 176 160 264H248L256 374C298 328 332 276 352 220H268C272 170 288 122 310 82Z"
-            fill="#FF6B1A"
-          />
-          <rect x="249" y="388" width="14" height="40" rx="7" fill="#EFF1F0" />
+          <g transform="translate(256 256) scale(1.16) translate(-256 -228)">
+            <path
+              d="M312 80C250 112 208 176 160 264H248L246 376C294 330 332 276 354 220H268C272 170 288 122 312 80Z"
+              fill={`url(#${gradId})`}
+            />
+          </g>
         </svg>
       </div>
       <div className="flex flex-col leading-none">
