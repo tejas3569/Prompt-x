@@ -19,17 +19,15 @@ export default function Icon() {
           justifyContent: "center",
           background: "#070908",
           borderRadius: "22px",
-          border: "2px solid #2A3035",
-          color: "#EFF1F0",
-          fontSize: 45,
-          fontWeight: 800,
-          letterSpacing: "-0.055em",
-          fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-          lineHeight: 1,
+          border: "2px solid #262C30",
         }}
       >
-        <span>P</span>
-        <span style={{ color: "#CC5500" }}>X</span>
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M13.5 3.5C11.2 6.2 8.8 9 7.2 12.6H11.5L10 20.5C13.1 17.4 15.7 14 17 10.4H12.6L13.5 3.5Z"
+            fill="#FF6A1A"
+          />
+        </svg>
       </div>
     ),
     { ...size }

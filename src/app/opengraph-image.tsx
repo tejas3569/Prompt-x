@@ -37,16 +37,19 @@ export default function OpenGraphImage() {
                 width: 44,
                 height: 44,
                 borderRadius: 12,
-                background: "#CC5500",
-                color: "#EFF1F0",
+                background: "#070908",
+                border: "1px solid #262C30",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontSize: 20,
-                fontWeight: 800,
               }}
             >
-              PX
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M13.5 3.5C11.2 6.2 8.8 9 7.2 12.6H11.5L10 20.5C13.1 17.4 15.7 14 17 10.4H12.6L13.5 3.5Z"
+                  fill="#FF6A1A"
+                />
+              </svg>
             </div>
             <div
               style={{
