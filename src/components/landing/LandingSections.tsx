@@ -62,7 +62,7 @@ const FEATURES = [
     icon: Sparkles,
     title: "Plain English to Better Prompts",
     description:
-      "Type a simple idea in everyday words—PromptX turns it into a clear prompt any AI understands.",
+      "Type a simple idea in everyday words—Skillwick turns it into a clear prompt any AI understands.",
   },
   {
     code: "03",
@@ -335,7 +335,7 @@ export function BeforeAfterShowcase() {
               See how one short idea turns into clear AI instructions
             </h2>
             <p className="mt-2 max-w-2xl text-sm sm:text-base text-ink-secondary">
-              You don&apos;t need prompt jargon. Pick a category below to compare what you type vs. what PromptX creates.
+              You don&apos;t need prompt jargon. Pick a category below to compare what you type vs. what Skillwick creates.
             </p>
           </div>
 
@@ -479,7 +479,7 @@ export function SkillsHubHomeSection() {
       <FloatingWindow
         highlighted
         className="border-[#CC5500]/65"
-        title="Start Here · PromptX AI Skills Hub"
+        title="Start Here · Skillwick AI Skills Hub"
         badge={<Badge variant="accent">100+ Ready Skills</Badge>}
         rightSlot={
           <Link
@@ -600,7 +600,7 @@ export function FeaturesAndHowItWorks() {
             </p>
             <h2 className="text-[1.4rem] sm:text-3xl font-bold tracking-tight text-ink leading-[1.26]">
               <TypewriterSplitText
-                prefix="How PromptX works"
+                prefix="How Skillwick works"
                 highlight="for beginners"
                 breakBeforeHighlight
                 showUnderline
@@ -634,7 +634,7 @@ export function FeaturesAndHowItWorks() {
         </div>
       </section>
 
-      {/* Why PromptX Grid */}
+      {/* Why Skillwick Grid */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16 lg:px-8">
         <FadeIn className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8">
           <div className="max-w-2xl">
@@ -768,7 +768,7 @@ export function FAQSection() {
       {/* Floating Bottom CTA Window */}
       <div className="mt-14">
         <FloatingWindow
-          title="Get Started with PromptX"
+          title="Get Started with Skillwick"
           highlighted
           badge={
             <Badge
@@ -813,7 +813,7 @@ export function FAQSection() {
                 className={buttonVariants({ variant: "outline", size: "lg" })}
               >
                 <Sparkles className="h-4 w-4 text-[#FFC63E]" />
-                Open Prompt Studio
+                Open Skillwick Studio
               </Link>
               <Link
                 href="/pricing"

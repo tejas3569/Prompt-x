@@ -114,7 +114,7 @@ export function SkillRewriterModal({
   const handleSaveSkill = async () => {
     if (!result) return;
     if (!user) {
-      toast("Sign in to save skills to your PromptX library.", "info");
+      toast("Sign in to save skills to your Skillwick library.", "info");
       return;
     }
 
@@ -150,7 +150,7 @@ export function SkillRewriterModal({
         return;
       }
 
-      toast("Original PromptX skill saved to My Skills!", "success");
+      toast("Original Skillwick skill saved to My Skills!", "success");
       await onSaved();
       onClose();
     } finally {
@@ -179,7 +179,7 @@ export function SkillRewriterModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 sm:p-5 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      aria-label="PromptX AI Skill Rewriter"
+      aria-label="Skillwick AI Skill Rewriter"
     >
       <motion.div
         initial={{ opacity: 0, y: 10, scale: 0.985 }}
@@ -191,7 +191,7 @@ export function SkillRewriterModal({
       <FloatingWindow
         highlighted
         animateIn={false}
-        title="PromptX AI Skill Rewriter Engine"
+        title="Skillwick AI Skill Rewriter Engine"
         badge={<Badge variant="accent">Original Synthesis</Badge>}
         rightSlot={
           <button
@@ -315,12 +315,12 @@ export function SkillRewriterModal({
             </div>
           </div>
 
-          {/* Right: Transformed Original PromptX Skill */}
+          {/* Right: Transformed Original Skillwick Skill */}
           <div className="lg:col-span-7 p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#CC5500] flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5" />
-                2. New PromptX Original Skill
+                2. New Skillwick Original Skill
               </span>
 
               {result && (
@@ -361,7 +361,7 @@ export function SkillRewriterModal({
                     Ready to Synthesize an Original Skill
                   </h3>
                   <p className="text-xs text-ink-secondary leading-relaxed">
-                    PromptX AI analyzes the reference architecture, invents a unique domain name, rewrites triggers, reorganizes workflows, writes fresh examples, and preserves original attribution.
+                    Skillwick AI analyzes the reference architecture, invents a unique domain name, rewrites triggers, reorganizes workflows, writes fresh examples, and preserves original attribution.
                   </p>
                 </div>
                 <Button loading={isRewriting} onClick={handleRunRewrite}>

@@ -210,7 +210,7 @@ export function SkillDetailClient({ id }: { id: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action,
-          name: name || "PromptX Skill",
+          name: name || "Skillwick Skill",
           skillMd,
           targetAgent,
         }),
@@ -263,7 +263,7 @@ export function SkillDetailClient({ id }: { id: string }) {
       <div className="mx-auto max-w-2xl px-4 py-16 text-center space-y-4">
         <h1 className="text-2xl font-bold text-ink">Sign in Required</h1>
         <p className="text-sm text-ink-secondary">
-          Sign in to open, edit, version, and manage saved skills in your PromptX library.
+          Sign in to open, edit, version, and manage saved skills in your Skillwick library.
         </p>
         <Link href="/auth" className={buttonVariants()}>
           Sign in

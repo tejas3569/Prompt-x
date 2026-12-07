@@ -45,7 +45,7 @@ export function buildArchitectPrompts(req: EnhancePromptRequest): {
       ? "The user is supplying an ALREADY-WRITTEN prompt to refine. Audit its ambiguities, weak constraints, missing output format, and structural gaps, then upgrade it into a sharper, cleaner prompt while strictly preserving every valid requirement and intent from their draft."
       : "The user is supplying a RAW IDEA or brief request. Infer their true underlying goal, surface essential missing context or assumptions, define an expert AI role, organize requirements logically, and produce a ready-to-paste prompt.";
 
-  const systemPrompt = `You are PromptX AI's Core Prompt Engineering Architect.
+  const systemPrompt = `You are Skillwick AI's Core Prompt Engineering Architect.
 
 Your sole responsibility is to transform raw ideas or rough drafts into clear, structured, high-performing prompts that the user can paste directly into any AI assistant.
 

@@ -10,10 +10,11 @@ export function Footer() {
           <div className="space-y-3">
             <BrandLogo showTagline />
             <p className="text-sm text-ink-secondary leading-relaxed">
-              PromptX AI (PromptX) turns rough thoughts into structured, high-precision
-              prompts engineered for ChatGPT, Gemini, Claude, DeepSeek, Copilot, and
-              Grok.
+              Skillwick AI (Skillwick) turns rough thoughts into structured, high-precision
+              prompts and reusable AI agent skills for ChatGPT, Gemini, Claude, DeepSeek,
+              Copilot, Cursor, and Grok.
             </p>
+            <p className="text-xs text-ink-muted">Formerly PromptX.</p>
           </div>
 
           <div className="space-y-3">
@@ -23,7 +24,7 @@ export function Footer() {
             <ul className="space-y-2 text-sm text-ink-secondary">
               <li>
                 <Link href="/studio" className="hover:text-ink transition-colors">
-                  PromptX Studio
+                  Skillwick Studio
                 </Link>
               </li>
               <li>
@@ -33,7 +34,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/prompts" className="hover:text-ink transition-colors">
-                  PromptX Guides
+                  Skillwick Guides
                 </Link>
               </li>
               <li>
@@ -51,7 +52,7 @@ export function Footer() {
 
           <div className="space-y-3">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-              PromptX Use Cases
+              Skillwick Use Cases
             </h4>
             <ul className="space-y-2 text-sm text-ink-secondary">
               <li>
@@ -59,7 +60,7 @@ export function Footer() {
                   href="/prompts/promptx-for-chatgpt"
                   className="hover:text-ink transition-colors"
                 >
-                  PromptX for ChatGPT
+                  Skillwick for ChatGPT
                 </Link>
               </li>
               <li>
@@ -67,7 +68,7 @@ export function Footer() {
                   href="/prompts/promptx-for-gemini"
                   className="hover:text-ink transition-colors"
                 >
-                  PromptX for Gemini
+                  Skillwick for Gemini
                 </Link>
               </li>
               <li>
@@ -75,7 +76,7 @@ export function Footer() {
                   href="/prompts/promptx-for-claude"
                   className="hover:text-ink transition-colors"
                 >
-                  PromptX for Claude
+                  Skillwick for Claude
                 </Link>
               </li>
               <li>
@@ -83,7 +84,7 @@ export function Footer() {
                   href="/prompts/promptx-developer-prompts"
                   className="hover:text-ink transition-colors"
                 >
-                  PromptX Developer Mode
+                  Skillwick Developer Mode
                 </Link>
               </li>
             </ul>
@@ -115,8 +116,7 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-border-subtle pt-6 text-xs text-ink-muted sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} PromptX AI. Model-agnostic prompt engineering
-            workspace.
+            © 2026 Skillwick AI. Model-agnostic prompt engineering workspace.
           </p>
           <p>Server-side AI abstraction · Row-level security ready</p>
         </div>

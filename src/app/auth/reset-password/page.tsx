@@ -77,7 +77,7 @@ export default function ResetPasswordPage() {
           Set a new password
         </h1>
         <p className="text-sm text-ink-secondary">
-          Choose a strong new password for your PromptX AI account.
+          Choose a strong new password for your Skillwick AI account.
         </p>
       </div>
 

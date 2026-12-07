@@ -38,7 +38,7 @@ export function BrandLogo({
       </div>
       <div className="flex flex-col leading-none">
         <span className="text-[13px] sm:text-base font-bold tracking-tight text-ink whitespace-nowrap">
-          PromptX{" "}
+          Skillwick{" "}
           <span className="text-[#CC5500]">AI</span>
         </span>
         {showTagline && (

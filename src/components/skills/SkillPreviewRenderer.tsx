@@ -39,7 +39,7 @@ export function downloadSkillZipBundle(params: {
       content: [
         `# Attribution & Provenance`,
         "",
-        params.attributionText ?? "Adapted in PromptX Skills Hub.",
+        params.attributionText ?? "Adapted in Skillwick Skills Hub.",
         params.originalUrl ? `\n- Original Listing / Source: ${params.originalUrl}` : "",
         params.originalLicense ? `- Original License: ${params.originalLicense}` : "",
       ]
@@ -51,7 +51,7 @@ export function downloadSkillZipBundle(params: {
   if (params.originalLicense && params.originalLicense !== "Unspecified") {
     entries.push({
       path: `${folder}/LICENSE.txt`,
-      content: `Original reference source license: ${params.originalLicense}\nTransformed original skill content packaged via PromptX Skills Hub.\n`,
+      content: `Original reference source license: ${params.originalLicense}\nTransformed original skill content packaged via Skillwick Skills Hub.\n`,
     });
   }
 

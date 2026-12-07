@@ -265,7 +265,7 @@ export function PromptStudio() {
         );
       } catch {
         setErrorBanner({
-          message: "Network error while contacting the PromptX AI server.",
+          message: "Network error while contacting the Skillwick AI server.",
         });
         toast("Network error while enhancing prompt.", "error");
       } finally {
@@ -477,7 +477,7 @@ export function PromptStudio() {
               AI Provider API Key Not Configured
             </p>
             <p className="text-ink-secondary leading-relaxed">
-              {health.ai.setupMessage} PromptX AI never fakes AI output—add any one of{" "}
+              {health.ai.setupMessage} Skillwick AI never fakes AI output—add any one of{" "}
               <code className="font-mono text-ink">OPENAI_API_KEY</code>,{" "}
               <code className="font-mono text-ink">GEMINI_API_KEY</code>,{" "}
               <code className="font-mono text-ink">ANTHROPIC_API_KEY</code>, or{" "}
@@ -610,7 +610,7 @@ export function PromptStudio() {
               onKeyDown={handleEditorKeyDown}
               placeholder={
                 workflowType === "improve"
-                  ? "Paste your existing prompt here. PromptX AI will audit gaps, sharpen structure, and strengthen constraints..."
+                  ? "Paste your existing prompt here. Skillwick AI will audit gaps, sharpen structure, and strengthen constraints..."
                   : 'Describe what you want the AI to accomplish (e.g., "Make a portfolio website" or "Design a customer churn analysis plan")...'
               }
               className="w-full rounded-xl border border-border-subtle bg-elevated/60 p-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-border-strong focus:bg-surface focus:outline-none focus:ring-2 focus:ring-zinc-500/25 leading-relaxed resize-y min-h-[150px]"
@@ -1082,7 +1082,7 @@ export function PromptStudio() {
                   {/* Export & Metadata Footer */}
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-                      <Badge variant="outline">PromptX Engine</Badge>
+                      <Badge variant="outline">Skillwick Engine</Badge>
                       <span>Ready to copy &amp; edit</span>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">

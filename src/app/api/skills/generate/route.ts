@@ -96,7 +96,7 @@ export async function POST(request: Request) {
     new Set([...parsed.data.existingNames, ...dbExistingNames])
   );
 
-  // Stage 1: Connect to PromptX Prompt Architect to enhance the raw prompt first
+  // Stage 1: Connect to Skillwick Prompt Architect to enhance the raw prompt first
   const detailLevel: OutputDetailLevel =
     parsed.data.complexity === "focused"
       ? "short"
@@ -135,7 +135,7 @@ export async function POST(request: Request) {
     ? enhanceOutcome.data.detectedIntent
     : undefined;
 
-  // Stage 2: Generate complete SKILL.md pack from the PromptX-enhanced brief
+  // Stage 2: Generate complete SKILL.md pack from the Skillwick-enhanced brief
   const outcome = await generateSkillWithAI({
     ...parsed.data,
     existingNames: combinedExisting,

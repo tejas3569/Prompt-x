@@ -163,7 +163,7 @@ export async function safeJsonFetch<T = Record<string, unknown>>(
     return {
       ok: false,
       status: 0,
-      error: "Network error reaching PromptX servers. Please check your connection.",
+      error: "Network error reaching Skillwick servers. Please check your connection.",
       code: "NETWORK_ERROR",
     };
   } finally {

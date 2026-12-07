@@ -4,7 +4,7 @@ import type { CuratedSkillSeed } from "./top50-seeds.ts";
  * Individual real-iPhone MCP & mobile workflow skills inspired by the
  * Apache-2.0 repositories https://github.com/jfarcand/mirroir-mcp and its
  * companion plugin library https://github.com/jfarcand/mirroir-skills,
- * structured canonically for PromptX.
+ * structured canonically for Skillwick.
  */
 export const MIRROIR_SKILL_SEEDS: CuratedSkillSeed[] = [
   {
@@ -558,7 +558,7 @@ export const MIRROIR_SKILL_SEEDS: CuratedSkillSeed[] = [
       "Launch TikTok on iPhone, verify feed tab selection, and set number of clips to sample (e.g., 5-10).",
       "For each clip, read caption, creator handle, visible metrics, and transcribe the first 3-5 spoken seconds.",
       "Swipe cleanly to next video and optionally inspect unread Inbox notifications without sending replies.",
-      "Output a clean creator/hook digest table for immediate scripting use in PromptX.",
+      "Output a clean creator/hook digest table for immediate scripting use in Skillwick.",
     ],
     examples: [
       "Sample 8 TikTok For You reels -> Structured hook breakdown table (spoken opener, visual format, view count).",

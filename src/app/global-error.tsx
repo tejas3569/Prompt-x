@@ -38,7 +38,7 @@ export default function GlobalErrorBoundary({
           <div style={{ height: "2px", backgroundColor: "#CC5500" }} />
           <div style={{ padding: "28px", textAlign: "center" }}>
             <h1 style={{ fontSize: "20px", fontWeight: 700, margin: "0 0 8px" }}>
-              PromptX Application Error
+              Skillwick Application Error
             </h1>
             <p
               style={{

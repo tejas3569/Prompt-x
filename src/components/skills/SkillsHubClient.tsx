@@ -104,7 +104,7 @@ export function SkillsHubClient({
   const { user, supabaseEnabled, toast } = useApp();
   const [section, setSection] = useState<HubSection>("overview");
 
-  // PromptX catalog & filter state
+  // Skillwick catalog & filter state
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortBy, setSortBy] = useState<MarketplaceSort>("popular");
   const [page, setPage] = useState(1);
@@ -616,7 +616,7 @@ export function SkillsHubClient({
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border-subtle">
             <span className="text-[11px] text-ink-muted truncate min-w-0">
-              {item.isCurated ? "PromptX Studio" : `${item.author} · ${item.license}`}
+              {item.isCurated ? "Skillwick Studio" : `${item.author} · ${item.license}`}
             </span>
             <Button
               size="sm"
@@ -782,7 +782,7 @@ export function SkillsHubClient({
                 <span className="text-xs text-ink-muted">
                   {section === "discover"
                     ? `${totalAvailable || 103} curated skills`
-                    : "PromptX Skills Workspace"}
+                    : "Skillwick Skills Workspace"}
                 </span>
               </div>
             </FloatingWindow>
@@ -849,10 +849,10 @@ export function SkillsHubClient({
               </nav>
             </FloatingWindow>
 
-            <FloatingWindow showDots={false} title="PromptX Native Library" className="hidden lg:flex">
+            <FloatingWindow showDots={false} title="Skillwick Native Library" className="hidden lg:flex">
               <div className="p-4 space-y-2">
                 <p className="text-xs text-ink-secondary leading-relaxed">
-                  Every built-in skill is engineered directly for PromptX with clear triggers, workflows, and ready-to-export SKILL.md packs.
+                  Every built-in skill is engineered directly for Skillwick with clear triggers, workflows, and ready-to-export SKILL.md packs.
                 </p>
                 <button
                   type="button"
@@ -1355,7 +1355,7 @@ export function SkillsHubClient({
                   >
                     <div className="p-4">
                       <p className="text-xs text-ink-secondary leading-relaxed">
-                        Fastest-rising PromptX skills across Video &amp; Shorts, frontend, browser automation, SEO, and marketing workflows.
+                        Fastest-rising Skillwick skills across Video &amp; Shorts, frontend, browser automation, SEO, and marketing workflows.
                       </p>
                     </div>
                   </FloatingWindow>
@@ -1413,10 +1413,10 @@ export function SkillsHubClient({
           {section === "my-skills" && (
             <div className="space-y-5">
               {!user ? (
-                <FloatingWindow highlighted showDots={false} animateIn={false} title="PromptX Account Sync">
+                <FloatingWindow highlighted showDots={false} animateIn={false} title="Skillwick Account Sync">
                   <div className="p-8 text-center space-y-3">
                     <h3 className="text-base font-semibold text-ink">
-                      Sign in to Manage Your Saved PromptX Skills
+                      Sign in to Manage Your Saved Skillwick Skills
                     </h3>
                     <p className="text-xs text-ink-secondary max-w-md mx-auto">
                       You can still discover, rewrite, generate, and download skills as guests. Sign in to persist versions and imports across devices.
@@ -1573,7 +1573,7 @@ export function SkillsHubClient({
                     Security &amp; Originality Standards
                   </h3>
                   <p className="text-xs text-ink-secondary leading-relaxed">
-                    Every imported skill is treated strictly as untrusted data, scanned for dangerous commands, cleanly rewritten into an original PromptX skill, and stored with transparent license &amp; source attribution.
+                    Every imported skill is treated strictly as untrusted data, scanned for dangerous commands, cleanly rewritten into an original Skillwick skill, and stored with transparent license &amp; source attribution.
                   </p>
                 </div>
                 <div className="pt-2 flex flex-wrap gap-2">
@@ -1581,7 +1581,7 @@ export function SkillsHubClient({
                     href="/settings"
                     className={buttonVariants({ variant: "outline", size: "sm" })}
                   >
-                    Manage PromptX Account Settings
+                    Manage Skillwick Account Settings
                   </Link>
                 </div>
               </div>

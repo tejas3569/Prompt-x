@@ -105,7 +105,7 @@ export default function AuthPage() {
           password,
         });
         if (error) throw error;
-        toast("Welcome back to PromptX AI!", "success");
+        toast("Welcome back to Skillwick AI!", "success");
         router.push("/studio");
       } else {
         const { data, error } = await supabase.auth.signUp({
@@ -206,7 +206,7 @@ export default function AuthPage() {
           {forgotMode
             ? "Reset your password"
             : tab === "login"
-            ? "Sign in to PromptX AI"
+            ? "Sign in to Skillwick AI"
             : "Create your workspace"}
         </h1>
         <p className="text-sm text-ink-secondary">
@@ -239,7 +239,7 @@ export default function AuthPage() {
       )}
 
       <FloatingWindow
-        title={forgotMode ? "Password Recovery" : "PromptX Account"}
+        title={forgotMode ? "Password Recovery" : "Skillwick Account"}
         highlighted
         animateIn={false}
       >

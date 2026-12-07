@@ -16,7 +16,7 @@ export default function RouteErrorBoundary({
 }) {
   useEffect(() => {
     if (error) {
-      console.error("[PromptX ErrorBoundary]", error.message, error.digest ?? "");
+      console.error("[Skillwick ErrorBoundary]", error.message, error.digest ?? "");
     }
   }, [error]);
 
@@ -26,7 +26,7 @@ export default function RouteErrorBoundary({
         highlighted
         showDots
         animateIn={false}
-        title="PromptX Recovery Guard"
+        title="Skillwick Recovery Guard"
         className="w-full"
       >
         <div className="p-6 sm:p-8 text-center space-y-5">

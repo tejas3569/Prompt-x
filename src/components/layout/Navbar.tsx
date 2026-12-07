@@ -64,7 +64,7 @@ export function Navbar() {
         <Link
           href="/"
           className="shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC5500] rounded-lg"
-          aria-label="PromptX AI Home"
+          aria-label="Skillwick AI Home"
         >
           <BrandLogo />
         </Link>

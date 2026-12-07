@@ -116,7 +116,7 @@ export function SkillGeneratorPanel({
     const rendered = renderCanonicalSkillMd({
       name: cleanName,
       slug: slugifySkillName(cleanName),
-      description: description.trim() || "Custom PromptX skill specification.",
+      description: description.trim() || "Custom Skillwick skill specification.",
       category,
       targetAgent,
       supportedAgents: [targetAgent, "Universal"],
@@ -137,7 +137,7 @@ export function SkillGeneratorPanel({
 
   const handleSave = async () => {
     if (!user) {
-      toast("Sign in to save skills to your PromptX library.", "info");
+      toast("Sign in to save skills to your Skillwick library.", "info");
       return;
     }
 
@@ -157,7 +157,7 @@ export function SkillGeneratorPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: activeName,
-          description: description.trim() || "PromptX Skill",
+          description: description.trim() || "Skillwick Skill",
           category,
           target_agent: targetAgent,
           supported_agents: generated?.supportedAgents ?? [targetAgent, "Universal"],
@@ -170,7 +170,7 @@ export function SkillGeneratorPanel({
           change_note:
             mode === "generator"
               ? `Generated with AI for ${targetAgent}`
-              : "Created in PromptX Skill Builder",
+              : "Created in Skillwick Skill Builder",
         }),
       });
       if (!res.ok) {
@@ -197,7 +197,7 @@ export function SkillGeneratorPanel({
         }
         badge={
           <Badge variant="accent">
-            {mode === "generator" ? "PromptX Enhanced Pipeline" : "Manual Spec"}
+            {mode === "generator" ? "Skillwick Enhanced Pipeline" : "Manual Spec"}
           </Badge>
         }
         className="lg:col-span-5"
@@ -206,7 +206,7 @@ export function SkillGeneratorPanel({
           <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3 text-xs text-ink-secondary leading-relaxed">
             {mode === "generator" ? (
               <>
-                <strong className="text-ink">How it works with PromptX:</strong> Your prompt is first enhanced inside <strong>PromptX Prompt Engine</strong> into a clearer technical specification, and then automatically used to build your complete <code>SKILL.md</code> pack.
+                <strong className="text-ink">How it works with Skillwick:</strong> Your prompt is first enhanced inside <strong>Skillwick Prompt Engine</strong> into a clearer technical specification, and then automatically used to build your complete <code>SKILL.md</code> pack.
               </>
             ) : (
               <>
@@ -220,7 +220,7 @@ export function SkillGeneratorPanel({
                 label="What should this AI skill master?"
                 rows={5}
                 placeholder="e.g., Audit Next.js App Router API routes for authentication leaks, missing Zod input bounds, SQL injection patterns, and rate-limit gaps, then output actionable fix patches."
-                helperText="This prompt will automatically be enhanced by PromptX before your skill is generated."
+                helperText="This prompt will automatically be enhanced by Skillwick before your skill is generated."
                 value={goalPrompt}
                 onChange={(e) => setGoalPrompt(e.target.value)}
               />
@@ -294,8 +294,8 @@ export function SkillGeneratorPanel({
               >
                 <Wand2 className="h-4 w-4" />
                 {generating
-                  ? "Enhancing Prompt in PromptX & Creating Skill..."
-                  : "Enhance in PromptX & Generate SKILL.md"}
+                  ? "Enhancing Prompt in Skillwick & Creating Skill..."
+                  : "Enhance in Skillwick & Generate SKILL.md"}
               </Button>
             </>
           ) : (
@@ -447,7 +447,7 @@ export function SkillGeneratorPanel({
                     >
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-[#CC5500] flex items-center gap-1.5">
                         <Sparkles className="h-3.5 w-3.5 shrink-0" />
-                        Prompt Enhanced via PromptX Engine
+                        Prompt Enhanced via Skillwick Engine
                       </span>
                       <span className="inline-flex items-center gap-2">
                         {generated.detectedIntent && (
@@ -536,7 +536,7 @@ export function SkillGeneratorPanel({
                     variant="outline"
                     size="sm"
                     onClick={() =>
-                      downloadSkillMarkdownFile(name || "promptx-skill", skillMd)
+                      downloadSkillMarkdownFile(name || "skillwick-skill", skillMd)
                     }
                   >
                     <Download className="h-3.5 w-3.5" />
@@ -547,7 +547,7 @@ export function SkillGeneratorPanel({
                     size="sm"
                     onClick={() =>
                       downloadSkillZipBundle({
-                        name: name || "promptx-skill",
+                        name: name || "skillwick-skill",
                         skillMd,
                         supportingFiles: generated?.supportingFiles ?? [],
                       })

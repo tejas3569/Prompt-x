@@ -3,7 +3,7 @@ import type { CuratedSkillSeed } from "./top50-seeds.ts";
 /**
  * Individual code-rendered vertical animation skills inspired by the MIT-licensed
  * specifications at https://github.com/artemnovitckii/claude-animation-skills
- * (Copyright (c) 2026 Artem Novitckii), structured canonically for PromptX.
+ * (Copyright (c) 2026 Artem Novitckii), structured canonically for Skillwick.
  */
 export const ANIMATION_SKILL_SEEDS: CuratedSkillSeed[] = [
   {

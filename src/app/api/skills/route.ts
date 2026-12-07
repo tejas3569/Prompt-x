@@ -83,7 +83,7 @@ export async function POST(request: Request) {
 
   if (!user) {
     return NextResponse.json(
-      { error: "Please sign in to save skills to your PromptX library." },
+      { error: "Please sign in to save skills to your Skillwick library." },
       { status: 401 }
     );
   }

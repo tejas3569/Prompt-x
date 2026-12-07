@@ -3,7 +3,7 @@ import type { CuratedSkillSeed } from "./top50-seeds.ts";
 /**
  * Explainer-video & motion-graphics production skills inspired by the top
  * open-source MIT / Apache-2.0 repositories on https://github.com/topics/explainer-video,
- * authored canonically and cleanly for PromptX.
+ * authored canonically and cleanly for Skillwick.
  */
 export const EXPLAINER_TOPIC_SKILL_SEEDS: CuratedSkillSeed[] = [
   {

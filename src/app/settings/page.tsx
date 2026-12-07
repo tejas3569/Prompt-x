@@ -218,7 +218,7 @@ export default function SettingsPage() {
                 Privacy Controls
               </CardTitle>
               <CardDescription>
-                Control how PromptX AI handles prompt history and personal records.
+                Control how Skillwick AI handles prompt history and personal records.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">

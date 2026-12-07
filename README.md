@@ -1,6 +1,6 @@
-# PromptX AI — Intelligent Prompt Engineering SaaS Platform
+# Skillwick AI — Intelligent Prompt Engineering SaaS Platform
 
-PromptX AI transforms simple ideas, rough notes, or underperforming drafts into clear, structured, high-precision AI prompts compatible with **ChatGPT, Google Gemini, Claude, DeepSeek, Microsoft Copilot, Grok**, and other assistants.
+Skillwick AI transforms simple ideas, rough notes, or underperforming drafts into clear, structured, high-precision AI prompts compatible with **ChatGPT, Google Gemini, Claude, DeepSeek, Microsoft Copilot, Grok**, and other assistants.
 
 ## Key Features
 
@@ -58,7 +58,8 @@ PromptX AI transforms simple ideas, rough notes, or underperforming drafts into 
 | `DEEPSEEK_MODEL` | Optional | Default: `deepseek-chat` |
 | `NEXT_PUBLIC_SUPABASE_URL` | Optional* | Supabase project URL (*required for Auth, Dashboard & Saved History) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Optional* | Supabase public anon key |
-| `NEXT_PUBLIC_APP_URL` | Optional | Application origin (default `http://localhost:3000`) |
+| `NEXT_PUBLIC_SITE_URL` | Optional | Canonical public site URL (e.g. `https://skillwick.ai`) |
+| `NEXT_PUBLIC_APP_URL` | Optional | Legacy application origin fallback (default `http://localhost:3000`) |
 | `RATE_LIMIT_MAX_REQUESTS` | Optional | Per-window requests on `/api/enhance` (default `15`) |
 | `RATE_LIMIT_WINDOW_MS` | Optional | Rate-limit window in ms (default `60000`) |
 | `RATE_LIMIT_DAILY_MAX` | Optional | Max requests per 24h per client/user (default `120`) |
@@ -75,10 +76,10 @@ PromptX AI transforms simple ideas, rough notes, or underperforming drafts into 
 
 ## AI Provider Setup
 
-PromptX AI routes all AI calls through `src/lib/ai/registry.ts` and `src/lib/ai/engine.ts`.
+Skillwick AI routes all AI calls through `src/lib/ai/registry.ts` and `src/lib/ai/engine.ts`.
 - **Never** prefix secret AI keys with `NEXT_PUBLIC_`.
 - To add a new provider later, implement the `AIProvider` interface in `src/lib/ai/providers/` and register it in `src/lib/ai/registry.ts`.
-- If no provider API key is configured, PromptX AI returns HTTP `503` with clear setup instructions rather than generating fake responses.
+- If no provider API key is configured, Skillwick AI returns HTTP `503` with clear setup instructions rather than generating fake responses.
 
 ## Local Development Commands
 

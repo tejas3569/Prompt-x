@@ -316,7 +316,7 @@ export function SkillImportModal({
   const handleSaveCuratedDirect = async () => {
     if (!marketplaceSkill) return;
     if (!user) {
-      toast("Sign in to save skills to your PromptX library.", "info");
+      toast("Sign in to save skills to your Skillwick library.", "info");
       return;
     }
 
@@ -335,7 +335,7 @@ export function SkillImportModal({
           origin_type: "created",
           skill_md: marketplaceSkill.skillMdContent,
           safety_warnings: marketplaceSkill.safetyWarnings,
-          change_note: `Added ${marketplaceSkill.name} from PromptX Library`,
+          change_note: `Added ${marketplaceSkill.name} from Skillwick Library`,
         }),
       });
       if (!res.ok) {
@@ -369,11 +369,11 @@ export function SkillImportModal({
       supportedAgents: marketplaceSkill.platforms,
       tags: marketplaceSkill.tags,
       sourceName: marketplaceSkill.isCurated
-        ? "PromptX Curated Skill"
+        ? "Skillwick Curated Skill"
         : "External Public Directory",
       sourceUrl: marketplaceSkill.isCurated ? null : marketplaceSkill.sourceUrl,
       repoUrl: marketplaceSkill.repoUrl,
-      author: marketplaceSkill.isCurated ? "PromptX Studio" : marketplaceSkill.author,
+      author: marketplaceSkill.isCurated ? "Skillwick Studio" : marketplaceSkill.author,
       license: marketplaceSkill.license,
       safetyWarnings: marketplaceSkill.safetyWarnings,
     });
@@ -403,7 +403,7 @@ export function SkillImportModal({
         title={
           initialMode === "marketplace"
             ? marketplaceSkill?.isCurated
-              ? "PromptX Skill Details & Uses"
+              ? "Skillwick Skill Details & Uses"
               : "Skill Inspection"
             : "Import & Transform External Skill"
         }
@@ -454,7 +454,7 @@ export function SkillImportModal({
                         <Badge variant="accent">{marketplaceSkill.category}</Badge>
                         <Badge variant="outline">
                           {marketplaceSkill.isCurated
-                            ? "PromptX Built-In"
+                            ? "Skillwick Built-In"
                             : `License: ${marketplaceSkill.license}`}
                         </Badge>
                         {marketplaceSkill.isPaid && (
@@ -468,7 +468,7 @@ export function SkillImportModal({
                       </h2>
                       <p className="text-xs text-ink-muted">
                         {marketplaceSkill.isCurated
-                          ? "Maintained by PromptX Studio · Ready for instant export or AI tailoring"
+                          ? "Maintained by Skillwick Studio · Ready for instant export or AI tailoring"
                           : `Author: ${marketplaceSkill.author} · ${marketplaceSkill.githubStars.toLocaleString()} stars`}
                       </p>
                     </div>
@@ -846,7 +846,7 @@ export function SkillImportModal({
                   <Textarea
                     label="SKILL.md Content"
                     rows={8}
-                    placeholder="Paste skill Markdown here to transform it into a custom PromptX skill..."
+                    placeholder="Paste skill Markdown here to transform it into a custom Skillwick skill..."
                     value={fileContent}
                     onChange={(e) => {
                       setFileContent(e.target.value);
@@ -872,7 +872,7 @@ export function SkillImportModal({
                   <div className="max-h-72 overflow-y-auto space-y-2">
                     {registryResults.length === 0 ? (
                       <div className="rounded-xl border border-border-subtle bg-elevated/30 p-6 text-center text-xs text-ink-muted">
-                        Search public open listings to inspect and cleanly rewrite them with the PromptX AI Skill Rewriter.
+                        Search public open listings to inspect and cleanly rewrite them with the Skillwick AI Skill Rewriter.
                       </div>
                     ) : (
                       registryResults.map((item) => (

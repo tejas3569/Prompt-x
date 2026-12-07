@@ -52,7 +52,7 @@ export default function HomePage() {
         <div className="relative mx-auto max-w-6xl px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:pt-4 lg:pb-10 lg:px-8 text-center">
           <div className="mb-3 sm:mb-4 inline-flex max-w-full items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap border border-border-subtle bg-[#0a0d0b]/95 px-3 sm:px-3.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-mono uppercase tracking-wider sm:tracking-widest text-ink-secondary">
             <span className="h-1.5 w-1.5 rounded-full bg-[#CC5500] shrink-0" />
-            <span className="shrink-0">PromptX AI &middot;</span>
+            <span className="shrink-0">Skillwick AI &middot;</span>
             <TypewriterCycle
               phrases={[
                 "AI Skills & Prompts",
@@ -91,7 +91,7 @@ export default function HomePage() {
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#FFC63E]/70 bg-[#CC5500] px-4 py-2.5 text-sm font-bold text-[#EFF1F0] shadow-[0_0_18px_rgba(204,85,0,0.4)] transition-colors hover:bg-[#df620a] whitespace-nowrap"
               >
                 <Boxes className="h-4 w-4 shrink-0" />
-                <span>Explore AI Skills Hub</span>
+                <span>Explore Skills Hub</span>
                 <span className="rounded-full bg-[#020403]/35 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#FFC63E]">
                   Main
                 </span>
@@ -101,7 +101,7 @@ export default function HomePage() {
                 className={buttonVariants({ variant: "outline", size: "md" })}
               >
                 <Sparkles className="h-4 w-4 text-[#FFC63E]" />
-                Prompt Studio
+                Open Skillwick Studio
               </Link>
             </div>
           </FadeIn>

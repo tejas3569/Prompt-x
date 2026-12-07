@@ -54,7 +54,7 @@ export function compactMarkdownSkillText(
   }
 
   const notice =
-    "\n\n<!-- Note: Large source file was automatically compressed & distilled by PromptX to fit agent context bounds. -->\n\n";
+    "\n\n<!-- Note: Large source file was automatically compressed & distilled by Skillwick to fit agent context bounds. -->\n\n";
   const outlineBlock =
     middleOutline.length > 0
       ? `## Extracted Key Headings & Rules Summary\n${middleOutline.join("\n")}\n\n`
