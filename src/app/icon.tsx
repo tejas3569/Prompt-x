@@ -15,32 +15,21 @@ export default function Icon() {
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "#020403",
-          borderRadius: "20px",
-          border: "4px solid #636B7B",
+          background: "#070908",
+          borderRadius: "22px",
+          border: "2px solid #2A3035",
           color: "#EFF1F0",
-          fontSize: 44,
+          fontSize: 45,
           fontWeight: 800,
-          fontFamily: "sans-serif",
+          letterSpacing: "-0.055em",
+          fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
           lineHeight: 1,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center" }}>
-          <span>P</span>
-          <span style={{ color: "#CC5500", marginLeft: 2 }}>X</span>
-        </div>
-        <div
-          style={{
-            marginTop: 5,
-            width: 58,
-            height: 4,
-            borderRadius: 2,
-            background: "#FFC63E",
-          }}
-        />
+        <span>P</span>
+        <span style={{ color: "#CC5500" }}>X</span>
       </div>
     ),
     { ...size }

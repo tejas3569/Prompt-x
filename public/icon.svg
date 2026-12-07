@@ -1,18 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
-  <rect x="10" y="10" width="492" height="492" rx="112" fill="#020403" stroke="#636B7B" stroke-width="20" />
-  <rect x="28" y="28" width="456" height="456" rx="94" stroke="#1C231F" stroke-width="4" />
-  <!-- Centered Bold P (#EFF1F0) -->
-  <path
-    fill-rule="evenodd"
-    clip-rule="evenodd"
-    d="M88 128H186C224 128 248 150 248 186C248 222 224 244 186 244H138V344H88V128ZM138 168V204H180C194 204 202 197 202 186C202 175 194 168 180 168H138Z"
-    fill="#EFF1F0"
-  />
-  <!-- Centered Bold X (#CC5500) -->
-  <path
-    d="M262 128H314L342 188L370 128H422L368 232L424 344H372L340 278L308 344H258L314 232L262 128Z"
-    fill="#CC5500"
-  />
-  <!-- PromptX Gold Signature Accent Bar (#FFC63E) -->
-  <rect x="88" y="368" width="336" height="16" rx="8" fill="#FFC63E" />
+  <rect x="6" y="6" width="500" height="500" rx="112" fill="#070908" stroke="#2A3035" stroke-width="8" />
+  <text
+    x="252"
+    y="264"
+    text-anchor="middle"
+    dominant-baseline="central"
+    font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+    font-weight="800"
+    font-size="238"
+    letter-spacing="-12"
+  >
+    <tspan fill="#EFF1F0">P</tspan><tspan fill="#CC5500">X</tspan>
+  </text>
 </svg>
