@@ -40,7 +40,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   const guideRoutes: MetadataRoute.Sitemap = SKILLWICK_GUIDES.map((guide) => ({
-    url: `${siteUrl}/prompts/${guide.slug}`,
+    url: `${siteUrl}/guides/${guide.slug}`,
     lastModified,
     changeFrequency: "monthly",
     priority: 0.85,
