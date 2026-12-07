@@ -17,16 +17,16 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#070908",
-          borderRadius: "22px",
-          border: "2px solid #262C30",
+          background: "#050606",
+          borderRadius: "21px",
         }}
       >
-        <svg width="64" height="64" viewBox="0 0 24 24" fill="none">
+        <svg width="96" height="96" viewBox="0 0 512 512" fill="none">
           <path
-            d="M13.5 3.5C11.2 6.2 8.8 9 7.2 12.6H11.5L10 20.5C13.1 17.4 15.7 14 17 10.4H12.6L13.5 3.5Z"
-            fill="#FF6A1A"
+            d="M310 82C250 112 208 176 160 264H248L256 374C298 328 332 276 352 220H268C272 170 288 122 310 82Z"
+            fill="#FF6B1A"
           />
+          <rect x="249" y="388" width="14" height="40" rx="7" fill="#EFF1F0" />
         </svg>
       </div>
     ),

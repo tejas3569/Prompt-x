@@ -36,19 +36,19 @@ export default function OpenGraphImage() {
               style={{
                 width: 44,
                 height: 44,
-                borderRadius: 12,
-                background: "#070908",
-                border: "1px solid #262C30",
+                borderRadius: 10,
+                background: "#050606",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+              <svg width="44" height="44" viewBox="0 0 512 512" fill="none">
                 <path
-                  d="M13.5 3.5C11.2 6.2 8.8 9 7.2 12.6H11.5L10 20.5C13.1 17.4 15.7 14 17 10.4H12.6L13.5 3.5Z"
-                  fill="#FF6A1A"
+                  d="M310 82C250 112 208 176 160 264H248L256 374C298 328 332 276 352 220H268C272 170 288 122 310 82Z"
+                  fill="#FF6B1A"
                 />
+                <rect x="249" y="388" width="14" height="40" rx="7" fill="#EFF1F0" />
               </svg>
             </div>
             <div

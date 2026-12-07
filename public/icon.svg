@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
-  <rect x="8" y="8" width="496" height="496" rx="116" fill="#070908" stroke="#262C30" stroke-width="10" />
-  <!-- Sleek geometric Skillwick spark-bolt flame (single unified silhouette) -->
+  <rect width="512" height="512" rx="112" fill="#050606" />
   <path
-    d="M286 78C238 134 188 192 156 266H244L214 432C278 368 332 298 358 222H268L286 78Z"
-    fill="#FF6A1A"
+    d="M310 82C250 112 208 176 160 264H248L256 374C298 328 332 276 352 220H268C272 170 288 122 310 82Z"
+    fill="#FF6B1A"
   />
+  <rect x="249" y="388" width="14" height="40" rx="7" fill="#EFF1F0" />
 </svg>
