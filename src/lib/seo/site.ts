@@ -4,6 +4,11 @@ export const SITE_DESCRIPTION =
   "Discover 100+ ready-to-use AI agent skills, generate custom SKILL.md packs, and turn simple thoughts into clear AI prompts for ChatGPT, Claude, Cursor, and Gemini.";
 
 export function getSiteUrl(): string {
+  const site = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (site && site.startsWith("http")) {
+    return site.replace(/\/+$/, "");
+  }
+
   const explicit = process.env.NEXT_PUBLIC_APP_URL?.trim();
   if (explicit && explicit.startsWith("http")) {
     return explicit.replace(/\/+$/, "");
@@ -19,7 +24,7 @@ export function getSiteUrl(): string {
     return `https://${vercelUrl.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
   }
 
-  return "https://promptx-rho.vercel.app";
+  return "http://localhost:3000";
 }
 
 export interface FaqEntry {

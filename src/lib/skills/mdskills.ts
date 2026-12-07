@@ -7,9 +7,11 @@ import type {
 } from "../../types/skill.ts";
 import { scanSkillSafety } from "./parser.ts";
 
+import { getSiteUrl } from "../seo/site.ts";
+
 const MDSKILLS_BASE = "https://www.mdskills.ai";
 const REQUEST_TIMEOUT_MS = 10_000;
-const USER_AGENT = "PromptX-SkillsHub/1.0 (+https://promptx-rho.vercel.app)";
+const getUserAgent = () => `Skillwick-SkillsHub/1.0 (+${getSiteUrl()})`;
 
 interface CacheEntry<T> {
   value: T;
@@ -102,7 +104,7 @@ async function fetchMdSkillsJson<T>(pathAndQuery: string): Promise<{
       method: "GET",
       headers: {
         Accept: "application/json",
-        "User-Agent": USER_AGENT,
+        "User-Agent": getUserAgent(),
       },
       signal: controller.signal,
       next: { revalidate: 120 },

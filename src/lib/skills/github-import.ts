@@ -2,8 +2,10 @@ import type { ParsedSkillDocument } from "../../types/skill.ts";
 import { parseSkillMarkdown } from "./parser.ts";
 import type { ExtractedZipSkill } from "./file-compress.ts";
 
+import { getSiteUrl } from "../seo/site.ts";
+
 const TIMEOUT_MS = 10_000;
-const USER_AGENT = "PromptX-SkillsHub/1.0 (+https://promptx-rho.vercel.app)";
+const getUserAgent = () => `Skillwick-SkillsHub/1.0 (+${getSiteUrl()})`;
 
 interface GitHubRepoInfo {
   full_name?: string;
@@ -39,7 +41,7 @@ async function fetchTextSafe(
     const res = await fetch(url, {
       headers: {
         Accept: accept,
-        "User-Agent": USER_AGENT,
+        "User-Agent": getUserAgent(),
       },
       signal: controller.signal,
     });
