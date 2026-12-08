@@ -8,7 +8,7 @@ import React, {
   useState,
 } from "react";
 import type { User } from "@supabase/supabase-js";
-import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, motion } from "framer-motion";
+import { AnimatePresence, LazyMotion, MotionConfig, domMax, motion } from "framer-motion";
 import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -108,7 +108,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         toast,
       }}
     >
-      <LazyMotion features={domAnimation}>
+      <LazyMotion features={domMax}>
         <MotionConfig reducedMotion="user">
         {children}
 

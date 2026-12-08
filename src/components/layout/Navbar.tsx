@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import {
   Bookmark,
   Boxes,
@@ -19,6 +19,7 @@ import { BrandLogo } from "@/components/layout/BrandLogo";
 import { SignOutConfirmModal } from "@/components/auth/SignOutConfirmModal";
 import { useApp } from "@/components/providers/AppProviders";
 import { Button, buttonVariants } from "@/components/ui/Button";
+import { MOTION_DURATIONS, MOTION_EASE, MOTION_TRANSITIONS } from "@/lib/motion";
 import { cn } from "@/lib/utils/cn";
 
 const NAV_LINKS = [
@@ -39,10 +40,50 @@ const MOBILE_DRAWER_LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
+  const prefersReduced = useReducedMotion();
   const { user, signOut, toast } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [confirmSignOutOpen, setConfirmSignOutOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const headerContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 8);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+      if (
+        headerContainerRef.current &&
+        !headerContainerRef.current.contains(event.target as Node)
+      ) {
+        setMobileOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("touchstart", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("touchstart", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileOpen]);
 
   const handleConfirmSignOut = async () => {
     setSigningOut(true);
@@ -59,7 +100,18 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-border-subtle glass-panel">
+      <div ref={headerContainerRef} className="sticky top-0 z-40">
+        <m.header
+          initial={prefersReduced ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: prefersReduced ? 0 : MOTION_DURATIONS.base, ease: MOTION_EASE }}
+          className={cn(
+            "relative border-b transition-[background-color,border-color,backdrop-filter,box-shadow] duration-200",
+            scrolled
+              ? "border-border-subtle bg-canvas/90 backdrop-blur-xl shadow-xs"
+              : "border-transparent bg-canvas/75 backdrop-blur-md"
+          )}
+        >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1.5 sm:gap-2 px-2 sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -88,9 +140,9 @@ export function Navbar() {
                 )}
               >
                 {active && (
-                  <motion.span
+                  <m.span
                     layoutId="navbar-active-pill"
-                    transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                    transition={prefersReduced ? { duration: 0 } : MOTION_TRANSITIONS.tabIndicator}
                     className="absolute inset-0 rounded-lg bg-elevated -z-10"
                   />
                 )}
@@ -256,12 +308,12 @@ export function Navbar() {
       {/* Mobile Drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.18 }}
-            className="overflow-hidden border-t border-border-subtle bg-surface lg:hidden"
+          <m.div
+            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: prefersReduced ? 0.1 : 0.2, ease: MOTION_EASE }}
+            className="absolute left-0 right-0 top-full border-b border-border-subtle bg-surface shadow-xl lg:hidden"
           >
             <div className="space-y-1 px-4 py-4">
               {MOBILE_DRAWER_LINKS.map((link) => {
@@ -334,10 +386,11 @@ export function Navbar() {
                 )}
               </div>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
-    </header>
+        </m.header>
+      </div>
 
       <SignOutConfirmModal
         open={confirmSignOutOpen}
