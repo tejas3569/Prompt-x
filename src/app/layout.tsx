@@ -120,7 +120,7 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              'try{if(!sessionStorage.getItem("skillwick_intro_seen_v1")){document.documentElement.setAttribute("data-intro-pending","1");setTimeout(function(){document.documentElement.removeAttribute("data-intro-pending");},4000);}}catch(e){}',
+              'try{if(!sessionStorage.getItem("skillwick_intro_seen_v2")){document.documentElement.setAttribute("data-intro-pending","1");setTimeout(function(){document.documentElement.removeAttribute("data-intro-pending");},4000);}}catch(e){}',
           }}
         />
       </head>

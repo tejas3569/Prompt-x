@@ -8,14 +8,14 @@ import React, {
   useSyncExternalStore,
 } from "react";
 
-const INTRO_SESSION_KEY = "skillwick_intro_seen_v1";
+const INTRO_SESSION_KEY = "skillwick_intro_seen_v2";
 
 const BOLT_PATH =
   "M312 74C250 106 206 172 158 258H246C242 320 243 374 247 416C247.8 424.5 251.4 430 256 430C260.6 430 264.2 424.5 265 416C267 386 270 356 286 330C316 288 338 250 354 216H268C272 166 288 118 312 74Z";
 
 const BASE_WIDTH = 96;
 const BASE_HEIGHT = (96 * 394) / 204;
-const TARGET_WIDTH = 6000;
+const TARGET_WIDTH = 7600;
 
 const IGNITE_MS = 240;
 const PULSE_MS = 600;
@@ -167,6 +167,11 @@ function LogoRevealIntroOverlay() {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (prefersReduced) {
+      // Ensure the static Skillwick bolt is visible during reduced-motion fade (no pulse/scale)
+      if (filledBoltRef.current) {
+        filledBoltRef.current.style.opacity = "1";
+        filledBoltRef.current.style.transform = "scale(1)";
+      }
       const overlayEl = overlayRef.current;
       if (!overlayEl || typeof overlayEl.animate !== "function") {
         const timer = window.setTimeout(finishIntro, 200);
