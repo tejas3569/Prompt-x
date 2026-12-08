@@ -111,10 +111,16 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <style
+          dangerouslySetInnerHTML={{
+            __html:
+              'html[data-intro-pending="1"],html[data-intro-pending="1"] body{overflow:hidden!important}html[data-intro-pending="1"] body::before{content:"";position:fixed;inset:0;z-index:2147483646;background:#020403;pointer-events:auto}',
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html:
-              'try{if(!sessionStorage.getItem("skillwick_intro_seen_v1")){document.documentElement.setAttribute("data-intro-pending","1");setTimeout(function(){document.documentElement.removeAttribute("data-intro-pending");},4500);}}catch(e){}',
+              'try{if(!sessionStorage.getItem("skillwick_intro_seen_v1")){document.documentElement.setAttribute("data-intro-pending","1");setTimeout(function(){document.documentElement.removeAttribute("data-intro-pending");},4000);}}catch(e){}',
           }}
         />
       </head>

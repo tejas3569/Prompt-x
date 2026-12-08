@@ -54,21 +54,6 @@ html {
   background-color: #020403;
 }
 
-/* Immediate Frame-0 pre-hydration cover on first visit in session (prevents website flash or SVG swap blink) */
-html[data-intro-pending="1"],
-html[data-intro-pending="1"] body {
-  overflow: hidden !important;
-}
-
-html[data-intro-pending="1"] body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-  background-color: #020403;
-  pointer-events: auto;
-}
-
 body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
