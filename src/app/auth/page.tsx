@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -19,6 +19,7 @@ import { Button, buttonVariants } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/FormControls";
 import { FloatingWindow } from "@/components/ui/MotionPrimitives";
+import { MOTION_DURATIONS, MOTION_EASE, MOTION_TRANSITIONS } from "@/lib/motion";
 import { validateStrongPassword } from "@/lib/security/validation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils/cn";
@@ -258,9 +259,9 @@ export default function AuthPage() {
                 )}
               >
                 {tab === "login" && (
-                  <motion.span
+                  <m.span
                     layoutId="auth-tab-pill"
-                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    transition={MOTION_TRANSITIONS.tabIndicator}
                     className="absolute inset-0 rounded-lg bg-surface shadow-sm -z-10"
                   />
                 )}
@@ -280,9 +281,9 @@ export default function AuthPage() {
                 )}
               >
                 {tab === "signup" && (
-                  <motion.span
+                  <m.span
                     layoutId="auth-tab-pill"
-                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    transition={MOTION_TRANSITIONS.tabIndicator}
                     className="absolute inset-0 rounded-lg bg-surface shadow-sm -z-10"
                   />
                 )}
@@ -294,13 +295,12 @@ export default function AuthPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <AnimatePresence initial={false}>
               {!forgotMode && tab === "signup" && (
-                <motion.div
+                <m.div
                   key="auth-fullname"
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="overflow-hidden"
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: MOTION_DURATIONS.fast, ease: MOTION_EASE }}
                 >
                   <Input
                     label="Full Name"
@@ -310,7 +310,7 @@ export default function AuthPage() {
                     onChange={(e) => setFullName(e.target.value)}
                     required
                   />
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
 

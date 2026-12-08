@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   BookmarkPlus,
@@ -16,6 +16,7 @@ import {
   Wand2,
   X,
 } from "lucide-react";
+import { MOTION_EASE, MOTION_TRANSITIONS } from "@/lib/motion";
 import { useApp } from "@/components/providers/AppProviders";
 import type { ImportedSourceDraft } from "@/components/skills/SkillImportModal";
 import {
@@ -26,7 +27,7 @@ import {
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
-import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
+import { FloatingWindow } from "@/components/ui/MotionPrimitives";
 import {
   REWRITE_MODES,
   SKILL_TARGET_AGENTS,
@@ -50,6 +51,7 @@ export function SkillRewriterModal({
   onClose: () => void;
   onSaved: () => Promise<void> | void;
 }) {
+  const prefersReduced = useReducedMotion();
   const { user, toast } = useApp();
   const [rewriteMode, setRewriteMode] = useState<RewriteMode>("professional");
   const [targetAgent, setTargetAgent] = useState<SkillTargetAgent>(
@@ -171,21 +173,42 @@ export function SkillRewriterModal({
   };
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.14, ease: EASE_SMOOTH }}
+      animate={{
+        opacity: 1,
+        transition: {
+          duration: prefersReduced ? 0.08 : 0.18,
+          ease: MOTION_EASE,
+        },
+      }}
+      exit={{
+        opacity: 0,
+        transition: {
+          duration: prefersReduced ? 0.06 : 0.12,
+          ease: MOTION_EASE,
+        },
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 sm:p-5 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Skillwick AI Skill Rewriter"
     >
-      <motion.div
-        initial={{ opacity: 0, y: 10, scale: 0.985 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 8, scale: 0.985 }}
-        transition={{ duration: 0.16, ease: EASE_SMOOTH }}
+      <m.div
+        initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
+        animate={{
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          transition: prefersReduced
+            ? { duration: 0.08 }
+            : MOTION_TRANSITIONS.modalEnter,
+        }}
+        exit={
+          prefersReduced
+            ? { opacity: 0, transition: { duration: 0.06 } }
+            : { opacity: 0, y: 8, scale: 0.98, ...MOTION_TRANSITIONS.modalExit }
+        }
         className="w-full max-w-6xl flex flex-col"
       >
       <FloatingWindow
@@ -475,7 +498,7 @@ export function SkillRewriterModal({
           </div>
         </div>
       </FloatingWindow>
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 }

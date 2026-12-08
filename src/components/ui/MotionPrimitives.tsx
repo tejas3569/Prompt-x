@@ -342,3 +342,54 @@ export function StaggerCard({
 }) {
   return <StaggerItem className={className}>{children}</StaggerItem>;
 }
+
+export function CountUpNumber({ value }: { value: number }) {
+  const reduced = useReducedMotion();
+  const [animated, setAnimated] = React.useState<{ target: number; val: number } | null>(null);
+  const ref = React.useRef<HTMLSpanElement | null>(null);
+  const completedRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (reduced || value <= 0 || completedRef.current) return;
+    const el = ref.current;
+    if (!el) return;
+
+    let frameId = 0;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting || completedRef.current) return;
+        completedRef.current = true;
+        observer.disconnect();
+        const start = performance.now();
+        const durationMs = 800;
+        const step = (now: number) => {
+          const progress = Math.min(1, (now - start) / durationMs);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          setAnimated({ target: value, val: Math.round(value * eased) });
+          if (progress < 1) {
+            frameId = requestAnimationFrame(step);
+          }
+        };
+        frameId = requestAnimationFrame(step);
+      },
+      { threshold: 0.2 }
+    );
+
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (frameId) cancelAnimationFrame(frameId);
+    };
+  }, [value, reduced]);
+
+  const shown =
+    reduced || value <= 0
+      ? value
+      : animated
+        ? animated.target === value
+          ? animated.val
+          : value
+        : 0;
+
+  return <span ref={ref}>{shown}</span>;
+}
