@@ -8,7 +8,7 @@ import React, {
   useSyncExternalStore,
 } from "react";
 
-const INTRO_SESSION_KEY = "skillwick_intro_seen_v2";
+const INTRO_SESSION_KEY = "skillwick_intro_seen_v3";
 
 const BOLT_PATH =
   "M312 74C250 106 206 172 158 258H246C242 320 243 374 247 416C247.8 424.5 251.4 430 256 430C260.6 430 264.2 424.5 265 416C267 386 270 356 286 330C316 288 338 250 354 216H268C272 166 288 118 312 74Z";
@@ -36,6 +36,15 @@ const FULL_RECT_MASK_URI =
 const emptySubscribe = () => () => {};
 const getServerHydrated = () => false;
 const getClientHydrated = () => true;
+
+type PrerenderDoc = Document & { prerendering?: boolean };
+
+function isDocumentActuallyVisible(): boolean {
+  const doc = document as PrerenderDoc;
+  if (doc.prerendering) return false;
+  if (doc.visibilityState === "hidden") return false;
+  return true;
+}
 
 function sampleCubic(u: number, p1: number, p2: number): number {
   const inv = 1 - u;
@@ -77,7 +86,7 @@ function checkMaskCompositeSupport(): boolean {
   );
 }
 
-function consumeFirstVisitSessionFlag(): boolean {
+function shouldShowIntroOnMount(): boolean {
   try {
     const pending =
       document.documentElement.getAttribute("data-intro-pending") === "1";
@@ -85,10 +94,17 @@ function consumeFirstVisitSessionFlag(): boolean {
     if (alreadySeen && !pending) {
       return false;
     }
-    sessionStorage.setItem(INTRO_SESSION_KEY, "1");
     return true;
   } catch {
     return true;
+  }
+}
+
+function markIntroSeen() {
+  try {
+    sessionStorage.setItem(INTRO_SESSION_KEY, "1");
+  } catch {
+    // Ignore storage errors in restricted contexts
   }
 }
 
@@ -124,9 +140,7 @@ function applyExcludeMask(
 
 function LogoRevealIntroOverlay() {
   const gradId = useId();
-  const [active, setActive] = useState<boolean>(() =>
-    consumeFirstVisitSessionFlag()
-  );
+  const [active, setActive] = useState<boolean>(() => shouldShowIntroOnMount());
 
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const backdropRef = useRef<HTMLDivElement | null>(null);
@@ -146,11 +160,6 @@ function LogoRevealIntroOverlay() {
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
 
-    // Remove the pre-hydration cover one frame AFTER React paints its own z-[2147483647] overlay
-    const pendingCleanupRaf = requestAnimationFrame(() => {
-      document.documentElement.removeAttribute("data-intro-pending");
-    });
-
     const restoreScroll = () => {
       document.body.style.overflow = prevBodyOverflow;
       document.documentElement.style.overflow = prevHtmlOverflow;
@@ -162,256 +171,302 @@ function LogoRevealIntroOverlay() {
       setActive(false);
     };
 
-    const prefersReduced =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (prefersReduced) {
-      // Ensure the static Skillwick bolt is visible during reduced-motion fade (no pulse/scale)
-      if (filledBoltRef.current) {
-        filledBoltRef.current.style.opacity = "1";
-        filledBoltRef.current.style.transform = "scale(1)";
-      }
-      const overlayEl = overlayRef.current;
-      if (!overlayEl || typeof overlayEl.animate !== "function") {
-        const timer = window.setTimeout(finishIntro, 200);
-        return () => {
-          cancelAnimationFrame(pendingCleanupRaf);
-          window.clearTimeout(timer);
-          restoreScroll();
-        };
-      }
-      const timer = window.setTimeout(finishIntro, 240);
-      const fadeAnim = overlayEl.animate(
-        [{ opacity: 1 }, { opacity: 0 }],
-        { duration: 200, easing: "ease-out", fill: "forwards" }
-      );
-      fadeAnim.onfinish = () => {
-        window.clearTimeout(timer);
-        finishIntro();
-      };
-      return () => {
-        cancelAnimationFrame(pendingCleanupRaf);
-        window.clearTimeout(timer);
-        fadeAnim.cancel();
-        restoreScroll();
-      };
-    }
-
     let cancelled = false;
+    let pendingCleanupRaf = 0;
     let rafId = 0;
-    let minHoldDone = false;
-    let pageReady = document.readyState === "complete";
-    let maskReady = false;
-    let revealStarted = false;
+    let hardStopTimer = 0;
+    let reducedHoldTimer = 0;
+    let reducedFallbackTimer = 0;
+    let reducedFadeAnim: Animation | null = null;
     let fallbackFadeAnim: Animation | null = null;
+    let loadHandler: (() => void) | null = null;
 
-    const supportsMask = checkMaskCompositeSupport();
+    // Defer starting & marking sessionStorage while Chrome/Edge prerenders in the background
+    const startWhenVisible = () => {
+      if (cancelled) return;
 
-    if (supportsMask && backdropRef.current) {
-      applyExcludeMask(backdropRef.current, BASE_WIDTH, BASE_HEIGHT);
-      const preload = new Image();
-      preload.src = BOLT_MASK_DECODE_SRC;
-      if (typeof preload.decode === "function") {
-        preload
-          .decode()
-          .then(() => {
-            maskReady = true;
-            tryStartReveal();
-          })
-          .catch(() => {
-            maskReady = true;
-            tryStartReveal();
-          });
+      markIntroSeen();
+
+      pendingCleanupRaf = requestAnimationFrame(() => {
+        document.documentElement.removeAttribute("data-intro-pending");
+      });
+
+      const prefersReduced =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (prefersReduced) {
+        if (filledBoltRef.current) {
+          filledBoltRef.current.style.opacity = "1";
+          filledBoltRef.current.style.transform = "scale(1)";
+        }
+        const overlayEl = overlayRef.current;
+        if (!overlayEl || typeof overlayEl.animate !== "function") {
+          reducedFallbackTimer = window.setTimeout(finishIntro, 350);
+          return;
+        }
+        reducedHoldTimer = window.setTimeout(() => {
+          if (cancelled) return;
+          reducedFallbackTimer = window.setTimeout(() => {
+            if (!cancelled) finishIntro();
+          }, 240);
+          reducedFadeAnim = overlayEl.animate(
+            [{ opacity: 1 }, { opacity: 0 }],
+            { duration: 200, easing: "ease-out", fill: "forwards" }
+          );
+          reducedFadeAnim.onfinish = () => {
+            window.clearTimeout(reducedFallbackTimer);
+            if (!cancelled) finishIntro();
+          };
+        }, 250);
+        return;
+      }
+
+      let minHoldDone = false;
+      let pageReady = document.readyState === "complete";
+      let maskReady = false;
+      let revealStarted = false;
+
+      const supportsMask = checkMaskCompositeSupport();
+
+      const startSimpleFadeFallback = () => {
+        if (cancelled) return;
+        const overlayEl = overlayRef.current;
+        if (!overlayEl || typeof overlayEl.animate !== "function") {
+          finishIntro();
+          return;
+        }
+        const timer = window.setTimeout(() => {
+          if (!cancelled) finishIntro();
+        }, 340);
+        fallbackFadeAnim = overlayEl.animate(
+          [{ opacity: 1 }, { opacity: 0 }],
+          { duration: 300, easing: "ease-out", fill: "forwards" }
+        );
+        fallbackFadeAnim.onfinish = () => {
+          window.clearTimeout(timer);
+          if (!cancelled) finishIntro();
+        };
+      };
+
+      const startMaskReveal = () => {
+        if (cancelled || revealStarted) return;
+        revealStarted = true;
+
+        if (!supportsMask) {
+          startSimpleFadeFallback();
+          return;
+        }
+
+        const overlayEl = overlayRef.current;
+        const backdropEl = backdropRef.current;
+        const solidCoverEl = solidCoverRef.current;
+        const backingEl = backingBoltRef.current;
+        const filledEl = filledBoltRef.current;
+        const outlineEl = outlineBoltRef.current;
+
+        if (
+          !overlayEl ||
+          !backdropEl ||
+          !solidCoverEl ||
+          !backingEl ||
+          !filledEl ||
+          !outlineEl
+        ) {
+          finishIntro();
+          return;
+        }
+
+        solidCoverEl.style.display = "none";
+
+        const style = backdropEl.style as CSSStyleDeclaration & {
+          webkitMaskSize?: string;
+        };
+
+        const startTime = performance.now();
+        const maxScale = TARGET_WIDTH / BASE_WIDTH;
+
+        const tick = (now: number) => {
+          if (cancelled) return;
+          const rawProgress = Math.min(1, (now - startTime) / REVEAL_MS);
+
+          const eased = solveCubicBezier(rawProgress, 0.82, 0, 0.22, 1);
+          const currentScale = Math.pow(maxScale, eased);
+          const sizeStr = `${(BASE_WIDTH * currentScale).toFixed(2)}px ${(
+            BASE_HEIGHT * currentScale
+          ).toFixed(2)}px, 100% 100%`;
+
+          style.webkitMaskSize = sizeStr;
+          style.maskSize = sizeStr;
+
+          const transformStr = `scale(${currentScale.toFixed(4)})`;
+          outlineEl.style.transform = transformStr;
+
+          const outlineAlpha =
+            rawProgress < 0.16
+              ? 0.2 + (rawProgress / 0.16) * 0.8
+              : Math.max(0, 1 - (rawProgress - 0.16) / 0.68);
+          outlineEl.style.opacity = outlineAlpha.toFixed(4);
+
+          if (rawProgress < 0.34) {
+            const p = rawProgress / 0.34;
+            backingEl.style.transform = transformStr;
+            backingEl.style.opacity = Math.max(0, 1 - p).toFixed(4);
+
+            filledEl.style.transform = transformStr;
+            filledEl.style.opacity = Math.max(0, 1 - Math.pow(p, 1.25)).toFixed(4);
+          } else {
+            backingEl.style.opacity = "0";
+            filledEl.style.opacity = "0";
+          }
+
+          if (rawProgress > 0.88) {
+            overlayEl.style.opacity = Math.max(
+              0,
+              1 - (rawProgress - 0.88) / 0.12
+            ).toFixed(4);
+          }
+
+          if (rawProgress < 1) {
+            rafId = requestAnimationFrame(tick);
+          } else {
+            finishIntro();
+          }
+        };
+
+        rafId = requestAnimationFrame(tick);
+      };
+
+      const tryStartReveal = () => {
+        if (minHoldDone && pageReady && maskReady && !revealStarted) {
+          startMaskReveal();
+        }
+      };
+
+      if (supportsMask && backdropRef.current) {
+        applyExcludeMask(backdropRef.current, BASE_WIDTH, BASE_HEIGHT);
+        const preload = new Image();
+        preload.src = BOLT_MASK_DECODE_SRC;
+        if (typeof preload.decode === "function") {
+          preload
+            .decode()
+            .then(() => {
+              maskReady = true;
+              tryStartReveal();
+            })
+            .catch(() => {
+              maskReady = true;
+              tryStartReveal();
+            });
+        } else {
+          maskReady = true;
+        }
       } else {
         maskReady = true;
       }
-    } else {
-      maskReady = true;
-    }
 
-    const startSimpleFadeFallback = () => {
-      if (cancelled) return;
-      const overlayEl = overlayRef.current;
-      if (!overlayEl || typeof overlayEl.animate !== "function") {
-        finishIntro();
-        return;
-      }
-      const timer = window.setTimeout(() => {
-        if (!cancelled) finishIntro();
-      }, 340);
-      fallbackFadeAnim = overlayEl.animate(
-        [{ opacity: 1 }, { opacity: 0 }],
-        { duration: 300, easing: "ease-out", fill: "forwards" }
-      );
-      fallbackFadeAnim.onfinish = () => {
-        window.clearTimeout(timer);
-        if (!cancelled) finishIntro();
-      };
-    };
+      const phaseStart = performance.now();
+      const runPreRevealLoop = (now: number) => {
+        if (cancelled || revealStarted) return;
+        const elapsed = now - phaseStart;
+        const filledEl = filledBoltRef.current;
+        const outlineEl = outlineBoltRef.current;
 
-    const startMaskReveal = () => {
-      if (cancelled || revealStarted) return;
-      revealStarted = true;
+        if (!filledEl || !outlineEl) return;
 
-      if (!supportsMask) {
-        startSimpleFadeFallback();
-        return;
-      }
+        if (elapsed < IGNITE_MS) {
+          const p = elapsed / IGNITE_MS;
+          const easeOut = solveCubicBezier(p, 0.22, 1, 0.36, 1);
+          const s = 0.9 + 0.1 * easeOut;
+          filledEl.style.opacity = easeOut.toFixed(4);
+          filledEl.style.transform = `scale(${s.toFixed(4)})`;
 
-      const overlayEl = overlayRef.current;
-      const backdropEl = backdropRef.current;
-      const solidCoverEl = solidCoverRef.current;
-      const backingEl = backingBoltRef.current;
-      const filledEl = filledBoltRef.current;
-      const outlineEl = outlineBoltRef.current;
-
-      if (
-        !overlayEl ||
-        !backdropEl ||
-        !solidCoverEl ||
-        !backingEl ||
-        !filledEl ||
-        !outlineEl
-      ) {
-        finishIntro();
-        return;
-      }
-
-      // Drop solid safety cover right as the pre-decoded exclude mask begins expanding
-      solidCoverEl.style.display = "none";
-
-      const style = backdropEl.style as CSSStyleDeclaration & {
-        webkitMaskSize?: string;
-      };
-
-      const startTime = performance.now();
-      const maxScale = TARGET_WIDTH / BASE_WIDTH;
-
-      const tick = (now: number) => {
-        if (cancelled) return;
-        const rawProgress = Math.min(1, (now - startTime) / REVEAL_MS);
-
-        // Slow start -> dramatic fast open whip curve
-        const eased = solveCubicBezier(rawProgress, 0.82, 0, 0.22, 1);
-        const currentScale = Math.pow(maxScale, eased);
-        const sizeStr = `${(BASE_WIDTH * currentScale).toFixed(2)}px ${(
-          BASE_HEIGHT * currentScale
-        ).toFixed(2)}px, 100% 100%`;
-
-        style.webkitMaskSize = sizeStr;
-        style.maskSize = sizeStr;
-
-        const transformStr = `scale(${currentScale.toFixed(4)})`;
-        outlineEl.style.transform = transformStr;
-
-        // Sharp amber outline surges cleanly as the aperture accelerates, then fades out
-        const outlineAlpha =
-          rawProgress < 0.16
-            ? 0.2 + (rawProgress / 0.16) * 0.8
-            : Math.max(0, 1 - (rawProgress - 0.16) / 0.68);
-        outlineEl.style.opacity = outlineAlpha.toFixed(4);
-
-        // Smoothly cross-dissolve the filled bolt into the open viewport aperture
-        if (rawProgress < 0.34) {
-          const p = rawProgress / 0.34;
-          backingEl.style.transform = transformStr;
-          backingEl.style.opacity = Math.max(0, 1 - p).toFixed(4);
-
-          filledEl.style.transform = transformStr;
-          filledEl.style.opacity = Math.max(0, 1 - Math.pow(p, 1.25)).toFixed(4);
-        } else {
-          backingEl.style.opacity = "0";
-          filledEl.style.opacity = "0";
-        }
-
-        if (rawProgress > 0.88) {
-          overlayEl.style.opacity = Math.max(
-            0,
-            1 - (rawProgress - 0.88) / 0.12
+          outlineEl.style.opacity = (
+            Math.sin(p * Math.PI) * 0.5 +
+            easeOut * 0.2
           ).toFixed(4);
-        }
-
-        if (rawProgress < 1) {
-          rafId = requestAnimationFrame(tick);
+          outlineEl.style.transform = `scale(${s.toFixed(4)})`;
         } else {
-          finishIntro();
+          const pulseElapsed = Math.min(PULSE_MS, elapsed - IGNITE_MS);
+          const p = pulseElapsed / PULSE_MS;
+          const wave = 0.5 - 0.5 * Math.cos(p * Math.PI * 2);
+          const s = 1 + 0.045 * wave;
+          const op = 1 - 0.25 * wave;
+          filledEl.style.opacity = op.toFixed(4);
+          filledEl.style.transform = `scale(${s.toFixed(4)})`;
+
+          outlineEl.style.opacity = (0.2 + 0.26 * wave).toFixed(4);
+          outlineEl.style.transform = `scale(${s.toFixed(4)})`;
         }
+
+        if (elapsed >= MIN_HOLD_MS) {
+          minHoldDone = true;
+          tryStartReveal();
+          if (revealStarted) return;
+        }
+
+        rafId = requestAnimationFrame(runPreRevealLoop);
       };
-
-      rafId = requestAnimationFrame(tick);
-    };
-
-    const tryStartReveal = () => {
-      if (minHoldDone && pageReady && maskReady && !revealStarted) {
-        startMaskReveal();
-      }
-    };
-
-    const phaseStart = performance.now();
-    const runPreRevealLoop = (now: number) => {
-      if (cancelled || revealStarted) return;
-      const elapsed = now - phaseStart;
-      const filledEl = filledBoltRef.current;
-      const outlineEl = outlineBoltRef.current;
-
-      if (!filledEl || !outlineEl) return;
-
-      if (elapsed < IGNITE_MS) {
-        const p = elapsed / IGNITE_MS;
-        const easeOut = solveCubicBezier(p, 0.22, 1, 0.36, 1);
-        const s = 0.9 + 0.1 * easeOut;
-        filledEl.style.opacity = easeOut.toFixed(4);
-        filledEl.style.transform = `scale(${s.toFixed(4)})`;
-
-        outlineEl.style.opacity = (Math.sin(p * Math.PI) * 0.5 + easeOut * 0.2).toFixed(4);
-        outlineEl.style.transform = `scale(${s.toFixed(4)})`;
-      } else {
-        const pulseElapsed = Math.min(PULSE_MS, elapsed - IGNITE_MS);
-        const p = pulseElapsed / PULSE_MS;
-        const wave = 0.5 - 0.5 * Math.cos(p * Math.PI * 2);
-        const s = 1 + 0.045 * wave;
-        const op = 1 - 0.25 * wave;
-        filledEl.style.opacity = op.toFixed(4);
-        filledEl.style.transform = `scale(${s.toFixed(4)})`;
-
-        outlineEl.style.opacity = (0.2 + 0.26 * wave).toFixed(4);
-        outlineEl.style.transform = `scale(${s.toFixed(4)})`;
-      }
-
-      if (elapsed >= MIN_HOLD_MS) {
-        minHoldDone = true;
-        tryStartReveal();
-        if (revealStarted) return;
-      }
 
       rafId = requestAnimationFrame(runPreRevealLoop);
+
+      hardStopTimer = window.setTimeout(() => {
+        minHoldDone = true;
+        pageReady = true;
+        maskReady = true;
+        tryStartReveal();
+      }, HARD_STOP_MS);
+
+      loadHandler = () => {
+        pageReady = true;
+        tryStartReveal();
+      };
+
+      if (!pageReady) {
+        window.addEventListener("load", loadHandler, { once: true });
+      }
     };
 
-    rafId = requestAnimationFrame(runPreRevealLoop);
+    let prerenderHandler: (() => void) | null = null;
+    let visHandler: (() => void) | null = null;
 
-    const hardStopTimer = window.setTimeout(() => {
-      minHoldDone = true;
-      pageReady = true;
-      maskReady = true;
-      tryStartReveal();
-    }, HARD_STOP_MS);
-
-    const handleLoad = () => {
-      pageReady = true;
-      tryStartReveal();
-    };
-
-    if (!pageReady) {
-      window.addEventListener("load", handleLoad, { once: true });
+    if (isDocumentActuallyVisible()) {
+      startWhenVisible();
+    } else {
+      const onBecomeVisible = () => {
+        if (!cancelled && isDocumentActuallyVisible()) {
+          if (prerenderHandler) {
+            document.removeEventListener("prerenderingchange", prerenderHandler);
+            prerenderHandler = null;
+          }
+          if (visHandler) {
+            document.removeEventListener("visibilitychange", visHandler);
+            visHandler = null;
+          }
+          startWhenVisible();
+        }
+      };
+      prerenderHandler = onBecomeVisible;
+      visHandler = onBecomeVisible;
+      document.addEventListener("prerenderingchange", prerenderHandler);
+      document.addEventListener("visibilitychange", visHandler);
     }
 
     return () => {
       cancelled = true;
       cancelAnimationFrame(pendingCleanupRaf);
       window.clearTimeout(hardStopTimer);
-      window.removeEventListener("load", handleLoad);
+      window.clearTimeout(reducedHoldTimer);
+      window.clearTimeout(reducedFallbackTimer);
+      if (loadHandler) window.removeEventListener("load", loadHandler);
+      if (prerenderHandler) {
+        document.removeEventListener("prerenderingchange", prerenderHandler);
+      }
+      if (visHandler) {
+        document.removeEventListener("visibilitychange", visHandler);
+      }
       if (rafId) cancelAnimationFrame(rafId);
+      if (reducedFadeAnim) reducedFadeAnim.cancel();
       if (fallbackFadeAnim) fallbackFadeAnim.cancel();
       restoreScroll();
     };

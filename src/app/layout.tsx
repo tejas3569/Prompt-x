@@ -120,7 +120,7 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              'try{if(!sessionStorage.getItem("skillwick_intro_seen_v2")){document.documentElement.setAttribute("data-intro-pending","1");setTimeout(function(){document.documentElement.removeAttribute("data-intro-pending");},4000);}}catch(e){}',
+              'try{if(!sessionStorage.getItem("skillwick_intro_seen_v3")){document.documentElement.setAttribute("data-intro-pending","1");var c=function(){document.documentElement.removeAttribute("data-intro-pending");};if(!document.prerendering&&document.visibilityState!=="hidden"){setTimeout(c,4000);}else{document.addEventListener("prerenderingchange",function(){setTimeout(c,4000);},{once:true});document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")setTimeout(c,4000);},{once:true});}}}catch(e){}',
           }}
         />
       </head>
