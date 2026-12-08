@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
+import { LogoRevealIntro } from "@/components/layout/LogoRevealIntro";
 import { Navbar } from "@/components/layout/Navbar";
 import { AppProviders } from "@/components/providers/AppProviders";
 import {
@@ -111,6 +112,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-canvas text-ink">
         <AppProviders>
+          <LogoRevealIntro />
           <Navbar />
           <main className="flex-1 flex flex-col">{children}</main>
           <Footer />
