@@ -8,7 +8,7 @@ import React, {
   useSyncExternalStore,
 } from "react";
 
-const INTRO_SESSION_KEY = "skillwick_intro_seen_v3";
+const INTRO_SESSION_KEY = "skillwick_intro_seen_v4";
 
 const BOLT_PATH =
   "M312 74C250 106 206 172 158 258H246C242 320 243 374 247 416C247.8 424.5 251.4 430 256 430C260.6 430 264.2 424.5 265 416C267 386 270 356 286 330C316 288 338 250 354 216H268C272 166 288 118 312 74Z";
@@ -175,9 +175,6 @@ function LogoRevealIntroOverlay() {
     let pendingCleanupRaf = 0;
     let rafId = 0;
     let hardStopTimer = 0;
-    let reducedHoldTimer = 0;
-    let reducedFallbackTimer = 0;
-    let reducedFadeAnim: Animation | null = null;
     let fallbackFadeAnim: Animation | null = null;
     let loadHandler: (() => void) | null = null;
 
@@ -190,37 +187,6 @@ function LogoRevealIntroOverlay() {
       pendingCleanupRaf = requestAnimationFrame(() => {
         document.documentElement.removeAttribute("data-intro-pending");
       });
-
-      const prefersReduced =
-        typeof window.matchMedia === "function" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      if (prefersReduced) {
-        if (filledBoltRef.current) {
-          filledBoltRef.current.style.opacity = "1";
-          filledBoltRef.current.style.transform = "scale(1)";
-        }
-        const overlayEl = overlayRef.current;
-        if (!overlayEl || typeof overlayEl.animate !== "function") {
-          reducedFallbackTimer = window.setTimeout(finishIntro, 350);
-          return;
-        }
-        reducedHoldTimer = window.setTimeout(() => {
-          if (cancelled) return;
-          reducedFallbackTimer = window.setTimeout(() => {
-            if (!cancelled) finishIntro();
-          }, 240);
-          reducedFadeAnim = overlayEl.animate(
-            [{ opacity: 1 }, { opacity: 0 }],
-            { duration: 200, easing: "ease-out", fill: "forwards" }
-          );
-          reducedFadeAnim.onfinish = () => {
-            window.clearTimeout(reducedFallbackTimer);
-            if (!cancelled) finishIntro();
-          };
-        }, 250);
-        return;
-      }
 
       let minHoldDone = false;
       let pageReady = document.readyState === "complete";
@@ -456,8 +422,6 @@ function LogoRevealIntroOverlay() {
       cancelled = true;
       cancelAnimationFrame(pendingCleanupRaf);
       window.clearTimeout(hardStopTimer);
-      window.clearTimeout(reducedHoldTimer);
-      window.clearTimeout(reducedFallbackTimer);
       if (loadHandler) window.removeEventListener("load", loadHandler);
       if (prerenderHandler) {
         document.removeEventListener("prerenderingchange", prerenderHandler);
@@ -466,7 +430,6 @@ function LogoRevealIntroOverlay() {
         document.removeEventListener("visibilitychange", visHandler);
       }
       if (rafId) cancelAnimationFrame(rafId);
-      if (reducedFadeAnim) reducedFadeAnim.cancel();
       if (fallbackFadeAnim) fallbackFadeAnim.cancel();
       restoreScroll();
     };
