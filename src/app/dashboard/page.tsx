@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { m } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   ArrowUpRight,
   Bookmark,
@@ -20,13 +20,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Select } from "@/components/ui/FormControls";
-import {
-  CountUpNumber,
-  Reveal,
-  Stagger,
-  StaggerItem,
-} from "@/components/ui/MotionPrimitives";
-import { MOTION_TRANSITIONS } from "@/lib/motion";
+import { FadeIn, StaggerCard, StaggerContainer } from "@/components/ui/MotionPrimitives";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { PROMPT_CATEGORIES } from "@/lib/constants/prompt-config";
 import { cn } from "@/lib/utils/cn";
@@ -227,74 +221,74 @@ export default function DashboardPage() {
       </div>
 
       {/* Stats */}
-      <Stagger className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StaggerItem>
-          <Card interactive className="h-full shadow-md shadow-black/5 dark:shadow-black/25">
+      <StaggerContainer className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StaggerCard>
+          <Card className="h-full shadow-md shadow-black/5 dark:shadow-black/25">
             <CardHeader className="pb-2">
               <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
                 Total Enhanced
               </p>
               <CardTitle className="text-2xl sm:text-3xl font-bold">
-                <CountUpNumber value={stats.total} />
+                {stats.total}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-xs text-ink-secondary">Recorded in your workspace</p>
             </CardContent>
           </Card>
-        </StaggerItem>
+        </StaggerCard>
 
-        <StaggerItem>
-          <Card interactive className="h-full shadow-md shadow-black/5 dark:shadow-black/25">
+        <StaggerCard>
+          <Card className="h-full shadow-md shadow-black/5 dark:shadow-black/25">
             <CardHeader className="pb-2">
               <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
                 Saved Prompts
               </p>
               <CardTitle className="text-2xl sm:text-3xl font-bold">
-                <CountUpNumber value={stats.saved} />
+                {stats.saved}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-xs text-ink-secondary">Bookmarked for reuse</p>
             </CardContent>
           </Card>
-        </StaggerItem>
+        </StaggerCard>
 
-        <StaggerItem>
-          <Card interactive className="h-full shadow-md shadow-black/5 dark:shadow-black/25">
+        <StaggerCard>
+          <Card className="h-full shadow-md shadow-black/5 dark:shadow-black/25">
             <CardHeader className="pb-2">
               <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
                 Favorites
               </p>
               <CardTitle className="text-2xl sm:text-3xl font-bold">
-                <CountUpNumber value={stats.favorites} />
+                {stats.favorites}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-xs text-ink-secondary">Top-performing prompts</p>
             </CardContent>
           </Card>
-        </StaggerItem>
+        </StaggerCard>
 
-        <StaggerItem>
-          <Card interactive className="h-full shadow-md shadow-black/5 dark:shadow-black/25">
+        <StaggerCard>
+          <Card className="h-full shadow-md shadow-black/5 dark:shadow-black/25">
             <CardHeader className="pb-2">
               <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
                 Categories Used
               </p>
               <CardTitle className="text-2xl sm:text-3xl font-bold">
-                <CountUpNumber value={stats.categories} />
+                {stats.categories}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-xs text-ink-secondary">Across {PROMPT_CATEGORIES.length} domains</p>
             </CardContent>
           </Card>
-        </StaggerItem>
-      </Stagger>
+        </StaggerCard>
+      </StaggerContainer>
 
       {/* Filters */}
-      <Reveal delay={0.08}>
+      <FadeIn delay={0.08}>
         <div className="flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface p-4 md:flex-row md:items-center md:justify-between shadow-md shadow-black/5 dark:shadow-black/25">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
@@ -318,9 +312,9 @@ export default function DashboardPage() {
                 )}
               >
                 {active && (
-                  <m.span
+                  <motion.span
                     layoutId="dashboard-filter-pill"
-                    transition={MOTION_TRANSITIONS.tabIndicator}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                     className="absolute inset-0 rounded-xl bg-elevated -z-10"
                   />
                 )}
@@ -358,7 +352,7 @@ export default function DashboardPage() {
           </div>
         </div>
         </div>
-      </Reveal>
+      </FadeIn>
 
       {/* Prompt List */}
       {loadError ? (
@@ -395,15 +389,17 @@ export default function DashboardPage() {
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {filteredPrompts.map((item) => (
-            <m.div
+          {filteredPrompts.map((item, idx) => (
+            <motion.div
               key={item.id}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.18 }}
+              initial={{ opacity: 0, y: 22, scale: 0.986 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.62, delay: (idx % 2) * 0.06, ease: [0.16, 1, 0.3, 1] }}
+              whileHover={{ y: -3 }}
               className="h-full"
             >
-              <Card interactive className="h-full flex flex-col justify-between p-5 space-y-4 shadow-lg shadow-black/5 dark:shadow-black/30">
+              <Card className="h-full flex flex-col justify-between p-5 space-y-4 shadow-lg shadow-black/5 dark:shadow-black/30 hover:border-border-strong transition-colors">
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -525,7 +521,7 @@ export default function DashboardPage() {
                 </Link>
               </div>
             </Card>
-            </m.div>
+            </motion.div>
           ))}
         </div>
       )}

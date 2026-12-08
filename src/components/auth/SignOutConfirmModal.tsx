@@ -1,11 +1,10 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { AnimatePresence, m, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { LogOut, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { FloatingWindow } from "@/components/ui/MotionPrimitives";
-import { MOTION_EASE, MOTION_TRANSITIONS } from "@/lib/motion";
+import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
 
 export function SignOutConfirmModal({
   open,
@@ -20,8 +19,6 @@ export function SignOutConfirmModal({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
-  const prefersReduced = useReducedMotion();
-
   useEffect(() => {
     if (!open) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -36,22 +33,11 @@ export function SignOutConfirmModal({
   return (
     <AnimatePresence>
       {open && (
-        <m.div
+        <motion.div
           initial={{ opacity: 0 }}
-          animate={{
-            opacity: 1,
-            transition: {
-              duration: prefersReduced ? 0.08 : 0.18,
-              ease: MOTION_EASE,
-            },
-          }}
-          exit={{
-            opacity: 0,
-            transition: {
-              duration: prefersReduced ? 0.06 : 0.12,
-              ease: MOTION_EASE,
-            },
-          }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.24, ease: EASE_SMOOTH }}
           onClick={() => {
             if (!loading) onCancel();
           }}
@@ -60,21 +46,11 @@ export function SignOutConfirmModal({
           aria-modal="true"
           aria-labelledby="sign-out-dialog-title"
         >
-          <m.div
-            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              transition: prefersReduced
-                ? { duration: 0.08 }
-                : MOTION_TRANSITIONS.modalEnter,
-            }}
-            exit={
-              prefersReduced
-                ? { opacity: 0, transition: { duration: 0.06 } }
-                : { opacity: 0, y: 8, scale: 0.98, ...MOTION_TRANSITIONS.modalExit }
-            }
+          <motion.div
+            initial={{ opacity: 0, y: 18, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.97 }}
+            transition={{ duration: 0.32, ease: EASE_SMOOTH }}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md"
           >
@@ -138,8 +114,8 @@ export function SignOutConfirmModal({
                 </div>
               </div>
             </FloatingWindow>
-          </m.div>
-        </m.div>
+          </motion.div>
+        </motion.div>
       )}
     </AnimatePresence>
   );

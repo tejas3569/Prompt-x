@@ -8,9 +8,8 @@ import React, {
   useState,
 } from "react";
 import type { User } from "@supabase/supabase-js";
-import { AnimatePresence, LazyMotion, MotionConfig, domMax, m, useReducedMotion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
-import { MOTION_DURATIONS, MOTION_EASE } from "@/lib/motion";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -31,7 +30,6 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
-  const prefersReduced = useReducedMotion();
   const supabaseEnabled = isSupabaseConfigured();
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState<boolean>(supabaseEnabled);
@@ -110,8 +108,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         toast,
       }}
     >
-      <LazyMotion features={domMax} strict>
-        <MotionConfig reducedMotion="user">
+      <MotionConfig reducedMotion="user">
         {children}
 
         {/* Toast Portal */}
@@ -121,15 +118,12 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         >
           <AnimatePresence>
             {toasts.map((item) => (
-              <m.div
+              <motion.div
                 key={item.id}
-                initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{
-                  duration: prefersReduced ? 0.08 : MOTION_DURATIONS.fast,
-                  ease: MOTION_EASE,
-                }}
+                initial={{ opacity: 0, y: 16, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                transition={{ duration: 0.18 }}
                 className="pointer-events-auto flex items-start gap-3 rounded-xl border border-border-strong bg-surface px-4 py-3 shadow-xl"
               >
                 {item.type === "success" && (
@@ -150,12 +144,11 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
                 >
                   <X className="h-4 w-4" />
                 </button>
-              </m.div>
+              </motion.div>
             ))}
           </AnimatePresence>
         </div>
-        </MotionConfig>
-      </LazyMotion>
+      </MotionConfig>
     </AppContext.Provider>
   );
 }

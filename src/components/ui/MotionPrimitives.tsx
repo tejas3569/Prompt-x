@@ -1,175 +1,36 @@
 "use client";
 
 import React from "react";
-import { m, useReducedMotion, type HTMLMotionProps } from "framer-motion";
-import {
-  MOTION_DISTANCE,
-  MOTION_DURATIONS,
-  MOTION_EASE,
-  MOTION_STAGGER,
-  MOTION_TRANSITIONS,
-  MOTION_VIEWPORT,
-} from "@/lib/motion";
+import { motion, type HTMLMotionProps } from "framer-motion";
 import { cn } from "@/lib/utils/cn";
 
-export const EASE_SMOOTH: [number, number, number, number] = [...MOTION_EASE];
+export const EASE_SMOOTH: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-export function Reveal({
-  children,
-  className,
-  delay = 0,
-  y = MOTION_DISTANCE,
-  immediate = false,
-  ...props
-}: HTMLMotionProps<"div"> & {
-  delay?: number;
-  y?: number;
-  immediate?: boolean;
-}) {
-  const reduced = useReducedMotion();
-  const offset = reduced ? 0 : Math.min(Math.max(y, -MOTION_DISTANCE), MOTION_DISTANCE);
-  const transition = {
-    duration: reduced ? 0.01 : MOTION_DURATIONS.base,
-    delay: reduced ? 0 : delay,
-    ease: MOTION_EASE,
-  };
-
-  if (immediate) {
-    return (
-      <m.div
-        initial={{ opacity: reduced ? 1 : 0, y: offset }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={transition}
-        className={className}
-        {...props}
-      >
-        {children}
-      </m.div>
-    );
-  }
-
-  return (
-    <m.div
-      initial={{ opacity: reduced ? 1 : 0, y: offset }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={MOTION_VIEWPORT}
-      transition={transition}
-      className={className}
-      {...props}
-    >
-      {children}
-    </m.div>
-  );
-}
-
-export function Stagger({
-  children,
-  className,
-  immediate = false,
-  stagger = MOTION_STAGGER,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  immediate?: boolean;
-  stagger?: number;
-}) {
-  const reduced = useReducedMotion();
-  const containerVariants = {
-    hidden: {},
-    visible: {
-      transition: {
-        staggerChildren: reduced ? 0 : stagger,
-      },
-    },
-  };
-
-  if (immediate) {
-    return (
-      <m.div
-        initial="hidden"
-        animate="visible"
-        variants={containerVariants}
-        className={className}
-      >
-        {children}
-      </m.div>
-    );
-  }
-
-  return (
-    <m.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={MOTION_VIEWPORT}
-      variants={containerVariants}
-      className={className}
-    >
-      {children}
-    </m.div>
-  );
-}
-
-export function StaggerItem({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  const reduced = useReducedMotion();
-
-  return (
-    <m.div
-      variants={{
-        hidden: { opacity: reduced ? 1 : 0, y: reduced ? 0 : MOTION_DISTANCE },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: {
-            duration: reduced ? 0.01 : MOTION_DURATIONS.base,
-            ease: MOTION_EASE,
-          },
-        },
-      }}
-      className={className}
-    >
-      {children}
-    </m.div>
-  );
-}
-
-export function PageTransition({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  const reduced = useReducedMotion();
-
-  return (
-    <m.div
-      initial={{ opacity: reduced ? 1 : 0 }}
-      animate={{ opacity: 1 }}
-      transition={reduced ? { duration: 0.01 } : MOTION_TRANSITIONS.fastFade}
-      className={className}
-    >
-      {children}
-    </m.div>
-  );
-}
+export const SPRING_TACTILE = {
+  type: "spring" as const,
+  stiffness: 240,
+  damping: 26,
+  mass: 0.9,
+};
 
 export function FadeIn({
   children,
   className,
   delay = 0,
-  y = MOTION_DISTANCE,
+  y = 22,
   ...props
 }: HTMLMotionProps<"div"> & { delay?: number; y?: number }) {
   return (
-    <Reveal delay={delay} y={y} className={className} {...props}>
+    <motion.div
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.65, delay: Math.min(delay, 0.25), ease: EASE_SMOOTH }}
+      className={className}
+      {...props}
+    >
       {children}
-    </Reveal>
+    </motion.div>
   );
 }
 
@@ -177,13 +38,21 @@ export function ScrollReveal({
   children,
   className,
   delay = 0,
-  y = MOTION_DISTANCE,
+  y = 24,
+  scale = 0.986,
   ...props
 }: HTMLMotionProps<"div"> & { delay?: number; y?: number; scale?: number }) {
   return (
-    <Reveal delay={delay} y={y} className={className} {...props}>
+    <motion.div
+      initial={{ opacity: 0, y, scale }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.66, delay: Math.min(delay, 0.24), ease: EASE_SMOOTH }}
+      className={className}
+      {...props}
+    >
       {children}
-    </Reveal>
+    </motion.div>
   );
 }
 
@@ -196,34 +65,29 @@ export function TabTransitionPanel({
   tabKey: string;
   className?: string;
 }) {
-  const reduced = useReducedMotion();
-
   return (
-    <m.div
+    <motion.div
       key={tabKey}
-      initial={{ opacity: reduced ? 1 : 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: reduced ? 1 : 0 }}
-      transition={{ duration: reduced ? 0.01 : 0.2, ease: MOTION_EASE }}
+      initial={{ opacity: 0, y: 14, scale: 0.992 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -8, scale: 0.995 }}
+      transition={{ duration: 0.34, ease: EASE_SMOOTH }}
       className={className}
     >
       {children}
-    </m.div>
+    </motion.div>
   );
 }
 
 export function WindowDots() {
   return (
     <div className="flex items-center gap-1.5" aria-hidden="true">
-      <span className="h-2.5 w-2.5 rounded-full bg-[#FF6B1A] ring-1 ring-white/10" />
-      <span className="h-2.5 w-2.5 rounded-full bg-[#FFC63E] ring-1 ring-white/10" />
-      <span className="h-2.5 w-2.5 rounded-full bg-[#636B7B] ring-1 ring-white/10" />
+      <span className="h-2.5 w-2.5 rounded-full bg-[#CC5500] ring-1 ring-black/15 dark:ring-white/10" />
+      <span className="h-2.5 w-2.5 rounded-full bg-[#FFC63E] ring-1 ring-black/15 dark:ring-white/10" />
+      <span className="h-2.5 w-2.5 rounded-full bg-[#636B7B] ring-1 ring-black/15 dark:ring-white/10" />
     </div>
   );
 }
-
-export const CARD_HOVER_CLASS =
-  "transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-[3px] hover:border-[#FF6B1A]/40 hover:shadow-xl hover:shadow-black/35 motion-reduce:hover:translate-y-0";
 
 export function FloatingWindow({
   children,
@@ -246,14 +110,13 @@ export function FloatingWindow({
   interactive?: boolean;
   showDots?: boolean;
 }) {
-  const reduced = useReducedMotion();
-
   const containerClassName = cn(
-    "rounded-2xl bg-surface overflow-hidden flex flex-col",
+    "rounded-2xl bg-surface overflow-hidden flex flex-col transition-all duration-300 ease-out",
     highlighted
-      ? "border border-[#636B7B]/55 shadow-xl shadow-black/45 ring-1 ring-[#FF6B1A]/20"
-      : "border border-border-strong shadow-lg shadow-black/35",
-    interactive && CARD_HOVER_CLASS,
+      ? "border border-[#636B7B]/55 shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/25"
+      : "border border-border-strong shadow-xl shadow-black/8 dark:shadow-black/45 ring-1 ring-inset ring-white/40 dark:ring-white/[0.03]",
+    interactive &&
+      "hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/25 dark:hover:shadow-black/70 hover:border-[#CC5500]/55 hover:ring-[#CC5500]/20",
     className
   );
 
@@ -262,7 +125,7 @@ export function FloatingWindow({
       {highlighted && (
         <div
           aria-hidden="true"
-          className="h-[2px] w-full shrink-0 bg-[#FF6B1A]"
+          className="h-[2px] w-full shrink-0 bg-[#CC5500]"
         />
       )}
       {(title || badge || rightSlot) && (
@@ -280,7 +143,7 @@ export function FloatingWindow({
             ) : (
               <span
                 aria-hidden="true"
-                className="h-2 w-2 rounded-full bg-[#FF6B1A] shrink-0"
+                className="h-2 w-2 rounded-full bg-[#CC5500] shrink-0 shadow-[0_0_8px_rgba(204,85,0,0.55)]"
               />
             )}
             {title && (
@@ -311,15 +174,15 @@ export function FloatingWindow({
   }
 
   return (
-    <m.div
-      initial={{ opacity: reduced ? 1 : 0, y: reduced ? 0 : MOTION_DISTANCE }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={MOTION_VIEWPORT}
-      transition={{ duration: reduced ? 0.01 : MOTION_DURATIONS.base, ease: MOTION_EASE }}
+    <motion.div
+      initial={{ opacity: 0, y: 24, scale: 0.986 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.64, ease: EASE_SMOOTH }}
       className={containerClassName}
     >
       {innerContent}
-    </m.div>
+    </motion.div>
   );
 }
 
@@ -330,7 +193,24 @@ export function StaggerContainer({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <Stagger className={className}>{children}</Stagger>;
+  return (
+    <motion.div
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: "some" }}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: {
+            staggerChildren: 0.08,
+          },
+        },
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
 export function StaggerCard({
@@ -340,56 +220,22 @@ export function StaggerCard({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <StaggerItem className={className}>{children}</StaggerItem>;
-}
-
-export function CountUpNumber({ value }: { value: number }) {
-  const reduced = useReducedMotion();
-  const [animated, setAnimated] = React.useState<{ target: number; val: number } | null>(null);
-  const ref = React.useRef<HTMLSpanElement | null>(null);
-  const completedRef = React.useRef(false);
-
-  React.useEffect(() => {
-    if (reduced || value <= 0 || completedRef.current) return;
-    const el = ref.current;
-    if (!el) return;
-
-    let frameId = 0;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries[0]?.isIntersecting || completedRef.current) return;
-        completedRef.current = true;
-        observer.disconnect();
-        const start = performance.now();
-        const durationMs = 800;
-        const step = (now: number) => {
-          const progress = Math.min(1, (now - start) / durationMs);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          setAnimated({ target: value, val: Math.round(value * eased) });
-          if (progress < 1) {
-            frameId = requestAnimationFrame(step);
-          }
-        };
-        frameId = requestAnimationFrame(step);
-      },
-      { threshold: 0.2 }
-    );
-
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-      if (frameId) cancelAnimationFrame(frameId);
-    };
-  }, [value, reduced]);
-
-  const shown =
-    reduced || value <= 0
-      ? value
-      : animated
-        ? animated.target === value
-          ? animated.val
-          : value
-        : 0;
-
-  return <span ref={ref}>{shown}</span>;
+  return (
+    <motion.div
+      variants={{
+        hidden: { opacity: 0, y: 22, scale: 0.985 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          transition: { duration: 0.6, ease: EASE_SMOOTH },
+        },
+      }}
+      whileHover={{ y: -3 }}
+      transition={{ duration: 0.24, ease: EASE_SMOOTH }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
 }

@@ -6,7 +6,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge } from "@/components/ui/Badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
-import { Reveal, Stagger, StaggerItem } from "@/components/ui/MotionPrimitives";
+import { FadeIn, StaggerCard, StaggerContainer } from "@/components/ui/MotionPrimitives";
 import { buildPricingJsonLd } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
@@ -101,7 +101,7 @@ export default function PricingPage() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-10">
       <JsonLd data={buildPricingJsonLd()} />
-      <Reveal className="text-center max-w-3xl mx-auto space-y-4">
+      <FadeIn className="text-center max-w-3xl mx-auto space-y-4">
         <Badge variant="accent">Transparent Pricing & Roadmap</Badge>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
           Start free today. Clear distinction between live & planned tiers.
@@ -112,22 +112,21 @@ export default function PricingPage() {
           active in this release—Pro and Premium tiers outline the planned product
           roadmap without misleading checkout flows.
         </p>
-      </Reveal>
+      </FadeIn>
 
-      <Reveal delay={0.08} className="mx-auto max-w-3xl rounded-2xl border border-border-strong bg-surface px-4 py-3.5 flex items-start gap-3 text-xs sm:text-sm text-ink-secondary">
+      <FadeIn delay={0.08} className="mx-auto max-w-3xl rounded-2xl border border-border-strong bg-surface px-4 py-3.5 flex items-start gap-3 text-xs sm:text-sm text-ink-secondary">
         <Info className="h-4 w-4 text-ink-muted shrink-0 mt-0.5" />
         <span>
           Items marked <strong className="text-ink">Implemented</strong> work live
           today. Items marked <strong className="text-ink">Planned</strong> are
           upcoming roadmap milestones and do not charge or require a card.
         </span>
-      </Reveal>
+      </FadeIn>
 
-      <Stagger className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <StaggerContainer className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {TIERS.map((tier) => (
-          <StaggerItem key={tier.name} className="h-full">
+          <StaggerCard key={tier.name} className="h-full">
             <Card
-              interactive
               className={
                 tier.highlighted
                   ? "h-full p-6 sm:p-7 border-border-strong shadow-xl shadow-black/8 dark:shadow-black/40 flex flex-col justify-between"
@@ -193,9 +192,9 @@ export default function PricingPage() {
               </Link>
             </div>
           </Card>
-          </StaggerItem>
+          </StaggerCard>
         ))}
-      </Stagger>
+      </StaggerContainer>
     </div>
   );
 }

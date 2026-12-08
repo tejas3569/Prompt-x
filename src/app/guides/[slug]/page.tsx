@@ -7,14 +7,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge } from "@/components/ui/Badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
-import {
-  CARD_HOVER_CLASS,
-  FloatingWindow,
-  Reveal,
-  Stagger,
-  StaggerItem,
-} from "@/components/ui/MotionPrimitives";
-import { cn } from "@/lib/utils/cn";
+import { FloatingWindow } from "@/components/ui/MotionPrimitives";
 import { getGuideBySlug, SKILLWICK_GUIDES } from "@/lib/seo/guides";
 import { getSiteUrl, SITE_NAME } from "@/lib/seo/site";
 
@@ -194,27 +187,21 @@ export default async function GuideDetailPage({
 
       {/* Related Guides */}
       <div className="pt-4 border-t border-border-subtle space-y-4">
-        <Reveal>
-          <h2 className="text-lg font-semibold text-ink">More Skillwick Guides</h2>
-        </Reveal>
-        <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <h2 className="text-lg font-semibold text-ink">More Skillwick Guides</h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {related.map((item) => (
-            <StaggerItem key={item.slug}>
-              <Link
-                href={`/guides/${item.slug}`}
-                className={cn(
-                  CARD_HOVER_CLASS,
-                  "block rounded-xl border border-border-subtle bg-surface p-4 space-y-1.5"
-                )}
-              >
-                <span className="text-[11px] font-medium text-ink-muted">
-                  {item.badge}
-                </span>
-                <div className="text-sm font-semibold text-ink">{item.title}</div>
-              </Link>
-            </StaggerItem>
+            <Link
+              key={item.slug}
+              href={`/guides/${item.slug}`}
+              className="rounded-xl border border-border-subtle bg-surface p-4 hover:border-border-strong transition-colors space-y-1.5"
+            >
+              <span className="text-[11px] font-medium text-ink-muted">
+                {item.badge}
+              </span>
+              <div className="text-sm font-semibold text-ink">{item.title}</div>
+            </Link>
           ))}
-        </Stagger>
+        </div>
       </div>
     </div>
   );
