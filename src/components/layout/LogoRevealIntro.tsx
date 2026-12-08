@@ -1,6 +1,13 @@
 "use client";
 
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 const INTRO_SESSION_KEY = "skillwick_intro_seen_v1";
 
@@ -10,12 +17,16 @@ const BOLT_PATH =
 const BASE_WIDTH = 96;
 const BASE_HEIGHT = (96 * 394) / 204;
 const TARGET_WIDTH = 6000;
-const PULSE_DURATION_MS = 900;
-const REVEAL_DURATION_MS = 800;
-const HARD_STOP_MS = 3000;
+const PULSE_DURATION_MS = 1050;
+const REVEAL_DURATION_MS = 1250;
+const HARD_STOP_MS = 3500;
 
 const FULL_RECT_MASK_URI =
   'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'1\' height=\'1\'%3E%3Crect width=\'1\' height=\'1\' fill=\'%23000\'/%3E%3C/svg%3E")';
+
+const emptySubscribe = () => () => {};
+const getServerHydrated = () => false;
+const getClientHydrated = () => true;
 
 function sampleCubic(u: number, p1: number, p2: number): number {
   const inv = 1 - u;
@@ -27,15 +38,15 @@ function slopeCubic(u: number, p1: number, p2: number): number {
   return 3 * inv * inv * p1 + 6 * inv * u * (p2 - p1) + 3 * u * u * (1 - p2);
 }
 
-/** Exact cubic-bezier(0.7, 0, 0.3, 1) easing solver for lockstep mask + outline scaling. */
-function easeDramaticReveal(x: number): number {
+/** Smooth cubic-bezier(0.65, 0, 0.35, 1) curve paired with exponential zoom for uniform aperture pacing. */
+function easeApertureReveal(x: number): number {
   if (x <= 0) return 0;
   if (x >= 1) return 1;
   let u = x;
   for (let i = 0; i < 6; i += 1) {
-    const err = sampleCubic(u, 0.7, 0.3) - x;
+    const err = sampleCubic(u, 0.65, 0.35) - x;
     if (Math.abs(err) < 1e-6) break;
-    const slope = slopeCubic(u, 0.7, 0.3);
+    const slope = slopeCubic(u, 0.65, 0.35);
     if (Math.abs(slope) < 1e-6) break;
     u = Math.max(0, Math.min(1, u - err / slope));
   }
@@ -52,33 +63,35 @@ function checkMaskCompositeSupport(): boolean {
   );
 }
 
-/**
- * First-visit-per-session logo reveal intro inspired by YouTube Music's cutout reveal.
- * Renders nothing on SSR so initial HTML, crawlers, and LCP remain completely untouched.
- */
-export function LogoRevealIntro() {
+function consumeFirstVisitSessionFlag(): boolean {
+  try {
+    const pending =
+      document.documentElement.getAttribute("data-intro-pending") === "1";
+    const alreadySeen = Boolean(sessionStorage.getItem(INTRO_SESSION_KEY));
+    if (alreadySeen && !pending) {
+      return false;
+    }
+    sessionStorage.setItem(INTRO_SESSION_KEY, "1");
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+function LogoRevealIntroOverlay() {
   const gradId = useId();
-  const [active, setActive] = useState(false);
+  const [active, setActive] = useState<boolean>(() =>
+    consumeFirstVisitSessionFlag()
+  );
 
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const backdropRef = useRef<HTMLDivElement | null>(null);
   const filledBoltRef = useRef<SVGSVGElement | null>(null);
   const outlineBoltRef = useRef<SVGSVGElement | null>(null);
 
-  useEffect(() => {
-    try {
-      if (sessionStorage.getItem(INTRO_SESSION_KEY)) {
-        return;
-      }
-      sessionStorage.setItem(INTRO_SESSION_KEY, "1");
-    } catch {
-      // If sessionStorage is blocked, play once cleanly without throwing.
-    }
-
-    const frameId = requestAnimationFrame(() => {
-      setActive(true);
-    });
-    return () => cancelAnimationFrame(frameId);
+  // Hand off seamlessly from Frame-0 CSS pre-cover (`data-intro-pending`) once React paints overlay.
+  useLayoutEffect(() => {
+    document.documentElement.removeAttribute("data-intro-pending");
   }, []);
 
   useEffect(() => {
@@ -150,11 +163,15 @@ export function LogoRevealIntro() {
         finishIntro();
         return;
       }
+      const timer = window.setTimeout(() => {
+        if (!cancelled) finishIntro();
+      }, 340);
       fallbackFadeAnim = overlayEl.animate(
         [{ opacity: 1 }, { opacity: 0 }],
-        { duration: 280, easing: "ease-out", fill: "forwards" }
+        { duration: 300, easing: "ease-out", fill: "forwards" }
       );
       fallbackFadeAnim.onfinish = () => {
+        window.clearTimeout(timer);
         if (!cancelled) finishIntro();
       };
     };
@@ -168,16 +185,16 @@ export function LogoRevealIntro() {
         return;
       }
 
+      const overlayEl = overlayRef.current;
       const backdropEl = backdropRef.current;
       const filledEl = filledBoltRef.current;
       const outlineEl = outlineBoltRef.current;
 
-      if (!backdropEl || !filledEl || !outlineEl) {
+      if (!overlayEl || !backdropEl || !filledEl || !outlineEl) {
         finishIntro();
         return;
       }
 
-      // Apply CSS exclude mask right as the reveal begins so pulse has solid obsidian backing.
       const maskImages = `url("/icon-mask.svg"), ${FULL_RECT_MASK_URI}`;
       const maskPositions = "center, center";
       const maskRepeats = "no-repeat, no-repeat";
@@ -213,25 +230,42 @@ export function LogoRevealIntro() {
       const tick = (now: number) => {
         if (cancelled) return;
         const rawProgress = Math.min(1, (now - startTime) / REVEAL_DURATION_MS);
-        const eased = easeDramaticReveal(rawProgress);
-        const currentScale = 1 + (maxScale - 1) * eased;
+        const eased = easeApertureReveal(rawProgress);
+
+        // Exponential scale gives balanced, cinematic opening velocity across the screen
+        const currentScale = Math.pow(maxScale, eased);
         const sizeStr = `${(BASE_WIDTH * currentScale).toFixed(2)}px ${(
           BASE_HEIGHT * currentScale
         ).toFixed(2)}px, 100% 100%`;
 
-        style.maskSize = sizeStr;
         style.webkitMaskSize = sizeStr;
+        style.maskSize = sizeStr;
 
         const transformStr = `scale(${currentScale.toFixed(4)})`;
         outlineEl.style.transform = transformStr;
-        outlineEl.style.opacity = String(Math.max(0, 1 - eased).toFixed(4));
 
-        // Quickly dissolve the gradient bolt fill as the cutout hole opens to reveal the page.
-        if (rawProgress < 0.22) {
+        // Smooth edge glow: ramp outline in over first 10%, then glide out by 85%
+        const outlineAlpha =
+          rawProgress < 0.1
+            ? rawProgress / 0.1
+            : Math.max(0, 1 - (rawProgress - 0.1) / 0.75);
+        outlineEl.style.opacity = outlineAlpha.toFixed(4);
+
+        // Dissolve filled gradient bolt softly into the transparent aperture over first 28%
+        if (rawProgress < 0.28) {
           filledEl.style.transform = transformStr;
-          filledEl.style.opacity = String((1 - rawProgress / 0.22).toFixed(4));
+          const fillAlpha = 1 - Math.pow(rawProgress / 0.28, 1.4);
+          filledEl.style.opacity = Math.max(0, fillAlpha).toFixed(4);
         } else {
           filledEl.style.opacity = "0";
+        }
+
+        // Gentle final safety veil taper across ultra-wide corners on the last 12%
+        if (rawProgress > 0.88) {
+          overlayEl.style.opacity = Math.max(
+            0,
+            1 - (rawProgress - 0.88) / 0.12
+          ).toFixed(4);
         }
 
         if (rawProgress < 1) {
@@ -250,18 +284,18 @@ export function LogoRevealIntro() {
       }
     };
 
-    // Phase 1: Gentle pulse (0 to 0.9s)
+    // Phase 1: Gentle pulse (0 to 1.05s)
     const filledEl = filledBoltRef.current;
     if (filledEl && typeof filledEl.animate === "function") {
       pulseAnim = filledEl.animate(
         [
           { opacity: 1, transform: "scale(1)" },
-          { opacity: 0.65, transform: "scale(1.04)", offset: 0.5 },
+          { opacity: 0.7, transform: "scale(1.05)", offset: 0.5 },
           { opacity: 1, transform: "scale(1)" },
         ],
         {
           duration: PULSE_DURATION_MS,
-          easing: "ease-in-out",
+          easing: "cubic-bezier(0.45, 0, 0.55, 1)",
           fill: "forwards",
         }
       );
@@ -309,13 +343,8 @@ export function LogoRevealIntro() {
       tabIndex={-1}
       className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden pointer-events-auto select-none"
     >
-      {/* Obsidian overlay that cuts open in the shape of the Skillwick bolt */}
-      <div
-        ref={backdropRef}
-        className="absolute inset-0 bg-[#020403]"
-      />
+      <div ref={backdropRef} className="absolute inset-0 bg-[#020403]" />
 
-      {/* Pulsing gradient Skillwick bolt (without rounded tile) */}
       <svg
         ref={filledBoltRef}
         viewBox="154 40 204 394"
@@ -345,7 +374,6 @@ export function LogoRevealIntro() {
         <path d={BOLT_PATH} fill={`url(#${gradId})`} />
       </svg>
 
-      {/* Thin amber outline following the expanding bolt cutout edge */}
       <svg
         ref={outlineBoltRef}
         viewBox="154 40 204 394"
@@ -371,4 +399,19 @@ export function LogoRevealIntro() {
       </svg>
     </div>
   );
+}
+
+/**
+ * First-visit-per-session logo reveal intro.
+ * Uses useSyncExternalStore to stay absent from SSR HTML while taking over
+ * seamlessly from the Frame-0 pre-hydration cover (`data-intro-pending`) on mount.
+ */
+export function LogoRevealIntro() {
+  const hydrated = useSyncExternalStore(
+    emptySubscribe,
+    getClientHydrated,
+    getServerHydrated
+  );
+  if (!hydrated) return null;
+  return <LogoRevealIntroOverlay />;
 }

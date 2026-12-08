@@ -110,6 +110,14 @@ export default function RootLayout({
       className={`${inter.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{if(!sessionStorage.getItem("skillwick_intro_seen_v1")){document.documentElement.setAttribute("data-intro-pending","1");setTimeout(function(){document.documentElement.removeAttribute("data-intro-pending");},4500);}}catch(e){}',
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col bg-canvas text-ink">
         <AppProviders>
           <LogoRevealIntro />
