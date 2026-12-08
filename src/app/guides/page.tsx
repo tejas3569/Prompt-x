@@ -6,7 +6,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge } from "@/components/ui/Badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
-import { FadeIn, ScrollReveal } from "@/components/ui/MotionPrimitives";
+import { Reveal, Stagger, StaggerItem } from "@/components/ui/MotionPrimitives";
 import { SKILLWICK_GUIDES } from "@/lib/seo/guides";
 import { getSiteUrl, SITE_NAME } from "@/lib/seo/site";
 
@@ -56,7 +56,7 @@ export default function GuidesHubPage() {
     <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-10">
       <JsonLd data={collectionSchema} />
 
-      <FadeIn className="max-w-3xl space-y-4">
+      <Reveal className="max-w-3xl space-y-4">
         <Badge variant="outline">Skillwick AI Knowledge Hub</Badge>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
           Skillwick Prompt Engineering Guides
@@ -72,13 +72,14 @@ export default function GuidesHubPage() {
             Open Skillwick Studio
           </Link>
         </div>
-      </FadeIn>
+      </Reveal>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {SKILLWICK_GUIDES.map((guide, idx) => (
-          <ScrollReveal key={guide.slug} delay={(idx % 3) * 0.06} className="h-full">
+      <Stagger className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {SKILLWICK_GUIDES.map((guide) => (
+          <StaggerItem key={guide.slug} className="h-full">
             <Card
-              className="h-full p-6 flex flex-col justify-between gap-4 hover:border-border-strong hover:-translate-y-1 transition-all duration-300 shadow-md"
+              interactive
+              className="h-full p-6 flex flex-col justify-between gap-4 shadow-md"
             >
               <div className="space-y-3">
                 <Badge variant="outline">{guide.badge}</Badge>
@@ -103,9 +104,9 @@ export default function GuidesHubPage() {
                 </Link>
               </div>
             </Card>
-          </ScrollReveal>
+          </StaggerItem>
         ))}
-      </div>
+      </Stagger>
     </div>
   );
 }

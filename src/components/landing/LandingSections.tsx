@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Boxes,
@@ -21,14 +21,18 @@ import { useApp } from "@/components/providers/AppProviders";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import {
-  EASE_SMOOTH,
-  FadeIn,
+  CARD_HOVER_CLASS,
   FloatingWindow,
-  ScrollReveal,
-  StaggerCard,
-  StaggerContainer,
+  Reveal,
+  Stagger,
+  StaggerItem,
 } from "@/components/ui/MotionPrimitives";
-import { TypewriterSplitText } from "@/components/ui/TypewriterText";
+import {
+  MOTION_DURATIONS,
+  MOTION_EASE,
+  MOTION_TRANSITIONS,
+  MOTION_VIEWPORT,
+} from "@/lib/motion";
 import {
   ENHANCEMENT_MODES,
   SHOWCASE_EXAMPLES,
@@ -106,6 +110,7 @@ const STEPS = [
 
 export function HeroPromptLauncher() {
   const router = useRouter();
+  const prefersReduced = useReducedMotion();
   const { toast } = useApp();
   const [idea, setIdea] = useState("");
   const [mode, setMode] = useState<EnhancementMode>("professional");
@@ -162,7 +167,7 @@ export function HeroPromptLauncher() {
     if (ok) {
       setCopied(true);
       toast("Enhanced prompt copied to clipboard.", "success");
-      setTimeout(() => setCopied(false), 1800);
+      setTimeout(() => setCopied(false), 1500);
     }
   };
 
@@ -201,21 +206,35 @@ export function HeroPromptLauncher() {
 
           <div className="mt-2.5 flex flex-col gap-2.5 border-t border-border-subtle pt-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-1.5">
-              {ENHANCEMENT_MODES.slice(0, 5).map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setMode(m.id)}
-                  className={cn(
-                    "relative rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer border",
-                    mode === m.id
-                      ? "bg-elevated text-ink border-border-strong"
-                      : "text-ink-secondary hover:bg-elevated border-transparent"
-                  )}
-                >
-                  {m.shortLabel}
-                </button>
-              ))}
+              {ENHANCEMENT_MODES.slice(0, 5).map((mod) => {
+                const active = mode === mod.id;
+                return (
+                  <button
+                    key={mod.id}
+                    type="button"
+                    onClick={() => setMode(mod.id)}
+                    className={cn(
+                      "relative z-0 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer border",
+                      active
+                        ? "text-ink border-transparent"
+                        : "text-ink-secondary hover:bg-elevated border-transparent"
+                    )}
+                  >
+                    {active && (
+                      <m.span
+                        layoutId="hero-mode-pill"
+                        transition={
+                          prefersReduced
+                            ? { duration: 0 }
+                            : MOTION_TRANSITIONS.tabIndicator
+                        }
+                        className="absolute inset-0 rounded-lg bg-elevated border border-border-strong -z-10"
+                      />
+                    )}
+                    {mod.shortLabel}
+                  </button>
+                );
+              })}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -238,11 +257,13 @@ export function HeroPromptLauncher() {
       {/* Floating Inline Output Window */}
       <AnimatePresence>
         {(result || errorMsg) && (
-          <motion.div
-            initial={{ opacity: 0, y: 14, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.985 }}
-            transition={{ duration: 0.25, ease: EASE_SMOOTH }}
+          <m.div
+            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            transition={
+              prefersReduced ? { duration: 0.1 } : MOTION_TRANSITIONS.fastFade
+            }
             className="mt-4 text-left"
           >
             <FloatingWindow
@@ -251,7 +272,7 @@ export function HeroPromptLauncher() {
               badge={
                 result ? (
                   <Badge variant="success">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                     Live
                   </Badge>
                 ) : undefined
@@ -260,12 +281,32 @@ export function HeroPromptLauncher() {
                 result ? (
                   <div className="flex items-center gap-2">
                     <Button size="sm" variant="secondary" onClick={handleCopy}>
-                      {copied ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-500" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                      {copied ? "Copied!" : "Copy to Clipboard"}
+                      <AnimatePresence mode="wait" initial={false}>
+                        {copied ? (
+                          <m.span
+                            key="copied"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: prefersReduced ? 0 : 0.15 }}
+                            className="inline-flex items-center"
+                          >
+                            <Check className="h-3.5 w-3.5 text-emerald-500" />
+                          </m.span>
+                        ) : (
+                          <m.span
+                            key="copy"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: prefersReduced ? 0 : 0.15 }}
+                            className="inline-flex items-center"
+                          >
+                            <Copy className="h-3.5 w-3.5" />
+                          </m.span>
+                        )}
+                      </AnimatePresence>
+                      {copied ? "Copied" : "Copy to Clipboard"}
                     </Button>
                     <Button size="sm" variant="outline" onClick={handleOpenInStudio}>
                       Edit in Studio
@@ -300,7 +341,7 @@ export function HeroPromptLauncher() {
                 ) : null}
               </div>
             </FloatingWindow>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>
@@ -308,6 +349,7 @@ export function HeroPromptLauncher() {
 }
 
 export function BeforeAfterShowcase() {
+  const prefersReduced = useReducedMotion();
   const { toast } = useApp();
   const [selectedId, setSelectedId] = useState(SHOWCASE_EXAMPLES[0].id);
   const [copiedShowcase, setCopiedShowcase] = useState(false);
@@ -319,13 +361,13 @@ export function BeforeAfterShowcase() {
     if (ok) {
       setCopiedShowcase(true);
       toast("Example prompt copied to clipboard.", "success");
-      setTimeout(() => setCopiedShowcase(false), 1800);
+      setTimeout(() => setCopiedShowcase(false), 1500);
     }
   };
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20 lg:px-8">
-      <FadeIn>
+      <Reveal>
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end mb-8 lg:mb-10">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500] mb-2">
@@ -355,9 +397,13 @@ export function BeforeAfterShowcase() {
                   )}
                 >
                   {active && (
-                    <motion.span
+                    <m.span
                       layoutId="showcase-pill"
-                      transition={{ duration: 0.22, ease: EASE_SMOOTH }}
+                      transition={
+                        prefersReduced
+                          ? { duration: 0 }
+                          : MOTION_TRANSITIONS.tabIndicator
+                      }
                       className="absolute inset-0 rounded-lg bg-elevated border border-border-strong -z-10"
                     />
                   )}
@@ -367,21 +413,35 @@ export function BeforeAfterShowcase() {
             })}
           </div>
         </div>
-      </FadeIn>
+      </Reveal>
 
       <AnimatePresence mode="wait">
-        <motion.div
+        <m.div
           key={current.id}
-          initial={{ opacity: 0, y: 14, scale: 0.992 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -8, scale: 0.994 }}
-          transition={{ duration: 0.32, ease: EASE_SMOOTH }}
+          initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
+          animate={{
+            opacity: 1,
+            y: 0,
+            transition: {
+              duration: prefersReduced ? 0.1 : 0.25,
+              ease: MOTION_EASE,
+            },
+          }}
+          exit={{
+            opacity: 0,
+            y: prefersReduced ? 0 : -4,
+            transition: {
+              duration: prefersReduced ? 0.08 : 0.15,
+              ease: MOTION_EASE,
+            },
+          }}
           className="grid grid-cols-1 gap-5 lg:grid-cols-12"
         >
           {/* Before Floating Card */}
-          <ScrollReveal className="lg:col-span-4">
+          <div className="lg:col-span-4">
             <FloatingWindow
               title="Original Input"
+              interactive
               rightSlot={
                 <span className="text-[11px] font-mono text-ink-muted">
                   {current.category}
@@ -424,13 +484,14 @@ export function BeforeAfterShowcase() {
                 </div>
               </div>
             </FloatingWindow>
-          </ScrollReveal>
+          </div>
 
           {/* After Floating Card */}
-          <ScrollReveal delay={0.08} className="lg:col-span-8">
+          <div className="lg:col-span-8">
             <FloatingWindow
               title="Enhanced Output"
               highlighted
+              interactive
               badge={
                 <Badge
                   variant="outline"
@@ -442,12 +503,32 @@ export function BeforeAfterShowcase() {
               rightSlot={
                 <div className="flex items-center gap-3">
                   <Button size="sm" variant="secondary" onClick={handleCopyShowcase}>
-                    {copiedShowcase ? (
-                      <Check className="h-3.5 w-3.5 text-emerald-500" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5" />
-                    )}
-                    {copiedShowcase ? "Copied!" : "Copy to Clipboard"}
+                    <AnimatePresence mode="wait" initial={false}>
+                      {copiedShowcase ? (
+                        <m.span
+                          key="copied"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: prefersReduced ? 0 : 0.15 }}
+                          className="inline-flex items-center"
+                        >
+                          <Check className="h-3.5 w-3.5 text-emerald-500" />
+                        </m.span>
+                      ) : (
+                        <m.span
+                          key="copy"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: prefersReduced ? 0 : 0.15 }}
+                          className="inline-flex items-center"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                        </m.span>
+                      )}
+                    </AnimatePresence>
+                    {copiedShowcase ? "Copied" : "Copy to Clipboard"}
                   </Button>
                   <Link
                     href={`/studio?idea=${encodeURIComponent(current.rawInput)}&mode=${current.mode}`}
@@ -466,8 +547,8 @@ export function BeforeAfterShowcase() {
                 </pre>
               </div>
             </FloatingWindow>
-          </ScrollReveal>
-        </motion.div>
+          </div>
+        </m.div>
       </AnimatePresence>
     </section>
   );
@@ -492,43 +573,52 @@ export function SkillsHubHomeSection() {
         }
       >
         <div className="bg-surface p-5 sm:p-8 space-y-6">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl space-y-2">
-              <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500]">
-                What Our Website Is Built For
-              </p>
-              <h2 className="text-[1.25rem] sm:text-2xl lg:text-3xl font-bold tracking-tight text-ink leading-[1.26]">
-                <TypewriterSplitText
-                  prefix="Ready-to-Use AI Skills &"
-                  highlight="Custom Skill Packs"
-                  breakBeforeHighlight
-                  showUnderline
-                  triggerOnView
-                  charDelayMs={38}
-                  startDelayMs={260}
-                />
-              </h2>
-              <p className="text-sm text-ink-secondary leading-relaxed">
-                AI Skills are reusable instruction guides that teach assistants like Claude Code, Cursor, and ChatGPT how to handle tasks reliably. Pick a tested skill in seconds, tailor it with AI, or create your own—even if it&apos;s your first day.
-              </p>
+          <Reveal>
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-2xl space-y-2">
+                <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500]">
+                  What Our Website Is Built For
+                </p>
+                <h2 className="text-[1.25rem] sm:text-2xl lg:text-3xl font-bold tracking-tight text-ink leading-[1.26]">
+                  <span>Ready-to-Use AI Skills &amp;</span>
+                  <br />
+                  <span className="relative inline-block text-accent">
+                    Custom Skill Packs
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -bottom-1 left-0 right-0 h-[3px] rounded-full bg-accent/60"
+                    />
+                  </span>
+                </h2>
+                <p className="text-sm text-ink-secondary leading-relaxed">
+                  AI Skills are reusable instruction guides that teach assistants like Claude Code, Cursor, and ChatGPT how to handle tasks reliably. Pick a tested skill in seconds, tailor it with AI, or create your own—even if it&apos;s your first day.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2.5 shrink-0">
+                <Link
+                  href="/skills"
+                  className={buttonVariants({
+                    variant: "primary",
+                    size: "md",
+                    className: "border border-[#CC5500] px-4 py-2.5 font-bold whitespace-nowrap",
+                  })}
+                >
+                  <Boxes className="h-4 w-4" />
+                  Open Skills Hub
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2.5 shrink-0">
-              <Link
-                href="/skills"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#CC5500] bg-[#CC5500] px-4 py-2.5 text-sm font-bold text-[#EFF1F0] shadow-sm transition-colors hover:bg-[#df620a] whitespace-nowrap"
-              >
-                <Boxes className="h-4 w-4" />
-                Open Skills Hub
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
+          </Reveal>
 
-          <StaggerContainer className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <StaggerCard>
+          <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <StaggerItem>
               <Link
                 href="/skills"
-                className="block h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#CC5500] hover:bg-[#CC5500]/10"
+                className={cn(
+                  CARD_HOVER_CLASS,
+                  "block h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 hover:bg-[#CC5500]/10"
+                )}
               >
                 <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                   <Boxes className="h-4 w-4 text-[#CC5500] shrink-0" />
@@ -538,11 +628,14 @@ export function SkillsHubHomeSection() {
                   Browse 100+ beginner-friendly skills across coding, writing, docs, business, and video creation.
                 </p>
               </Link>
-            </StaggerCard>
-            <StaggerCard>
+            </StaggerItem>
+            <StaggerItem>
               <Link
                 href="/skills"
-                className="block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
+                className={cn(
+                  CARD_HOVER_CLASS,
+                  "block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 hover:bg-[#FFC63E]/10"
+                )}
               >
                 <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                   <Wand2 className="h-4 w-4 text-[#FFC63E] shrink-0" />
@@ -552,11 +645,14 @@ export function SkillsHubHomeSection() {
                   Describe what you want in plain words—AI builds a complete SKILL.md pack automatically.
                 </p>
               </Link>
-            </StaggerCard>
-            <StaggerCard>
+            </StaggerItem>
+            <StaggerItem>
               <Link
                 href="/skills"
-                className="block h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#CC5500] hover:bg-[#CC5500]/10"
+                className={cn(
+                  CARD_HOVER_CLASS,
+                  "block h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 hover:bg-[#CC5500]/10"
+                )}
               >
                 <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                   <Gauge className="h-4 w-4 text-[#CC5500] shrink-0" />
@@ -566,11 +662,14 @@ export function SkillsHubHomeSection() {
                   Check skill quality, improve rules automatically, translate languages, or test AI compatibility.
                 </p>
               </Link>
-            </StaggerCard>
-            <StaggerCard>
+            </StaggerItem>
+            <StaggerItem>
               <Link
                 href="/skills"
-                className="block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
+                className={cn(
+                  CARD_HOVER_CLASS,
+                  "block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 hover:bg-[#FFC63E]/10"
+                )}
               >
                 <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                   <FileArchive className="h-4 w-4 text-[#FFC63E] shrink-0" />
@@ -580,8 +679,8 @@ export function SkillsHubHomeSection() {
                   Copy SKILL.md, download a clean .zip bundle, or save your favorite skills in My Skills.
                 </p>
               </Link>
-            </StaggerCard>
-          </StaggerContainer>
+            </StaggerItem>
+          </Stagger>
         </div>
       </FloatingWindow>
     </section>
@@ -589,54 +688,80 @@ export function SkillsHubHomeSection() {
 }
 
 export function FeaturesAndHowItWorks() {
+  const prefersReduced = useReducedMotion();
+
   return (
     <>
       {/* How It Works — Plain 3-Step Guide */}
       <section className="border-y border-border-subtle bg-[#0a0d0b]/60">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16 lg:px-8">
-          <FadeIn className="max-w-2xl mb-8">
+          <Reveal className="max-w-2xl mb-8">
             <p className="font-mono text-[11px] uppercase tracking-widest text-[#FFC63E] mb-2">
               Easy 3-Step Guide
             </p>
             <h2 className="text-[1.4rem] sm:text-3xl font-bold tracking-tight text-ink leading-[1.26]">
-              <TypewriterSplitText
-                prefix="How Skillwick works"
-                highlight="for beginners"
-                breakBeforeHighlight
-                showUnderline
-                underlineColorClass="bg-[#FFC63E]"
-                triggerOnView
-                charDelayMs={38}
-                startDelayMs={260}
-                highlightClassName="text-[#FFC63E]"
-              />
+              <span>How Skillwick works</span>
+              <br />
+              <span className="relative inline-block text-[#FFC63E]">
+                for beginners
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-1 left-0 right-0 h-[3px] rounded-full bg-[#FFC63E]/60"
+                />
+              </span>
             </h2>
-          </FadeIn>
+          </Reveal>
 
-          <StaggerContainer className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {STEPS.map((item) => (
-              <StaggerCard key={item.step}>
-                <div className="relative h-full rounded-2xl border border-border-strong bg-surface overflow-hidden p-6 shadow-lg shadow-black/25 hover:border-[#636B7B] transition-colors">
-                  <div className="flex items-center gap-2.5 mb-3">
-                    <span className={cn("h-2 w-2 rounded-full", item.accent)} />
-                    <span className="font-mono text-xs font-semibold text-ink-muted">
-                      STEP {item.step}
-                    </span>
+          <div className="relative">
+            {/* Connecting horizontal rule across step cards on desktop */}
+            <div
+              aria-hidden="true"
+              className="hidden md:block pointer-events-none absolute left-[16%] right-[16%] top-8 h-px overflow-hidden"
+            >
+              <m.div
+                initial={prefersReduced ? false : { scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={MOTION_VIEWPORT}
+                transition={{
+                  duration: prefersReduced ? 0 : MOTION_DURATIONS.slow,
+                  delay: 0.08,
+                  ease: MOTION_EASE,
+                }}
+                style={{ transformOrigin: "left center" }}
+                className="h-full w-full bg-border-strong"
+              />
+            </div>
+
+            <Stagger className="relative grid grid-cols-1 gap-5 md:grid-cols-3">
+              {STEPS.map((item) => (
+                <StaggerItem key={item.step}>
+                  <div
+                    className={cn(
+                      CARD_HOVER_CLASS,
+                      "relative h-full rounded-2xl border border-border-strong bg-surface overflow-hidden p-6 shadow-lg shadow-black/25"
+                    )}
+                  >
+                    <div className="flex items-center gap-2.5 mb-3">
+                      <span className={cn("h-2 w-2 rounded-full", item.accent)} />
+                      <span className="font-mono text-xs font-semibold text-ink-muted">
+                        STEP {item.step}
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-semibold text-ink">{item.title}</h3>
+                    <p className="mt-2 text-sm text-ink-secondary leading-relaxed">
+                      {item.description}
+                    </p>
                   </div>
-                  <h3 className="text-lg font-semibold text-ink">{item.title}</h3>
-                  <p className="mt-2 text-sm text-ink-secondary leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
-              </StaggerCard>
-            ))}
-          </StaggerContainer>
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </div>
         </div>
       </section>
 
       {/* Why Skillwick Grid */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16 lg:px-8">
-        <FadeIn className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8">
+        <Reveal className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8">
           <div className="max-w-2xl">
             <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500] mb-2">
               Skills + Prompts Together
@@ -648,9 +773,9 @@ export function FeaturesAndHowItWorks() {
           <p className="max-w-md text-sm text-ink-secondary leading-relaxed">
             Built so anyone can start quickly—no complex setup or prompt jargon required.
           </p>
-        </FadeIn>
+        </Reveal>
 
-        <FadeIn>
+        <Reveal delay={0.06}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-px rounded-2xl border border-border-strong bg-border-subtle overflow-hidden shadow-xl shadow-black/35">
             {FEATURES.map((feature) => {
               const Icon = feature.icon;
@@ -677,20 +802,20 @@ export function FeaturesAndHowItWorks() {
               );
             })}
           </div>
-        </FadeIn>
+        </Reveal>
       </section>
 
       {/* Supported Platforms Spec Strip */}
       <section className="border-y border-border-subtle bg-[#0a0d0b]">
         <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 lg:px-8">
-          <FadeIn>
+          <Reveal>
             <p className="text-center font-mono text-[11px] uppercase tracking-widest text-ink-muted mb-5">
               Works Smoothly With Your Favorite AI Tools
             </p>
-          </FadeIn>
-          <StaggerContainer className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-px border border-border-subtle rounded-xl overflow-hidden bg-border-subtle">
+          </Reveal>
+          <Stagger stagger={0.04} className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-px border border-border-subtle rounded-xl overflow-hidden bg-border-subtle">
             {SUPPORTED_PLATFORMS.map((platform) => (
-              <StaggerCard key={platform.name} className="hover:translate-y-0 bg-surface">
+              <StaggerItem key={platform.name} className="bg-surface">
                 <div className="flex flex-col items-center justify-center px-3 py-3.5 text-center hover:bg-elevated/60 transition-colors h-full">
                   <span className="text-sm font-semibold text-ink">
                     {platform.name}
@@ -699,9 +824,9 @@ export function FeaturesAndHowItWorks() {
                     {platform.tag}
                   </span>
                 </div>
-              </StaggerCard>
+              </StaggerItem>
             ))}
-          </StaggerContainer>
+          </Stagger>
         </div>
       </section>
     </>
@@ -709,27 +834,28 @@ export function FeaturesAndHowItWorks() {
 }
 
 export function FAQSection() {
+  const prefersReduced = useReducedMotion();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
     <section id="faq" className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
-      <FadeIn className="text-center mb-10">
+      <Reveal className="text-center mb-10">
         <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500] mb-2">
           Quick Answers
         </p>
         <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
           Common questions for beginners
         </h2>
-      </FadeIn>
+      </Reveal>
 
       <div className="space-y-3">
         {LANDING_FAQS.map((item, idx) => {
           const isOpen = openIndex === idx;
           return (
-            <ScrollReveal key={item.q} delay={idx * 0.05}>
-              <div
-                className="rounded-2xl border border-border-subtle bg-surface overflow-hidden transition-colors hover:border-border-strong"
-              >
+            <div
+              key={item.q}
+              className="rounded-2xl border border-border-subtle bg-surface overflow-hidden transition-colors hover:border-border-strong"
+            >
               <button
                 type="button"
                 onClick={() => setOpenIndex(isOpen ? null : idx)}
@@ -739,37 +865,39 @@ export function FAQSection() {
                 <span>{item.q}</span>
                 <ChevronDown
                   className={cn(
-                    "h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200",
+                    "h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200 motion-reduce:transition-none",
                     isOpen && "rotate-180"
                   )}
                 />
               </button>
               <AnimatePresence initial={false}>
                 {isOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.2, ease: EASE_SMOOTH }}
-                    className="overflow-hidden"
+                  <m.div
+                    initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                    animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                    exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                    transition={{
+                      duration: prefersReduced ? 0.1 : MOTION_DURATIONS.fast,
+                      ease: MOTION_EASE,
+                    }}
                   >
                     <p className="border-t border-border-subtle px-5 py-4 text-sm text-ink-secondary leading-relaxed">
                       {item.a}
                     </p>
-                  </motion.div>
+                  </m.div>
                 )}
               </AnimatePresence>
-              </div>
-            </ScrollReveal>
+            </div>
           );
         })}
       </div>
 
       {/* Floating Bottom CTA Window */}
-      <div className="mt-14">
+      <Reveal className="mt-14">
         <FloatingWindow
           title="Get Started with Skillwick"
           highlighted
+          animateIn={false}
           badge={
             <Badge
               variant="outline"
@@ -784,15 +912,15 @@ export function FAQSection() {
               <Lock className="h-5 w-5" />
             </div>
             <h3 className="text-[1.3rem] sm:text-2xl font-bold text-ink leading-[1.28]">
-              <TypewriterSplitText
-                prefix="Ready to try"
-                highlight="AI Skills & Better Prompts?"
-                breakBeforeHighlight
-                showUnderline
-                triggerOnView
-                charDelayMs={38}
-                startDelayMs={260}
-              />
+              <span>Ready to try</span>
+              <br />
+              <span className="relative inline-block text-accent">
+                AI Skills &amp; Better Prompts?
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-1 left-0 right-0 h-[3px] rounded-full bg-accent/60"
+                />
+              </span>
             </h3>
             <p className="mt-2 max-w-xl mx-auto text-sm text-ink-secondary">
               Start in Skills Hub right away or open Prompt Studio as a guest—no complex setup needed.
@@ -824,7 +952,7 @@ export function FAQSection() {
             </div>
           </div>
         </FloatingWindow>
-      </div>
+      </Reveal>
     </section>
   );
 }
