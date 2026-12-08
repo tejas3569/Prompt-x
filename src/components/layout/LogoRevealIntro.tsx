@@ -17,8 +17,11 @@ const BOLT_PATH =
 const BASE_WIDTH = 96;
 const BASE_HEIGHT = (96 * 394) / 204;
 const TARGET_WIDTH = 6000;
-const PULSE_DURATION_MS = 1050;
-const REVEAL_DURATION_MS = 1250;
+
+const IGNITE_MS = 420;
+const PULSE_MS = 820;
+const MIN_HOLD_MS = IGNITE_MS + PULSE_MS;
+const REVEAL_MS = 1300;
 const HARD_STOP_MS = 3500;
 
 const FULL_RECT_MASK_URI =
@@ -38,19 +41,19 @@ function slopeCubic(u: number, p1: number, p2: number): number {
   return 3 * inv * inv * p1 + 6 * inv * u * (p2 - p1) + 3 * u * u * (1 - p2);
 }
 
-/** Smooth cubic-bezier(0.65, 0, 0.35, 1) curve paired with exponential zoom for uniform aperture pacing. */
-function easeApertureReveal(x: number): number {
+/** Exact cubic-bezier solver for silk-smooth easing curves. */
+function solveCubicBezier(x: number, x1: number, y1: number, x2: number, y2: number): number {
   if (x <= 0) return 0;
   if (x >= 1) return 1;
   let u = x;
   for (let i = 0; i < 6; i += 1) {
-    const err = sampleCubic(u, 0.65, 0.35) - x;
+    const err = sampleCubic(u, x1, x2) - x;
     if (Math.abs(err) < 1e-6) break;
-    const slope = slopeCubic(u, 0.65, 0.35);
+    const slope = slopeCubic(u, x1, x2);
     if (Math.abs(slope) < 1e-6) break;
     u = Math.max(0, Math.min(1, u - err / slope));
   }
-  return sampleCubic(u, 0, 1);
+  return sampleCubic(u, y1, y2);
 }
 
 function checkMaskCompositeSupport(): boolean {
@@ -78,6 +81,36 @@ function consumeFirstVisitSessionFlag(): boolean {
   }
 }
 
+function applyExcludeMask(
+  backdropEl: HTMLDivElement,
+  widthPx: number,
+  heightPx: number
+) {
+  const maskImages = `url("/icon-mask.svg"), ${FULL_RECT_MASK_URI}`;
+  const maskPositions = "center, center";
+  const maskRepeats = "no-repeat, no-repeat";
+  const sizeStr = `${widthPx.toFixed(2)}px ${heightPx.toFixed(2)}px, 100% 100%`;
+
+  const style = backdropEl.style as CSSStyleDeclaration & {
+    webkitMaskImage?: string;
+    webkitMaskPosition?: string;
+    webkitMaskRepeat?: string;
+    webkitMaskComposite?: string;
+    webkitMaskSize?: string;
+  };
+
+  style.webkitMaskImage = maskImages;
+  style.maskImage = maskImages;
+  style.webkitMaskPosition = maskPositions;
+  style.maskPosition = maskPositions;
+  style.webkitMaskRepeat = maskRepeats;
+  style.maskRepeat = maskRepeats;
+  style.webkitMaskComposite = "xor";
+  style.maskComposite = "exclude";
+  style.webkitMaskSize = sizeStr;
+  style.maskSize = sizeStr;
+}
+
 function LogoRevealIntroOverlay() {
   const gradId = useId();
   const [active, setActive] = useState<boolean>(() =>
@@ -86,10 +119,11 @@ function LogoRevealIntroOverlay() {
 
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const backdropRef = useRef<HTMLDivElement | null>(null);
+  const backingBoltRef = useRef<SVGSVGElement | null>(null);
   const filledBoltRef = useRef<SVGSVGElement | null>(null);
   const outlineBoltRef = useRef<SVGSVGElement | null>(null);
 
-  // Hand off seamlessly from Frame-0 CSS pre-cover (`data-intro-pending`) once React paints overlay.
+  // Hand off seamlessly from Frame-0 solid obsidian cover once React mounts this overlay.
   useLayoutEffect(() => {
     document.documentElement.removeAttribute("data-intro-pending");
   }, []);
@@ -143,17 +177,43 @@ function LogoRevealIntroOverlay() {
 
     let cancelled = false;
     let rafId = 0;
-    let minPulseDone = false;
+    let minHoldDone = false;
     let pageReady = document.readyState === "complete";
+    let maskReady = false;
     let revealStarted = false;
-    let pulseAnim: Animation | null = null;
     let fallbackFadeAnim: Animation | null = null;
 
     const supportsMask = checkMaskCompositeSupport();
 
-    if (supportsMask) {
+    if (supportsMask && backdropRef.current) {
+      // Pre-compose the CSS exclude mask at exact 96px behind the solid #020403 backing bolt
+      // so the GPU layer and mask SVG are warm before the cutout aperture starts expanding (zero blink).
+      applyExcludeMask(backdropRef.current, BASE_WIDTH, BASE_HEIGHT);
       const preload = new Image();
       preload.src = "/icon-mask.svg";
+      if (typeof preload.decode === "function") {
+        preload
+          .decode()
+          .then(() => {
+            maskReady = true;
+            tryStartReveal();
+          })
+          .catch(() => {
+            maskReady = true;
+            tryStartReveal();
+          });
+      } else {
+        preload.onload = () => {
+          maskReady = true;
+          tryStartReveal();
+        };
+        preload.onerror = () => {
+          maskReady = true;
+          tryStartReveal();
+        };
+      }
+    } else {
+      maskReady = true;
     }
 
     const startSimpleFadeFallback = () => {
@@ -187,52 +247,28 @@ function LogoRevealIntroOverlay() {
 
       const overlayEl = overlayRef.current;
       const backdropEl = backdropRef.current;
+      const backingEl = backingBoltRef.current;
       const filledEl = filledBoltRef.current;
       const outlineEl = outlineBoltRef.current;
 
-      if (!overlayEl || !backdropEl || !filledEl || !outlineEl) {
+      if (!overlayEl || !backdropEl || !backingEl || !filledEl || !outlineEl) {
         finishIntro();
         return;
       }
 
-      const maskImages = `url("/icon-mask.svg"), ${FULL_RECT_MASK_URI}`;
-      const maskPositions = "center, center";
-      const maskRepeats = "no-repeat, no-repeat";
-      const initialSizes = `${BASE_WIDTH}px ${BASE_HEIGHT.toFixed(2)}px, 100% 100%`;
-
       const style = backdropEl.style as CSSStyleDeclaration & {
-        webkitMaskImage?: string;
-        webkitMaskPosition?: string;
-        webkitMaskRepeat?: string;
-        webkitMaskComposite?: string;
         webkitMaskSize?: string;
       };
-
-      style.webkitMaskImage = maskImages;
-      style.maskImage = maskImages;
-      style.webkitMaskPosition = maskPositions;
-      style.maskPosition = maskPositions;
-      style.webkitMaskRepeat = maskRepeats;
-      style.maskRepeat = maskRepeats;
-      style.webkitMaskComposite = "xor";
-      style.maskComposite = "exclude";
-      style.webkitMaskSize = initialSizes;
-      style.maskSize = initialSizes;
-
-      if (pulseAnim) {
-        pulseAnim.cancel();
-        pulseAnim = null;
-      }
 
       const startTime = performance.now();
       const maxScale = TARGET_WIDTH / BASE_WIDTH;
 
       const tick = (now: number) => {
         if (cancelled) return;
-        const rawProgress = Math.min(1, (now - startTime) / REVEAL_DURATION_MS);
-        const eased = easeApertureReveal(rawProgress);
+        const rawProgress = Math.min(1, (now - startTime) / REVEAL_MS);
+        const eased = solveCubicBezier(rawProgress, 0.65, 0, 0.35, 1);
 
-        // Exponential scale gives balanced, cinematic opening velocity across the screen
+        // Exponential aperture scale so expansion velocity feels sleek and unhurried
         const currentScale = Math.pow(maxScale, eased);
         const sizeStr = `${(BASE_WIDTH * currentScale).toFixed(2)}px ${(
           BASE_HEIGHT * currentScale
@@ -244,27 +280,31 @@ function LogoRevealIntroOverlay() {
         const transformStr = `scale(${currentScale.toFixed(4)})`;
         outlineEl.style.transform = transformStr;
 
-        // Smooth edge glow: ramp outline in over first 10%, then glide out by 85%
+        // Crisp amber outline peaks softly early in the reveal and tapers out cleanly
         const outlineAlpha =
-          rawProgress < 0.1
-            ? rawProgress / 0.1
-            : Math.max(0, 1 - (rawProgress - 0.1) / 0.75);
+          rawProgress < 0.14
+            ? 0.18 + (rawProgress / 0.14) * 0.77
+            : Math.max(0, 0.95 * (1 - (rawProgress - 0.14) / 0.72));
         outlineEl.style.opacity = outlineAlpha.toFixed(4);
 
-        // Dissolve filled gradient bolt softly into the transparent aperture over first 28%
+        // Dissolve both the obsidian center plug and gradient bolt smoothly over the first 28%
         if (rawProgress < 0.28) {
+          const p = rawProgress / 0.28;
+          backingEl.style.transform = transformStr;
+          backingEl.style.opacity = Math.max(0, 1 - Math.pow(p, 0.9)).toFixed(4);
+
           filledEl.style.transform = transformStr;
-          const fillAlpha = 1 - Math.pow(rawProgress / 0.28, 1.4);
-          filledEl.style.opacity = Math.max(0, fillAlpha).toFixed(4);
+          filledEl.style.opacity = Math.max(0, 1 - Math.pow(p, 1.35)).toFixed(4);
         } else {
+          backingEl.style.opacity = "0";
           filledEl.style.opacity = "0";
         }
 
-        // Gentle final safety veil taper across ultra-wide corners on the last 12%
-        if (rawProgress > 0.88) {
+        // Gentle veil taper on the last 10% for seamless edge-free finish on any viewport
+        if (rawProgress > 0.9) {
           overlayEl.style.opacity = Math.max(
             0,
-            1 - (rawProgress - 0.88) / 0.12
+            1 - (rawProgress - 0.9) / 0.1
           ).toFixed(4);
         }
 
@@ -279,36 +319,60 @@ function LogoRevealIntroOverlay() {
     };
 
     const tryStartReveal = () => {
-      if (minPulseDone && pageReady && !revealStarted) {
+      if (minHoldDone && pageReady && maskReady && !revealStarted) {
         startMaskReveal();
       }
     };
 
-    // Phase 1: Gentle pulse (0 to 1.05s)
-    const filledEl = filledBoltRef.current;
-    if (filledEl && typeof filledEl.animate === "function") {
-      pulseAnim = filledEl.animate(
-        [
-          { opacity: 1, transform: "scale(1)" },
-          { opacity: 0.7, transform: "scale(1.05)", offset: 0.5 },
-          { opacity: 1, transform: "scale(1)" },
-        ],
-        {
-          duration: PULSE_DURATION_MS,
-          easing: "cubic-bezier(0.45, 0, 0.55, 1)",
-          fill: "forwards",
-        }
-      );
-    }
+    // Unified rAF loop for Beat 1 (Ignition) + Beat 2 (Poised Breath) so handoff into Beat 3 is frame-exact
+    const phaseStart = performance.now();
+    const runPreRevealLoop = (now: number) => {
+      if (cancelled || revealStarted) return;
+      const elapsed = now - phaseStart;
+      const filledEl = filledBoltRef.current;
+      const outlineEl = outlineBoltRef.current;
 
-    const pulseTimer = window.setTimeout(() => {
-      minPulseDone = true;
-      tryStartReveal();
-    }, PULSE_DURATION_MS);
+      if (!filledEl || !outlineEl) return;
+
+      if (elapsed < IGNITE_MS) {
+        const p = elapsed / IGNITE_MS;
+        const easeOut = solveCubicBezier(p, 0.22, 1, 0.36, 1);
+        const s = 0.88 + 0.12 * easeOut;
+        filledEl.style.opacity = easeOut.toFixed(4);
+        filledEl.style.transform = `scale(${s.toFixed(4)})`;
+
+        // Delicate amber edge shimmer during ignition
+        const rimAlpha = Math.sin(p * Math.PI) * 0.55 + easeOut * 0.18;
+        outlineEl.style.opacity = rimAlpha.toFixed(4);
+        outlineEl.style.transform = `scale(${s.toFixed(4)})`;
+      } else {
+        const pulseElapsed = Math.min(PULSE_MS, elapsed - IGNITE_MS);
+        const p = pulseElapsed / PULSE_MS;
+        const wave = 0.5 - 0.5 * Math.cos(p * Math.PI * 2); // smooth 0 -> 1 -> 0 sine bell
+        const s = 1 + 0.045 * wave;
+        const op = 1 - 0.22 * wave;
+        filledEl.style.opacity = op.toFixed(4);
+        filledEl.style.transform = `scale(${s.toFixed(4)})`;
+
+        outlineEl.style.opacity = (0.18 + 0.28 * wave).toFixed(4);
+        outlineEl.style.transform = `scale(${s.toFixed(4)})`;
+      }
+
+      if (elapsed >= MIN_HOLD_MS) {
+        minHoldDone = true;
+        tryStartReveal();
+        if (revealStarted) return;
+      }
+
+      rafId = requestAnimationFrame(runPreRevealLoop);
+    };
+
+    rafId = requestAnimationFrame(runPreRevealLoop);
 
     const hardStopTimer = window.setTimeout(() => {
-      minPulseDone = true;
+      minHoldDone = true;
       pageReady = true;
+      maskReady = true;
       tryStartReveal();
     }, HARD_STOP_MS);
 
@@ -323,11 +387,9 @@ function LogoRevealIntroOverlay() {
 
     return () => {
       cancelled = true;
-      window.clearTimeout(pulseTimer);
       window.clearTimeout(hardStopTimer);
       window.removeEventListener("load", handleLoad);
       if (rafId) cancelAnimationFrame(rafId);
-      if (pulseAnim) pulseAnim.cancel();
       if (fallbackFadeAnim) fallbackFadeAnim.cancel();
       restoreScroll();
     };
@@ -345,6 +407,30 @@ function LogoRevealIntroOverlay() {
     >
       <div ref={backdropRef} className="absolute inset-0 bg-[#020403]" />
 
+      {/* Solid obsidian center plug prevents background peek during Ignition/Pulse while mask stays pre-warmed */}
+      <svg
+        ref={backingBoltRef}
+        viewBox="154 40 204 394"
+        fill="none"
+        aria-hidden="true"
+        style={{
+          width: `${BASE_WIDTH}px`,
+          height: `${BASE_HEIGHT.toFixed(2)}px`,
+          transformOrigin: "center center",
+          willChange: "transform, opacity",
+        }}
+        className="pointer-events-none absolute"
+      >
+        <path
+          d={BOLT_PATH}
+          fill="#020403"
+          stroke="#020403"
+          strokeWidth={4}
+          strokeLinejoin="round"
+        />
+      </svg>
+
+      {/* Gradient Skillwick bolt (fades in smoothly from #020403) */}
       <svg
         ref={filledBoltRef}
         viewBox="154 40 204 394"
@@ -353,6 +439,8 @@ function LogoRevealIntroOverlay() {
         style={{
           width: `${BASE_WIDTH}px`,
           height: `${BASE_HEIGHT.toFixed(2)}px`,
+          opacity: 0,
+          transform: "scale(0.88)",
           transformOrigin: "center center",
           willChange: "transform, opacity",
         }}
@@ -374,6 +462,7 @@ function LogoRevealIntroOverlay() {
         <path d={BOLT_PATH} fill={`url(#${gradId})`} />
       </svg>
 
+      {/* Thin amber optical edge outline synchronized with ignition, pulse, and aperture cutout */}
       <svg
         ref={outlineBoltRef}
         viewBox="154 40 204 394"
@@ -383,6 +472,7 @@ function LogoRevealIntroOverlay() {
           width: `${BASE_WIDTH}px`,
           height: `${BASE_HEIGHT.toFixed(2)}px`,
           opacity: 0,
+          transform: "scale(0.88)",
           transformOrigin: "center center",
           willChange: "transform, opacity",
         }}
