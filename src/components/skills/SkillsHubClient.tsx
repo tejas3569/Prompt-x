@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -43,16 +43,9 @@ import type { InitialCuratedHubData } from "@/lib/skills/skillwick-catalog";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/FormControls";
-import {
-  EASE_SMOOTH,
-  FloatingWindow,
-  ScrollReveal,
-} from "@/components/ui/MotionPrimitives";
+import { FloatingWindow } from "@/components/ui/MotionPrimitives";
 import { Skeleton } from "@/components/ui/Skeleton";
-import {
-  TypewriterCycle,
-  TypewriterSplitText,
-} from "@/components/ui/TypewriterText";
+import { MOTION_DURATIONS, MOTION_EASE, MOTION_TRANSITIONS } from "@/lib/motion";
 import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import type {
   MarketplaceCategory,
@@ -101,6 +94,7 @@ export function SkillsHubClient({
 }: {
   initialCatalog?: InitialCuratedHubData;
 } = {}) {
+  const prefersReduced = useReducedMotion();
   const { user, supabaseEnabled, toast } = useApp();
   const [section, setSection] = useState<HubSection>("overview");
 
@@ -541,7 +535,7 @@ export function SkillsHubClient({
   }, [libraryCategory, librarySearch, mySkills]);
 
   const renderMarketplaceCard = (item: MarketplaceSkillSummary) => (
-    <ScrollReveal
+    <div
       key={item.slug}
       className="min-w-0 flex"
       onMouseEnter={() => void fetchSkillDetailCached(item.slug)}
@@ -629,11 +623,11 @@ export function SkillsHubClient({
           </div>
         </div>
       </FloatingWindow>
-    </ScrollReveal>
+    </div>
   );
 
   const renderSavedSkillCard = (skill: SkillwickSkill) => (
-    <ScrollReveal key={skill.id} className="min-w-0 flex">
+    <div key={skill.id} className="min-w-0 flex">
       <FloatingWindow
         interactive
         showDots={false}
@@ -736,27 +730,33 @@ export function SkillsHubClient({
           </div>
         </div>
       </FloatingWindow>
-    </ScrollReveal>
+    </div>
   );
 
   const activeSectionMeta = SIDEBAR_ITEMS.find((item) => item.id === section);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
+    <m.div
+      initial={prefersReduced ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.38, ease: EASE_SMOOTH }}
+      transition={{
+        duration: prefersReduced ? 0 : MOTION_DURATIONS.base,
+        ease: MOTION_EASE,
+      }}
       className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6"
     >
       {/* Sub-panel Top Header Bar (only rendered when inside an opened option; Overview starts straight with Workspace & Skills) */}
       <AnimatePresence initial={false}>
         {section !== "overview" && (
-          <motion.div
+          <m.div
             key={`panel-header-${section}`}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3, ease: EASE_SMOOTH }}
+            transition={{
+              duration: prefersReduced ? 0.08 : 0.25,
+              ease: MOTION_EASE,
+            }}
           >
             <FloatingWindow
               highlighted
@@ -786,7 +786,7 @@ export function SkillsHubClient({
                 </span>
               </div>
             </FloatingWindow>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
@@ -816,14 +816,25 @@ export function SkillsHubClient({
                       key={item.id}
                       type="button"
                       onClick={() => selectSection(item.id)}
-                      className={`relative min-w-0 flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-2 text-[11px] sm:text-xs font-medium transition-colors text-left ${
+                      className={`relative z-0 min-w-0 flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-2 text-[11px] sm:text-xs font-medium transition-colors text-left ${
                         active
-                          ? "bg-[#CC5500]/15 text-[#CC5500] border border-[#CC5500]/30"
+                          ? "text-[#CC5500]"
                           : isAiHighlight
                             ? "border border-[#FFC63E]/55 bg-[#FFC63E]/12 text-[#FFC63E] hover:bg-[#FFC63E]/20 font-semibold shadow-sm shadow-[#FFC63E]/10"
                             : "text-ink-secondary hover:bg-elevated/60 hover:text-ink border border-transparent"
                       }`}
                     >
+                      {active && (
+                        <m.span
+                          layoutId="skills-sidebar-pill"
+                          transition={
+                            prefersReduced
+                              ? { duration: 0 }
+                              : MOTION_TRANSITIONS.tabIndicator
+                          }
+                          className="absolute inset-0 rounded-xl bg-[#CC5500]/15 border border-[#CC5500]/30 -z-10"
+                        />
+                      )}
                       <span className="flex items-center gap-1.5 min-w-0">
                         <span className="shrink-0">{item.icon}</span>
                         <span className="truncate">{item.label}</span>
@@ -874,41 +885,37 @@ export function SkillsHubClient({
               : "mx-auto w-full max-w-5xl space-y-6 scroll-mt-24"
           }
         >
-          <motion.div
+          <m.div
             key={section}
-            initial={{ opacity: 0, y: 16, scale: 0.992 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.36, ease: EASE_SMOOTH }}
+            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            transition={{
+              duration: prefersReduced ? 0.08 : 0.25,
+              ease: MOTION_EASE,
+            }}
             className="space-y-6"
           >
           {/* SECTION: OVERVIEW */}
           {section === "overview" && (
             <div className="space-y-6">
-              {/* Skills Hub Welcome Typing Strip */}
+              {/* Skills Hub Welcome Strip */}
               <div className="rounded-2xl border border-border-subtle bg-surface/85 px-4 py-4 sm:px-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-1.5 min-w-0">
                   <div className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-lg border border-border-subtle bg-[#0a0d0b] px-2.5 py-1 text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-ink-secondary">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#CC5500] shrink-0" />
                     <span className="shrink-0">Skills Hub &middot;</span>
-                    <TypewriterCycle
-                      phrases={[
-                        "100+ Ready AI Skills",
-                        "5 Built-In AI Tools",
-                        "1-Click Skill Packs",
-                        "Beginner Skill Hub",
-                      ]}
-                      className="text-[#EFF1F0]"
-                    />
+                    <span className="text-[#EFF1F0]">100+ Ready AI Skills</span>
                   </div>
                   <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-ink leading-[1.28]">
-                    <TypewriterSplitText
-                      prefix="Ready-to-Use AI Skills &"
-                      highlight="Custom Skill Packs."
-                      breakBeforeHighlight
-                      showUnderline
-                      charDelayMs={38}
-                      startDelayMs={240}
-                    />
+                    <span>Ready-to-Use AI Skills &amp;</span>
+                    <br />
+                    <span className="relative inline-block text-accent">
+                      Custom Skill Packs.
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -bottom-1 left-0 right-0 h-[3px] rounded-full bg-accent/60"
+                      />
+                    </span>
                   </h1>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1189,11 +1196,14 @@ export function SkillsHubClient({
               </FloatingWindow>
 
               <div ref={skillsGridTopRef} className="scroll-mt-24 space-y-5">
-                <motion.div
+                <m.div
                   key={`${selectedCategory}:${sortBy}:${page}:${discoverLoading ? "loading" : "ready"}`}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.34, ease: EASE_SMOOTH }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{
+                    duration: prefersReduced ? 0.08 : MOTION_DURATIONS.fast,
+                    ease: MOTION_EASE,
+                  }}
                   className="space-y-5"
                 >
               {discoverError ? (
@@ -1278,7 +1288,7 @@ export function SkillsHubClient({
                   )}
                 </>
               )}
-                </motion.div>
+                </m.div>
               </div>
             </div>
           )}
@@ -1372,8 +1382,8 @@ export function SkillsHubClient({
                     </FloatingWindow>
                   </div>
                 ) : (
-                  categories.map((cat, idx) => (
-                    <ScrollReveal key={cat.slug} delay={(idx % 3) * 0.05} className="flex">
+                  categories.map((cat) => (
+                    <div key={cat.slug} className="flex">
                       <button
                         type="button"
                         onClick={() => {
@@ -1402,7 +1412,7 @@ export function SkillsHubClient({
                           </div>
                         </FloatingWindow>
                       </button>
-                    </ScrollReveal>
+                    </div>
                   ))
                 )}
               </div>
@@ -1507,9 +1517,18 @@ export function SkillsHubClient({
                       </div>
                     </FloatingWindow>
                   ) : (
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <m.div
+                      key={`${libraryCategory}:${librarySearch}`}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{
+                        duration: prefersReduced ? 0.08 : MOTION_DURATIONS.fast,
+                        ease: MOTION_EASE,
+                      }}
+                      className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+                    >
                       {filteredMySkills.map(renderSavedSkillCard)}
-                    </div>
+                    </m.div>
                   )}
 
                   {importLogs.length > 0 && (
@@ -1587,7 +1606,7 @@ export function SkillsHubClient({
               </div>
             </FloatingWindow>
           )}
-          </motion.div>
+          </m.div>
         </main>
       </div>
 
@@ -1619,6 +1638,6 @@ export function SkillsHubClient({
           />
         )}
       </AnimatePresence>
-    </motion.div>
+    </m.div>
   );
 }

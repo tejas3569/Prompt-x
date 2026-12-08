@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import {
   CheckCircle2,
   Copy,
@@ -310,12 +310,12 @@ export function SkillToolsPanel({
         title={`${activeToolMeta.label} — Guide`}
       >
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div
+          <m.div
             key={activeTool}
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.3, ease: EASE_SMOOTH }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.22, ease: EASE_SMOOTH }}
             className="p-4 space-y-1"
           >
             <p className="text-xs text-ink-secondary">
@@ -324,7 +324,7 @@ export function SkillToolsPanel({
             <p className="text-xs text-ink-muted">
               <strong className="text-ink-secondary">How to use:</strong> {activeToolMeta.howToUse}
             </p>
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </FloatingWindow>
 
@@ -518,12 +518,12 @@ export function SkillToolsPanel({
         >
           <div className="p-5 space-y-4">
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div
+              <m.div
                 key={`${activeTool}:${Boolean(qualityResult)}:${Boolean(compatResult)}:${Boolean(improvedResult)}:${nameSuggestions.length}:${Boolean(translatedMd)}`}
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.34, ease: EASE_SMOOTH }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.25, ease: EASE_SMOOTH }}
                 className="space-y-4"
               >
             {activeTool === "analyze" && qualityResult ? (
@@ -739,7 +739,7 @@ export function SkillToolsPanel({
                 Configure an input on the left and run the selected AI tool to view structured diagnostics here.
               </div>
             )}
-              </motion.div>
+              </m.div>
             </AnimatePresence>
           </div>
         </FloatingWindow>

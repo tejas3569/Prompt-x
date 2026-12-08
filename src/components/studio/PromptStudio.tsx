@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
   Bookmark,
@@ -29,9 +29,10 @@ import { Input, Select, Textarea } from "@/components/ui/FormControls";
 import { WindowDots } from "@/components/ui/MotionPrimitives";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
-  TypewriterCycle,
-  TypewriterSplitText,
-} from "@/components/ui/TypewriterText";
+  MOTION_DURATIONS,
+  MOTION_EASE,
+  MOTION_TRANSITIONS,
+} from "@/lib/motion";
 import {
   AI_PLATFORMS,
   ENHANCEMENT_MODES,
@@ -72,6 +73,7 @@ const LOADING_STAGES = [
 
 export function PromptStudio() {
   const searchParams = useSearchParams();
+  const prefersReduced = useReducedMotion();
   const { user, toast } = useApp();
 
   // Left-panel inputs
@@ -412,30 +414,22 @@ export function PromptStudio() {
           <div className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-lg border border-border-subtle bg-[#0a0d0b] px-2.5 py-1 text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-ink-secondary">
             <span className="h-1.5 w-1.5 rounded-full bg-[#CC5500] shrink-0" />
             <span className="shrink-0">Full Studio &middot;</span>
-            <TypewriterCycle
-              phrases={[
-                "7 Prompt Modes",
-                "Universal AI Target",
-                "Instant AI Audits",
-                "1-Click .md Export",
-              ]}
-              className="text-[#EFF1F0]"
-            />
+            <span className="text-[#EFF1F0]">7 Prompt Modes</span>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-              <TypewriterSplitText
-                prefix="Prompt "
-                highlight="Studio"
-                inline
-                showUnderline
-                charDelayMs={48}
-                startDelayMs={220}
-              />
+              <span>Prompt </span>
+              <span className="relative inline-block text-accent">
+                Studio
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-1 left-0 right-0 h-[3px] rounded-full bg-accent/60"
+                />
+              </span>
             </h1>
             {health?.ai?.configured ? (
               <Badge variant="success">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 Live
               </Badge>
             ) : health ? (
@@ -491,10 +485,13 @@ export function PromptStudio() {
       {/* Main Split-Screen Workspace */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         {/* LEFT COLUMN: Original Idea & Controls */}
-        <motion.section
-          initial={{ opacity: 0, y: 18, scale: 0.988 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
+        <m.section
+          initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: prefersReduced ? 0 : MOTION_DURATIONS.base,
+            ease: MOTION_EASE,
+          }}
           aria-label="Prompt configuration and input"
           className="lg:col-span-5 rounded-2xl border border-[#636B7B]/50 bg-surface overflow-hidden shadow-2xl shadow-black/12 dark:shadow-black/55 ring-1 ring-[#CC5500]/15"
         >
@@ -524,9 +521,13 @@ export function PromptStudio() {
               )}
             >
               {workflowType === "create" && (
-                <motion.span
+                <m.span
                   layoutId="studio-workflow-pill"
-                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  transition={
+                    prefersReduced
+                      ? { duration: 0 }
+                      : MOTION_TRANSITIONS.tabIndicator
+                  }
                   className="absolute inset-0 rounded-lg bg-surface shadow-sm -z-10"
                 />
               )}
@@ -544,9 +545,13 @@ export function PromptStudio() {
               )}
             >
               {workflowType === "improve" && (
-                <motion.span
+                <m.span
                   layoutId="studio-workflow-pill"
-                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  transition={
+                    prefersReduced
+                      ? { duration: 0 }
+                      : MOTION_TRANSITIONS.tabIndicator
+                  }
                   className="absolute inset-0 rounded-lg bg-surface shadow-sm -z-10"
                 />
               )}
@@ -661,23 +666,26 @@ export function PromptStudio() {
               onChange={(e) => setMode(e.target.value as EnhancementMode)}
               className="w-full h-10 rounded-xl border border-border-subtle bg-elevated/60 px-3 text-sm text-ink focus:border-border-strong focus:bg-surface focus:outline-none focus:ring-2 focus:ring-zinc-500/25 cursor-pointer"
             >
-              {ENHANCEMENT_MODES.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.label}
+              {ENHANCEMENT_MODES.map((mod) => (
+                <option key={mod.id} value={mod.id}>
+                  {mod.label}
                 </option>
               ))}
             </select>
             <AnimatePresence mode="wait">
-              <motion.p
+              <m.p
                 key={activeModeDef.id}
-                initial={{ opacity: 0, y: 3 }}
+                initial={{ opacity: 0, y: prefersReduced ? 0 : 3 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -3 }}
-                transition={{ duration: 0.16 }}
+                exit={{ opacity: 0, y: prefersReduced ? 0 : -3 }}
+                transition={{
+                  duration: prefersReduced ? 0.08 : 0.16,
+                  ease: MOTION_EASE,
+                }}
                 className="text-xs text-ink-muted leading-snug"
               >
                 {activeModeDef.description}
-              </motion.p>
+              </m.p>
             </AnimatePresence>
           </div>
 
@@ -702,9 +710,13 @@ export function PromptStudio() {
                     )}
                   >
                     {selected && (
-                      <motion.span
+                      <m.span
                         layoutId="studio-detail-pill"
-                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        transition={
+                          prefersReduced
+                            ? { duration: 0 }
+                            : MOTION_TRANSITIONS.tabIndicator
+                        }
                         className="absolute inset-0 rounded-xl bg-elevated -z-10"
                       />
                     )}
@@ -740,12 +752,15 @@ export function PromptStudio() {
 
             <AnimatePresence initial={false}>
               {showAdvanced && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.18 }}
-                  className="overflow-hidden border-t border-border-subtle"
+                <m.div
+                  initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                  animate={prefersReduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                  exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                  transition={{
+                    duration: prefersReduced ? 0.08 : MOTION_DURATIONS.fast,
+                    ease: MOTION_EASE,
+                  }}
+                  className="border-t border-border-subtle"
                 >
                   <div className="p-3.5 space-y-3">
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -791,7 +806,7 @@ export function PromptStudio() {
                       </span>
                     </label>
                   </div>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>
@@ -807,13 +822,17 @@ export function PromptStudio() {
             {workflowType === "improve" ? "Improve Prompt" : "Enhance Prompt"}
           </Button>
           </div>
-        </motion.section>
+        </m.section>
 
         {/* RIGHT COLUMN: Editable Enhanced Output & Analysis */}
-        <motion.section
-          initial={{ opacity: 0, y: 20, scale: 0.988 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.54, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+        <m.section
+          initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: prefersReduced ? 0 : MOTION_DURATIONS.base,
+            delay: prefersReduced ? 0 : 0.06,
+            ease: MOTION_EASE,
+          }}
           aria-label="Enhanced prompt output"
           className="lg:col-span-7 rounded-2xl border border-[#636B7B]/55 bg-surface overflow-hidden shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/20 min-h-[540px] flex flex-col"
         >
@@ -857,9 +876,13 @@ export function PromptStudio() {
                     )}
                   >
                     {active && (
-                      <motion.span
+                      <m.span
                         layoutId="studio-tab-bg"
-                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        transition={
+                          prefersReduced
+                            ? { duration: 0 }
+                            : MOTION_TRANSITIONS.tabIndicator
+                        }
                         className="absolute inset-0 rounded-lg bg-elevated -z-10"
                       />
                     )}
@@ -879,9 +902,13 @@ export function PromptStudio() {
                   )}
                 >
                   {activeTab === "alternatives" && (
-                    <motion.span
+                    <m.span
                       layoutId="studio-tab-bg"
-                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                      transition={
+                        prefersReduced
+                          ? { duration: 0 }
+                          : MOTION_TRANSITIONS.tabIndicator
+                      }
                       className="absolute inset-0 rounded-lg bg-elevated -z-10"
                     />
                   )}
@@ -961,33 +988,40 @@ export function PromptStudio() {
           {/* Loading State */}
           <AnimatePresence mode="wait">
             {loading && (
-              <motion.div
+              <m.div
                 key="studio-loading"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: prefersReduced ? 0.08 : 0.18 }}
                 className="flex-1 flex flex-col justify-center space-y-5 py-10 px-2"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-elevated text-ink">
-                    <Sparkles className="h-5 w-5 animate-pulse" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-elevated text-accent">
+                    <Sparkles className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-ink">
-                      Engineering your prompt...
-                    </p>
+                    <div className="flex items-center gap-2.5">
+                      <p className="text-sm font-semibold text-ink">
+                        Engineering your prompt
+                      </p>
+                      <span className="inline-flex items-center gap-1" aria-hidden="true">
+                        <span className="h-1.5 w-1.5 rounded-full bg-accent animate-loading-dot" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-accent animate-loading-dot [animation-delay:160ms]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-accent animate-loading-dot [animation-delay:320ms]" />
+                      </span>
+                    </div>
                     <AnimatePresence mode="wait">
-                      <motion.p
+                      <m.p
                         key={loadingStageIndex}
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.2 }}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: prefersReduced ? 0.08 : 0.18 }}
                         className="text-xs text-ink-secondary"
                       >
                         {LOADING_STAGES[loadingStageIndex]}
-                      </motion.p>
+                      </m.p>
                     </AnimatePresence>
                   </div>
                 </div>
@@ -997,17 +1031,17 @@ export function PromptStudio() {
                   <Skeleton className="h-4 w-5/6" />
                   <Skeleton className="h-32 w-full" />
                 </div>
-              </motion.div>
+              </m.div>
             )}
 
             {/* Empty State */}
             {!loading && !result && !errorBanner && (
-              <motion.div
+              <m.div
                 key="studio-empty"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
+                transition={{ duration: prefersReduced ? 0.08 : 0.18 }}
                 className="flex-1 flex flex-col items-center justify-center text-center px-6 py-12"
               >
                 <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border-subtle bg-elevated text-ink">
@@ -1021,17 +1055,20 @@ export function PromptStudio() {
                   platform, then click <strong>Enhance Prompt</strong>. You can edit,
                   regenerate, copy, save, or export the output.
                 </p>
-              </motion.div>
+              </m.div>
             )}
 
             {/* Result Tabs */}
             {!loading && result && (
-              <motion.div
+              <m.div
                 key="studio-result"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                transition={{
+                  duration: prefersReduced ? 0.1 : 0.25,
+                  ease: MOTION_EASE,
+                }}
                 className="flex-1 flex flex-col gap-4"
               >
               {/* Detected Intent Banner */}
@@ -1044,12 +1081,15 @@ export function PromptStudio() {
               </div>
 
               <AnimatePresence mode="wait" initial={false}>
-                <motion.div
+                <m.div
                   key={activeTab}
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                  exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                  transition={{
+                    duration: prefersReduced ? 0.08 : 0.22,
+                    ease: MOTION_EASE,
+                  }}
                   className="flex-1 flex flex-col"
                 >
               {activeTab === "prompt" && (
@@ -1207,13 +1247,13 @@ export function PromptStudio() {
                   ))}
                 </div>
               )}
-                </motion.div>
+                </m.div>
               </AnimatePresence>
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
           </div>
-        </motion.section>
+        </m.section>
       </div>
     </div>
   );
