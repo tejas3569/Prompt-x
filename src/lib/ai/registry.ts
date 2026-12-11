@@ -1,8 +1,14 @@
 import { anthropicProvider } from "./providers/anthropic.ts";
 import { deepseekProvider } from "./providers/deepseek.ts";
 import { geminiProvider } from "./providers/gemini.ts";
+import { ollamaProvider } from "./providers/ollama.ts";
 import { openAIProvider } from "./providers/openai.ts";
-import type { AIProvider, ProviderStatusInfo } from "./types.ts";
+import type {
+  AIProvider,
+  AIProviderCompletionInput,
+  AIProviderCompletionResult,
+  ProviderStatusInfo,
+} from "./types.ts";
 import type { AIProviderName } from "../../types/prompt.ts";
 
 const PROVIDERS: Record<AIProviderName, AIProvider> = {
@@ -10,12 +16,28 @@ const PROVIDERS: Record<AIProviderName, AIProvider> = {
   gemini: geminiProvider,
   anthropic: anthropicProvider,
   deepseek: deepseekProvider,
+  ollama: ollamaProvider,
 };
 
-const AUTO_ORDER: AIProviderName[] = ["openai", "gemini", "anthropic", "deepseek"];
+const AUTO_ORDER: AIProviderName[] = [
+  "openai",
+  "gemini",
+  "anthropic",
+  "deepseek",
+  "ollama",
+];
+
+// Brief cooldown when an external cloud provider hits quota/rate limit or region block,
+// so subsequent requests jump straight to the local fallback without waiting.
+const providerCooldownUntil = new Map<AIProviderName, number>();
+const COOLDOWN_MS = 30 * 60 * 1000;
 
 export const SETUP_REQUIRED_MESSAGE =
-  "No AI provider API key is configured on the server yet. Add OPENAI_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY, or DEEPSEEK_API_KEY to .env.local and restart the server to enable live prompt enhancement.";
+  "No AI provider is configured on the server yet. Add OPENAI_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY, DEEPSEEK_API_KEY, or OLLAMA_BASE_URL to .env.local and restart the server.";
+
+export function resetProviderCooldowns(): void {
+  providerCooldownUntil.clear();
+}
 
 export function resolveActiveProvider(): AIProvider | null {
   const preferred = process.env.AI_PROVIDER?.trim().toLowerCase() as
@@ -39,6 +61,84 @@ export function resolveActiveProvider(): AIProvider | null {
   return null;
 }
 
+export function resolveProviderChain(): AIProvider[] {
+  const primary = resolveActiveProvider();
+  if (!primary) return [];
+
+  const chain: AIProvider[] = [];
+  const now = Date.now();
+  const preferred = process.env.AI_PROVIDER?.trim().toLowerCase() as
+    | AIProviderName
+    | undefined;
+
+  const isCoolingDown = (name: AIProviderName) => {
+    const until = providerCooldownUntil.get(name);
+    return typeof until === "number" && until > now;
+  };
+
+  if (!isCoolingDown(primary.name) || preferred === primary.name) {
+    chain.push(primary);
+  }
+
+  // Always allow fallback to any other configured provider (especially local Ollama)
+  for (const name of AUTO_ORDER) {
+    const candidate = PROVIDERS[name];
+    if (
+      candidate.name !== primary.name &&
+      candidate.isConfigured() &&
+      !isCoolingDown(candidate.name)
+    ) {
+      chain.push(candidate);
+    }
+  }
+
+  // If primary was cooling down and no other provider exists, still include primary as last resort
+  if (chain.length === 0) {
+    chain.push(primary);
+  }
+
+  return chain;
+}
+
+export async function completeWithFallback(
+  input: AIProviderCompletionInput,
+  override?: AIProvider
+): Promise<AIProviderCompletionResult> {
+  if (override) {
+    return override.complete(input);
+  }
+
+  const chain = resolveProviderChain();
+  if (chain.length === 0) {
+    throw new Error(SETUP_REQUIRED_MESSAGE);
+  }
+
+  let lastErr: unknown = null;
+  for (const provider of chain) {
+    try {
+      return await provider.complete(input);
+    } catch (err) {
+      lastErr = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      if (
+        provider.name !== "ollama" &&
+        (msg.includes("429") ||
+          msg.toLowerCase().includes("quota") ||
+          msg.toLowerCase().includes("rate") ||
+          msg.includes("User location is not supported") ||
+          msg.includes("403") ||
+          msg.includes("401"))
+      ) {
+        providerCooldownUntil.set(provider.name, Date.now() + COOLDOWN_MS);
+      }
+    }
+  }
+
+  throw lastErr instanceof Error
+    ? lastErr
+    : new Error("All configured AI providers failed.");
+}
+
 export function getProviderStatus(): ProviderStatusInfo {
   const active = resolveActiveProvider();
   const preferred = process.env.AI_PROVIDER?.trim().toLowerCase();
@@ -46,7 +146,7 @@ export function getProviderStatus(): ProviderStatusInfo {
   let setupMessage: string | null = null;
   if (!active) {
     if (preferred && preferred in PROVIDERS) {
-      setupMessage = `AI_PROVIDER is set to "${preferred}", but its API key is missing in .env.local. Add the corresponding API key or clear AI_PROVIDER to auto-detect another key.`;
+      setupMessage = `AI_PROVIDER is set to "${preferred}", but its configuration is missing in .env.local. Add the corresponding API key/URL or clear AI_PROVIDER to auto-detect another provider.`;
     } else {
       setupMessage = SETUP_REQUIRED_MESSAGE;
     }

@@ -2,7 +2,11 @@ import {
   buildArchitectPrompts,
   parseStructuredAIOutput,
 } from "@/lib/ai/prompt-architect";
-import { getProviderStatus, resolveActiveProvider } from "@/lib/ai/registry";
+import {
+  completeWithFallback,
+  getProviderStatus,
+  resolveActiveProvider,
+} from "@/lib/ai/registry";
 import type { EnhancePromptHandler, EnhancementEngineOutcome } from "@/lib/ai/types";
 import type { EnhancePromptRequest } from "@/types/prompt";
 
@@ -28,7 +32,7 @@ export const enhancePromptWithAI: EnhancePromptHandler = async (
     buildArchitectPrompts(req);
 
   try {
-    const completion = await provider.complete({
+    const completion = await completeWithFallback({
       systemPrompt,
       userPrompt,
       temperature,

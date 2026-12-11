@@ -1,5 +1,9 @@
 import type { AIProvider } from "../ai/types.ts";
-import { getProviderStatus, resolveActiveProvider } from "../ai/registry.ts";
+import {
+  completeWithFallback,
+  getProviderStatus,
+  resolveActiveProvider,
+} from "../ai/registry.ts";
 import { REWRITE_MODES } from "../constants/skill-config.ts";
 import type {
   GeneratedSkillPayload,
@@ -310,12 +314,15 @@ export async function rewriteSkillWithAI(
   const { systemPrompt, userPrompt, maxTokens } = buildRewriteSkillPrompts(input);
 
   try {
-    const completion = await providerOrErr.complete({
-      systemPrompt,
-      userPrompt,
-      temperature: input.rewriteMode === "basic" ? 0.5 : 0.72,
-      maxTokens,
-    });
+    const completion = await completeWithFallback(
+      {
+        systemPrompt,
+        userPrompt,
+        temperature: input.rewriteMode === "basic" ? 0.5 : 0.72,
+        maxTokens,
+      },
+      providerOverride
+    );
 
     const json = extractJsonObject(completion.rawText);
     if (!json) {
@@ -474,12 +481,15 @@ export async function generateSkillWithAI(
     .join("\n");
 
   try {
-    const completion = await providerOrErr.complete({
-      systemPrompt,
-      userPrompt,
-      temperature: 0.7,
-      maxTokens: input.complexity === "comprehensive" ? 3000 : 2200,
-    });
+    const completion = await completeWithFallback(
+      {
+        systemPrompt,
+        userPrompt,
+        temperature: 0.7,
+        maxTokens: input.complexity === "comprehensive" ? 3000 : 2200,
+      },
+      providerOverride
+    );
 
     const json = extractJsonObject(completion.rawText);
     if (!json) {
@@ -604,12 +614,15 @@ export async function runSkillToolWithAI(
         input.targetAgent
       );
       try {
-        const completion = await providerOrErr.complete({
-          systemPrompt: `Evaluate the provided SKILL.md accurately and strictly for ${input.targetAgent}. Penalize missing triggers, missing workflow steps, missing examples, or unsafe shell commands. Return ONLY JSON: { "overallScore": 0-100, "dimensions": { "clarity": 0-100, "triggerPrecision": 0-100, "workflowDepth": 0-100, "examplesCoverage": 0-100, "safetyHygiene": 0-100 }, "strengths": ["..."], "gaps": ["..."], "recommendations": ["..."] }`,
-          userPrompt: `Skill: ${input.name}\n\n${input.skillMd.slice(0, 15000)}`,
-          temperature: 0.25,
-          maxTokens: 1200,
-        });
+        const completion = await completeWithFallback(
+          {
+            systemPrompt: `Evaluate the provided SKILL.md accurately and strictly for ${input.targetAgent}. Penalize missing triggers, missing workflow steps, missing examples, or unsafe shell commands. Return ONLY JSON: { "overallScore": 0-100, "dimensions": { "clarity": 0-100, "triggerPrecision": 0-100, "workflowDepth": 0-100, "examplesCoverage": 0-100, "safetyHygiene": 0-100 }, "strengths": ["..."], "gaps": ["..."], "recommendations": ["..."] }`,
+            userPrompt: `Skill: ${input.name}\n\n${input.skillMd.slice(0, 15000)}`,
+            temperature: 0.25,
+            maxTokens: 1200,
+          },
+          providerOverride
+        );
         const json = extractJsonObject(completion.rawText);
         if (!json) {
           return { ok: true, data: baseline };
@@ -673,12 +686,15 @@ export async function runSkillToolWithAI(
     }
 
     if (input.action === "compatibility") {
-      const completion = await providerOrErr.complete({
-        systemPrompt: `Audit cross-agent compatibility for this SKILL.md across Claude Code, Cursor, Codex, ChatGPT, Gemini, Windsurf, and GitHub Copilot. Return ONLY JSON: { "summary": "...", "compatibleAgents": [{ "agent": "Claude Code", "score": 92, "status": "optimal|compatible|needs-adaptation", "notes": "..." }] }`,
-        userPrompt: `Primary Target: ${input.targetAgent}\nSkill: ${input.name}\n\n${input.skillMd.slice(0, 14000)}`,
-        temperature: 0.3,
-        maxTokens: 1400,
-      });
+      const completion = await completeWithFallback(
+        {
+          systemPrompt: `Audit cross-agent compatibility for this SKILL.md across Claude Code, Cursor, Codex, ChatGPT, Gemini, Windsurf, and GitHub Copilot. Return ONLY JSON: { "summary": "...", "compatibleAgents": [{ "agent": "Claude Code", "score": 92, "status": "optimal|compatible|needs-adaptation", "notes": "..." }] }`,
+          userPrompt: `Primary Target: ${input.targetAgent}\nSkill: ${input.name}\n\n${input.skillMd.slice(0, 14000)}`,
+          temperature: 0.3,
+          maxTokens: 1400,
+        },
+        providerOverride
+      );
       const json = extractJsonObject(completion.rawText);
       if (!json) {
         return {
@@ -711,12 +727,15 @@ export async function runSkillToolWithAI(
     }
 
     if (input.action === "suggest_names") {
-      const completion = await providerOrErr.complete({
-        systemPrompt: `Generate 6 distinct, creative, non-generic 2-3 word names for an AI agent skill in category "${input.category}". Never append Pro/AI/Plus/Ultra. Avoid existing names: ${input.existingNames.slice(0, 30).join(", ")}. Return ONLY JSON: { "suggestions": [{ "name": "...", "tagline": "..." }] }`,
-        userPrompt: input.topic,
-        temperature: 0.85,
-        maxTokens: 900,
-      });
+      const completion = await completeWithFallback(
+        {
+          systemPrompt: `Generate 6 distinct, creative, non-generic 2-3 word names for an AI agent skill in category "${input.category}". Never append Pro/AI/Plus/Ultra. Avoid existing names: ${input.existingNames.slice(0, 30).join(", ")}. Return ONLY JSON: { "suggestions": [{ "name": "...", "tagline": "..." }] }`,
+          userPrompt: input.topic,
+          temperature: 0.85,
+          maxTokens: 900,
+        },
+        providerOverride
+      );
       const json = extractJsonObject(completion.rawText);
       if (!json || !Array.isArray(json.suggestions)) {
         return {
@@ -744,15 +763,18 @@ export async function runSkillToolWithAI(
     }
 
     if (input.action === "translate") {
-      const completion = await providerOrErr.complete({
-        systemPrompt: [
-          `Translate this SKILL.md professionally into ${input.targetLanguage} while preserving YAML frontmatter keys, Markdown headings/lists, and code identifiers.`,
-          "Wrap the translated Markdown inside <TRANSLATED_SKILL_MD> and </TRANSLATED_SKILL_MD> tags (do NOT wrap in JSON).",
-        ].join("\n"),
-        userPrompt: input.skillMd.slice(0, 14000),
-        temperature: 0.3,
-        maxTokens: 3800,
-      });
+      const completion = await completeWithFallback(
+        {
+          systemPrompt: [
+            `Translate this SKILL.md professionally into ${input.targetLanguage} while preserving YAML frontmatter keys, Markdown headings/lists, and code identifiers.`,
+            "Wrap the translated Markdown inside <TRANSLATED_SKILL_MD> and </TRANSLATED_SKILL_MD> tags (do NOT wrap in JSON).",
+          ].join("\n"),
+          userPrompt: input.skillMd.slice(0, 14000),
+          temperature: 0.3,
+          maxTokens: 3800,
+        },
+        providerOverride
+      );
 
       const taggedMatch =
         /<TRANSLATED_SKILL_MD>\s*([\s\S]*?)(?:<\/TRANSLATED_SKILL_MD>|$)/i.exec(
@@ -794,21 +816,28 @@ export async function runSkillToolWithAI(
     }
 
     // "improve"
-    const completion = await providerOrErr.complete({
-      systemPrompt: [
-        `Upgrade this SKILL.md for ${input.targetAgent}. Strengthen trigger specificity, actionable rules, step-by-step workflows, concrete examples, safety guardrails, and output formatting while keeping valid YAML frontmatter.`,
-        "Return your response using EXACTLY these two XML sections (do NOT escape markdown inside JSON):",
-        "<CHANGES_JSON>",
-        '["Short summary of improvement 1", "Short summary of improvement 2", "Short summary of improvement 3"]',
-        "</CHANGES_JSON>",
-        "<IMPROVED_SKILL_MD>",
-        "(complete upgraded SKILL.md markdown here)",
-        "</IMPROVED_SKILL_MD>",
-      ].join("\n"),
-      userPrompt: `${input.focus ? `Focus: ${input.focus}\n\n` : ""}${input.skillMd.slice(0, 14000)}`,
-      temperature: 0.4,
-      maxTokens: 3800,
-    });
+    const completion = await completeWithFallback(
+      {
+        systemPrompt: [
+          `Upgrade this SKILL.md for ${input.targetAgent}. Strengthen trigger specificity, actionable rules, step-by-step workflows, concrete examples, safety guardrails, and output formatting while keeping valid YAML frontmatter.`,
+          "Return your response using EXACTLY these two XML sections (do NOT escape markdown inside JSON, and replace the body with the FULL rewritten SKILL.md):",
+          "<CHANGES_JSON>",
+          '["Short summary of improvement 1", "Short summary of improvement 2", "Short summary of improvement 3"]',
+          "</CHANGES_JSON>",
+          "<IMPROVED_SKILL_MD>",
+          "---",
+          "name: ...",
+          "---",
+          "# Title",
+          "(write the complete upgraded SKILL.md sections here)",
+          "</IMPROVED_SKILL_MD>",
+        ].join("\n"),
+        userPrompt: `${input.focus ? `Focus: ${input.focus}\n\n` : ""}${input.skillMd.slice(0, 14000)}`,
+        temperature: 0.4,
+        maxTokens: 3800,
+      },
+      providerOverride
+    );
 
     const raw = completion.rawText;
     const changesMatch = /<CHANGES_JSON>\s*([\s\S]*?)\s*<\/CHANGES_JSON>/i.exec(
