@@ -48,11 +48,20 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [confirmSignOutOpen, setConfirmSignOutOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  const [navHidden, setNavHidden] = useState(false);
+  const [hiddenState, setHiddenState] = useState<{ path: string; hidden: boolean }>(() => ({
+    path: pathname,
+    hidden: false,
+  }));
+  const navHidden = hiddenState.path === pathname && hiddenState.hidden;
   const lastScrollYRef = useRef(0);
+  const dirAnchorYRef = useRef(0);
+  const lastDirRef = useRef<"up" | "down">("up");
 
   useEffect(() => {
-    lastScrollYRef.current = Math.max(0, window.scrollY);
+    const startY = Math.max(0, window.scrollY);
+    lastScrollYRef.current = startY;
+    dirAnchorYRef.current = startY;
+    lastDirRef.current = "up";
     let ticking = false;
 
     const updateOnScroll = () => {
@@ -61,11 +70,31 @@ export function Navbar() {
       const delta = currentY - lastScrollYRef.current;
 
       if (currentY <= 72) {
-        setNavHidden(false);
-      } else if (delta > 6) {
-        setNavHidden(true);
-      } else if (delta < -4) {
-        setNavHidden(false);
+        setHiddenState((prev) =>
+          prev.path === pathname && !prev.hidden ? prev : { path: pathname, hidden: false }
+        );
+        dirAnchorYRef.current = currentY;
+        lastDirRef.current = "up";
+      } else if (delta > 0) {
+        if (lastDirRef.current !== "down") {
+          lastDirRef.current = "down";
+          dirAnchorYRef.current = lastScrollYRef.current;
+        }
+        if (currentY - dirAnchorYRef.current >= 18) {
+          setHiddenState((prev) =>
+            prev.path === pathname && prev.hidden ? prev : { path: pathname, hidden: true }
+          );
+        }
+      } else if (delta < 0) {
+        if (lastDirRef.current !== "up") {
+          lastDirRef.current = "up";
+          dirAnchorYRef.current = lastScrollYRef.current;
+        }
+        if (dirAnchorYRef.current - currentY >= 20) {
+          setHiddenState((prev) =>
+            prev.path === pathname && !prev.hidden ? prev : { path: pathname, hidden: false }
+          );
+        }
       }
 
       lastScrollYRef.current = currentY;
@@ -80,7 +109,7 @@ export function Navbar() {
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [pathname]);
 
   const isHeaderHidden = navHidden && !mobileOpen && !confirmSignOutOpen;
 

@@ -9,11 +9,13 @@ export function Reveal({
   children,
   className,
   delay = 0,
+  duration = 0.68,
   y = 16,
   ...props
 }: Omit<HTMLMotionProps<"div">, "children"> & {
   children: React.ReactNode;
   delay?: number;
+  duration?: number;
   y?: number;
 }) {
   const reduced = useReducedMotion();
@@ -27,7 +29,7 @@ export function Reveal({
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.52, delay, ease: MOTION_EASE }}
+      transition={{ duration, delay, ease: MOTION_EASE }}
       className={className}
       {...props}
     >
@@ -39,7 +41,7 @@ export function Reveal({
 export function RevealStagger({
   children,
   className,
-  stagger = 0.075,
+  stagger = 0.1,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -75,10 +77,12 @@ export function RevealItem({
   children,
   className,
   y = 16,
+  duration = 0.64,
 }: {
   children: React.ReactNode;
   className?: string;
   y?: number;
+  duration?: number;
 }) {
   const reduced = useReducedMotion();
 
@@ -93,7 +97,7 @@ export function RevealItem({
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.5, ease: MOTION_EASE },
+          transition: { duration, ease: MOTION_EASE },
         },
       }}
       className={className}
