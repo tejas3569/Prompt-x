@@ -7,7 +7,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   Bookmark,
-  Check,
   ChevronDown,
   Copy,
   Download,
@@ -23,13 +22,13 @@ import {
   Wand2,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
+import { CopyMorph } from "@/components/motion/CopyMorph";
+import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
 import {
-  BorderBeam,
   EASE_SMOOTH,
-  ThinkingOrbs,
   WindowDots,
 } from "@/components/ui/MotionPrimitives";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -805,10 +804,14 @@ export function PromptStudio() {
           <Button
             size="lg"
             className="w-full"
-            loading={loading}
+            disabled={loading}
             onClick={() => void runEnhancement(false)}
           >
-            <Sparkles className="h-4 w-4" />
+            {loading ? (
+              <SkillwickOrb state="working" size={20} color="#F3F5F7" />
+            ) : (
+              <Sparkles className="h-4 w-4" />
+            )}
             {workflowType === "improve" ? "Improve Prompt" : "Enhance Prompt"}
           </Button>
           </div>
@@ -822,7 +825,6 @@ export function PromptStudio() {
           aria-label="Enhanced prompt output"
           className="relative lg:col-span-7 rounded-2xl border border-[#636B7B]/55 bg-surface overflow-hidden shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/20 min-h-[540px] flex flex-col"
         >
-          <BorderBeam active={Boolean(loading || result)} fast={loading} />
           <div className="h-[2px] w-full bg-[#CC5500]" aria-hidden="true" />
           <div className="flex items-center justify-between border-b border-[#1f2622] bg-[#020403] px-4 py-2.5 text-[#EFF1F0]">
             <div className="flex items-center gap-2.5">
@@ -899,12 +901,7 @@ export function PromptStudio() {
             {result && !loading && (
               <div className="flex flex-wrap items-center gap-1.5">
                 <Button size="sm" variant="primary" onClick={handleCopy}>
-                  {copied ? (
-                    <Check className="h-3.5 w-3.5" />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5" />
-                  )}
-                  {copied ? "Copied!" : "Copy to Clipboard"}
+                  <CopyMorph copied={copied} />
                 </Button>
 
                 <Button
@@ -975,8 +972,13 @@ export function PromptStudio() {
                 transition={{ duration: 0.2 }}
                 className="flex-1 flex flex-col justify-center space-y-5 py-10 px-2"
               >
-                <div className="flex items-center gap-3.5">
-                  <ThinkingOrbs />
+                <div className="flex items-center gap-4">
+                  <SkillwickOrb
+                    state="composing"
+                    size={64}
+                    color="#EA580C"
+                    label="Engineering your prompt"
+                  />
                   <div>
                     <p className="text-sm font-semibold text-ink">
                       Engineering your prompt...
@@ -1091,12 +1093,7 @@ export function PromptStudio() {
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <Button size="sm" variant="secondary" onClick={handleCopy}>
-                        {copied ? (
-                          <Check className="h-3.5 w-3.5 text-emerald-500" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" />
-                        )}
-                        {copied ? "Copied!" : "Copy to Clipboard"}
+                        <CopyMorph copied={copied} />
                       </Button>
                       <Button
                         size="sm"

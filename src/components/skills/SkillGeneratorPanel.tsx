@@ -27,11 +27,8 @@ import {
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
-import {
-  EASE_SMOOTH,
-  FloatingWindow,
-  ThinkingOrbs,
-} from "@/components/ui/MotionPrimitives";
+import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
+import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
 import {
   SKILL_CATEGORIES,
   SKILL_TARGET_AGENTS,
@@ -431,8 +428,6 @@ export function SkillGeneratorPanel({
 
       <FloatingWindow
         animateIn={false}
-        borderBeam={generating || Boolean(skillMd)}
-        beamFast={generating}
         title="Generated / Custom SKILL.md Output"
         rightSlot={
           skillMd ? (
@@ -476,10 +471,20 @@ export function SkillGeneratorPanel({
         <div className="p-5 space-y-4 flex-1 flex flex-col justify-between">
           {generating ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center py-16 space-y-4">
-              <ThinkingOrbs
-                label="Compiling SKILL.md & agent pack..."
-                sublabel="Structuring YAML frontmatter, triggers, workflows & safety rules"
+              <SkillwickOrb
+                state="weaving"
+                size={64}
+                color="#EA580C"
+                label="Compiling SKILL.md"
               />
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-ink">
+                  Compiling SKILL.md &amp; agent pack...
+                </p>
+                <p className="text-xs text-ink-secondary">
+                  Structuring YAML frontmatter, triggers, workflows &amp; safety rules
+                </p>
+              </div>
             </div>
           ) : !skillMd ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center py-16 space-y-3">

@@ -1,0 +1,64 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import { useInView, useReducedMotion } from "framer-motion";
+import { cn } from "@/lib/utils/cn";
+
+/** Viewport-triggered numeric count-up with zero width jitter (tabular-nums + sizing ghost). */
+export function CountUp({
+  to,
+  from = 0,
+  suffix = "+",
+  durationMs = 1000,
+  className,
+}: {
+  to: number;
+  from?: number;
+  suffix?: string;
+  durationMs?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const inView = useInView(ref, { once: true, amount: "some" });
+  const reduced = useReducedMotion();
+  const [value, setValue] = useState<number>(to);
+  const hasAnimatedRef = useRef(false);
+
+  useEffect(() => {
+    if (!inView || reduced || hasAnimatedRef.current) {
+      return;
+    }
+    hasAnimatedRef.current = true;
+
+    let rafId = 0;
+    const startTime = performance.now();
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / durationMs);
+      // Cubic ease-out
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const next = Math.round(from + (to - from) * eased);
+      setValue(next);
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [durationMs, from, inView, reduced, to]);
+
+  return (
+    <span ref={ref} className={cn("relative inline-grid tabular-nums", className)}>
+      <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+        {to}
+        {suffix}
+      </span>
+      <span className="col-start-1 row-start-1">
+        {reduced ? to : value}
+        {suffix}
+      </span>
+    </span>
+  );
+}

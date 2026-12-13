@@ -11,7 +11,9 @@ import {
 } from "@/components/landing/LandingSections";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { FadeIn } from "@/components/ui/MotionPrimitives";
+import { CountUp } from "@/components/motion/CountUp";
+import { LiquidMetalCta } from "@/components/motion/LiquidMetalCta";
+import { Reveal } from "@/components/motion/Reveal";
 import {
   TypewriterCycle,
   TypewriterSplitText,
@@ -39,14 +41,15 @@ export default function HomePage() {
         aria-labelledby="hero-heading"
         className="relative overflow-hidden border-b border-border-subtle bg-grid-subtle bg-[#07090B] shadow-[inset_0_0_120px_32px_#07090B]"
       >
-        {/* Subtle back ambient glow behind Hero matter (flat blurred circles, zero gradients) */}
+        {/* Subtle animated ambient aura glow behind Hero matter */}
         <div
           aria-hidden="true"
-          className="pointer-events-none transform-gpu absolute left-1/2 top-8 sm:top-10 -translate-x-1/2 h-52 w-[26rem] sm:w-[40rem] rounded-full bg-[#EA580C]/16 blur-[95px]"
+          className="hero-aura-glow pointer-events-none transform-gpu absolute left-1/2 top-8 sm:top-10 -translate-x-1/2 h-52 w-[26rem] sm:w-[40rem] rounded-full bg-[#EA580C]/14 blur-[95px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none transform-gpu absolute left-1/2 top-16 -translate-x-1/2 h-28 w-64 sm:w-80 rounded-full bg-[#D97706]/12 blur-[75px]"
+          className="hero-aura-glow pointer-events-none transform-gpu absolute left-1/2 top-16 -translate-x-1/2 h-28 w-64 sm:w-80 rounded-full bg-[#D97706]/10 blur-[75px]"
+          style={{ animationDelay: "-6s" }}
         />
         <div className="relative mx-auto w-full max-w-6xl px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:pt-4 lg:pb-10 lg:px-8 text-center">
           <div className="mb-3 sm:mb-4 inline-flex max-w-full items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap border border-border-subtle bg-[#0E1216]/95 px-3 sm:px-3.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-mono uppercase tracking-wider sm:tracking-widest text-ink-secondary">
@@ -77,24 +80,26 @@ export default function HomePage() {
             />
           </h1>
 
-          <FadeIn y={12} delay={0.06}>
+          <Reveal y={12} delay={0.06}>
             <p className="mx-auto mt-3 max-w-2xl text-sm sm:text-base text-ink-secondary leading-relaxed">
               Start with 100+ ready-to-use AI skills, build custom agent packs in minutes, and turn rough thoughts into clear prompts—simple enough for complete beginners.
             </p>
-          </FadeIn>
+          </Reveal>
 
-          <FadeIn y={8} delay={0.06}>
+          <Reveal y={8} delay={0.06}>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3 w-full">
-              <Link
-                href="/skills"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#EA580C]/70 bg-[#EA580C] px-4 py-2.5 text-sm font-semibold text-[#F3F5F7] shadow-[0_0_20px_rgba(234,88,12,0.28)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-[#D97706] active:scale-[0.98] whitespace-nowrap"
-              >
-                <Boxes className="h-4 w-4 shrink-0" />
-                <span>Explore Skills Hub</span>
-                <span className="rounded-full bg-[#07090B]/35 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#FFB77D]">
-                  Main
-                </span>
-              </Link>
+              <LiquidMetalCta className="inline-flex rounded-xl">
+                <Link
+                  href="/skills"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#EA580C]/70 bg-[#EA580C] px-4 py-2.5 text-sm font-semibold text-[#F3F5F7] shadow-[0_0_20px_rgba(234,88,12,0.28)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-[#D97706] active:scale-[0.98] whitespace-nowrap"
+                >
+                  <Boxes className="h-4 w-4 shrink-0" />
+                  <span>Explore Skills Hub</span>
+                  <span className="rounded-full bg-[#07090B]/35 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#FFB77D]">
+                    Main
+                  </span>
+                </Link>
+              </LiquidMetalCta>
               <Link
                 href="/studio"
                 className={buttonVariants({ variant: "outline", size: "md" })}
@@ -103,16 +108,17 @@ export default function HomePage() {
                 Open Skillwick Studio
               </Link>
             </div>
-          </FadeIn>
+          </Reveal>
 
-          <FadeIn y={12} delay={0.05} className="mt-5 w-full">
+          <Reveal y={12} delay={0.05} className="mt-5 w-full">
             <HeroPromptLauncher />
-          </FadeIn>
+          </Reveal>
 
-          <FadeIn y={8} delay={0.08}>
+          <Reveal y={8} delay={0.08}>
             <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 sm:gap-5 mt-5 text-[11px] sm:text-xs font-mono text-ink-muted">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" />100+ Ready AI Skills
+                <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" />
+                <CountUp to={100} suffix="+" /> Ready AI Skills
               </span>
               <span className="hidden sm:inline text-border-strong">/</span>
               <span className="inline-flex items-center gap-1.5">
@@ -125,7 +131,7 @@ export default function HomePage() {
               <span className="hidden sm:inline text-border-strong">/</span>
               <span>Free · No Sign-Up Needed</span>
             </div>
-          </FadeIn>
+          </Reveal>
         </div>
       </section>
 

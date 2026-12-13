@@ -5,8 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
-  Check,
-  Copy,
   Download,
   ExternalLink,
   FileArchive,
@@ -32,6 +30,7 @@ import {
 } from "@/components/skills/SkillQualityBadge";
 import { scanSkillSafety } from "@/lib/skills/parser";
 import { evaluateSkillQualityDeterministic } from "@/lib/skills/quality";
+import { CopyMorph } from "@/components/motion/CopyMorph";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
@@ -346,8 +345,7 @@ export function SkillDetailClient({ id }: { id: string }) {
             AI Improve
           </Button>
           <Button size="sm" variant="outline" onClick={() => void handleCopy()}>
-            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-            Copy
+            <CopyMorph copied={copied} idleLabel="Copy" copiedLabel="Copied!" />
           </Button>
           <Button
             size="sm"

@@ -9,7 +9,6 @@ import {
   Boxes,
   Check,
   ChevronDown,
-  Copy,
   FileArchive,
   Gauge,
   Lock,
@@ -18,6 +17,21 @@ import {
   Wand2,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
+import { CopyMorph } from "@/components/motion/CopyMorph";
+import { CountUp } from "@/components/motion/CountUp";
+import { GooeyPills } from "@/components/motion/GooeyPills";
+import { Marquee } from "@/components/motion/Marquee";
+import {
+  Reveal,
+  RevealItem,
+  RevealStagger,
+} from "@/components/motion/Reveal";
+import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
+import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
+import {
+  TypeStreamCaret,
+  useBeforeAfterTypeStream,
+} from "@/components/motion/TypeStream";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import {
@@ -26,9 +40,6 @@ import {
   FloatingWindow,
   ScrollReveal,
   SpotlightCard,
-  StaggerCard,
-  StaggerContainer,
-  ThinkingOrbs,
 } from "@/components/ui/MotionPrimitives";
 import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import {
@@ -110,6 +121,7 @@ export function HeroPromptLauncher() {
   const router = useRouter();
   const { toast } = useApp();
   const [idea, setIdea] = useState("");
+  const [inputFocused, setInputFocused] = useState(false);
   const [mode, setMode] = useState<EnhancementMode>("professional");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<EnhancePromptResponse | null>(null);
@@ -170,104 +182,82 @@ export function HeroPromptLauncher() {
 
   return (
     <div className="mx-auto max-w-3xl w-full text-left">
-      <FloatingWindow
-        title="Quick Prompt Helper"
-        badge={
-          <Badge
-            variant="outline"
-            className="border-[#636B7B]/60 text-[#EFF1F0] bg-[#121714]"
-          >
-            Beginner Friendly
-          </Badge>
-        }
-        rightSlot={
-          <span className="text-[11px] font-mono text-[#D97706]">
-            Style: {mode}
-          </span>
-        }
-        highlighted
-        borderBeam
-        beamFast={loading}
-        animateIn={false}
+      <SkillwickBorderBeam
+        energized={inputFocused || idea.trim().length > 0 || loading}
+        borderRadius={16}
       >
-        <form onSubmit={handleQuickEnhance} className="p-3 sm:p-4">
-          <label htmlFor="hero-prompt-input" className="sr-only">
-            Describe what you want AI to help you with
-          </label>
-          <textarea
-            id="hero-prompt-input"
-            rows={2}
-            value={idea}
-            onChange={(e) => setIdea(e.target.value)}
-            placeholder='Describe what you need in plain words, e.g. "Build a portfolio website" or "Write a clear project plan"'
-            className="w-full resize-none bg-transparent px-2 py-1 text-sm sm:text-base text-ink placeholder:text-ink-muted focus:outline-none leading-relaxed"
-          />
+        <FloatingWindow
+          title="Quick Prompt Helper"
+          badge={
+            <Badge
+              variant="outline"
+              className="border-[#636B7B]/60 text-[#EFF1F0] bg-[#121714]"
+            >
+              Beginner Friendly
+            </Badge>
+          }
+          rightSlot={
+            <span className="text-[11px] font-mono text-[#D97706]">
+              Style: {mode}
+            </span>
+          }
+          highlighted
+          animateIn={false}
+        >
+          <form onSubmit={handleQuickEnhance} className="p-3 sm:p-4">
+            <label htmlFor="hero-prompt-input" className="sr-only">
+              Describe what you want AI to help you with
+            </label>
+            <textarea
+              id="hero-prompt-input"
+              rows={2}
+              value={idea}
+              onFocus={() => setInputFocused(true)}
+              onBlur={() => setInputFocused(false)}
+              onChange={(e) => setIdea(e.target.value)}
+              placeholder='Describe what you need in plain words, e.g. "Build a portfolio website" or "Write a clear project plan"'
+              className="w-full resize-none bg-transparent px-2 py-1 text-sm sm:text-base text-ink placeholder:text-ink-muted focus:outline-none leading-relaxed"
+            />
 
-          <div className="mt-2.5 flex flex-col gap-2.5 border-t border-border-subtle pt-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {ENHANCEMENT_MODES.slice(0, 5).map((m) => {
-                const selected = mode === m.id;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setMode(m.id)}
-                    className={cn(
-                      "relative z-0 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer border",
-                      selected
-                        ? "text-ink border-transparent"
-                        : "text-ink-secondary hover:text-ink border-transparent"
-                    )}
-                  >
-                    {selected && (
-                      <motion.span
-                        layoutId="hero-mode-pill"
-                        transition={{ duration: 0.2, ease: EASE_SMOOTH }}
-                        className="absolute inset-0 rounded-lg bg-elevated border border-border-strong -z-10"
-                      />
-                    )}
-                    {m.shortLabel}
-                  </button>
-                );
-              })}
+            <div className="mt-2.5 flex flex-col gap-2.5 border-t border-border-subtle pt-3 sm:flex-row sm:items-center sm:justify-between">
+              <GooeyPills
+                items={ENHANCEMENT_MODES.slice(0, 5).map((m) => ({
+                  id: m.id,
+                  label: m.shortLabel,
+                }))}
+                activeId={mode}
+                onSelect={setMode}
+                fill="#14191F"
+                radius={8}
+                buttonClassName="rounded-lg px-2.5 py-1 text-xs font-medium"
+              />
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href={studioHref}
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                >
+                  Full Studio
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Button type="submit" size="md" disabled={loading}>
+                  {loading ? (
+                    <SkillwickOrb
+                      state="working"
+                      size={20}
+                      color="#F3F5F7"
+                      label="Enhancing prompt"
+                    />
+                  ) : (
+                    <Sparkles className="h-4 w-4" />
+                  )}
+                  Improve My Prompt
+                </Button>
+              </div>
             </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href={studioHref}
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-              >
-                Full Studio
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-              <Button type="submit" size="md" loading={loading}>
-                <Sparkles className="h-4 w-4" />
-                Improve My Prompt
-              </Button>
-            </div>
-          </div>
-
-          <AnimatePresence>
-            {loading && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.22, ease: EASE_SMOOTH }}
-                className="overflow-hidden"
-              >
-                <div className="mt-3 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
-                  <ThinkingOrbs
-                    compact
-                    label="Enhancing your prompt..."
-                    sublabel="Adding role, constraints & clean formatting"
-                  />
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </form>
-      </FloatingWindow>
+          </form>
+        </FloatingWindow>
+      </SkillwickBorderBeam>
 
       {/* Floating Inline Output Window */}
       <AnimatePresence>
@@ -294,12 +284,7 @@ export function HeroPromptLauncher() {
                 result ? (
                   <div className="flex items-center gap-2">
                     <Button size="sm" variant="secondary" onClick={handleCopy}>
-                      {copied ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-500" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                      {copied ? "Copied!" : "Copy to Clipboard"}
+                      <CopyMorph copied={copied} />
                     </Button>
                     <Button size="sm" variant="outline" onClick={handleOpenInStudio}>
                       Edit in Studio
@@ -348,6 +333,13 @@ export function BeforeAfterShowcase() {
   const current =
     SHOWCASE_EXAMPLES.find((ex) => ex.id === selectedId) ?? SHOWCASE_EXAMPLES[0];
 
+  const { triggerRef, displayedRaw, displayedStream, phase } =
+    useBeforeAfterTypeStream({
+      rawText: current.rawInput,
+      streamedText: current.enhancedOutput,
+      streamKey: current.id,
+    });
+
   const handleCopyShowcase = async () => {
     const ok = await copyTextToClipboard(current.enhancedOutput);
     if (ok) {
@@ -358,8 +350,11 @@ export function BeforeAfterShowcase() {
   };
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:py-20 lg:px-8">
-      <FadeIn>
+    <section
+      ref={triggerRef}
+      className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:py-20 lg:px-8"
+    >
+      <Reveal>
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end mb-8 lg:mb-10">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500] mb-2">
@@ -373,47 +368,32 @@ export function BeforeAfterShowcase() {
             </p>
           </div>
 
-          <div className="inline-flex flex-wrap gap-1 rounded-xl border border-border-subtle bg-surface p-1">
-            {SHOWCASE_EXAMPLES.map((ex) => {
-              const active = selectedId === ex.id;
-              return (
-                <button
-                  key={ex.id}
-                  type="button"
-                  onClick={() => setSelectedId(ex.id)}
-                  className={cn(
-                    "relative z-0 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer",
-                    active
-                      ? "text-ink"
-                      : "text-ink-secondary hover:text-ink"
-                  )}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="showcase-pill"
-                      transition={{ duration: 0.22, ease: EASE_SMOOTH }}
-                      className="absolute inset-0 rounded-lg bg-elevated border border-border-strong -z-10"
-                    />
-                  )}
-                  {ex.label}
-                </button>
-              );
-            })}
-          </div>
+          <GooeyPills
+            items={SHOWCASE_EXAMPLES.map((ex) => ({
+              id: ex.id,
+              label: ex.label,
+            }))}
+            activeId={selectedId}
+            onSelect={setSelectedId}
+            fill="#14191F"
+            radius={8}
+            className="rounded-xl border border-border-subtle bg-surface p-1"
+            buttonClassName="rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium"
+          />
         </div>
-      </FadeIn>
+      </Reveal>
 
       <AnimatePresence mode="wait">
         <motion.div
           key={current.id}
-          initial={{ opacity: 0, y: 12, filter: "blur(3px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          exit={{ opacity: 0, y: -8, filter: "blur(2px)" }}
-          transition={{ duration: 0.3, ease: EASE_SMOOTH }}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.28, ease: EASE_SMOOTH }}
           className="grid grid-cols-1 gap-5 lg:grid-cols-12"
         >
           {/* Before Floating Card */}
-          <ScrollReveal className="lg:col-span-4">
+          <div className="lg:col-span-4">
             <FloatingWindow
               title="Original Input"
               rightSlot={
@@ -426,8 +406,9 @@ export function BeforeAfterShowcase() {
             >
               <div className="p-5 sm:p-6 flex flex-col justify-between flex-1 gap-5">
                 <div>
-                  <div className="rounded-xl border border-dashed border-border-strong bg-elevated/50 p-4 font-mono text-sm text-ink">
-                    “{current.rawInput}”
+                  <div className="rounded-xl border border-dashed border-border-strong bg-elevated/50 p-4 font-mono text-sm text-ink min-h-[3.5rem]">
+                    “{displayedRaw}
+                    <TypeStreamCaret active={phase === "typing"} />”
                   </div>
                   <div className="hidden sm:block mt-5 space-y-2.5">
                     <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
@@ -458,14 +439,13 @@ export function BeforeAfterShowcase() {
                 </div>
               </div>
             </FloatingWindow>
-          </ScrollReveal>
+          </div>
 
           {/* After Floating Card */}
-          <ScrollReveal delay={0.08} className="lg:col-span-8">
+          <div className="lg:col-span-8">
             <FloatingWindow
               title="Enhanced Output"
               highlighted
-              borderBeam
               badge={
                 <Badge
                   variant="outline"
@@ -477,12 +457,7 @@ export function BeforeAfterShowcase() {
               rightSlot={
                 <div className="flex items-center gap-3">
                   <Button size="sm" variant="secondary" onClick={handleCopyShowcase}>
-                    {copiedShowcase ? (
-                      <Check className="h-3.5 w-3.5 text-emerald-500" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5" />
-                    )}
-                    {copiedShowcase ? "Copied!" : "Copy to Clipboard"}
+                    <CopyMorph copied={copiedShowcase} />
                   </Button>
                   <Link
                     href={`/studio?idea=${encodeURIComponent(current.rawInput)}&mode=${current.mode}`}
@@ -496,12 +471,13 @@ export function BeforeAfterShowcase() {
               animateIn={false}
             >
               <div className="p-4 sm:p-5">
-                <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border-subtle bg-elevated/60 p-4 font-mono text-xs sm:text-[13px] text-ink leading-relaxed">
-                  {current.enhancedOutput}
+                <pre className="h-72 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border-subtle bg-elevated/60 p-4 font-mono text-xs sm:text-[13px] text-ink leading-relaxed">
+                  {displayedStream}
+                  <TypeStreamCaret active={phase === "streaming"} />
                 </pre>
               </div>
             </FloatingWindow>
-          </ScrollReveal>
+          </div>
         </motion.div>
       </AnimatePresence>
     </section>
@@ -515,7 +491,11 @@ export function SkillsHubHomeSection() {
         highlighted
         className="border-[#CC5500]/65"
         title="Start Here · Skillwick AI Skills Hub"
-        badge={<Badge variant="accent">100+ Ready Skills</Badge>}
+        badge={
+          <Badge variant="accent">
+            <CountUp to={100} suffix="+" /> Ready Skills
+          </Badge>
+        }
         rightSlot={
           <Link
             href="/skills"
@@ -559,9 +539,9 @@ export function SkillsHubHomeSection() {
             </div>
           </div>
 
-          <StaggerContainer className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <StaggerCard>
-              <SpotlightCard className="h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 transition-colors hover:border-[#CC5500]">
+          <RevealStagger className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <RevealItem>
+              <SpotlightCard className="h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 transition-all duration-200 hover:-translate-y-1 hover:border-[#CC5500] hover:shadow-[0_12px_28px_rgba(234,88,12,0.12)]">
                 <Link
                   href="/skills"
                   className="block h-full p-4 space-y-1.5"
@@ -575,9 +555,9 @@ export function SkillsHubHomeSection() {
                   </p>
                 </Link>
               </SpotlightCard>
-            </StaggerCard>
-            <StaggerCard>
-              <SpotlightCard className="h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 transition-colors hover:border-[#FFC63E]/70">
+            </RevealItem>
+            <RevealItem>
+              <SpotlightCard className="h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 transition-all duration-200 hover:-translate-y-1 hover:border-[#FFC63E]/70 hover:shadow-[0_12px_28px_rgba(217,119,6,0.12)]">
                 <Link
                   href="/skills"
                   className="block h-full p-4 space-y-1.5"
@@ -591,9 +571,9 @@ export function SkillsHubHomeSection() {
                   </p>
                 </Link>
               </SpotlightCard>
-            </StaggerCard>
-            <StaggerCard>
-              <SpotlightCard className="h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 transition-colors hover:border-[#CC5500]">
+            </RevealItem>
+            <RevealItem>
+              <SpotlightCard className="h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 transition-all duration-200 hover:-translate-y-1 hover:border-[#CC5500] hover:shadow-[0_12px_28px_rgba(234,88,12,0.12)]">
                 <Link
                   href="/skills"
                   className="block h-full p-4 space-y-1.5"
@@ -607,9 +587,9 @@ export function SkillsHubHomeSection() {
                   </p>
                 </Link>
               </SpotlightCard>
-            </StaggerCard>
-            <StaggerCard>
-              <SpotlightCard className="h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 transition-colors hover:border-[#FFC63E]/70">
+            </RevealItem>
+            <RevealItem>
+              <SpotlightCard className="h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 transition-all duration-200 hover:-translate-y-1 hover:border-[#FFC63E]/70 hover:shadow-[0_12px_28px_rgba(217,119,6,0.12)]">
                 <Link
                   href="/skills"
                   className="block h-full p-4 space-y-1.5"
@@ -623,8 +603,8 @@ export function SkillsHubHomeSection() {
                   </p>
                 </Link>
               </SpotlightCard>
-            </StaggerCard>
-          </StaggerContainer>
+            </RevealItem>
+          </RevealStagger>
         </div>
       </FloatingWindow>
     </section>
@@ -656,10 +636,10 @@ export function FeaturesAndHowItWorks() {
             </h2>
           </FadeIn>
 
-          <StaggerContainer className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          <RevealStagger className="grid grid-cols-1 gap-5 md:grid-cols-3">
             {STEPS.map((item) => (
-              <StaggerCard key={item.step}>
-                <SpotlightCard className="h-full rounded-2xl border border-border-strong bg-surface shadow-lg shadow-black/25 hover:border-[#636B7B] transition-colors">
+              <RevealItem key={item.step}>
+                <SpotlightCard className="h-full rounded-2xl border border-border-strong bg-surface shadow-lg shadow-black/25 hover:border-[#636B7B] hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(234,88,12,0.1)] transition-all duration-200">
                   <div className="relative h-full p-6">
                     <div className="flex items-center gap-2.5 mb-3">
                       <span className={cn("h-2 w-2 rounded-full", item.accent)} />
@@ -673,15 +653,15 @@ export function FeaturesAndHowItWorks() {
                     </p>
                   </div>
                 </SpotlightCard>
-              </StaggerCard>
+              </RevealItem>
             ))}
-          </StaggerContainer>
+          </RevealStagger>
         </div>
       </section>
 
       {/* Why Skillwick Grid */}
       <section className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:py-16 lg:px-8">
-        <FadeIn className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8">
+        <Reveal className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8">
           <div className="max-w-2xl">
             <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500] mb-2">
               Skills + Prompts Together
@@ -693,17 +673,14 @@ export function FeaturesAndHowItWorks() {
           <p className="max-w-md text-sm text-ink-secondary leading-relaxed">
             Built so anyone can start quickly—no complex setup or prompt jargon required.
           </p>
-        </FadeIn>
+        </Reveal>
 
-        <FadeIn>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-px rounded-2xl border border-border-strong bg-border-subtle overflow-hidden shadow-xl shadow-black/35">
-            {FEATURES.map((feature) => {
-              const Icon = feature.icon;
-              return (
-                <div
-                  key={feature.title}
-                  className="bg-surface p-6 hover:bg-elevated/45 transition-colors flex flex-col justify-between gap-3 h-full"
-                >
+        <RevealStagger className="grid grid-cols-1 md:grid-cols-2 gap-px rounded-2xl border border-border-strong bg-border-subtle overflow-hidden shadow-xl shadow-black/35">
+          {FEATURES.map((feature) => {
+            const Icon = feature.icon;
+            return (
+              <RevealItem key={feature.title} className="h-full">
+                <div className="bg-surface p-6 hover:bg-elevated/45 transition-colors flex flex-col justify-between gap-3 h-full">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs text-ink-muted">
                       {feature.code}
@@ -712,41 +689,48 @@ export function FeaturesAndHowItWorks() {
                   </div>
                   <div>
                     <h3 className="text-base font-semibold text-ink">
-                      {feature.title}
+                      {feature.code === "01" ? (
+                        <>
+                          <CountUp to={100} suffix="+" /> Ready AI Skills
+                        </>
+                      ) : (
+                        feature.title
+                      )}
                     </h3>
                     <p className="mt-1.5 text-sm text-ink-secondary leading-relaxed">
                       {feature.description}
                     </p>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        </FadeIn>
+              </RevealItem>
+            );
+          })}
+        </RevealStagger>
       </section>
 
       {/* Supported Platforms Spec Strip */}
       <section className="border-y border-border-subtle bg-[#0a0d0b]">
         <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 lg:px-8">
-          <FadeIn>
+          <Reveal>
             <p className="text-center font-mono text-[11px] uppercase tracking-widest text-ink-muted mb-5">
               Works Smoothly With Your Favorite AI Tools
             </p>
-          </FadeIn>
-          <StaggerContainer className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-px border border-border-subtle rounded-xl overflow-hidden bg-border-subtle">
+          </Reveal>
+          <Marquee durationSec={36}>
             {SUPPORTED_PLATFORMS.map((platform) => (
-              <StaggerCard key={platform.name} className="hover:translate-y-0 bg-surface">
-                <div className="flex flex-col items-center justify-center px-3 py-3.5 text-center hover:bg-elevated/60 transition-colors h-full">
-                  <span className="text-sm font-semibold text-ink">
-                    {platform.name}
-                  </span>
-                  <span className="text-[11px] font-mono text-ink-muted mt-1">
-                    {platform.tag}
-                  </span>
-                </div>
-              </StaggerCard>
+              <div
+                key={platform.name}
+                className="flex min-w-[148px] sm:min-w-[164px] flex-col items-center justify-center rounded-xl border border-border-subtle bg-surface px-4 py-3.5 text-center hover:border-border-strong hover:bg-elevated/60 transition-colors"
+              >
+                <span className="text-sm font-semibold text-ink whitespace-nowrap">
+                  {platform.name}
+                </span>
+                <span className="text-[11px] font-mono text-ink-muted mt-1 whitespace-nowrap">
+                  {platform.tag}
+                </span>
+              </div>
             ))}
-          </StaggerContainer>
+          </Marquee>
         </div>
       </section>
     </>
@@ -815,7 +799,6 @@ export function FAQSection() {
         <FloatingWindow
           title="Get Started with Skillwick"
           highlighted
-          borderBeam
           badge={
             <Badge
               variant="outline"

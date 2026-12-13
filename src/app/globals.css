@@ -37,48 +37,6 @@
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@property --beam-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes border-beam-spin {
-  from {
-    --beam-angle: 0deg;
-  }
-  to {
-    --beam-angle: 360deg;
-  }
-}
-
-/* Soft traveling perimeter glow (libraries.dev Border Beam style) */
-.skillwick-border-beam {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  pointer-events: none;
-  background: conic-gradient(
-    from var(--beam-angle),
-    transparent 0deg,
-    transparent 255deg,
-    rgba(217, 119, 6, 0.25) 285deg,
-    rgba(234, 88, 12, 0.92) 325deg,
-    rgba(255, 183, 125, 0.95) 345deg,
-    transparent 360deg
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  animation: border-beam-spin 7.5s linear infinite;
-}
-
-.skillwick-border-beam--fast {
-  animation-duration: 2.8s;
-}
-
 /* Inline editorial underline (50% rest -> 100% hover) */
 .link-editorial {
   text-decoration: underline;
@@ -90,11 +48,44 @@
   text-decoration-color: currentColor;
 }
 
+@keyframes motion-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.motion-marquee-track {
+  animation: motion-marquee-scroll 34s linear infinite;
+}
+
+.group:hover .motion-marquee-track,
+.group:focus-within .motion-marquee-track {
+  animation-play-state: paused !important;
+}
+
+@keyframes hero-aura-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(18px, -10px, 0) scale(1.06);
+    opacity: 0.96;
+  }
+}
+
+.hero-aura-glow {
+  animation: hero-aura-drift 15s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .skillwick-border-beam,
-  .skillwick-border-beam--fast {
+  .motion-marquee-track,
+  .hero-aura-glow {
     animation: none !important;
-    background: none !important;
   }
 }
 

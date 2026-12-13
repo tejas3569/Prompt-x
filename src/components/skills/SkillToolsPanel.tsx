@@ -32,11 +32,8 @@ import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
-import {
-  EASE_SMOOTH,
-  FloatingWindow,
-  ThinkingOrbs,
-} from "@/components/ui/MotionPrimitives";
+import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
+import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
 import {
   SKILL_CATEGORIES,
   SKILL_TARGET_AGENTS,
@@ -537,8 +534,6 @@ export function SkillToolsPanel({
 
         <FloatingWindow
           animateIn={false}
-          borderBeam={loading}
-          beamFast={loading}
           title="Tool Diagnostics & Output"
           className="lg:col-span-7"
         >
@@ -553,11 +548,21 @@ export function SkillToolsPanel({
                 className="space-y-4"
               >
             {loading ? (
-              <div className="py-16 flex flex-col items-center justify-center text-center">
-                <ThinkingOrbs
-                  label="Running Skillwick AI diagnostic..."
-                  sublabel="Auditing SKILL.md structure, clarity, safety & compatibility"
+              <div className="py-16 flex flex-col items-center justify-center text-center space-y-4">
+                <SkillwickOrb
+                  state="searching"
+                  size={64}
+                  color="#EA580C"
+                  label="Running Skillwick AI diagnostic"
                 />
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-ink">
+                    Running Skillwick AI diagnostic...
+                  </p>
+                  <p className="text-xs text-ink-secondary">
+                    Auditing SKILL.md structure, clarity, safety &amp; compatibility
+                  </p>
+                </div>
               </div>
             ) : activeTool === "analyze" && qualityResult ? (
               <div className="space-y-4">

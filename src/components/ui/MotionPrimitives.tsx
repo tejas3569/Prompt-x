@@ -79,103 +79,6 @@ export function TabTransitionPanel({
   );
 }
 
-export function BorderBeam({
-  active = true,
-  fast = false,
-  className,
-}: {
-  active?: boolean;
-  fast?: boolean;
-  className?: string;
-}) {
-  if (!active) return null;
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "skillwick-border-beam z-20",
-        fast && "skillwick-border-beam--fast",
-        className
-      )}
-    />
-  );
-}
-
-export function ThinkingOrbs({
-  label,
-  sublabel,
-  compact = false,
-  className,
-}: {
-  label?: string;
-  sublabel?: string;
-  compact?: boolean;
-  className?: string;
-}) {
-  const orbs = [
-    { color: "bg-[#EA580C]", delay: 0 },
-    { color: "bg-[#FFB77D]", delay: 0.16 },
-    { color: "bg-[#F3F5F7]", delay: 0.32 },
-  ];
-
-  return (
-    <div
-      className={cn(
-        "inline-flex items-center gap-3",
-        compact ? "gap-2" : "gap-3.5",
-        className
-      )}
-    >
-      <div
-        className={cn(
-          "relative flex items-center justify-center rounded-xl border border-[#2D3540] bg-[#07090B] shrink-0",
-          compact ? "h-7 px-2 gap-1" : "h-10 px-2.5 gap-1.5"
-        )}
-        aria-hidden="true"
-      >
-        {orbs.map((orb, i) => (
-          <motion.span
-            key={i}
-            className={cn(
-              "rounded-full block",
-              orb.color,
-              compact ? "h-1.5 w-1.5" : "h-2 w-2"
-            )}
-            animate={{
-              y: [0, compact ? -3 : -4.5, 0],
-              scale: [0.85, 1.15, 0.85],
-              opacity: [0.45, 1, 0.45],
-            }}
-            transition={{
-              duration: 1.05,
-              repeat: Infinity,
-              delay: orb.delay,
-              ease: EASE_SMOOTH,
-            }}
-          />
-        ))}
-      </div>
-      {(label || sublabel) && (
-        <div className="min-w-0 text-left">
-          {label && (
-            <p
-              className={cn(
-                "font-semibold text-ink truncate",
-                compact ? "text-xs" : "text-sm"
-              )}
-            >
-              {label}
-            </p>
-          )}
-          {sublabel && (
-            <p className="text-xs text-ink-secondary truncate">{sublabel}</p>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
 export function SpotlightCard({
   children,
   className,
@@ -234,8 +137,6 @@ export function FloatingWindow({
   animateIn = true,
   highlighted = false,
   interactive = false,
-  borderBeam = false,
-  beamFast = false,
   showDots = true,
 }: {
   children: React.ReactNode;
@@ -246,8 +147,6 @@ export function FloatingWindow({
   animateIn?: boolean;
   highlighted?: boolean;
   interactive?: boolean;
-  borderBeam?: boolean;
-  beamFast?: boolean;
   showDots?: boolean;
 }) {
   const containerClassName = cn(
@@ -256,13 +155,12 @@ export function FloatingWindow({
       ? "border border-[#636B7B]/55 shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/25"
       : "border border-border-strong shadow-xl shadow-black/8 dark:shadow-black/45 ring-1 ring-inset ring-white/40 dark:ring-white/[0.03]",
     interactive &&
-      "hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/25 dark:hover:shadow-black/70 hover:border-[#CC5500]/55 hover:ring-[#CC5500]/20",
+      "hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(234,88,12,0.14),0_20px_40px_rgba(0,0,0,0.65)] hover:border-[#EA580C]/60 hover:ring-[#EA580C]/25",
     className
   );
 
   const innerContent = (
     <>
-      <BorderBeam active={borderBeam} fast={beamFast} />
       {highlighted && (
         <div
           aria-hidden="true"
