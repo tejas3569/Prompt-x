@@ -20,6 +20,7 @@ import { useApp } from "@/components/providers/AppProviders";
 import { CopyMorph } from "@/components/motion/CopyMorph";
 import { GooeyPills } from "@/components/motion/GooeyPills";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
+import { Marquee } from "@/components/motion/Marquee";
 import {
   Reveal,
   RevealItem,
@@ -387,105 +388,103 @@ export function BeforeAfterShowcase() {
         </div>
       </Reveal>
 
-      <Reveal duration={0.74} delay={0.08} y={20}>
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={current.id}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.28, ease: EASE_SMOOTH }}
-            className="grid grid-cols-1 gap-5 lg:grid-cols-12"
-          >
-            {/* Before Floating Card */}
-            <div className="lg:col-span-4">
-              <FloatingWindow
-                title="Original Input"
-                rightSlot={
-                  <span className="text-[11px] font-mono text-ink-muted">
-                    {current.category}
-                  </span>
-                }
-                className="h-full"
-                animateIn={false}
-              >
-                <div className="p-5 sm:p-6 flex flex-col justify-between flex-1 gap-5">
-                  <div>
-                    <div className="rounded-xl border border-dashed border-border-strong bg-elevated/50 p-4 font-mono text-sm text-ink min-h-[3.5rem]">
-                      “<span ref={rawTextRef}>{current.rawInput}</span>
-                      <TypeStreamCaret caretRef={rawCaretRef} />”
-                    </div>
-                    <div className="hidden sm:block mt-5 space-y-2.5">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                        Why raw prompts underperform
-                      </p>
-                      <p className="text-xs text-ink-secondary leading-relaxed">
-                        Missing target audience, unclear scope, no quality constraints, and no
-                        explicit output format—forcing the AI to guess.
-                      </p>
-                    </div>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={current.id}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.28, ease: EASE_SMOOTH }}
+          className="grid grid-cols-1 gap-5 lg:grid-cols-12"
+        >
+          {/* Before Floating Card */}
+          <Reveal duration={0.72} y={20} className="lg:col-span-4">
+            <FloatingWindow
+              title="Original Input"
+              rightSlot={
+                <span className="text-[11px] font-mono text-ink-muted">
+                  {current.category}
+                </span>
+              }
+              className="h-full"
+              animateIn={false}
+            >
+              <div className="p-5 sm:p-6 flex flex-col justify-between flex-1 gap-5">
+                <div>
+                  <div className="rounded-xl border border-dashed border-border-strong bg-elevated/50 p-4 font-mono text-sm text-ink min-h-[3.5rem]">
+                    “<span ref={rawTextRef}>{current.rawInput}</span>
+                    <TypeStreamCaret caretRef={rawCaretRef} />”
                   </div>
-
-                  <div className="mt-6 pt-4 border-t border-border-subtle space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
-                      Engineered Upgrades
+                  <div className="hidden sm:block mt-5 space-y-2.5">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                      Why raw prompts underperform
                     </p>
-                    <ul className="space-y-1.5">
-                      {current.highlights.map((item) => (
-                        <li
-                          key={item}
-                          className="flex items-start gap-2 text-xs text-ink-secondary"
-                        >
-                          <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <p className="text-xs text-ink-secondary leading-relaxed">
+                      Missing target audience, unclear scope, no quality constraints, and no
+                      explicit output format—forcing the AI to guess.
+                    </p>
                   </div>
                 </div>
-              </FloatingWindow>
-            </div>
 
-            {/* After Floating Card */}
-            <div className="lg:col-span-8">
-              <FloatingWindow
-                title="Enhanced Output"
-                highlighted
-                badge={
-                  <Badge
-                    variant="outline"
-                    className="border-[#636B7B]/60 text-[#FFC63E] bg-[#121714]"
-                  >
-                    Mode: {current.mode}
-                  </Badge>
-                }
-                rightSlot={
-                  <div className="flex items-center gap-3">
-                    <Button size="sm" variant="secondary" onClick={handleCopyShowcase}>
-                      <CopyMorph copied={copiedShowcase} />
-                    </Button>
-                    <Link
-                      href={`/studio?idea=${encodeURIComponent(current.rawInput)}&mode=${current.mode}`}
-                      className="text-xs font-semibold text-[#CC5500] hover:underline inline-flex items-center gap-1"
-                    >
-                      Try in Studio
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-                }
-                animateIn={false}
-              >
-                <div className="p-4 sm:p-5">
-                  <pre className="h-72 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border-subtle bg-elevated/60 p-4 font-mono text-xs sm:text-[13px] text-ink leading-relaxed">
-                    <span ref={streamTextRef}>{current.enhancedOutput}</span>
-                    <TypeStreamCaret caretRef={streamCaretRef} />
-                  </pre>
+                <div className="mt-6 pt-4 border-t border-border-subtle space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+                    Engineered Upgrades
+                  </p>
+                  <ul className="space-y-1.5">
+                    {current.highlights.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2 text-xs text-ink-secondary"
+                      >
+                        <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </FloatingWindow>
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </Reveal>
+              </div>
+            </FloatingWindow>
+          </Reveal>
+
+          {/* After Floating Card */}
+          <Reveal duration={0.76} delay={0.1} y={22} className="lg:col-span-8">
+            <FloatingWindow
+              title="Enhanced Output"
+              highlighted
+              badge={
+                <Badge
+                  variant="outline"
+                  className="border-[#636B7B]/60 text-[#FFC63E] bg-[#121714]"
+                >
+                  Mode: {current.mode}
+                </Badge>
+              }
+              rightSlot={
+                <div className="flex items-center gap-3">
+                  <Button size="sm" variant="secondary" onClick={handleCopyShowcase}>
+                    <CopyMorph copied={copiedShowcase} />
+                  </Button>
+                  <Link
+                    href={`/studio?idea=${encodeURIComponent(current.rawInput)}&mode=${current.mode}`}
+                    className="text-xs font-semibold text-[#CC5500] hover:underline inline-flex items-center gap-1"
+                  >
+                    Try in Studio
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              }
+              animateIn={false}
+            >
+              <div className="p-4 sm:p-5">
+                <pre className="h-72 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border-subtle bg-elevated/60 p-4 font-mono text-xs sm:text-[13px] text-ink leading-relaxed">
+                  <span ref={streamTextRef}>{current.enhancedOutput}</span>
+                  <TypeStreamCaret caretRef={streamCaretRef} />
+                </pre>
+              </div>
+            </FloatingWindow>
+          </Reveal>
+        </motion.div>
+      </AnimatePresence>
     </section>
   );
 }
@@ -710,7 +709,7 @@ export function FeaturesAndHowItWorks() {
         </RevealStagger>
       </section>
 
-      {/* Supported Platforms Spec Strip */}
+      {/* Supported Platforms Marquee Strip */}
       <section className="border-y border-border-subtle bg-[#0a0d0b]">
         <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 lg:px-8">
           <Reveal duration={0.68} y={14}>
@@ -718,23 +717,23 @@ export function FeaturesAndHowItWorks() {
               Works Smoothly With Your Favorite AI Tools
             </p>
           </Reveal>
-          <RevealStagger
-            stagger={0.07}
-            className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-px border border-border-subtle rounded-xl overflow-hidden bg-border-subtle"
-          >
-            {SUPPORTED_PLATFORMS.map((platform) => (
-              <RevealItem key={platform.name} y={12} duration={0.6} className="h-full">
-                <div className="bg-surface h-full flex flex-col items-center justify-center px-3 py-3.5 text-center">
-                  <span className="text-sm font-semibold text-ink">
+          <Reveal duration={0.72} y={16}>
+            <Marquee durationSec={24}>
+              {SUPPORTED_PLATFORMS.map((platform) => (
+                <div
+                  key={platform.name}
+                  className="relative overflow-hidden flex min-w-[148px] sm:min-w-[164px] flex-col items-center justify-center rounded-xl border border-border-subtle bg-surface px-4 py-3.5 text-center hover:border-border-strong hover:bg-elevated/60 transition-colors"
+                >
+                  <span className="text-sm font-semibold text-ink whitespace-nowrap">
                     {platform.name}
                   </span>
-                  <span className="text-[11px] font-mono text-ink-muted mt-1">
+                  <span className="text-[11px] font-mono text-ink-muted mt-1 whitespace-nowrap">
                     {platform.tag}
                   </span>
                 </div>
-              </RevealItem>
-            ))}
-          </RevealStagger>
+              ))}
+            </Marquee>
+          </Reveal>
         </div>
       </section>
     </>

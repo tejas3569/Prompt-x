@@ -9,14 +9,16 @@ export function Reveal({
   children,
   className,
   delay = 0,
-  duration = 0.68,
-  y = 16,
+  duration = 0.72,
+  y = 20,
+  scale = 0.985,
   ...props
 }: Omit<HTMLMotionProps<"div">, "children"> & {
   children: React.ReactNode;
   delay?: number;
   duration?: number;
   y?: number;
+  scale?: number;
 }) {
   const reduced = useReducedMotion();
 
@@ -26,9 +28,9 @@ export function Reveal({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: "some" }}
+      initial={{ opacity: 0, y, scale }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.08 }}
       transition={{ duration, delay, ease: MOTION_EASE }}
       className={className}
       {...props}
@@ -57,7 +59,7 @@ export function RevealStagger({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: "some" }}
+      viewport={{ once: true, amount: 0.08 }}
       variants={{
         hidden: {},
         visible: {
@@ -76,12 +78,14 @@ export function RevealStagger({
 export function RevealItem({
   children,
   className,
-  y = 16,
-  duration = 0.64,
+  y = 18,
+  scale = 0.985,
+  duration = 0.68,
 }: {
   children: React.ReactNode;
   className?: string;
   y?: number;
+  scale?: number;
   duration?: number;
 }) {
   const reduced = useReducedMotion();
@@ -93,10 +97,11 @@ export function RevealItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y },
+        hidden: { opacity: 0, y, scale },
         visible: {
           opacity: 1,
           y: 0,
+          scale: 1,
           transition: { duration, ease: MOTION_EASE },
         },
       }}
