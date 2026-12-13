@@ -9,8 +9,9 @@ import { cn } from "@/lib/utils/cn";
 /**
  * Wrapper around libraries.dev's `border-beam` scoped to main panels and active main tabs.
  * Renders BorderBeam inside an isolated `pointer-events-none` sibling overlay wrapping an empty node
- * so `@property` animations (`inherits: true`) never trigger 60fps CSS style recalculations on
- * hundreds of child DOM elements. Automatically pauses when offscreen.
+ * so `@property` animations (`inherits: true`) never recalculate styles on child DOM elements.
+ * On narrow mobile screens (`<640px`), omits the heavy `[data-beam-bloom]` CSS blur layer
+ * while keeping the rotating perimeter beam crisp at 60fps during touch scrolling.
  */
 export function SkillwickBorderBeam({
   children,
@@ -31,16 +32,8 @@ export function SkillwickBorderBeam({
 }) {
   const reduced = useReducedMotion();
   const hostRef = useRef<HTMLDivElement | null>(null);
-  const { introReady, inView } = useIntroAndView(hostRef, "0px");
-  const [hasEntered, setHasEntered] = useState(false);
+  const { introReady, inView } = useIntroAndView(hostRef, "120px");
   const [compact, setCompact] = useState(false);
-
-  useEffect(() => {
-    if (inView) {
-      const id = requestAnimationFrame(() => setHasEntered(true));
-      return () => cancelAnimationFrame(id);
-    }
-  }, [inView]);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 639px)");
@@ -55,9 +48,12 @@ export function SkillwickBorderBeam({
     fullWidth ? "w-full" : "inline-flex w-fit",
     className
   );
-  const canMountBeam = !reduced && introReady && hasEntered;
-  const restStrength = compact ? 0.5 : 0.6;
-  const activeStrength = compact ? 0.85 : 0.92;
+  const canMountBeam = !reduced && introReady;
+  const restStrength = compact ? 0.65 : 0.6;
+  const activeStrength = compact ? 0.92 : 0.92;
+  const mobileLightCss = compact
+    ? `[data-beam="{id}"] [data-beam-bloom],[data-beam="{id}"]::before{display:none!important}`
+    : undefined;
 
   return (
     <div ref={hostRef} className={layoutClass} style={{ borderRadius }}>
@@ -78,7 +74,8 @@ export function SkillwickBorderBeam({
             strength={energized ? activeStrength : restStrength}
             brightness={energized ? 1.65 : 1.35}
             duration={energized ? 2.2 : 3.4}
-            glowSize={compact ? 0.52 : energized ? 0.85 : 0.62}
+            glowSize={compact ? 0.25 : energized ? 0.85 : 0.62}
+            css={mobileLightCss}
             className="h-full w-full"
           >
             <div className="h-full w-full" style={{ borderRadius }} />

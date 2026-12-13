@@ -47,7 +47,7 @@ export function GooeyPills<T extends string>({
   const reduced = useReducedMotion();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const { introReady, inView } = useIntroAndView(containerRef, "80px");
+  const { introReady, inView } = useIntroAndView(containerRef, "40px");
   const [rect, setRect] = useState<PillRect | null>(null);
 
   useEffect(() => {
