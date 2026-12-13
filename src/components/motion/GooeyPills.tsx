@@ -19,9 +19,8 @@ interface PillRect {
 
 /**
  * Gooey pill / tab selector powered by `libraries.dev`'s `liquid-gooey`.
- * Drives an inner `motion.div` to the selected pill's coordinates (`x`, `y`, `w`, `h`)
- * so `Liquid.Item effect="move"` (`ObservedItem`) stretches a fluid liquid blob with
- * droplet tail cleanly across selections on both mobile (wrapped rows) and desktop.
+ * Renders an identical GPU-positioned pill at rest (0 idle `getBoundingClientRect` RAF loops)
+ * and wakes the full SVG `<Liquid>` stretchy droplet engine on pointer/focus/click interaction.
  */
 export function GooeyPills<T extends string>({
   items,
@@ -48,6 +47,8 @@ export function GooeyPills<T extends string>({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [rect, setRect] = useState<PillRect | null>(null);
+  const [liquidEngaged, setLiquidEngaged] = useState(false);
+  const settleTimerRef = useRef<number>(0);
 
   useEffect(() => {
     const measure = () => {
@@ -84,11 +85,31 @@ export function GooeyPills<T extends string>({
     };
   }, [activeId, items]);
 
-  const showLiquid = !reduced && rect !== null && rect.w > 0;
+  useEffect(() => {
+    return () => window.clearTimeout(settleTimerRef.current);
+  }, []);
+
+  const wakeLiquid = (durationMs = 1100) => {
+    if (reduced) return;
+    setLiquidEngaged(true);
+    window.clearTimeout(settleTimerRef.current);
+    settleTimerRef.current = window.setTimeout(() => {
+      setLiquidEngaged(false);
+    }, durationMs);
+  };
+
+  const hasRect = rect !== null && rect.w > 0;
+  const showLiquid = !reduced && liquidEngaged && hasRect;
 
   return (
-    <div ref={containerRef} className={cn("relative", className)}>
-      {showLiquid && (
+    <div
+      ref={containerRef}
+      onPointerEnter={() => wakeLiquid(1400)}
+      onPointerDown={() => wakeLiquid(1200)}
+      onFocus={() => wakeLiquid(1200)}
+      className={cn("relative", className)}
+    >
+      {showLiquid ? (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 overflow-visible"
@@ -137,7 +158,20 @@ export function GooeyPills<T extends string>({
             </Liquid.Item>
           </Liquid>
         </div>
-      )}
+      ) : hasRect ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 top-0 z-0 will-change-transform"
+          style={{
+            width: rect.w,
+            height: rect.h,
+            borderRadius: radius,
+            backgroundColor: fill,
+            boxShadow: "0 2px 14px rgba(234, 88, 12, 0.38)",
+            transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`,
+          }}
+        />
+      ) : null}
 
       <div className="relative z-10 flex flex-wrap items-center gap-1.5">
         {items.map((item) => {
@@ -149,7 +183,10 @@ export function GooeyPills<T extends string>({
                 buttonRefs.current[item.id] = el;
               }}
               type="button"
-              onClick={() => onSelect(item.id)}
+              onClick={() => {
+                wakeLiquid(1100);
+                onSelect(item.id);
+              }}
               aria-pressed={active}
               className={cn(
                 "relative cursor-pointer transition-colors",
@@ -157,7 +194,7 @@ export function GooeyPills<T extends string>({
                 active
                   ? cn(
                       activeButtonClassName,
-                      !showLiquid && "bg-[#EA580C] text-[#F3F5F7]"
+                      !hasRect && "bg-[#EA580C] text-[#F3F5F7]"
                     )
                   : inactiveButtonClassName
               )}

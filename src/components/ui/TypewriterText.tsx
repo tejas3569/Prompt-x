@@ -100,14 +100,14 @@ export function TypewriterSplitText({
               prefixCaretRef.current.style.display = "inline-block";
             }
             if (highlightWrapRef.current) {
-              highlightWrapRef.current.style.display = "none";
+              highlightWrapRef.current.style.visibility = "hidden";
             }
           } else {
             if (prefixCaretRef.current) {
               prefixCaretRef.current.style.display = "none";
             }
             if (highlightWrapRef.current) {
-              highlightWrapRef.current.style.display = "inline-block";
+              highlightWrapRef.current.style.visibility = "visible";
             }
             if (highlightTextRef.current) {
               highlightTextRef.current.textContent = highlight.slice(0, highlightLen);
@@ -212,7 +212,7 @@ export function TypewriterSplitText({
         )}
         <span
           ref={highlightWrapRef}
-          style={{ display: "none" }}
+          style={{ visibility: "hidden" }}
           className={cn(
             highlightClassName,
             showUnderline && "relative inline-block pb-1"

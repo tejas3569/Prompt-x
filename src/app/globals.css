@@ -79,6 +79,7 @@
 }
 
 .hero-aura-glow {
+  will-change: transform, opacity;
   animation: hero-aura-drift 15s ease-in-out infinite;
 }
 

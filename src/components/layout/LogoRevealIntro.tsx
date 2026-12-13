@@ -250,7 +250,11 @@ function LogoRevealIntroOverlay() {
         };
 
         const startTime = performance.now();
-        const maxScale = TARGET_WIDTH / BASE_WIDTH;
+        const maxWidth = Math.min(
+          TARGET_WIDTH,
+          Math.max(window.innerWidth, window.innerHeight) * 1.65
+        );
+        const maxScale = Math.max(14, maxWidth / BASE_WIDTH);
 
         const tick = (now: number) => {
           if (cancelled) return;
@@ -258,9 +262,9 @@ function LogoRevealIntroOverlay() {
 
           const eased = solveCubicBezier(rawProgress, 0.82, 0, 0.22, 1);
           const currentScale = Math.pow(maxScale, eased);
-          const sizeStr = `${(BASE_WIDTH * currentScale).toFixed(2)}px ${(
+          const sizeStr = `${(BASE_WIDTH * currentScale).toFixed(1)}px ${(
             BASE_HEIGHT * currentScale
-          ).toFixed(2)}px, 100% 100%`;
+          ).toFixed(1)}px, 100% 100%`;
 
           style.webkitMaskSize = sizeStr;
           style.maskSize = sizeStr;
@@ -286,10 +290,10 @@ function LogoRevealIntroOverlay() {
             filledEl.style.opacity = "0";
           }
 
-          if (rawProgress > 0.88) {
+          if (rawProgress > 0.72) {
             overlayEl.style.opacity = Math.max(
               0,
-              1 - (rawProgress - 0.88) / 0.12
+              1 - (rawProgress - 0.72) / 0.28
             ).toFixed(4);
           }
 

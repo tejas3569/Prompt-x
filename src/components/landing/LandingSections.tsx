@@ -205,6 +205,7 @@ export function HeroPromptLauncher() {
           highlighted
           animateIn={false}
           showGlow={false}
+          className="[contain:layout_style]"
         >
           <form onSubmit={handleQuickEnhance} className="p-3 sm:p-4">
             <label htmlFor="hero-prompt-input" className="sr-only">
@@ -808,6 +809,7 @@ export function FAQSection() {
           <FloatingWindow
             title="Get Started with Skillwick"
             highlighted
+            className="[contain:layout_style]"
             badge={
               <Badge
                 variant="outline"
