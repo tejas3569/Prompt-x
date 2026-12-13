@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { BorderBeam, type BorderBeamColorVariant } from "border-beam";
 import { useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Wrapper around libraries.dev's `border-beam` scoped to main panels and active main tabs
- * on both mobile and desktop viewports. Uses warm Skillwick orange (`sunset` + `staticColors`).
+ * Wrapper around libraries.dev's `border-beam` preserving 100% of its glow, bloom, and motion.
+ * Isolates `<BorderBeam>` inside a sibling `pointer-events-none` overlay over an empty box so
+ * `@property --beam-angle` (`inherits: true`) never recalculates CSS styles on descendant form/card
+ * DOM nodes 60 times a second, and pauses offscreen beams via IntersectionObserver.
  */
 export function SkillwickBorderBeam({
   children,
@@ -27,7 +29,9 @@ export function SkillwickBorderBeam({
   className?: string;
 }) {
   const reduced = useReducedMotion();
+  const hostRef = useRef<HTMLDivElement | null>(null);
   const [compact, setCompact] = useState(false);
+  const [inView, setInView] = useState(true);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 639px)");
@@ -37,24 +41,57 @@ export function SkillwickBorderBeam({
     return () => mq.removeEventListener("change", sync);
   }, []);
 
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setInView(entry.isIntersecting);
+      },
+      { rootMargin: "180px", threshold: 0.01 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const restStrength = compact ? 0.52 : 0.62;
   const activeStrength = compact ? 0.88 : 0.95;
 
   return (
-    <BorderBeam
-      size="md"
-      colorVariant={colorVariant}
-      staticColors={staticColors}
-      theme="dark"
-      active={!reduced}
-      borderRadius={borderRadius}
-      strength={energized ? activeStrength : restStrength}
-      brightness={energized ? 1.75 : 1.4}
-      duration={energized ? 2.1 : 3.2}
-      glowSize={compact ? 0.9 : energized ? 1.25 : 1.02}
-      className={cn(fullWidth ? "w-full" : "inline-flex w-fit", className)}
+    <div
+      ref={hostRef}
+      className={cn(
+        "relative",
+        fullWidth ? "w-full" : "inline-flex w-fit",
+        className
+      )}
+      style={{ borderRadius }}
     >
-      {children}
-    </BorderBeam>
+      <div className="relative z-10 h-full w-full">{children}</div>
+      {!reduced && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-20"
+          style={{ borderRadius }}
+        >
+          <BorderBeam
+            size="md"
+            colorVariant={colorVariant}
+            staticColors={staticColors}
+            theme="dark"
+            active={inView}
+            borderRadius={borderRadius}
+            strength={energized ? activeStrength : restStrength}
+            brightness={energized ? 1.75 : 1.4}
+            duration={energized ? 2.1 : 3.2}
+            glowSize={compact ? 0.9 : energized ? 1.25 : 1.02}
+            className="h-full w-full"
+          >
+            <div className="h-full w-full" style={{ borderRadius }} />
+          </BorderBeam>
+        </div>
+      )}
+    </div>
   );
 }

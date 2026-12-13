@@ -1,14 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils/cn";
 
-/** Slow, pausable CSS-transform infinite horizontal marquee with reduced-motion grid fallback. */
+/** Slow, pausable CSS-transform infinite horizontal marquee (pauses offscreen for zero offscreen GPU work). */
 export function Marquee({
   children,
-  durationSec = 34,
+  durationSec = 26,
   className,
   showControls = true,
 }: {
@@ -18,7 +18,23 @@ export function Marquee({
   showControls?: boolean;
 }) {
   const reduced = useReducedMotion();
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const [inView, setInView] = useState(true);
   const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setInView(entry.isIntersecting);
+      },
+      { rootMargin: "160px", threshold: 0.01 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   if (reduced) {
     return (
@@ -29,7 +45,7 @@ export function Marquee({
   }
 
   return (
-    <div className={cn("relative group", className)}>
+    <div ref={hostRef} className={cn("relative group", className)}>
       <div
         className="relative overflow-hidden"
         style={{
@@ -43,7 +59,7 @@ export function Marquee({
           className="flex w-max items-stretch gap-3 will-change-transform motion-marquee-track"
           style={{
             animationDuration: `${durationSec}s`,
-            animationPlayState: paused ? "paused" : "running",
+            animationPlayState: inView && !paused ? "running" : "paused",
           }}
         >
           <div className="flex shrink-0 items-stretch gap-3">{children}</div>

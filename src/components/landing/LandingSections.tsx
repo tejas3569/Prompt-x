@@ -337,7 +337,7 @@ export function BeforeAfterShowcase() {
   const current =
     SHOWCASE_EXAMPLES.find((ex) => ex.id === selectedId) ?? SHOWCASE_EXAMPLES[0];
 
-  const { triggerRef, displayedRaw, displayedStream, phase } =
+  const { triggerRef, rawTextRef, rawCaretRef, streamTextRef, streamCaretRef } =
     useBeforeAfterTypeStream({
       rawText: current.rawInput,
       streamedText: current.enhancedOutput,
@@ -411,8 +411,8 @@ export function BeforeAfterShowcase() {
               <div className="p-5 sm:p-6 flex flex-col justify-between flex-1 gap-5">
                 <div>
                   <div className="rounded-xl border border-dashed border-border-strong bg-elevated/50 p-4 font-mono text-sm text-ink min-h-[3.5rem]">
-                    “{displayedRaw}
-                    <TypeStreamCaret active={phase === "typing"} />”
+                    “<span ref={rawTextRef}>{current.rawInput}</span>
+                    <TypeStreamCaret caretRef={rawCaretRef} />”
                   </div>
                   <div className="hidden sm:block mt-5 space-y-2.5">
                     <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
@@ -477,8 +477,8 @@ export function BeforeAfterShowcase() {
               >
                 <div className="p-4 sm:p-5">
                   <pre className="h-72 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border-subtle bg-elevated/60 p-4 font-mono text-xs sm:text-[13px] text-ink leading-relaxed">
-                    {displayedStream}
-                    <TypeStreamCaret active={phase === "streaming"} />
+                    <span ref={streamTextRef}>{current.enhancedOutput}</span>
+                    <TypeStreamCaret caretRef={streamCaretRef} />
                   </pre>
                 </div>
               </FloatingWindow>
@@ -496,7 +496,7 @@ export function SkillsHubHomeSection() {
       <SkillwickBorderBeam borderRadius={16}>
         <FloatingWindow
           highlighted
-          className="border-[#CC5500]/65"
+          className="border-[#CC5500]/65 [contain:layout_style]"
           title="Start Here · Skillwick AI Skills Hub"
           badge={
             <Badge variant="accent">
