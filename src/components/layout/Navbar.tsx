@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Bookmark,
   BookOpen,
@@ -44,9 +44,45 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, signOut, toast } = useApp();
+  const reduced = useReducedMotion();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [confirmSignOutOpen, setConfirmSignOutOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [navHidden, setNavHidden] = useState(false);
+  const lastScrollYRef = useRef(0);
+
+  useEffect(() => {
+    lastScrollYRef.current = Math.max(0, window.scrollY);
+    let ticking = false;
+
+    const updateOnScroll = () => {
+      ticking = false;
+      const currentY = Math.max(0, window.scrollY);
+      const delta = currentY - lastScrollYRef.current;
+
+      if (currentY <= 72) {
+        setNavHidden(false);
+      } else if (delta > 6) {
+        setNavHidden(true);
+      } else if (delta < -4) {
+        setNavHidden(false);
+      }
+
+      lastScrollYRef.current = currentY;
+    };
+
+    const handleScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateOnScroll);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const isHeaderHidden = navHidden && !mobileOpen && !confirmSignOutOpen;
 
   const handleConfirmSignOut = async () => {
     setSigningOut(true);
@@ -63,7 +99,13 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-border-subtle glass-panel">
+      <header
+        className={cn(
+          "sticky top-0 z-40 border-b border-border-subtle glass-panel focus-within:translate-y-0 will-change-transform",
+          !reduced && "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          isHeaderHidden ? "-translate-y-full" : "translate-y-0"
+        )}
+      >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
