@@ -697,8 +697,8 @@ export function PromptStudio() {
               fill="#EA580C"
               radius={10}
               className="rounded-xl border border-border-subtle bg-elevated/45 p-1"
-              itemsClassName="grid grid-cols-3 gap-1"
-              buttonClassName="w-full rounded-[10px] p-2.5 text-left"
+              itemsClassName="grid grid-cols-3 gap-1 items-stretch"
+              buttonClassName="w-full h-full rounded-[10px] p-2.5 text-left justify-start"
             />
           </div>
 

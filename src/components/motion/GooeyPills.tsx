@@ -47,7 +47,7 @@ export function GooeyPills<T extends string>({
   inactiveButtonClassName?: string;
 }) {
   const reduced = useReducedMotion();
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
   const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [rect, setRect] = useState<PillRect | null>(null);
   const [liquidEngaged, setLiquidEngaged] = useState(false);
@@ -75,13 +75,20 @@ export function GooeyPills<T extends string>({
     };
 
     const rafId = requestAnimationFrame(measure);
-    const el = containerRef.current;
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        requestAnimationFrame(measure);
+      });
+    }
+    const el = trackRef.current;
     if (!el || typeof ResizeObserver === "undefined") {
       return () => cancelAnimationFrame(rafId);
     }
 
     const observer = new ResizeObserver(() => requestAnimationFrame(measure));
     observer.observe(el);
+    const activeBtn = buttonRefs.current[activeId];
+    if (activeBtn) observer.observe(activeBtn);
     return () => {
       cancelAnimationFrame(rafId);
       observer.disconnect();
@@ -106,77 +113,76 @@ export function GooeyPills<T extends string>({
 
   return (
     <div
-      ref={containerRef}
       onPointerEnter={() => wakeLiquid(1400)}
       onPointerDown={() => wakeLiquid(1200)}
       onFocus={() => wakeLiquid(1200)}
-      className={cn("relative", className)}
+      className={className}
     >
-      {showLiquid ? (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 overflow-visible"
-        >
-          <Liquid
-            blur={6}
-            contrast={18}
-            fill={fill}
-            shadow="0 2px 14px rgba(234, 88, 12, 0.38)"
-            filterPadding={28}
-            className="relative h-full w-full"
+      <div ref={trackRef} className={cn("relative", itemsClassName)}>
+        {showLiquid ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 overflow-visible"
           >
-            <Liquid.Item
-              effect="move"
-              radius={radius}
-              move={{
-                springiness: 0.45,
-                wobble: 0.6,
-                stretch: 0.48,
-                trail: 0.62,
-              }}
-              style={{
-                position: "absolute",
-                top: 0,
-                left: 0,
-              }}
+            <Liquid
+              blur={6}
+              contrast={18}
+              fill={fill}
+              shadow="0 2px 14px rgba(234, 88, 12, 0.38)"
+              filterPadding={28}
+              className="relative h-full w-full"
             >
-              <motion.div
-                initial={false}
-                animate={{
-                  x: rect.x,
-                  y: rect.y,
-                  width: rect.w,
-                  height: rect.h,
-                }}
-                transition={{
-                  type: "spring",
-                  stiffness: 340,
-                  damping: 24,
-                  mass: 0.85,
+              <Liquid.Item
+                effect="move"
+                radius={radius}
+                move={{
+                  springiness: 0.45,
+                  wobble: 0.6,
+                  stretch: 0.48,
+                  trail: 0.62,
                 }}
                 style={{
-                  borderRadius: radius,
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
                 }}
-              />
-            </Liquid.Item>
-          </Liquid>
-        </div>
-      ) : hasRect ? (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 z-0 will-change-transform"
-          style={{
-            width: rect.w,
-            height: rect.h,
-            borderRadius: radius,
-            backgroundColor: fill,
-            boxShadow: "0 2px 14px rgba(234, 88, 12, 0.38)",
-            transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`,
-          }}
-        />
-      ) : null}
+              >
+                <motion.div
+                  initial={false}
+                  animate={{
+                    x: rect.x,
+                    y: rect.y,
+                    width: rect.w,
+                    height: rect.h,
+                  }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 340,
+                    damping: 24,
+                    mass: 0.85,
+                  }}
+                  style={{
+                    borderRadius: radius,
+                  }}
+                />
+              </Liquid.Item>
+            </Liquid>
+          </div>
+        ) : hasRect ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 top-0 z-0 will-change-transform"
+            style={{
+              width: rect.w,
+              height: rect.h,
+              borderRadius: radius,
+              backgroundColor: fill,
+              boxShadow: "0 2px 14px rgba(234, 88, 12, 0.38)",
+              transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`,
+            }}
+          />
+        ) : null}
 
-      <div className={cn("relative z-10", itemsClassName)}>
         {items.map((item) => {
           const active = item.id === activeId;
           return (
@@ -194,7 +200,7 @@ export function GooeyPills<T extends string>({
               }}
               aria-pressed={active}
               className={cn(
-                "relative cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed",
+                "relative z-10 inline-flex items-center justify-center text-center cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed",
                 buttonClassName,
                 active
                   ? cn(

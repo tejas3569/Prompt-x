@@ -27,6 +27,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
+import { GooeyPills } from "@/components/motion/GooeyPills";
 import { SkillGeneratorPanel } from "@/components/skills/SkillGeneratorPanel";
 import {
   SkillImportModal,
@@ -1125,82 +1126,74 @@ export function SkillsHubClient({
                   </div>
 
                   {/* Quick Category & Trending Pills */}
-                  <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-border-subtle">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        applyDiscoverCacheIfPresent("video-shorts", "trending", 1);
-                        setSelectedCategory("video-shorts");
-                        setSortBy("trending");
-                        setPage(1);
-                      }}
-                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium transition-colors border ${
+                  <div className="pt-2 border-t border-border-subtle">
+                    <GooeyPills<string>
+                      items={[
+                        {
+                          id: "video-shorts:trending",
+                          label: (
+                            <span className="inline-flex items-center gap-1">
+                              <Flame className="h-3 w-3" />
+                              Video &amp; Shorts &middot; Trending
+                            </span>
+                          ),
+                        },
+                        {
+                          id: "all:trending",
+                          label: (
+                            <span className="inline-flex items-center gap-1">
+                              <Sparkles className="h-3 w-3" />
+                              Trending
+                            </span>
+                          ),
+                        },
+                        {
+                          id: "all:all",
+                          label: "All Categories",
+                        },
+                        ...categories.slice(0, 6).map((cat) => ({
+                          id: cat.slug,
+                          label: cat.name,
+                        })),
+                      ]}
+                      activeId={
                         selectedCategory === "video-shorts" && sortBy === "trending"
-                          ? "bg-[#CC5500]/20 text-[#FF944D] border-[#CC5500]/60 shadow-sm shadow-[#CC5500]/15"
-                          : "bg-elevated/50 text-ink-secondary border-border-subtle hover:border-[#CC5500]/45 hover:text-ink"
-                      }`}
-                    >
-                      <Flame className="h-3 w-3 text-[#CC5500]" />
-                      Video &amp; Shorts &middot; Trending
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        applyDiscoverCacheIfPresent("all", "trending", 1);
-                        setSelectedCategory("all");
-                        setSortBy("trending");
-                        setPage(1);
+                          ? "video-shorts:trending"
+                          : selectedCategory === "all" && sortBy === "trending"
+                            ? "all:trending"
+                            : selectedCategory === "all"
+                              ? "all:all"
+                              : selectedCategory
+                      }
+                      onSelect={(nextId) => {
+                        if (nextId === "video-shorts:trending") {
+                          applyDiscoverCacheIfPresent("video-shorts", "trending", 1);
+                          setSelectedCategory("video-shorts");
+                          setSortBy("trending");
+                          setPage(1);
+                        } else if (nextId === "all:trending") {
+                          applyDiscoverCacheIfPresent("all", "trending", 1);
+                          setSelectedCategory("all");
+                          setSortBy("trending");
+                          setPage(1);
+                        } else if (nextId === "all:all") {
+                          applyDiscoverCacheIfPresent("all", "all", 1);
+                          setSelectedCategory("all");
+                          setSortBy("all");
+                          setPage(1);
+                        } else {
+                          const nextSort = sortBy === "trending" ? "all" : sortBy;
+                          applyDiscoverCacheIfPresent(nextId, nextSort, 1);
+                          setSelectedCategory(nextId);
+                          setSortBy(nextSort);
+                          setPage(1);
+                        }
                       }}
-                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium transition-colors border ${
-                        selectedCategory === "all" && sortBy === "trending"
-                          ? "bg-[#FFC63E]/20 text-[#FFC63E] border-[#FFC63E]/50"
-                          : "bg-elevated/50 text-ink-secondary border-border-subtle hover:border-[#FFC63E]/40 hover:text-ink"
-                      }`}
-                    >
-                      <Sparkles className="h-3 w-3 text-[#FFC63E]" />
-                      Trending
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        applyDiscoverCacheIfPresent("all", "all", 1);
-                        setSelectedCategory("all");
-                        setSortBy("all");
-                        setPage(1);
-                      }}
-                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium transition-colors border ${
-                        selectedCategory === "all" && sortBy !== "trending"
-                          ? "bg-[#CC5500]/15 text-ink border-[#CC5500]/40"
-                          : "bg-elevated/50 text-ink-secondary border-border-subtle hover:text-ink"
-                      }`}
-                    >
-                      All Categories
-                    </button>
-                    {categories.slice(0, 6).map((cat) => {
-                      const isActive =
-                        selectedCategory === cat.slug &&
-                        !(cat.slug === "video-shorts" && sortBy === "trending");
-                      return (
-                        <button
-                          key={cat.slug}
-                          type="button"
-                          onClick={() => {
-                            const nextSort = sortBy === "trending" ? "all" : sortBy;
-                            applyDiscoverCacheIfPresent(cat.slug, nextSort, 1);
-                            setSelectedCategory(cat.slug);
-                            setSortBy(nextSort);
-                            setPage(1);
-                          }}
-                          className={`inline-flex items-center rounded-full px-3 py-1 text-[11px] font-medium transition-colors border ${
-                            isActive
-                              ? "bg-[#CC5500]/15 text-[#FF944D] border-[#CC5500]/50"
-                              : "bg-elevated/40 text-ink-secondary border-border-subtle hover:border-border-strong hover:text-ink"
-                          }`}
-                        >
-                          {cat.name}
-                        </button>
-                      );
-                    })}
+                      fill="#EA580C"
+                      radius={9999}
+                      className="rounded-2xl border border-border-subtle bg-elevated/45 p-1"
+                      buttonClassName="rounded-full px-3 py-1 text-[11px] font-medium"
+                    />
                   </div>
                 </div>
               </FloatingWindow>

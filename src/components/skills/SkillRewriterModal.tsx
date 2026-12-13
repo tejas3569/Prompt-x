@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
+import { GooeyPills } from "@/components/motion/GooeyPills";
 import type { ImportedSourceDraft } from "@/components/skills/SkillImportModal";
 import {
   downloadSkillMarkdownFile,
@@ -212,22 +213,19 @@ export function SkillRewriterModal({
               <div className="text-xs font-medium uppercase tracking-wider text-ink-secondary">
                 Rewrite Depth Mode
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                {REWRITE_MODES.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setRewriteMode(m.id)}
-                    className={`rounded-xl px-2.5 py-2 text-left text-xs transition-colors border ${
-                      rewriteMode === m.id
-                        ? "border-[#CC5500] bg-[#CC5500]/15 text-ink font-semibold"
-                        : "border-border-subtle bg-surface text-ink-secondary hover:text-ink"
-                    }`}
-                  >
-                    {m.label.replace(" Rewrite", "")}
-                  </button>
-                ))}
-              </div>
+              <GooeyPills<RewriteMode>
+                items={REWRITE_MODES.map((m) => ({
+                  id: m.id,
+                  label: m.label.replace(" Rewrite", ""),
+                }))}
+                activeId={rewriteMode}
+                onSelect={setRewriteMode}
+                fill="#EA580C"
+                radius={8}
+                className="rounded-xl border border-border-subtle bg-surface p-1"
+                itemsClassName="grid grid-cols-2 sm:grid-cols-4 gap-1"
+                buttonClassName="w-full rounded-lg px-2.5 py-2 text-xs font-medium"
+              />
             </div>
 
             <div className="md:col-span-4">
@@ -324,30 +322,33 @@ export function SkillRewriterModal({
               </span>
 
               {result && (
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setViewMode("preview")}
-                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs ${
-                      viewMode === "preview"
-                        ? "bg-elevated text-ink font-medium"
-                        : "text-ink-muted hover:text-ink"
-                    }`}
-                  >
-                    <Eye className="h-3.5 w-3.5" /> Preview
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode("edit")}
-                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs ${
-                      viewMode === "edit"
-                        ? "bg-elevated text-ink font-medium"
-                        : "text-ink-muted hover:text-ink"
-                    }`}
-                  >
-                    <Code2 className="h-3.5 w-3.5" /> Edit Markdown
-                  </button>
-                </div>
+                <GooeyPills<"preview" | "edit">
+                  items={[
+                    {
+                      id: "preview",
+                      label: (
+                        <span className="inline-flex items-center gap-1">
+                          <Eye className="h-3.5 w-3.5" /> Preview
+                        </span>
+                      ),
+                    },
+                    {
+                      id: "edit",
+                      label: (
+                        <span className="inline-flex items-center gap-1">
+                          <Code2 className="h-3.5 w-3.5" /> Edit Markdown
+                        </span>
+                      ),
+                    },
+                  ]}
+                  activeId={viewMode}
+                  onSelect={setViewMode}
+                  fill="#EA580C"
+                  radius={8}
+                  className="rounded-xl border border-border-subtle bg-elevated/50 p-0.5"
+                  itemsClassName="flex items-center gap-1"
+                  buttonClassName="rounded-lg px-2.5 py-1 text-xs font-medium"
+                />
               )}
             </div>
 
