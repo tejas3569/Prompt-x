@@ -16,6 +16,7 @@ import { DESIGN_MOTION_SKILL_SEEDS } from "./design-motion-seeds.ts";
 import { EXPLAINER_TOPIC_SKILL_SEEDS } from "./explainer-seeds.ts";
 import { LIBRARIES_DEV_SKILL_SEEDS } from "./libraries-dev-seeds.ts";
 import { MIRROIR_SKILL_SEEDS } from "./mirroir-seeds.ts";
+import { WEB_ANIMATION_SKILL_SEEDS } from "./web-animation-seeds.ts";
 
 const CURATED_SEEDS: CuratedSkillSeed[] = [
   {
@@ -1280,6 +1281,7 @@ const CURATED_SEEDS: CuratedSkillSeed[] = [
 const ALL_CURATED_SEEDS: CuratedSkillSeed[] = [
   ...CURATED_SEEDS,
   ...LIBRARIES_DEV_SKILL_SEEDS,
+  ...WEB_ANIMATION_SKILL_SEEDS,
   ...DESIGN_MOTION_SKILL_SEEDS,
   ...TOP_50_SKILL_SEEDS,
   ...ANIMATION_SKILL_SEEDS,
@@ -1298,9 +1300,14 @@ const POPULAR_SLUGS = new Set([
   "watermarks-remover",
   "impeccable-design-craft",
   "libraries-dev-master",
+  "60fps-animation",
+  "accessible-animation",
   "taste-anti-slop-ui",
   "motion-framer-choreography",
   "border-beam-fx",
+  "gsap-web",
+  "micro-interaction",
+  "page-transition-animation",
   "thinking-orbs-fx",
   "liquid-gooey-fx",
   "metal-fx-shader",
@@ -1322,6 +1329,12 @@ const POPULAR_SLUGS = new Set([
 
 const TRENDING_SLUGS = new Set([
   "libraries-dev-master",
+  "60fps-animation",
+  "accessible-animation",
+  "gsap-web",
+  "micro-interaction",
+  "page-transition-animation",
+  "svg-animation",
   "border-beam-fx",
   "thinking-orbs-fx",
   "liquid-gooey-fx",
@@ -1365,6 +1378,11 @@ const TRENDING_SLUGS = new Set([
 
 const RECENT_SLUGS = new Set([
   "libraries-dev-master",
+  "60fps-animation",
+  "accessible-animation",
+  "lottie-animation",
+  "glassmorphism",
+  "ascii-animation",
   "voice-glow-fx",
   "img-fx-loader",
   "voice-ring-fx",

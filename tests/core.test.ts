@@ -648,7 +648,7 @@ test("Skillwick curated skills catalog returns original skills with uses and SKI
   assert.ok(detail.skillMdContent.includes("## Purpose"));
   assert.ok(detail.skillMdContent.includes("## Execution Workflow"));
 
-  const allRes = queryCuratedCatalog({ sort: "all", page: 1, pageSize: 150 });
+  const allRes = queryCuratedCatalog({ sort: "all", page: 1, pageSize: 200 });
   assert.equal(allRes.skills.length, allRes.totalAvailable);
   assert.equal(allRes.totalPages, 1);
 });
@@ -851,11 +851,11 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     category: "all",
     sort: "popular",
     page: 1,
-    pageSize: 150,
+    pageSize: 200,
   });
   assert.equal(allRes.categories[0]?.slug, "video-shorts");
-  assert.equal(allRes.totalAvailable, 144);
-  assert.equal(allRes.skills.length, 144);
+  assert.equal(allRes.totalAvailable, 153);
+  assert.equal(allRes.skills.length, 153);
   assert.equal(allRes.skills[0]?.slug, "watermarks-remover");
   const allSlugSet = new Set(allRes.skills.map((s) => s.slug));
   assert.ok(allSlugSet.has("impeccable-design-craft"));
@@ -878,6 +878,20 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
   ];
   for (const libSlug of librariesDevSlugs) {
     assert.ok(allSlugSet.has(libSlug), `Missing Libraries.dev skill: ${libSlug}`);
+  }
+  const webAnimationSlugs = [
+    "60fps-animation",
+    "accessible-animation",
+    "gsap-web",
+    "micro-interaction",
+    "page-transition-animation",
+    "svg-animation",
+    "lottie-animation",
+    "glassmorphism",
+    "ascii-animation",
+  ];
+  for (const animSlug of webAnimationSlugs) {
+    assert.ok(allSlugSet.has(animSlug), `Missing Web Animation skill: ${animSlug}`);
   }
   for (const s of allRes.skills) {
     assert.ok(s.logoKey && s.logoKey.length > 0);
