@@ -14,6 +14,7 @@ import {
 import { ANIMATION_SKILL_SEEDS } from "./animation-seeds.ts";
 import { DESIGN_MOTION_SKILL_SEEDS } from "./design-motion-seeds.ts";
 import { EXPLAINER_TOPIC_SKILL_SEEDS } from "./explainer-seeds.ts";
+import { LIBRARIES_DEV_SKILL_SEEDS } from "./libraries-dev-seeds.ts";
 import { MIRROIR_SKILL_SEEDS } from "./mirroir-seeds.ts";
 
 const CURATED_SEEDS: CuratedSkillSeed[] = [
@@ -1278,6 +1279,7 @@ const CURATED_SEEDS: CuratedSkillSeed[] = [
 
 const ALL_CURATED_SEEDS: CuratedSkillSeed[] = [
   ...CURATED_SEEDS,
+  ...LIBRARIES_DEV_SKILL_SEEDS,
   ...DESIGN_MOTION_SKILL_SEEDS,
   ...TOP_50_SKILL_SEEDS,
   ...ANIMATION_SKILL_SEEDS,
@@ -1293,10 +1295,15 @@ function computeCompositeSkillScore(item: MarketplaceSkillSummary): number {
 }
 
 const POPULAR_SLUGS = new Set([
+  "watermarks-remover",
   "impeccable-design-craft",
+  "libraries-dev-master",
   "taste-anti-slop-ui",
   "motion-framer-choreography",
-  "watermarks-remover",
+  "border-beam-fx",
+  "thinking-orbs-fx",
+  "liquid-gooey-fx",
+  "metal-fx-shader",
   "componentry-loom",
   "threat-surface-sentinel",
   "faceless-shorts-director",
@@ -1314,7 +1321,16 @@ const POPULAR_SLUGS = new Set([
 ]);
 
 const TRENDING_SLUGS = new Set([
+  "libraries-dev-master",
+  "border-beam-fx",
+  "thinking-orbs-fx",
+  "liquid-gooey-fx",
+  "metal-fx-shader",
+  "distortion-waves-fx",
+  "bot-avatars-fx",
   "impeccable-design-craft",
+  "taste-anti-slop-ui",
+  "motion-framer-choreography",
   "mirroir-iphone-mcp-driver",
   "mirroir-skill-compiler",
   "ios-expo-visual-regression",
@@ -1348,6 +1364,13 @@ const TRENDING_SLUGS = new Set([
 ]);
 
 const RECENT_SLUGS = new Set([
+  "libraries-dev-master",
+  "voice-glow-fx",
+  "img-fx-loader",
+  "voice-ring-fx",
+  "magnetic-ui-kit",
+  "voice-position-kit",
+  "mood-recognition-kit",
   "impeccable-design-craft",
   "taste-anti-slop-ui",
   "motion-framer-choreography",

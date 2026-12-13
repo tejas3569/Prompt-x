@@ -154,13 +154,17 @@ export function queryUiSkillsCatalog(options: {
     });
   } else if (sort === "trending") {
     matches.sort((a, b) => {
-      const aHot =
-        (a.featuredRank !== null ? 2 : 0) +
-        (a.topics.includes("motion") || a.topics.includes("visual") ? 1 : 0);
-      const bHot =
-        (b.featuredRank !== null ? 2 : 0) +
-        (b.topics.includes("motion") || b.topics.includes("visual") ? 1 : 0);
+      const score = (e: typeof a) =>
+        (e.featuredRank !== null ? 4 : 0) +
+        (e.topics.includes("motion") ? 3 : 0) +
+        (e.topics.includes("interaction") || e.topics.includes("visual") ? 2 : 0) +
+        (e.topics.includes("frontend") || e.topics.includes("shadcn-ui-development") ? 1 : 0);
+      const aHot = score(a);
+      const bHot = score(b);
       if (aHot !== bHot) return bHot - aHot;
+      const af = a.featuredRank ?? Number.MAX_SAFE_INTEGER;
+      const bf = b.featuredRank ?? Number.MAX_SAFE_INTEGER;
+      if (af !== bf) return af - bf;
       return a.order - b.order;
     });
   } else if (sort === "recent") {

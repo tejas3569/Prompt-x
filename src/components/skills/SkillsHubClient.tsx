@@ -213,7 +213,7 @@ export function SkillsHubClient({
 
   const switchCatalogSource = useCallback(
     (nextSource: "curated" | "uiskills") => {
-      const nextSort: MarketplaceSort = nextSource === "uiskills" ? "all" : "popular";
+      const nextSort: MarketplaceSort = "popular";
       const nextCat = "all";
       setCatalogSource(nextSource);
       setSelectedCategory(nextCat);
@@ -1006,19 +1006,20 @@ export function SkillsHubClient({
                 <div className="flex items-center justify-between">
                   <h2 className="text-base font-semibold text-ink flex items-center gap-2">
                     <Star className="h-4 w-4 text-[#FFC63E]" />
-                    Featured Skills
+                    Best &amp; Featured Skills
                   </h2>
                   <button
                     type="button"
                     onClick={() => {
-                      applyDiscoverCacheIfPresent(selectedCategory, "all", 1);
-                      setSortBy("all");
+                      applyDiscoverCacheIfPresent("all", "popular", 1, "curated", searchQuery);
+                      setSelectedCategory("all");
+                      setSortBy("popular");
                       setPage(1);
                       selectSection("discover");
                     }}
                     className="text-xs font-medium text-[#CC5500] hover:underline"
                   >
-                    Browse All Skills &rarr;
+                    Browse All 144 Packs &rarr;
                   </button>
                 </div>
 
@@ -1045,10 +1046,26 @@ export function SkillsHubClient({
               {/* Trending & Recently Added */}
               {trendingSkills.length > 0 && (
                 <div className="space-y-3">
-                  <h2 className="text-base font-semibold text-ink flex items-center gap-2">
-                    <Flame className="h-4 w-4 text-[#CC5500]" />
-                    Trending Skills
-                  </h2>
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-base font-semibold text-ink flex items-center gap-2">
+                      <Flame className="h-4 w-4 text-[#CC5500]" />
+                      Trending Skills
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        applyDiscoverCacheIfPresent("all", "trending", 1, "curated", "");
+                        setCatalogSource("curated");
+                        setSelectedCategory("all");
+                        setSortBy("trending");
+                        setPage(1);
+                        selectSection("discover");
+                      }}
+                      className="text-xs font-medium text-[#CC5500] hover:underline"
+                    >
+                      Explore Trending &rarr;
+                    </button>
+                  </div>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {trendingSkills.slice(0, 3).map(renderMarketplaceCard)}
                   </div>
@@ -1072,10 +1089,10 @@ export function SkillsHubClient({
                 <FloatingWindow interactive showDots={false} title="Catalog">
                   <div className="p-4">
                     <div className="text-2xl font-bold text-ink tabular-nums">
-                      1,018 Skills
+                      1,031 Skills
                     </div>
                     <div className="mt-1 text-xs text-ink-secondary">
-                      131 Skillwick packs + 887 ordered UI Skills
+                      144 Skillwick packs + 887 ordered UI Skills
                     </div>
                   </div>
                 </FloatingWindow>
@@ -1121,7 +1138,7 @@ export function SkillsHubClient({
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <GooeyPills<"curated" | "uiskills">
                       items={[
-                        { id: "curated", label: "Skillwick Packs (131)" },
+                        { id: "curated", label: "Skillwick Packs (144)" },
                         { id: "uiskills", label: "UI Skills Directory (887)" },
                       ]}
                       activeId={catalogSource}
@@ -1212,18 +1229,58 @@ export function SkillsHubClient({
                           setSortBy(nextSort);
                         }}
                       >
+                        <option value="popular">
+                          {catalogSource === "uiskills"
+                            ? "Best & Featured First"
+                            : "Best Skills First"}
+                        </option>
+                        <option value="trending">
+                          {catalogSource === "uiskills"
+                            ? "Trending (Motion & Interactive)"
+                            : "Trending Now"}
+                        </option>
+                        <option value="recent">Newest Additions</option>
                         <option value="all">
                           {catalogSource === "uiskills"
                             ? "Directory Order (#1 → #887)"
-                            : "All Skills"}
+                            : "Ordered Packs (#1 → #144)"}
                         </option>
-                        <option value="popular">
-                          {catalogSource === "uiskills" ? "Featured on ui-skills.com" : "Popular"}
-                        </option>
-                        <option value="trending">Trending</option>
-                        <option value="recent">Recent</option>
                       </Select>
                     </div>
+                  </div>
+
+                  {/* Quick Sort Mode Switcher */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border-subtle">
+                    <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                      Sort Mode
+                    </span>
+                    <GooeyPills<MarketplaceSort>
+                      items={[
+                        { id: "popular", label: "Best First" },
+                        { id: "trending", label: "Trending Now" },
+                        { id: "recent", label: "Newest" },
+                        {
+                          id: "all",
+                          label: catalogSource === "uiskills" ? "#1 → #887 Order" : "All Ordered",
+                        },
+                      ]}
+                      activeId={sortBy}
+                      onSelect={(nextSort) => {
+                        applyDiscoverCacheIfPresent(
+                          selectedCategory,
+                          nextSort,
+                          1,
+                          catalogSource,
+                          searchQuery
+                        );
+                        setSortBy(nextSort);
+                        setPage(1);
+                      }}
+                      fill="#EA580C"
+                      radius={9999}
+                      className="inline-block max-w-full rounded-full border border-border-subtle bg-elevated/45 p-1"
+                      buttonClassName="rounded-full px-3 py-1 text-[11px] font-medium"
+                    />
                   </div>
 
                   {/* Quick Category & Trending Pills */}

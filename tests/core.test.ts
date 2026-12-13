@@ -854,13 +854,31 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     pageSize: 150,
   });
   assert.equal(allRes.categories[0]?.slug, "video-shorts");
-  assert.equal(allRes.totalAvailable, 131);
-  assert.equal(allRes.skills.length, 131);
+  assert.equal(allRes.totalAvailable, 144);
+  assert.equal(allRes.skills.length, 144);
   assert.equal(allRes.skills[0]?.slug, "watermarks-remover");
   const allSlugSet = new Set(allRes.skills.map((s) => s.slug));
   assert.ok(allSlugSet.has("impeccable-design-craft"));
   assert.ok(allSlugSet.has("taste-anti-slop-ui"));
   assert.ok(allSlugSet.has("motion-framer-choreography"));
+  const librariesDevSlugs = [
+    "libraries-dev-master",
+    "border-beam-fx",
+    "thinking-orbs-fx",
+    "liquid-gooey-fx",
+    "metal-fx-shader",
+    "distortion-waves-fx",
+    "bot-avatars-fx",
+    "voice-glow-fx",
+    "img-fx-loader",
+    "voice-ring-fx",
+    "magnetic-ui-kit",
+    "voice-position-kit",
+    "mood-recognition-kit",
+  ];
+  for (const libSlug of librariesDevSlugs) {
+    assert.ok(allSlugSet.has(libSlug), `Missing Libraries.dev skill: ${libSlug}`);
+  }
   for (const s of allRes.skills) {
     assert.ok(s.logoKey && s.logoKey.length > 0);
   }
@@ -1234,6 +1252,16 @@ test("UI Skills Directory exposes all 887 ordered skills and 18 topics cleanly",
     pageSize: 12,
   });
   assert.equal(featuredFirst.skills[0]?.slug, "uiskills--ibelick--ui-skills-root");
+
+  const trendingFirst = queryUiSkillsCatalog({
+    sort: "trending",
+    page: 1,
+    pageSize: 12,
+  });
+  assert.notDeepEqual(
+    trendingFirst.skills.map((s) => s.slug),
+    ordered.skills.slice(0, 12).map((s) => s.slug)
+  );
 
   const motionOnly = queryUiSkillsCatalog({
     category: "motion",
