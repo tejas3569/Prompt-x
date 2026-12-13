@@ -4,27 +4,54 @@ import type {
   AIProviderCompletionResult,
 } from "@/lib/ai/types";
 
+function cleanEnv(raw?: string): string {
+  const s = (raw ?? "").trim();
+  if (
+    (s.startsWith('"') && s.endsWith('"')) ||
+    (s.startsWith("'") && s.endsWith("'"))
+  ) {
+    return s.slice(1, -1).trim();
+  }
+  return s;
+}
+
 export const deepseekProvider: AIProvider = {
   name: "deepseek",
   label: "DeepSeek",
 
   isConfigured(): boolean {
-    return Boolean(process.env.DEEPSEEK_API_KEY?.trim());
+    return Boolean(cleanEnv(process.env.DEEPSEEK_API_KEY));
   },
 
   getModel(): string {
-    return process.env.DEEPSEEK_MODEL?.trim() || "deepseek-chat";
+    return cleanEnv(process.env.DEEPSEEK_MODEL) || "deepseek-chat";
   },
 
   async complete(
     input: AIProviderCompletionInput
   ): Promise<AIProviderCompletionResult> {
-    const apiKey = process.env.DEEPSEEK_API_KEY?.trim();
+    const apiKey = cleanEnv(process.env.DEEPSEEK_API_KEY);
     if (!apiKey) {
       throw new Error("DEEPSEEK_API_KEY is not configured.");
     }
 
     const model = this.getModel();
+    const expectsXml =
+      input.systemPrompt.includes("<IMPROVED_SKILL_MD>") ||
+      input.systemPrompt.includes("<TRANSLATED_SKILL_MD>");
+
+    const body: Record<string, unknown> = {
+      model,
+      temperature: input.temperature,
+      max_tokens: input.maxTokens,
+      messages: [
+        { role: "system", content: input.systemPrompt },
+        { role: "user", content: input.userPrompt },
+      ],
+    };
+    if (!expectsXml) {
+      body.response_format = { type: "json_object" };
+    }
 
     const response = await fetch("https://api.deepseek.com/chat/completions", {
       method: "POST",
@@ -32,16 +59,7 @@ export const deepseekProvider: AIProvider = {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
       },
-      body: JSON.stringify({
-        model,
-        temperature: input.temperature,
-        max_tokens: input.maxTokens,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: input.systemPrompt },
-          { role: "user", content: input.userPrompt },
-        ],
-      }),
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(55_000),
     });
 
