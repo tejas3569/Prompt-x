@@ -125,7 +125,7 @@ export function FloatingWindow({
       {highlighted && (
         <div
           aria-hidden="true"
-          className="h-[2px] w-full shrink-0 bg-[#CC5500]"
+          className="h-[2px] w-full shrink-0 bg-[#EA580C]"
         />
       )}
       {(title || badge || rightSlot) && (
@@ -133,7 +133,7 @@ export function FloatingWindow({
           className={cn(
             "flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 shrink-0",
             highlighted
-              ? "bg-[#020403] text-[#EFF1F0] border-[#1f2622]"
+              ? "bg-[#07090B] text-[#F3F5F7] border-[#1E242B]"
               : "bg-elevated/70 text-ink border-border-subtle"
           )}
         >

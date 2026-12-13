@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col w-full">
       <JsonLd data={buildHomeJsonLd()} />
 
       {/* Hero */}
@@ -48,7 +48,7 @@ export default function HomePage() {
           aria-hidden="true"
           className="pointer-events-none transform-gpu absolute left-1/2 top-16 -translate-x-1/2 h-28 w-64 sm:w-80 rounded-full bg-[#D97706]/12 blur-[75px]"
         />
-        <div className="relative mx-auto max-w-6xl px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:pt-4 lg:pb-10 lg:px-8 text-center">
+        <div className="relative mx-auto w-full max-w-6xl px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:pt-4 lg:pb-10 lg:px-8 text-center">
           <div className="mb-3 sm:mb-4 inline-flex max-w-full items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap border border-border-subtle bg-[#0E1216]/95 px-3 sm:px-3.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-mono uppercase tracking-wider sm:tracking-widest text-ink-secondary">
             <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C] shrink-0" />
             <span className="shrink-0">Skillwick AI &middot;</span>
@@ -105,7 +105,7 @@ export default function HomePage() {
             </div>
           </FadeIn>
 
-          <FadeIn y={12} delay={0.05} className="mt-5">
+          <FadeIn y={12} delay={0.05} className="mt-5 w-full">
             <HeroPromptLauncher />
           </FadeIn>
 

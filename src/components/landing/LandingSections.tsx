@@ -167,7 +167,7 @@ export function HeroPromptLauncher() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl w-full">
+    <div className="mx-auto max-w-3xl w-full text-left">
       <FloatingWindow
         title="Quick Prompt Helper"
         badge={
@@ -324,7 +324,7 @@ export function BeforeAfterShowcase() {
   };
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20 lg:px-8">
+    <section className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:py-20 lg:px-8">
       <FadeIn>
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end mb-8 lg:mb-10">
           <div>
@@ -475,7 +475,7 @@ export function BeforeAfterShowcase() {
 
 export function SkillsHubHomeSection() {
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-10 pb-8 sm:px-6 lg:pt-12 lg:pb-10 lg:px-8">
+    <section className="mx-auto w-full max-w-7xl px-4 pt-10 pb-8 sm:px-6 lg:pt-12 lg:pb-10 lg:px-8">
       <FloatingWindow
         highlighted
         className="border-[#CC5500]/65"
@@ -635,7 +635,7 @@ export function FeaturesAndHowItWorks() {
       </section>
 
       {/* Why Skillwick Grid */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16 lg:px-8">
+      <section className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:py-16 lg:px-8">
         <FadeIn className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8">
           <div className="max-w-2xl">
             <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500] mb-2">
@@ -712,7 +712,7 @@ export function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
+    <section id="faq" className="mx-auto w-full max-w-4xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
       <FadeIn className="text-center mb-10">
         <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500] mb-2">
           Quick Answers
