@@ -64,6 +64,12 @@ import {
   UI_SKILLS_TOTAL_COUNT,
 } from "../src/lib/skills/ui-skills-catalog.ts";
 import {
+  getAitmplSkillDetailsSummaryBatch,
+  isAitmplSlug,
+  queryAitmplCatalog,
+} from "../src/lib/skills/aitmpl-catalog.ts";
+import { AITMPL_DIRECTORY_COUNT } from "../src/lib/skills/aitmpl-directory.ts";
+import {
   compactMarkdownSkillText,
   convertZipEntriesToMarkdown,
   extractIndividualSkillsFromZip,
@@ -1326,4 +1332,46 @@ test("UI Skills Directory exposes all 887 ordered skills and 18 topics cleanly",
   assert.equal(isUiSkillsSlug("nonexistent-slug"), false);
   const batch = getUiSkillDetailsSummaryBatch(["uiskills--ibelick--ui-skills-root"]);
   assert.ok(batch["uiskills--ibelick--ui-skills-root"]?.skillMdContent.includes("## Purpose"));
+});
+
+test("AITMPL Directory exposes 400 safe top skills with distinct sort orders cleanly", () => {
+  assert.equal(AITMPL_DIRECTORY_COUNT, 400);
+
+  const byDownloads = queryAitmplCatalog({
+    sort: "all",
+    page: 1,
+    pageSize: 400,
+  });
+  assert.equal(byDownloads.totalAvailable, 400);
+  assert.equal(byDownloads.skills.length, 400);
+  assert.equal(byDownloads.skills[0]?.tags[0], "#1");
+  assert.equal(byDownloads.skills[399]?.tags[0], "#400");
+
+  const safeFirst = queryAitmplCatalog({
+    sort: "popular",
+    page: 1,
+    pageSize: 12,
+  });
+  const trending = queryAitmplCatalog({
+    sort: "trending",
+    page: 1,
+    pageSize: 12,
+  });
+  const rising = queryAitmplCatalog({
+    sort: "recent",
+    page: 1,
+    pageSize: 12,
+  });
+
+  assert.notDeepEqual(
+    safeFirst.skills.map((s) => s.slug),
+    byDownloads.skills.slice(0, 12).map((s) => s.slug)
+  );
+  assert.notDeepEqual(
+    trending.skills.map((s) => s.slug),
+    rising.skills.map((s) => s.slug)
+  );
+  assert.equal(isAitmplSlug("aitmpl--creative-design--frontend-design"), true);
+  const batch = getAitmplSkillDetailsSummaryBatch(["aitmpl--creative-design--frontend-design"]);
+  assert.ok(batch["aitmpl--creative-design--frontend-design"]?.skillMdContent.includes("## Purpose"));
 });

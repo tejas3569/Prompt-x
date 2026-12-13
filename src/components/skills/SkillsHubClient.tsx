@@ -107,7 +107,7 @@ export function SkillsHubClient({
   const [section, setSection] = useState<HubSection>("overview");
 
   // Skillwick & UI Skills catalog filter state
-  const [catalogSource, setCatalogSource] = useState<"curated" | "uiskills">("curated");
+  const [catalogSource, setCatalogSource] = useState<"curated" | "aitmpl" | "uiskills">("curated");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortBy, setSortBy] = useState<MarketplaceSort>("popular");
@@ -194,7 +194,7 @@ export function SkillsHubClient({
       cat: string,
       sort: MarketplaceSort,
       pg: number,
-      src: "curated" | "uiskills" = catalogSource,
+      src: "curated" | "aitmpl" | "uiskills" = catalogSource,
       q: string = searchQuery
     ) => {
       const hit = discoverCacheRef.current.get(`${src}:${cat}:${sort}:${pg}:${q.trim()}`);
@@ -212,7 +212,7 @@ export function SkillsHubClient({
   );
 
   const switchCatalogSource = useCallback(
-    (nextSource: "curated" | "uiskills") => {
+    (nextSource: "curated" | "aitmpl" | "uiskills") => {
       const nextSort: MarketplaceSort = "popular";
       const nextCat = "all";
       setCatalogSource(nextSource);
@@ -261,7 +261,7 @@ export function SkillsHubClient({
         category: selectedCategory,
         sort: sortBy,
         page: String(page),
-        pageSize: catalogSource === "uiskills" ? "12" : "9",
+        pageSize: catalogSource === "curated" ? "9" : "12",
       });
       if (searchQuery.trim()) {
         params.set("q", searchQuery.trim());
@@ -388,7 +388,7 @@ export function SkillsHubClient({
           category: selectedCategory,
           sort: sortBy,
           page: String(page),
-          pageSize: catalogSource === "uiskills" ? "12" : "9",
+          pageSize: catalogSource === "curated" ? "9" : "12",
         });
         if (trimmedQ) {
           params.set("q", trimmedQ);
@@ -980,6 +980,17 @@ export function SkillsHubClient({
                     size="sm"
                     variant="outline"
                     onClick={() => {
+                      switchCatalogSource("aitmpl");
+                      selectSection("discover");
+                    }}
+                  >
+                    <Flame className="h-3.5 w-3.5 text-[#FFC63E]" />
+                    AITMPL Top (400)
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
                       switchCatalogSource("uiskills");
                       selectSection("discover");
                     }}
@@ -1089,10 +1100,10 @@ export function SkillsHubClient({
                 <FloatingWindow interactive showDots={false} title="Catalog">
                   <div className="p-4">
                     <div className="text-2xl font-bold text-ink tabular-nums">
-                      1,070 Skills
+                      1,470 Skills
                     </div>
                     <div className="mt-1 text-xs text-ink-secondary">
-                      183 Skillwick packs + 887 ordered UI Skills
+                      183 Skillwick packs &middot; 400 AITMPL top &middot; 887 UI Skills
                     </div>
                   </div>
                 </FloatingWindow>
@@ -1130,16 +1141,22 @@ export function SkillsHubClient({
                 title="Filter & Sort Catalog"
                 rightSlot={
                   <span className="text-[11px] font-mono text-ink-muted tabular-nums">
-                    {totalAvailable} {catalogSource === "uiskills" ? "UI Skills" : "skills"}
+                    {totalAvailable}{" "}
+                    {catalogSource === "uiskills"
+                      ? "UI Skills"
+                      : catalogSource === "aitmpl"
+                        ? "AITMPL Skills"
+                        : "skills"}
                   </span>
                 }
               >
                 <div className="p-4 space-y-3.5">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <GooeyPills<"curated" | "uiskills">
+                    <GooeyPills<"curated" | "aitmpl" | "uiskills">
                       items={[
                         { id: "curated", label: "Skillwick Packs (183)" },
-                        { id: "uiskills", label: "UI Skills Directory (887)" },
+                        { id: "aitmpl", label: "AITMPL Top (400)" },
+                        { id: "uiskills", label: "UI Skills (887)" },
                       ]}
                       activeId={catalogSource}
                       onSelect={switchCatalogSource}
@@ -1153,7 +1170,9 @@ export function SkillsHubClient({
                         placeholder={
                           catalogSource === "uiskills"
                             ? "Search 887 UI Skills..."
-                            : "Search curated skills..."
+                            : catalogSource === "aitmpl"
+                              ? "Search 400 AITMPL Skills..."
+                              : "Search curated skills..."
                         }
                         value={searchQuery}
                         onChange={(e) => {
@@ -1167,7 +1186,13 @@ export function SkillsHubClient({
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-12 items-end">
                     <div className="md:col-span-7">
                       <Select
-                        label={catalogSource === "uiskills" ? "UI Skills Topic" : "Browse by Category"}
+                        label={
+                          catalogSource === "uiskills"
+                            ? "UI Skills Topic"
+                            : catalogSource === "aitmpl"
+                              ? "AITMPL Category"
+                              : "Browse by Category"
+                        }
                         value={
                           catalogSource === "curated" &&
                           selectedCategory === "video-shorts" &&
@@ -1201,7 +1226,11 @@ export function SkillsHubClient({
                         }}
                       >
                         <option value="all">
-                          {catalogSource === "uiskills" ? "All 18 UI Topics (887)" : "All Categories"}
+                          {catalogSource === "uiskills"
+                            ? "All 18 UI Topics (887)"
+                            : catalogSource === "aitmpl"
+                              ? "All AITMPL Categories (400)"
+                              : "All Categories"}
                         </option>
                         {catalogSource === "curated" && (
                           <>
@@ -1232,18 +1261,26 @@ export function SkillsHubClient({
                         <option value="popular">
                           {catalogSource === "uiskills"
                             ? "Best & Featured First"
-                            : "Best Skills First"}
+                            : catalogSource === "aitmpl"
+                              ? "Best & SAFE First"
+                              : "Best Skills First"}
                         </option>
                         <option value="trending">
                           {catalogSource === "uiskills"
                             ? "Trending (Motion & Interactive)"
-                            : "Trending Now"}
+                            : catalogSource === "aitmpl"
+                              ? "Trending AI & Engineering"
+                              : "Trending Now"}
                         </option>
-                        <option value="recent">Newest Additions</option>
+                        <option value="recent">
+                          {catalogSource === "aitmpl" ? "Rising Gems (#81 → #400)" : "Newest Additions"}
+                        </option>
                         <option value="all">
                           {catalogSource === "uiskills"
                             ? "Directory Order (#1 → #887)"
-                            : "Top Quality Score (#1 → #183)"}
+                            : catalogSource === "aitmpl"
+                              ? "Most Downloaded (#1 → #400)"
+                              : "Top Quality Score (#1 → #183)"}
                         </option>
                       </Select>
                     </div>
@@ -1256,12 +1293,23 @@ export function SkillsHubClient({
                     </span>
                     <GooeyPills<MarketplaceSort>
                       items={[
-                        { id: "popular", label: "Best First" },
+                        {
+                          id: "popular",
+                          label: catalogSource === "aitmpl" ? "Best & SAFE" : "Best First",
+                        },
                         { id: "trending", label: "Trending Now" },
-                        { id: "recent", label: "Newest" },
+                        {
+                          id: "recent",
+                          label: catalogSource === "aitmpl" ? "Rising Gems" : "Newest",
+                        },
                         {
                           id: "all",
-                          label: catalogSource === "uiskills" ? "#1 → #887 Order" : "Score Order",
+                          label:
+                            catalogSource === "uiskills"
+                              ? "#1 → #887 Order"
+                              : catalogSource === "aitmpl"
+                                ? "Most Downloaded"
+                                : "Score Order",
                         },
                       ]}
                       activeId={sortBy}
@@ -1285,18 +1333,24 @@ export function SkillsHubClient({
 
                   {/* Quick Category & Trending Pills */}
                   <div className="pt-2 border-t border-border-subtle">
-                    {catalogSource === "uiskills" ? (
+                    {catalogSource === "uiskills" || catalogSource === "aitmpl" ? (
                       <GooeyPills<string>
                         items={[
-                          { id: "all", label: "All Topics (887)" },
-                          ...categories.map((cat) => ({
+                          {
+                            id: "all",
+                            label:
+                              catalogSource === "aitmpl"
+                                ? "All Categories (400)"
+                                : "All Topics (887)",
+                          },
+                          ...categories.slice(0, 12).map((cat) => ({
                             id: cat.slug,
                             label: cat.name,
                           })),
                         ]}
                         activeId={selectedCategory}
                         onSelect={(nextTopic) => {
-                          applyDiscoverCacheIfPresent(nextTopic, sortBy, 1, "uiskills", searchQuery);
+                          applyDiscoverCacheIfPresent(nextTopic, sortBy, 1, catalogSource, searchQuery);
                           setSelectedCategory(nextTopic);
                           setPage(1);
                         }}

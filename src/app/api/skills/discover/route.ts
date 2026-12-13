@@ -15,6 +15,12 @@ import {
   isUiSkillsSlug,
   queryUiSkillsCatalog,
 } from "@/lib/skills/ui-skills-catalog";
+import {
+  getAitmplSkillDetail,
+  getAitmplSkillDetailsSummaryBatch,
+  isAitmplSlug,
+  queryAitmplCatalog,
+} from "@/lib/skills/aitmpl-catalog";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { getClientIp } from "@/lib/security/validation";
 import { unexpectedApiErrorResponse } from "@/lib/security/api-error";
@@ -47,9 +53,10 @@ export async function GET(request: Request) {
       .map((s) => s.trim())
       .filter(Boolean);
     const curatedBatch = getCuratedDetailsBatch(slugList);
+    const aitmplBatch = getAitmplSkillDetailsSummaryBatch(slugList);
     const uiBatch = getUiSkillDetailsSummaryBatch(slugList);
     return NextResponse.json(
-      { skills: { ...curatedBatch, ...uiBatch }, source: "skillwick" },
+      { skills: { ...curatedBatch, ...aitmplBatch, ...uiBatch }, source: "skillwick" },
       { headers: curatedCacheHeaders }
     );
   }
@@ -61,6 +68,16 @@ export async function GET(request: Request) {
         { skill: curated, source: "skillwick" },
         { headers: curatedCacheHeaders }
       );
+    }
+
+    if (isAitmplSlug(slug)) {
+      const aitmplSkill = await getAitmplSkillDetail(slug);
+      if (aitmplSkill) {
+        return NextResponse.json(
+          { skill: aitmplSkill, source: "aitmpl" },
+          { headers: curatedCacheHeaders }
+        );
+      }
     }
 
     if (isUiSkillsSlug(slug)) {
@@ -133,6 +150,31 @@ export async function GET(request: Request) {
       },
       source: "external",
     });
+  }
+
+  if (source === "aitmpl") {
+    const aitmplResult = queryAitmplCatalog({
+      q,
+      category,
+      sort,
+      page,
+      pageSize,
+    });
+
+    return NextResponse.json(
+      {
+        skills: aitmplResult.skills,
+        categories: aitmplResult.categories,
+        pagination: {
+          page: aitmplResult.page,
+          pageSize: aitmplResult.pageSize,
+          totalAvailable: aitmplResult.totalAvailable,
+          totalPages: aitmplResult.totalPages,
+        },
+        source: "aitmpl",
+      },
+      { headers: curatedCacheHeaders }
+    );
   }
 
   if (source === "uiskills") {
