@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Liquid } from "liquid-gooey";
-import { useIntroAndView } from "@/components/motion/useIntroAndView";
 import { cn } from "@/lib/utils/cn";
 
 export interface GooeyPillItem<T extends string = string> {
@@ -20,8 +19,9 @@ interface PillRect {
 
 /**
  * Gooey pill / tab selector powered by `libraries.dev`'s `liquid-gooey`.
- * Only mounts the SVG filter + observation loop when visible in viewport and
- * after LogoRevealIntro settles, preventing idle RAF/SVG overhead on page load.
+ * Drives an inner `motion.div` to the selected pill's coordinates (`x`, `y`, `w`, `h`)
+ * so `Liquid.Item effect="move"` (`ObservedItem`) stretches a fluid liquid blob with
+ * droplet tail cleanly across selections on both mobile (wrapped rows) and desktop.
  */
 export function GooeyPills<T extends string>({
   items,
@@ -47,12 +47,9 @@ export function GooeyPills<T extends string>({
   const reduced = useReducedMotion();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const { introReady, inView } = useIntroAndView(containerRef, "40px");
   const [rect, setRect] = useState<PillRect | null>(null);
 
   useEffect(() => {
-    if (!introReady || !inView || reduced) return;
-
     const measure = () => {
       const btn = buttonRefs.current[activeId];
       if (!btn) return;
@@ -85,9 +82,9 @@ export function GooeyPills<T extends string>({
       cancelAnimationFrame(rafId);
       observer.disconnect();
     };
-  }, [activeId, inView, introReady, items, reduced]);
+  }, [activeId, items]);
 
-  const showLiquid = !reduced && introReady && inView && rect !== null && rect.w > 0;
+  const showLiquid = !reduced && rect !== null && rect.w > 0;
 
   return (
     <div ref={containerRef} className={cn("relative", className)}>
@@ -97,11 +94,11 @@ export function GooeyPills<T extends string>({
           className="pointer-events-none absolute inset-0 z-0 overflow-visible"
         >
           <Liquid
-            blur={5}
+            blur={6}
             contrast={18}
             fill={fill}
-            shadow="0 2px 12px rgba(234, 88, 12, 0.34)"
-            filterPadding={24}
+            shadow="0 2px 14px rgba(234, 88, 12, 0.38)"
+            filterPadding={28}
             className="relative h-full w-full"
           >
             <Liquid.Item
@@ -109,9 +106,9 @@ export function GooeyPills<T extends string>({
               radius={radius}
               move={{
                 springiness: 0.45,
-                wobble: 0.56,
-                stretch: 0.45,
-                trail: 0.58,
+                wobble: 0.6,
+                stretch: 0.48,
+                trail: 0.62,
               }}
               style={{
                 position: "absolute",

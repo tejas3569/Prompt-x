@@ -69,21 +69,17 @@
 @keyframes hero-aura-drift {
   0%,
   100% {
+    transform: translate3d(0, 0, 0) scale(1);
     opacity: 0.72;
   }
   50% {
-    opacity: 1;
+    transform: translate3d(18px, -10px, 0) scale(1.06);
+    opacity: 0.96;
   }
 }
 
 .hero-aura-glow {
-  will-change: opacity;
-}
-
-@media (min-width: 768px) {
-  .hero-aura-glow {
-    animation: hero-aura-drift 10s ease-in-out infinite;
-  }
+  animation: hero-aura-drift 15s ease-in-out infinite;
 }
 
 @property --panel-beam-angle {

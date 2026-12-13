@@ -15,13 +15,13 @@ const BOLT_PATH =
 
 const BASE_WIDTH = 96;
 const BASE_HEIGHT = (96 * 394) / 204;
-const TARGET_WIDTH = 2200;
+const TARGET_WIDTH = 7600;
 
-const IGNITE_MS = 180;
-const PULSE_MS = 420;
+const IGNITE_MS = 240;
+const PULSE_MS = 600;
 const MIN_HOLD_MS = IGNITE_MS + PULSE_MS;
-const REVEAL_MS = 640;
-const HARD_STOP_MS = 2400;
+const REVEAL_MS = 780;
+const HARD_STOP_MS = 3000;
 
 // Mirrors public/icon-mask.svg as an inline SVG data URI so CSS mask composition never stalls or blinks on network fetch
 const BOLT_MASK_DATA_URI =
@@ -150,15 +150,11 @@ function LogoRevealIntroOverlay() {
   const outlineBoltRef = useRef<SVGSVGElement | null>(null);
 
   useEffect(() => {
-    const win = window as Window & { __skillwickIntroDone?: boolean };
     if (!active) {
       document.documentElement.removeAttribute("data-intro-pending");
-      win.__skillwickIntroDone = true;
-      window.dispatchEvent(new Event("skillwick:intro-done"));
       return;
     }
 
-    win.__skillwickIntroDone = false;
     const prevBodyOverflow = document.body.style.overflow;
     const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
@@ -171,8 +167,6 @@ function LogoRevealIntroOverlay() {
 
     const finishIntro = () => {
       document.documentElement.removeAttribute("data-intro-pending");
-      win.__skillwickIntroDone = true;
-      window.dispatchEvent(new Event("skillwick:intro-done"));
       restoreScroll();
       setActive(false);
     };
@@ -256,11 +250,7 @@ function LogoRevealIntroOverlay() {
         };
 
         const startTime = performance.now();
-        const maxWidth = Math.min(
-          TARGET_WIDTH,
-          Math.max(window.innerWidth, window.innerHeight) * 1.45
-        );
-        const maxScale = Math.max(12, maxWidth / BASE_WIDTH);
+        const maxScale = TARGET_WIDTH / BASE_WIDTH;
 
         const tick = (now: number) => {
           if (cancelled) return;
@@ -268,9 +258,9 @@ function LogoRevealIntroOverlay() {
 
           const eased = solveCubicBezier(rawProgress, 0.82, 0, 0.22, 1);
           const currentScale = Math.pow(maxScale, eased);
-          const sizeStr = `${(BASE_WIDTH * currentScale).toFixed(1)}px ${(
+          const sizeStr = `${(BASE_WIDTH * currentScale).toFixed(2)}px ${(
             BASE_HEIGHT * currentScale
-          ).toFixed(1)}px, 100% 100%`;
+          ).toFixed(2)}px, 100% 100%`;
 
           style.webkitMaskSize = sizeStr;
           style.maskSize = sizeStr;
@@ -296,10 +286,10 @@ function LogoRevealIntroOverlay() {
             filledEl.style.opacity = "0";
           }
 
-          if (rawProgress > 0.62) {
+          if (rawProgress > 0.88) {
             overlayEl.style.opacity = Math.max(
               0,
-              1 - (rawProgress - 0.62) / 0.38
+              1 - (rawProgress - 0.88) / 0.12
             ).toFixed(4);
           }
 

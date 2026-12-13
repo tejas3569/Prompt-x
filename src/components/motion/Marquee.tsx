@@ -1,15 +1,14 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
-import { useIntroAndView } from "@/components/motion/useIntroAndView";
 import { cn } from "@/lib/utils/cn";
 
-/** Slow, pausable CSS-transform infinite horizontal marquee that pauses automatically offscreen. */
+/** Slow, pausable CSS-transform infinite horizontal marquee with reduced-motion grid fallback. */
 export function Marquee({
   children,
-  durationSec = 26,
+  durationSec = 34,
   className,
   showControls = true,
 }: {
@@ -19,8 +18,6 @@ export function Marquee({
   showControls?: boolean;
 }) {
   const reduced = useReducedMotion();
-  const hostRef = useRef<HTMLDivElement | null>(null);
-  const { introReady, inView } = useIntroAndView(hostRef, "80px");
   const [paused, setPaused] = useState(false);
 
   if (reduced) {
@@ -31,10 +28,8 @@ export function Marquee({
     );
   }
 
-  const running = introReady && inView && !paused;
-
   return (
-    <div ref={hostRef} className={cn("relative group", className)}>
+    <div className={cn("relative group", className)}>
       <div
         className="relative overflow-hidden"
         style={{
@@ -48,7 +43,7 @@ export function Marquee({
           className="flex w-max items-stretch gap-3 will-change-transform motion-marquee-track"
           style={{
             animationDuration: `${durationSec}s`,
-            animationPlayState: running ? "running" : "paused",
+            animationPlayState: paused ? "paused" : "running",
           }}
         >
           <div className="flex shrink-0 items-stretch gap-3">{children}</div>
