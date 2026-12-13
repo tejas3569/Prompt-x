@@ -227,7 +227,7 @@ export function HeroPromptLauncher() {
                 }))}
                 activeId={mode}
                 onSelect={setMode}
-                fill="#14191F"
+                fill="#EA580C"
                 radius={8}
                 buttonClassName="rounded-lg px-2.5 py-1 text-xs font-medium"
               />
@@ -375,7 +375,7 @@ export function BeforeAfterShowcase() {
             }))}
             activeId={selectedId}
             onSelect={setSelectedId}
-            fill="#14191F"
+            fill="#EA580C"
             radius={8}
             className="rounded-xl border border-border-subtle bg-surface p-1"
             buttonClassName="rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium"
@@ -716,7 +716,7 @@ export function FeaturesAndHowItWorks() {
               Works Smoothly With Your Favorite AI Tools
             </p>
           </Reveal>
-          <Marquee durationSec={36}>
+          <Marquee durationSec={24}>
             {SUPPORTED_PLATFORMS.map((platform) => (
               <div
                 key={platform.name}

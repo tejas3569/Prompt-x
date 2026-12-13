@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils/cn";
 
 /**
  * Wrapper around libraries.dev's `border-beam` for the Hero Quick Prompt Helper.
- * Subtle at rest, stronger on focus or active typing, and simplified on small screens / reduced motion.
+ * Clearly visible subtle glow at rest, stronger and faster on focus or typing,
+ * active on both mobile and desktop viewports.
  */
 export function SkillwickBorderBeam({
   children,
@@ -31,8 +32,8 @@ export function SkillwickBorderBeam({
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  const restStrength = compact ? 0.28 : 0.38;
-  const activeStrength = compact ? 0.62 : 0.85;
+  const restStrength = compact ? 0.56 : 0.64;
+  const activeStrength = compact ? 0.92 : 1;
 
   return (
     <BorderBeam
@@ -42,8 +43,9 @@ export function SkillwickBorderBeam({
       active={!reduced}
       borderRadius={borderRadius}
       strength={energized ? activeStrength : restStrength}
-      duration={energized ? 1.9 : 3.4}
-      glowSize={compact ? 0.72 : energized ? 1.15 : 0.85}
+      brightness={energized ? 1.85 : 1.45}
+      duration={energized ? 1.8 : 3.2}
+      glowSize={compact ? 0.95 : energized ? 1.4 : 1.1}
       className={cn("w-full", className)}
     >
       {children}

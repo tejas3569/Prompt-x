@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Liquid } from "liquid-gooey";
 import { cn } from "@/lib/utils/cn";
 
@@ -19,19 +19,19 @@ interface PillRect {
 
 /**
  * Gooey pill / tab selector powered by `libraries.dev`'s `liquid-gooey`.
- * Renders accessible crisp buttons on top while the SVG-filtered liquid rubber
- * pill glides and stretches between selections underneath. Falls back cleanly
- * on SSR and `prefers-reduced-motion`.
+ * Drives an inner `motion.div` to the selected pill's coordinates (`x`, `y`, `w`, `h`)
+ * so `Liquid.Item effect="move"` (`ObservedItem`) stretches a fluid liquid blob with
+ * droplet tail cleanly across selections on both mobile (wrapped rows) and desktop.
  */
 export function GooeyPills<T extends string>({
   items,
   activeId,
   onSelect,
-  fill = "#1E242B",
+  fill = "#EA580C",
   radius = 8,
   className,
   buttonClassName,
-  activeButtonClassName = "text-ink",
+  activeButtonClassName = "text-[#F3F5F7]",
   inactiveButtonClassName = "text-ink-secondary hover:text-ink",
 }: {
   items: ReadonlyArray<GooeyPillItem<T>>;
@@ -50,8 +50,6 @@ export function GooeyPills<T extends string>({
   const [rect, setRect] = useState<PillRect | null>(null);
 
   useEffect(() => {
-    if (reduced) return;
-
     const measure = () => {
       const btn = buttonRefs.current[activeId];
       if (!btn) return;
@@ -84,7 +82,7 @@ export function GooeyPills<T extends string>({
       cancelAnimationFrame(rafId);
       observer.disconnect();
     };
-  }, [activeId, items, reduced]);
+  }, [activeId, items]);
 
   const showLiquid = !reduced && rect !== null && rect.w > 0;
 
@@ -96,30 +94,43 @@ export function GooeyPills<T extends string>({
           className="pointer-events-none absolute inset-0 z-0 overflow-visible"
         >
           <Liquid
-            blur={5}
+            blur={6}
             contrast={18}
             fill={fill}
-            shadow="inset 0 0 0 1px rgba(234, 88, 12, 0.35), 0 2px 10px rgba(0, 0, 0, 0.25)"
-            filterPadding={20}
+            shadow="0 2px 14px rgba(234, 88, 12, 0.38)"
+            filterPadding={28}
             className="relative h-full w-full"
           >
             <Liquid.Item
               effect="move"
-              x={rect.x}
-              y={rect.y}
               radius={radius}
-              transition="bouncy"
               move={{
-                springiness: 0.58,
-                wobble: 0.52,
-                stretch: 0.4,
-                trail: 0.52,
+                springiness: 0.45,
+                wobble: 0.6,
+                stretch: 0.48,
+                trail: 0.62,
+              }}
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
               }}
             >
-              <div
-                style={{
+              <motion.div
+                initial={false}
+                animate={{
+                  x: rect.x,
+                  y: rect.y,
                   width: rect.w,
                   height: rect.h,
+                }}
+                transition={{
+                  type: "spring",
+                  stiffness: 340,
+                  damping: 24,
+                  mass: 0.85,
+                }}
+                style={{
                   borderRadius: radius,
                 }}
               />
@@ -128,7 +139,7 @@ export function GooeyPills<T extends string>({
         </div>
       )}
 
-      <div className="relative z-10 flex flex-wrap items-center gap-1">
+      <div className="relative z-10 flex flex-wrap items-center gap-1.5">
         {items.map((item) => {
           const active = item.id === activeId;
           return (
@@ -146,8 +157,7 @@ export function GooeyPills<T extends string>({
                 active
                   ? cn(
                       activeButtonClassName,
-                      !showLiquid &&
-                        "bg-elevated border-border-strong ring-1 ring-[#EA580C]/35"
+                      !showLiquid && "bg-[#EA580C] text-[#F3F5F7]"
                     )
                   : inactiveButtonClassName
               )}

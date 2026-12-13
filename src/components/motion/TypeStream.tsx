@@ -14,9 +14,9 @@ export function useBeforeAfterTypeStream({
   rawText,
   streamedText,
   streamKey,
-  rawSpeedMs = 24,
-  streamChunkSize = 12,
-  streamIntervalMs = 16,
+  rawSpeedMs = 28,
+  streamChunkSize = 8,
+  streamIntervalMs = 18,
 }: {
   rawText: string;
   streamedText: string;
@@ -89,7 +89,7 @@ export function useBeforeAfterTypeStream({
         streamCount: 0,
         phase: "typing",
       });
-      timerId = setTimeout(stepRaw, 60);
+      timerId = setTimeout(stepRaw, 220);
     }, 0);
 
     return () => {

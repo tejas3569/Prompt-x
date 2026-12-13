@@ -10,9 +10,8 @@ const DynamicMetalFx = dynamic(
 );
 
 /**
- * Liquid Metal wrapper (`metal-fx`) scoped strictly to the single Hero primary CTA.
- * Keeps the child link server-rendered immediately (zero CLS/SEO impact), hydrates MetalFx on client,
- * and tones down / disables cleanly on narrow viewports (<640px) or `prefers-reduced-motion`.
+ * Liquid Metal wrapper (`metal-fx`) scoped strictly to the single Hero primary CTA
+ * on both mobile and desktop viewports. Keeps link SSR-visible immediately with zero CLS.
  */
 export function LiquidMetalCta({
   children,
@@ -22,27 +21,24 @@ export function LiquidMetalCta({
   className?: string;
 }) {
   const reduced = useReducedMotion();
-  const [enableMetal, setEnableMetal] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 640px)");
-    const sync = () => setEnableMetal(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
   }, []);
 
-  if (reduced || !enableMetal) {
+  if (reduced || !mounted) {
     return <span className={className}>{children}</span>;
   }
 
   return (
     <DynamicMetalFx
-      preset="gold"
+      preset="chromatic"
       variant="button"
       theme="dark"
-      strength={0.78}
-      glowGain={0.72}
+      strength={0.95}
+      glowGain={1}
       className={className}
     >
       {children}
