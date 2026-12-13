@@ -460,7 +460,7 @@ export function SkillsHubHomeSection() {
           animateIn={false}
           className="border-[#CC5500]/65 [contain:layout_style]"
           title="Start Here · Skillwick AI Skills Hub"
-          badge={<Badge variant="accent">100+ Ready Skills</Badge>}
+          badge={<Badge variant="accent">1,500+ Ready Skills</Badge>}
         >
           <div className="bg-surface p-5 sm:p-8 space-y-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -509,7 +509,7 @@ export function SkillsHubHomeSection() {
                     <span>Pick a Ready Skill</span>
                   </div>
                   <p className="text-xs text-ink-secondary leading-relaxed">
-                    Browse 100+ beginner-friendly skills across coding, writing, docs, business, and video creation.
+                    Browse 1,500+ ready-to-use skills across coding, UI craft, animation, security, docs, and video creation.
                   </p>
                 </Link>
               </RevealItem>

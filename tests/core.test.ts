@@ -1339,18 +1339,18 @@ test("UI Skills Directory exposes all 887 ordered skills and 18 topics cleanly",
   assert.ok(batch["uiskills--ibelick--ui-skills-root"]?.skillMdContent.includes("## Purpose"));
 });
 
-test("AITMPL Directory exposes 400 safe top skills with distinct sort orders cleanly", () => {
-  assert.equal(AITMPL_DIRECTORY_COUNT, 400);
+test("AITMPL Directory exposes 500 safe top skills with distinct sort orders cleanly", () => {
+  assert.equal(AITMPL_DIRECTORY_COUNT, 500);
 
   const byDownloads = queryAitmplCatalog({
     sort: "all",
     page: 1,
-    pageSize: 400,
+    pageSize: 500,
   });
-  assert.equal(byDownloads.totalAvailable, 400);
-  assert.equal(byDownloads.skills.length, 400);
+  assert.equal(byDownloads.totalAvailable, 500);
+  assert.equal(byDownloads.skills.length, 500);
   assert.equal(byDownloads.skills[0]?.tags[0], "#1");
-  assert.equal(byDownloads.skills[399]?.tags[0], "#400");
+  assert.equal(byDownloads.skills[499]?.tags[0], "#500");
 
   const safeFirst = queryAitmplCatalog({
     sort: "popular",
@@ -1381,21 +1381,21 @@ test("AITMPL Directory exposes 400 safe top skills with distinct sort orders cle
   assert.ok(batch["aitmpl--creative-design--frontend-design"]?.skillMdContent.includes("## Purpose"));
 });
 
-test("Unified Catalog merges all 1,440 skills cleanly with best-first and distinct sort orders", () => {
-  assert.equal(UNIFIED_TOTAL_COUNT, 1440);
+test("Unified Catalog merges all 1,540 skills cleanly with best-first and distinct sort orders", () => {
+  assert.equal(UNIFIED_TOTAL_COUNT, 1540);
 
   const hub = getInitialUnifiedHubData();
-  assert.equal(hub.totalAvailable, 1440);
+  assert.equal(hub.totalAvailable, 1540);
   assert.equal(hub.categories.length, 14);
   assert.equal(hub.discoverSkills[0]?.slug, "aitmpl--creative-design--frontend-design");
 
   const trending = queryUnifiedCatalog({ sort: "trending", page: 1, pageSize: 12 });
   const recent = queryUnifiedCatalog({ sort: "recent", page: 1, pageSize: 12 });
-  const allByDownloads = queryUnifiedCatalog({ sort: "all", page: 1, pageSize: 1440 });
+  const allByDownloads = queryUnifiedCatalog({ sort: "all", page: 1, pageSize: 1540 });
 
-  assert.equal(allByDownloads.skills.length, 1440);
+  assert.equal(allByDownloads.skills.length, 1540);
   const uniqueSlugs = new Set(allByDownloads.skills.map((s) => s.slug));
-  assert.equal(uniqueSlugs.size, 1440);
+  assert.equal(uniqueSlugs.size, 1540);
   assert.notDeepEqual(
     hub.discoverSkills.slice(0, 6).map((s) => s.slug),
     trending.skills.slice(0, 6).map((s) => s.slug)

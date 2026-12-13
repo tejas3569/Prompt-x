@@ -2,7 +2,7 @@ export const SITE_NAME = "Skillwick AI";
 export const SITE_TAGLINE = "AI skills and prompts, ready to use.";
 export const SITE_SUB_TAGLINE = "Light the spark. Build better AI skills.";
 export const SITE_DESCRIPTION =
-  "Discover 100+ ready-to-use AI agent skills, build custom SKILL.md packs, and turn simple ideas into clear prompts for ChatGPT, Claude, Cursor and Gemini. Free to start.";
+  "Discover 1,500+ ready-to-use AI agent skills, build custom SKILL.md packs, and turn simple ideas into clear prompts for ChatGPT, Claude, Cursor and Gemini. Free to start.";
 
 export function getSiteUrl(): string {
   const site = process.env.NEXT_PUBLIC_SITE_URL?.trim();

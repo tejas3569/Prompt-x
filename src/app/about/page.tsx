@@ -124,7 +124,7 @@ export default function AboutPage() {
           <div className="space-y-1.5">
             <h3 className="font-semibold text-ink">Guest-First Access</h3>
             <p>
-              Core enhancement modes, the 100+ Skills Hub catalog, quality diagnostics, and file exports work right away with zero account required. Accounts are strictly optional for cloud sync.
+              Core enhancement modes, the 1,500+ Skills Hub catalog, quality diagnostics, and file exports work right away with zero account required. Accounts are strictly optional for cloud sync.
             </p>
           </div>
           <div className="space-y-1.5">

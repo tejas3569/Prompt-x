@@ -54,7 +54,7 @@ export default function HomePage() {
             <TypewriterCycle
               phrases={[
                 "AI Skills & Prompts",
-                "100+ Ready AI Skills",
+                "1,500+ Ready AI Skills",
                 "1-Click Skill Packs",
                 "Beginner Prompt Hub",
               ]}
@@ -77,7 +77,7 @@ export default function HomePage() {
           </h1>
 
           <p className="mx-auto mt-3.5 max-w-[60ch] text-sm sm:text-base text-ink-secondary leading-relaxed">
-            Start with 100+ ready-to-use AI skills, build custom agent packs in minutes, and turn rough thoughts into clear prompts—simple enough for complete beginners.
+            Start with 1,500+ ready-to-use AI skills, build custom agent packs in minutes, and turn rough thoughts into clear prompts—simple enough for complete beginners.
           </p>
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3 w-full">

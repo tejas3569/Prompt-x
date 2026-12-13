@@ -95,7 +95,7 @@ function toAitmplSummary(entry: AitmplSkillEntry): MarketplaceSkillSummary {
     isCurated: false,
     isFeatured: entry.safety === "SAFE" && entry.order <= 80,
     isTrending: HOT_TRENDING_CATS.has(entry.category) && entry.order <= 150,
-    isRecent: entry.order > 100 && entry.order <= 400,
+    isRecent: entry.order > 100 && entry.order <= 500,
   };
 }
 

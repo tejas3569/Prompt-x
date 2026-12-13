@@ -106,7 +106,7 @@ export function SkillsHubClient({
   const { user, supabaseEnabled, toast } = useApp();
   const [section, setSection] = useState<HubSection>("overview");
 
-  // Unified skills catalog filter state (all 1,440 skills together)
+  // Unified skills catalog filter state (all 1,540 skills together)
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortBy, setSortBy] = useState<MarketplaceSort>("popular");
@@ -935,7 +935,7 @@ export function SkillsHubClient({
                     <span className="shrink-0">Skills Hub &middot;</span>
                     <TypewriterCycle
                       phrases={[
-                        "100+ Ready AI Skills",
+                        "1,500+ Ready AI Skills",
                         "5 Built-In AI Tools",
                         "1-Click Skill Packs",
                         "Beginner Skill Hub",
@@ -971,7 +971,7 @@ export function SkillsHubClient({
                     }}
                   >
                     <Compass className="h-3.5 w-3.5 text-[#EA580C]" />
-                    Browse All 1,440 Skills
+                    Browse All 1,540 Skills
                   </Button>
                 </div>
               </div>
@@ -994,7 +994,7 @@ export function SkillsHubClient({
                     }}
                     className="text-xs font-medium text-[#CC5500] hover:underline"
                   >
-                    Browse All 1,440 Skills &rarr;
+                    Browse All 1,540 Skills &rarr;
                   </button>
                 </div>
 
@@ -1063,7 +1063,7 @@ export function SkillsHubClient({
                 <FloatingWindow interactive showDots={false} title="Catalog">
                   <div className="p-4">
                     <div className="text-2xl font-bold text-ink tabular-nums">
-                      1,440 Skills
+                      1,540 Skills
                     </div>
                     <div className="mt-1 text-xs text-ink-secondary">
                       All AI coding, design, UI, animation &amp; workflow skills unified
@@ -1113,7 +1113,7 @@ export function SkillsHubClient({
                     <div className="md:col-span-5">
                       <Input
                         label="Search All Skills"
-                        placeholder="Search all 1,440 skills..."
+                        placeholder="Search all 1,540 skills..."
                         value={searchQuery}
                         onChange={(e) => {
                           setSearchQuery(e.target.value);
@@ -1152,7 +1152,7 @@ export function SkillsHubClient({
                           setSelectedCategory(nextVal);
                         }}
                       >
-                        <option value="all">All Categories (1,440)</option>
+                        <option value="all">All Categories (1,540)</option>
                         <option value="video-shorts:trending">
                           Video &amp; Shorts &middot; Trending
                         </option>
@@ -1238,7 +1238,7 @@ export function SkillsHubClient({
                         },
                         {
                           id: "all:popular",
-                          label: "All Skills (1,440)",
+                          label: "All Skills (1,540)",
                         },
                         ...categories
                           .filter((cat) => cat.slug !== "video-shorts")
