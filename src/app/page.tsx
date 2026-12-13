@@ -87,7 +87,7 @@ export default function HomePage() {
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3 w-full">
               <Link
                 href="/skills"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#EA580C]/70 bg-[#EA580C] px-4 py-2.5 text-sm font-semibold text-[#F3F5F7] shadow-[0_0_20px_rgba(234,88,12,0.28)] transition-colors hover:bg-[#D97706] whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#EA580C]/70 bg-[#EA580C] px-4 py-2.5 text-sm font-semibold text-[#F3F5F7] shadow-[0_0_20px_rgba(234,88,12,0.28)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-[#D97706] active:scale-[0.98] whitespace-nowrap"
               >
                 <Boxes className="h-4 w-4 shrink-0" />
                 <span>Explore Skills Hub</span>

@@ -197,9 +197,20 @@ export function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-surface text-ink hover:border-border-strong transition-colors shrink-0"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-surface text-ink hover:border-border-strong transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 shrink-0"
           >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={mobileOpen ? "close" : "menu"}
+                initial={{ opacity: 0, rotate: mobileOpen ? -45 : 45, scale: 0.85 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.85 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                className="flex items-center justify-center"
+              >
+                {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              </motion.span>
+            </AnimatePresence>
           </button>
         </div>
       </div>
@@ -211,38 +222,48 @@ export function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.18 }}
-            className="overflow-hidden border-t border-border-subtle bg-surface lg:hidden"
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden border-t border-border-subtle bg-surface/98 backdrop-blur-xl lg:hidden"
           >
             <div className="space-y-1 px-4 py-4">
-              {MOBILE_DRAWER_LINKS.map((link) => {
+              {MOBILE_DRAWER_LINKS.map((link, idx) => {
                 const active =
                   pathname === link.href ||
                   (link.href === "/skills" && pathname.startsWith("/skills"));
                 return (
-                  <Link
+                  <motion.div
                     key={link.href}
-                    href={link.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={cn(
-                      "flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
-                      active
-                        ? "bg-elevated text-ink"
-                        : "text-ink-secondary hover:bg-elevated/60 hover:text-ink"
-                    )}
+                    initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    transition={{
+                      duration: 0.26,
+                      delay: idx * 0.03,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
                   >
-                    {link.href === "/studio" && <Sparkles className="h-4 w-4 text-[#EA580C]" />}
-                    {link.href === "/skills" && <Boxes className="h-4 w-4 text-[#D97706]" />}
-                    {link.href === "/guides" && <BookOpen className="h-4 w-4 text-ink-secondary" />}
-                    {link.href === "/dashboard" && (
-                      <LayoutDashboard className="h-4 w-4 text-ink-secondary" />
-                    )}
-                    {link.href === "/pricing" && <DollarSign className="h-4 w-4 text-ink-secondary" />}
-                    {link.href === "/settings" && (
-                      <Settings className="h-4 w-4 text-ink-secondary" />
-                    )}
-                    {link.label}
-                  </Link>
+                    <Link
+                      href={link.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={cn(
+                        "flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
+                        active
+                          ? "bg-elevated text-ink"
+                          : "text-ink-secondary hover:bg-elevated/60 hover:text-ink"
+                      )}
+                    >
+                      {link.href === "/studio" && <Sparkles className="h-4 w-4 text-[#EA580C]" />}
+                      {link.href === "/skills" && <Boxes className="h-4 w-4 text-[#D97706]" />}
+                      {link.href === "/guides" && <BookOpen className="h-4 w-4 text-ink-secondary" />}
+                      {link.href === "/dashboard" && (
+                        <LayoutDashboard className="h-4 w-4 text-ink-secondary" />
+                      )}
+                      {link.href === "/pricing" && <DollarSign className="h-4 w-4 text-ink-secondary" />}
+                      {link.href === "/settings" && (
+                        <Settings className="h-4 w-4 text-ink-secondary" />
+                      )}
+                      {link.label}
+                    </Link>
+                  </motion.div>
                 );
               })}
 

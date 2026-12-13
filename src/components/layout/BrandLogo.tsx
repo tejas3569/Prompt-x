@@ -11,8 +11,13 @@ export function BrandLogo({
   const gradId = useId();
 
   return (
-    <div className={cn("inline-flex items-center gap-1.5 sm:gap-2 shrink-0", className)}>
-      <div className="relative flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-[22%] bg-[#050606]">
+    <div
+      className={cn(
+        "group inline-flex items-center gap-1.5 sm:gap-2 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.02]",
+        className
+      )}
+    >
+      <div className="relative flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-[22%] bg-[#050606] ring-1 ring-white/5 transition-all duration-300 group-hover:ring-[#EA580C]/45 group-hover:shadow-[0_0_14px_rgba(234,88,12,0.28)]">
         <svg
           viewBox="0 0 512 512"
           fill="none"

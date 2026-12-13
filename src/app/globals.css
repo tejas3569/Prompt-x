@@ -34,6 +34,68 @@
   --accent-slate: #64748b;
   --obsidian: #07090b;
   --alabaster: #f3f5f7;
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes border-beam-spin {
+  from {
+    --beam-angle: 0deg;
+  }
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+/* Soft traveling perimeter glow (libraries.dev Border Beam style) */
+.skillwick-border-beam {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 255deg,
+    rgba(217, 119, 6, 0.25) 285deg,
+    rgba(234, 88, 12, 0.92) 325deg,
+    rgba(255, 183, 125, 0.95) 345deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: border-beam-spin 7.5s linear infinite;
+}
+
+.skillwick-border-beam--fast {
+  animation-duration: 2.8s;
+}
+
+/* Inline editorial underline (50% rest -> 100% hover) */
+.link-editorial {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  transition: text-decoration-color 180ms var(--ease-smooth-out), color 180ms var(--ease-smooth-out);
+}
+.link-editorial:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skillwick-border-beam,
+  .skillwick-border-beam--fast {
+    animation: none !important;
+    background: none !important;
+  }
 }
 
 @theme inline {

@@ -32,7 +32,11 @@ import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
-import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
+import {
+  EASE_SMOOTH,
+  FloatingWindow,
+  ThinkingOrbs,
+} from "@/components/ui/MotionPrimitives";
 import {
   SKILL_CATEGORIES,
   SKILL_TARGET_AGENTS,
@@ -533,20 +537,29 @@ export function SkillToolsPanel({
 
         <FloatingWindow
           animateIn={false}
+          borderBeam={loading}
+          beamFast={loading}
           title="Tool Diagnostics & Output"
           className="lg:col-span-7"
         >
           <div className="p-5 space-y-4">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
-                key={`${activeTool}:${Boolean(qualityResult)}:${Boolean(compatResult)}:${Boolean(improvedResult)}:${nameSuggestions.length}:${Boolean(translatedMd)}`}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.34, ease: EASE_SMOOTH }}
+                key={`${loading}:${activeTool}:${Boolean(qualityResult)}:${Boolean(compatResult)}:${Boolean(improvedResult)}:${nameSuggestions.length}:${Boolean(translatedMd)}`}
+                initial={{ opacity: 0, y: 12, filter: "blur(3px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -8, filter: "blur(2px)" }}
+                transition={{ duration: 0.3, ease: EASE_SMOOTH }}
                 className="space-y-4"
               >
-            {activeTool === "analyze" && qualityResult ? (
+            {loading ? (
+              <div className="py-16 flex flex-col items-center justify-center text-center">
+                <ThinkingOrbs
+                  label="Running Skillwick AI diagnostic..."
+                  sublabel="Auditing SKILL.md structure, clarity, safety & compatibility"
+                />
+              </div>
+            ) : activeTool === "analyze" && qualityResult ? (
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-elevated/50 p-4">
                   <div className="flex items-center gap-3.5">

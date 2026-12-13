@@ -26,7 +26,12 @@ import { useApp } from "@/components/providers/AppProviders";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
-import { WindowDots } from "@/components/ui/MotionPrimitives";
+import {
+  BorderBeam,
+  EASE_SMOOTH,
+  ThinkingOrbs,
+  WindowDots,
+} from "@/components/ui/MotionPrimitives";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
   TypewriterCycle,
@@ -815,8 +820,9 @@ export function PromptStudio() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.54, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
           aria-label="Enhanced prompt output"
-          className="lg:col-span-7 rounded-2xl border border-[#636B7B]/55 bg-surface overflow-hidden shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/20 min-h-[540px] flex flex-col"
+          className="relative lg:col-span-7 rounded-2xl border border-[#636B7B]/55 bg-surface overflow-hidden shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/20 min-h-[540px] flex flex-col"
         >
+          <BorderBeam active={Boolean(loading || result)} fast={loading} />
           <div className="h-[2px] w-full bg-[#CC5500]" aria-hidden="true" />
           <div className="flex items-center justify-between border-b border-[#1f2622] bg-[#020403] px-4 py-2.5 text-[#EFF1F0]">
             <div className="flex items-center gap-2.5">
@@ -969,10 +975,8 @@ export function PromptStudio() {
                 transition={{ duration: 0.2 }}
                 className="flex-1 flex flex-col justify-center space-y-5 py-10 px-2"
               >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-elevated text-ink">
-                    <Sparkles className="h-5 w-5 animate-pulse" />
-                  </div>
+                <div className="flex items-center gap-3.5">
+                  <ThinkingOrbs />
                   <div>
                     <p className="text-sm font-semibold text-ink">
                       Engineering your prompt...
@@ -980,10 +984,10 @@ export function PromptStudio() {
                     <AnimatePresence mode="wait">
                       <motion.p
                         key={loadingStageIndex}
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.2 }}
+                        initial={{ opacity: 0, y: 4, filter: "blur(2px)" }}
+                        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                        exit={{ opacity: 0, y: -4, filter: "blur(2px)" }}
+                        transition={{ duration: 0.2, ease: EASE_SMOOTH }}
                         className="text-xs text-ink-secondary"
                       >
                         {LOADING_STAGES[loadingStageIndex]}

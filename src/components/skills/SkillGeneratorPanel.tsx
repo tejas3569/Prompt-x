@@ -27,7 +27,11 @@ import {
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
-import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
+import {
+  EASE_SMOOTH,
+  FloatingWindow,
+  ThinkingOrbs,
+} from "@/components/ui/MotionPrimitives";
 import {
   SKILL_CATEGORIES,
   SKILL_TARGET_AGENTS,
@@ -427,50 +431,57 @@ export function SkillGeneratorPanel({
 
       <FloatingWindow
         animateIn={false}
+        borderBeam={generating || Boolean(skillMd)}
+        beamFast={generating}
         title="Generated / Custom SKILL.md Output"
         rightSlot={
           skillMd ? (
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setViewMode("preview")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs ${
-                  viewMode === "preview"
-                    ? "bg-elevated text-ink font-medium"
-                    : "text-ink-muted hover:text-ink"
-                }`}
-              >
-                <Eye className="h-3.5 w-3.5" /> Preview
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("raw")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs transition-colors ${
-                  viewMode === "raw"
-                    ? "bg-elevated text-ink font-medium"
-                    : "text-ink-muted hover:text-ink"
-                }`}
-              >
-                <Code2 className="h-3.5 w-3.5" /> Edit
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("quality")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs transition-colors ${
-                  viewMode === "quality"
-                    ? "bg-elevated text-ink font-medium"
-                    : "text-ink-muted hover:text-ink"
-                }`}
-              >
-                <Gauge className="h-3.5 w-3.5" /> Score
-              </button>
+            <div className="flex items-center gap-1">
+              {(
+                [
+                  { id: "preview", label: "Preview", icon: Eye },
+                  { id: "raw", label: "Edit", icon: Code2 },
+                  { id: "quality", label: "Score", icon: Gauge },
+                ] as const
+              ).map((tab) => {
+                const Icon = tab.icon;
+                const active = viewMode === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setViewMode(tab.id)}
+                    className={`relative z-0 inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs transition-colors ${
+                      active
+                        ? "text-ink font-medium"
+                        : "text-ink-muted hover:text-ink"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="generator-view-pill"
+                        transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+                        className="absolute inset-0 rounded-lg bg-elevated border border-border-subtle -z-10"
+                      />
+                    )}
+                    <Icon className="h-3.5 w-3.5" /> {tab.label}
+                  </button>
+                );
+              })}
             </div>
           ) : null
         }
         className="lg:col-span-7 flex flex-col"
       >
         <div className="p-5 space-y-4 flex-1 flex flex-col justify-between">
-          {!skillMd ? (
+          {generating ? (
+            <div className="flex-1 flex flex-col items-center justify-center text-center py-16 space-y-4">
+              <ThinkingOrbs
+                label="Compiling SKILL.md & agent pack..."
+                sublabel="Structuring YAML frontmatter, triggers, workflows & safety rules"
+              />
+            </div>
+          ) : !skillMd ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center py-16 space-y-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-elevated text-[#CC5500]">
                 <Sparkles className="h-6 w-6" />

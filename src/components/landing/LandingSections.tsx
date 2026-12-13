@@ -25,8 +25,10 @@ import {
   FadeIn,
   FloatingWindow,
   ScrollReveal,
+  SpotlightCard,
   StaggerCard,
   StaggerContainer,
+  ThinkingOrbs,
 } from "@/components/ui/MotionPrimitives";
 import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import {
@@ -184,6 +186,8 @@ export function HeroPromptLauncher() {
           </span>
         }
         highlighted
+        borderBeam
+        beamFast={loading}
         animateIn={false}
       >
         <form onSubmit={handleQuickEnhance} className="p-3 sm:p-4">
@@ -201,21 +205,31 @@ export function HeroPromptLauncher() {
 
           <div className="mt-2.5 flex flex-col gap-2.5 border-t border-border-subtle pt-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-1.5">
-              {ENHANCEMENT_MODES.slice(0, 5).map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setMode(m.id)}
-                  className={cn(
-                    "relative rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer border",
-                    mode === m.id
-                      ? "bg-elevated text-ink border-border-strong"
-                      : "text-ink-secondary hover:bg-elevated border-transparent"
-                  )}
-                >
-                  {m.shortLabel}
-                </button>
-              ))}
+              {ENHANCEMENT_MODES.slice(0, 5).map((m) => {
+                const selected = mode === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setMode(m.id)}
+                    className={cn(
+                      "relative z-0 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer border",
+                      selected
+                        ? "text-ink border-transparent"
+                        : "text-ink-secondary hover:text-ink border-transparent"
+                    )}
+                  >
+                    {selected && (
+                      <motion.span
+                        layoutId="hero-mode-pill"
+                        transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+                        className="absolute inset-0 rounded-lg bg-elevated border border-border-strong -z-10"
+                      />
+                    )}
+                    {m.shortLabel}
+                  </button>
+                );
+              })}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -232,6 +246,26 @@ export function HeroPromptLauncher() {
               </Button>
             </div>
           </div>
+
+          <AnimatePresence>
+            {loading && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.22, ease: EASE_SMOOTH }}
+                className="overflow-hidden"
+              >
+                <div className="mt-3 pt-3 border-t border-border-subtle flex items-center justify-between gap-3">
+                  <ThinkingOrbs
+                    compact
+                    label="Enhancing your prompt..."
+                    sublabel="Adding role, constraints & clean formatting"
+                  />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </form>
       </FloatingWindow>
 
@@ -372,10 +406,10 @@ export function BeforeAfterShowcase() {
       <AnimatePresence mode="wait">
         <motion.div
           key={current.id}
-          initial={{ opacity: 0, y: 14, scale: 0.992 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -8, scale: 0.994 }}
-          transition={{ duration: 0.32, ease: EASE_SMOOTH }}
+          initial={{ opacity: 0, y: 12, filter: "blur(3px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          exit={{ opacity: 0, y: -8, filter: "blur(2px)" }}
+          transition={{ duration: 0.3, ease: EASE_SMOOTH }}
           className="grid grid-cols-1 gap-5 lg:grid-cols-12"
         >
           {/* Before Floating Card */}
@@ -431,6 +465,7 @@ export function BeforeAfterShowcase() {
             <FloatingWindow
               title="Enhanced Output"
               highlighted
+              borderBeam
               badge={
                 <Badge
                   variant="outline"
@@ -526,60 +561,68 @@ export function SkillsHubHomeSection() {
 
           <StaggerContainer className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <StaggerCard>
-              <Link
-                href="/skills"
-                className="block h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#CC5500] hover:bg-[#CC5500]/10"
-              >
-                <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                  <Boxes className="h-4 w-4 text-[#CC5500] shrink-0" />
-                  <span>Pick a Ready Skill</span>
-                </div>
-                <p className="text-xs text-ink-secondary leading-relaxed">
-                  Browse 100+ beginner-friendly skills across coding, writing, docs, business, and video creation.
-                </p>
-              </Link>
+              <SpotlightCard className="h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 transition-colors hover:border-[#CC5500]">
+                <Link
+                  href="/skills"
+                  className="block h-full p-4 space-y-1.5"
+                >
+                  <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                    <Boxes className="h-4 w-4 text-[#CC5500] shrink-0" />
+                    <span>Pick a Ready Skill</span>
+                  </div>
+                  <p className="text-xs text-ink-secondary leading-relaxed">
+                    Browse 100+ beginner-friendly skills across coding, writing, docs, business, and video creation.
+                  </p>
+                </Link>
+              </SpotlightCard>
             </StaggerCard>
             <StaggerCard>
-              <Link
-                href="/skills"
-                className="block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
-              >
-                <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                  <Wand2 className="h-4 w-4 text-[#FFC63E] shrink-0" />
-                  <span>Create With AI</span>
-                </div>
-                <p className="text-xs text-ink-secondary leading-relaxed">
-                  Describe what you want in plain words—AI builds a complete SKILL.md pack automatically.
-                </p>
-              </Link>
+              <SpotlightCard className="h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 transition-colors hover:border-[#FFC63E]/70">
+                <Link
+                  href="/skills"
+                  className="block h-full p-4 space-y-1.5"
+                >
+                  <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                    <Wand2 className="h-4 w-4 text-[#FFC63E] shrink-0" />
+                    <span>Create With AI</span>
+                  </div>
+                  <p className="text-xs text-ink-secondary leading-relaxed">
+                    Describe what you want in plain words—AI builds a complete SKILL.md pack automatically.
+                  </p>
+                </Link>
+              </SpotlightCard>
             </StaggerCard>
             <StaggerCard>
-              <Link
-                href="/skills"
-                className="block h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#CC5500] hover:bg-[#CC5500]/10"
-              >
-                <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                  <Gauge className="h-4 w-4 text-[#CC5500] shrink-0" />
-                  <span>5 Helpful Skill Tools</span>
-                </div>
-                <p className="text-xs text-ink-secondary leading-relaxed">
-                  Check skill quality, improve rules automatically, translate languages, or test AI compatibility.
-                </p>
-              </Link>
+              <SpotlightCard className="h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 transition-colors hover:border-[#CC5500]">
+                <Link
+                  href="/skills"
+                  className="block h-full p-4 space-y-1.5"
+                >
+                  <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                    <Gauge className="h-4 w-4 text-[#CC5500] shrink-0" />
+                    <span>5 Helpful Skill Tools</span>
+                  </div>
+                  <p className="text-xs text-ink-secondary leading-relaxed">
+                    Check skill quality, improve rules automatically, translate languages, or test AI compatibility.
+                  </p>
+                </Link>
+              </SpotlightCard>
             </StaggerCard>
             <StaggerCard>
-              <Link
-                href="/skills"
-                className="block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
-              >
-                <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                  <FileArchive className="h-4 w-4 text-[#FFC63E] shrink-0" />
-                  <span>1-Click Download &amp; Save</span>
-                </div>
-                <p className="text-xs text-ink-secondary leading-relaxed">
-                  Copy SKILL.md, download a clean .zip bundle, or save your favorite skills in My Skills.
-                </p>
-              </Link>
+              <SpotlightCard className="h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 transition-colors hover:border-[#FFC63E]/70">
+                <Link
+                  href="/skills"
+                  className="block h-full p-4 space-y-1.5"
+                >
+                  <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                    <FileArchive className="h-4 w-4 text-[#FFC63E] shrink-0" />
+                    <span>1-Click Download &amp; Save</span>
+                  </div>
+                  <p className="text-xs text-ink-secondary leading-relaxed">
+                    Copy SKILL.md, download a clean .zip bundle, or save your favorite skills in My Skills.
+                  </p>
+                </Link>
+              </SpotlightCard>
             </StaggerCard>
           </StaggerContainer>
         </div>
@@ -616,18 +659,20 @@ export function FeaturesAndHowItWorks() {
           <StaggerContainer className="grid grid-cols-1 gap-5 md:grid-cols-3">
             {STEPS.map((item) => (
               <StaggerCard key={item.step}>
-                <div className="relative h-full rounded-2xl border border-border-strong bg-surface overflow-hidden p-6 shadow-lg shadow-black/25 hover:border-[#636B7B] transition-colors">
-                  <div className="flex items-center gap-2.5 mb-3">
-                    <span className={cn("h-2 w-2 rounded-full", item.accent)} />
-                    <span className="font-mono text-xs font-semibold text-ink-muted">
-                      STEP {item.step}
-                    </span>
+                <SpotlightCard className="h-full rounded-2xl border border-border-strong bg-surface shadow-lg shadow-black/25 hover:border-[#636B7B] transition-colors">
+                  <div className="relative h-full p-6">
+                    <div className="flex items-center gap-2.5 mb-3">
+                      <span className={cn("h-2 w-2 rounded-full", item.accent)} />
+                      <span className="font-mono text-xs font-semibold text-ink-muted">
+                        STEP {item.step}
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-semibold text-ink">{item.title}</h3>
+                    <p className="mt-2 text-sm text-ink-secondary leading-relaxed">
+                      {item.description}
+                    </p>
                   </div>
-                  <h3 className="text-lg font-semibold text-ink">{item.title}</h3>
-                  <p className="mt-2 text-sm text-ink-secondary leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
+                </SpotlightCard>
               </StaggerCard>
             ))}
           </StaggerContainer>
@@ -747,10 +792,10 @@ export function FAQSection() {
               <AnimatePresence initial={false}>
                 {isOpen && (
                   <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+                    initial={{ height: 0, opacity: 0, filter: "blur(4px)" }}
+                    animate={{ height: "auto", opacity: 1, filter: "blur(0px)" }}
+                    exit={{ height: 0, opacity: 0, filter: "blur(4px)" }}
+                    transition={{ duration: 0.24, ease: EASE_SMOOTH }}
                     className="overflow-hidden"
                   >
                     <p className="border-t border-border-subtle px-5 py-4 text-sm text-ink-secondary leading-relaxed">
@@ -770,6 +815,7 @@ export function FAQSection() {
         <FloatingWindow
           title="Get Started with Skillwick"
           highlighted
+          borderBeam
           badge={
             <Badge
               variant="outline"

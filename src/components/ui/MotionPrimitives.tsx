@@ -1,10 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { motion, type HTMLMotionProps } from "framer-motion";
 import { cn } from "@/lib/utils/cn";
 
-export const EASE_SMOOTH: [number, number, number, number] = [0.16, 1, 0.3, 1];
+export const EASE_SMOOTH: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export const SPRING_TACTILE = {
   type: "spring" as const,
@@ -68,14 +68,150 @@ export function TabTransitionPanel({
   return (
     <motion.div
       key={tabKey}
-      initial={{ opacity: 0, y: 14, scale: 0.992 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -8, scale: 0.995 }}
-      transition={{ duration: 0.34, ease: EASE_SMOOTH }}
+      initial={{ opacity: 0, y: 10, filter: "blur(3px)" }}
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      exit={{ opacity: 0, y: -6, filter: "blur(2px)" }}
+      transition={{ duration: 0.28, ease: EASE_SMOOTH }}
       className={className}
     >
       {children}
     </motion.div>
+  );
+}
+
+export function BorderBeam({
+  active = true,
+  fast = false,
+  className,
+}: {
+  active?: boolean;
+  fast?: boolean;
+  className?: string;
+}) {
+  if (!active) return null;
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "skillwick-border-beam z-20",
+        fast && "skillwick-border-beam--fast",
+        className
+      )}
+    />
+  );
+}
+
+export function ThinkingOrbs({
+  label,
+  sublabel,
+  compact = false,
+  className,
+}: {
+  label?: string;
+  sublabel?: string;
+  compact?: boolean;
+  className?: string;
+}) {
+  const orbs = [
+    { color: "bg-[#EA580C]", delay: 0 },
+    { color: "bg-[#FFB77D]", delay: 0.16 },
+    { color: "bg-[#F3F5F7]", delay: 0.32 },
+  ];
+
+  return (
+    <div
+      className={cn(
+        "inline-flex items-center gap-3",
+        compact ? "gap-2" : "gap-3.5",
+        className
+      )}
+    >
+      <div
+        className={cn(
+          "relative flex items-center justify-center rounded-xl border border-[#2D3540] bg-[#07090B] shrink-0",
+          compact ? "h-7 px-2 gap-1" : "h-10 px-2.5 gap-1.5"
+        )}
+        aria-hidden="true"
+      >
+        {orbs.map((orb, i) => (
+          <motion.span
+            key={i}
+            className={cn(
+              "rounded-full block",
+              orb.color,
+              compact ? "h-1.5 w-1.5" : "h-2 w-2"
+            )}
+            animate={{
+              y: [0, compact ? -3 : -4.5, 0],
+              scale: [0.85, 1.15, 0.85],
+              opacity: [0.45, 1, 0.45],
+            }}
+            transition={{
+              duration: 1.05,
+              repeat: Infinity,
+              delay: orb.delay,
+              ease: EASE_SMOOTH,
+            }}
+          />
+        ))}
+      </div>
+      {(label || sublabel) && (
+        <div className="min-w-0 text-left">
+          {label && (
+            <p
+              className={cn(
+                "font-semibold text-ink truncate",
+                compact ? "text-xs" : "text-sm"
+              )}
+            >
+              {label}
+            </p>
+          )}
+          {sublabel && (
+            <p className="text-xs text-ink-secondary truncate">{sublabel}</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function SpotlightCard({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const [coords, setCoords] = useState<{ x: number; y: number } | null>(null);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    setCoords({
+      x: Math.round(e.clientX - rect.left),
+      y: Math.round(e.clientY - rect.top),
+    });
+  };
+
+  return (
+    <div
+      onPointerMove={handlePointerMove}
+      onPointerLeave={() => setCoords(null)}
+      className={cn("group relative overflow-hidden", className)}
+    >
+      <div className="relative z-10 h-full">{children}</div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-300"
+        style={{
+          opacity: coords ? 1 : 0,
+          background: coords
+            ? `radial-gradient(240px circle at ${coords.x}px ${coords.y}px, rgba(234, 88, 12, 0.1), transparent 72%)`
+            : undefined,
+        }}
+      />
+    </div>
   );
 }
 
@@ -98,6 +234,8 @@ export function FloatingWindow({
   animateIn = true,
   highlighted = false,
   interactive = false,
+  borderBeam = false,
+  beamFast = false,
   showDots = true,
 }: {
   children: React.ReactNode;
@@ -108,10 +246,12 @@ export function FloatingWindow({
   animateIn?: boolean;
   highlighted?: boolean;
   interactive?: boolean;
+  borderBeam?: boolean;
+  beamFast?: boolean;
   showDots?: boolean;
 }) {
   const containerClassName = cn(
-    "rounded-2xl bg-surface overflow-hidden flex flex-col transition-all duration-300 ease-out",
+    "relative rounded-2xl bg-surface overflow-hidden flex flex-col transition-all duration-300 ease-out",
     highlighted
       ? "border border-[#636B7B]/55 shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/25"
       : "border border-border-strong shadow-xl shadow-black/8 dark:shadow-black/45 ring-1 ring-inset ring-white/40 dark:ring-white/[0.03]",
@@ -122,6 +262,7 @@ export function FloatingWindow({
 
   const innerContent = (
     <>
+      <BorderBeam active={borderBeam} fast={beamFast} />
       {highlighted && (
         <div
           aria-hidden="true"
