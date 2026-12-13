@@ -21,6 +21,7 @@ import {
   isAitmplSlug,
   queryAitmplCatalog,
 } from "@/lib/skills/aitmpl-catalog";
+import { queryUnifiedCatalog } from "@/lib/skills/unified-catalog";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { getClientIp } from "@/lib/security/validation";
 import { unexpectedApiErrorResponse } from "@/lib/security/api-error";
@@ -41,7 +42,7 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const slug = searchParams.get("slug")?.trim();
   const slugsParam = searchParams.get("slugs")?.trim();
-  const source = searchParams.get("source")?.trim() ?? "curated";
+  const source = searchParams.get("source")?.trim() ?? "unified";
 
   const curatedCacheHeaders = {
     "Cache-Control": "public, max-age=300, stale-while-revalidate=600",
@@ -202,7 +203,32 @@ export async function GET(request: Request) {
     );
   }
 
-  const curatedResult = queryCuratedCatalog({
+  if (source === "curated") {
+    const curatedResult = queryCuratedCatalog({
+      q,
+      category,
+      sort,
+      page,
+      pageSize,
+    });
+
+    return NextResponse.json(
+      {
+        skills: curatedResult.skills,
+        categories: curatedResult.categories,
+        pagination: {
+          page: curatedResult.page,
+          pageSize: curatedResult.pageSize,
+          totalAvailable: curatedResult.totalAvailable,
+          totalPages: curatedResult.totalPages,
+        },
+        source: "skillwick",
+      },
+      { headers: curatedCacheHeaders }
+    );
+  }
+
+  const unifiedResult = queryUnifiedCatalog({
     q,
     category,
     sort,
@@ -212,15 +238,15 @@ export async function GET(request: Request) {
 
   return NextResponse.json(
     {
-      skills: curatedResult.skills,
-      categories: curatedResult.categories,
+      skills: unifiedResult.skills,
+      categories: unifiedResult.categories,
       pagination: {
-        page: curatedResult.page,
-        pageSize: curatedResult.pageSize,
-        totalAvailable: curatedResult.totalAvailable,
-        totalPages: curatedResult.totalPages,
+        page: unifiedResult.page,
+        pageSize: unifiedResult.pageSize,
+        totalAvailable: unifiedResult.totalAvailable,
+        totalPages: unifiedResult.totalPages,
       },
-      source: "skillwick",
+      source: "unified",
     },
     { headers: curatedCacheHeaders }
   );

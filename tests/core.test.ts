@@ -70,6 +70,11 @@ import {
 } from "../src/lib/skills/aitmpl-catalog.ts";
 import { AITMPL_DIRECTORY_COUNT } from "../src/lib/skills/aitmpl-directory.ts";
 import {
+  getInitialUnifiedHubData,
+  queryUnifiedCatalog,
+  UNIFIED_TOTAL_COUNT,
+} from "../src/lib/skills/unified-catalog.ts";
+import {
   compactMarkdownSkillText,
   convertZipEntriesToMarkdown,
   extractIndividualSkillsFromZip,
@@ -1374,4 +1379,29 @@ test("AITMPL Directory exposes 400 safe top skills with distinct sort orders cle
   assert.equal(isAitmplSlug("aitmpl--creative-design--frontend-design"), true);
   const batch = getAitmplSkillDetailsSummaryBatch(["aitmpl--creative-design--frontend-design"]);
   assert.ok(batch["aitmpl--creative-design--frontend-design"]?.skillMdContent.includes("## Purpose"));
+});
+
+test("Unified Catalog merges all 1,440 skills cleanly with best-first and distinct sort orders", () => {
+  assert.equal(UNIFIED_TOTAL_COUNT, 1440);
+
+  const hub = getInitialUnifiedHubData();
+  assert.equal(hub.totalAvailable, 1440);
+  assert.equal(hub.categories.length, 14);
+  assert.equal(hub.discoverSkills[0]?.slug, "aitmpl--creative-design--frontend-design");
+
+  const trending = queryUnifiedCatalog({ sort: "trending", page: 1, pageSize: 12 });
+  const recent = queryUnifiedCatalog({ sort: "recent", page: 1, pageSize: 12 });
+  const allByDownloads = queryUnifiedCatalog({ sort: "all", page: 1, pageSize: 1440 });
+
+  assert.equal(allByDownloads.skills.length, 1440);
+  const uniqueSlugs = new Set(allByDownloads.skills.map((s) => s.slug));
+  assert.equal(uniqueSlugs.size, 1440);
+  assert.notDeepEqual(
+    hub.discoverSkills.slice(0, 6).map((s) => s.slug),
+    trending.skills.slice(0, 6).map((s) => s.slug)
+  );
+  assert.notDeepEqual(
+    trending.skills.slice(0, 6).map((s) => s.slug),
+    recent.skills.slice(0, 6).map((s) => s.slug)
+  );
 });

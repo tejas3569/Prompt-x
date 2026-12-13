@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SkillsHubClient } from "@/components/skills/SkillsHubClient";
-import { getInitialCuratedHubData } from "@/lib/skills/skillwick-catalog";
+import { getInitialUnifiedHubData } from "@/lib/skills/unified-catalog";
 
 export const metadata: Metadata = {
   title: "Skills Hub — AI Agent Skills Marketplace & Generator",
@@ -12,6 +12,6 @@ export const metadata: Metadata = {
 };
 
 export default function SkillsHubPage() {
-  const initialCatalog = getInitialCuratedHubData();
+  const initialCatalog = getInitialUnifiedHubData();
   return <SkillsHubClient initialCatalog={initialCatalog} />;
 }

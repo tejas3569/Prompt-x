@@ -106,8 +106,7 @@ export function SkillsHubClient({
   const { user, supabaseEnabled, toast } = useApp();
   const [section, setSection] = useState<HubSection>("overview");
 
-  // Skillwick & UI Skills catalog filter state
-  const [catalogSource, setCatalogSource] = useState<"curated" | "aitmpl" | "uiskills">("curated");
+  // Unified skills catalog filter state (all 1,440 skills together)
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortBy, setSortBy] = useState<MarketplaceSort>("popular");
@@ -129,7 +128,7 @@ export function SkillsHubClient({
     initialCatalog
       ? new Map([
           [
-            "curated:all:popular:1:",
+            "unified:all:popular:1:",
             {
               skills: initialCatalog.discoverSkills,
               categories: initialCatalog.categories,
@@ -194,7 +193,7 @@ export function SkillsHubClient({
       cat: string,
       sort: MarketplaceSort,
       pg: number,
-      src: "curated" | "aitmpl" | "uiskills" = catalogSource,
+      src: string = "unified",
       q: string = searchQuery
     ) => {
       const hit = discoverCacheRef.current.get(`${src}:${cat}:${sort}:${pg}:${q.trim()}`);
@@ -208,23 +207,7 @@ export function SkillsHubClient({
       }
       return false;
     },
-    [catalogSource, searchQuery]
-  );
-
-  const switchCatalogSource = useCallback(
-    (nextSource: "curated" | "aitmpl" | "uiskills") => {
-      const nextSort: MarketplaceSort = "popular";
-      const nextCat = "all";
-      setCatalogSource(nextSource);
-      setSelectedCategory(nextCat);
-      setSortBy(nextSort);
-      setPage(1);
-      setSearchQuery("");
-      if (!applyDiscoverCacheIfPresent(nextCat, nextSort, 1, nextSource, "")) {
-        setDiscoverLoading(true);
-      }
-    },
-    [applyDiscoverCacheIfPresent]
+    [searchQuery]
   );
 
   const selectSection = useCallback((next: HubSection) => {
@@ -238,7 +221,7 @@ export function SkillsHubClient({
 
   const goToPage = useCallback(
     (nextPage: number) => {
-      applyDiscoverCacheIfPresent(selectedCategory, sortBy, nextPage, catalogSource, searchQuery);
+      applyDiscoverCacheIfPresent(selectedCategory, sortBy, nextPage, "unified", searchQuery);
       setPage(nextPage);
       if (typeof window !== "undefined") {
         requestAnimationFrame(() => {
@@ -249,7 +232,7 @@ export function SkillsHubClient({
         });
       }
     },
-    [applyDiscoverCacheIfPresent, catalogSource, searchQuery, selectedCategory, sortBy]
+    [applyDiscoverCacheIfPresent, searchQuery, selectedCategory, sortBy]
   );
 
   const loadDiscover = useCallback(async () => {
@@ -257,11 +240,11 @@ export function SkillsHubClient({
     setDiscoverError(null);
     try {
       const params = new URLSearchParams({
-        source: catalogSource,
+        source: "unified",
         category: selectedCategory,
         sort: sortBy,
         page: String(page),
-        pageSize: catalogSource === "curated" ? "9" : "12",
+        pageSize: "12",
       });
       if (searchQuery.trim()) {
         params.set("q", searchQuery.trim());
@@ -284,7 +267,7 @@ export function SkillsHubClient({
     } finally {
       setDiscoverLoading(false);
     }
-  }, [catalogSource, page, searchQuery, selectedCategory, sortBy]);
+  }, [page, searchQuery, selectedCategory, sortBy]);
 
   const loadMySkills = useCallback(async () => {
     if (!user || !supabaseEnabled) {
@@ -367,7 +350,7 @@ export function SkillsHubClient({
 
   useEffect(() => {
     const trimmedQ = searchQuery.trim();
-    const cacheKey = `${catalogSource}:${selectedCategory}:${sortBy}:${page}:${trimmedQ}`;
+    const cacheKey = `unified:${selectedCategory}:${sortBy}:${page}:${trimmedQ}`;
     if (discoverCacheRef.current.has(cacheKey)) {
       const hit = discoverCacheRef.current.get(cacheKey)!;
       setDiscoverSkills(hit.skills);
@@ -384,11 +367,11 @@ export function SkillsHubClient({
       setDiscoverLoading(true);
       try {
         const params = new URLSearchParams({
-          source: catalogSource,
+          source: "unified",
           category: selectedCategory,
           sort: sortBy,
           page: String(page),
-          pageSize: catalogSource === "curated" ? "9" : "12",
+          pageSize: "12",
         });
         if (trimmedQ) {
           params.set("q", trimmedQ);
@@ -430,7 +413,7 @@ export function SkillsHubClient({
     return () => {
       active = false;
     };
-  }, [catalogSource, page, prefetchMarketplaceDetailsBatch, searchQuery, selectedCategory, sortBy]);
+  }, [page, prefetchMarketplaceDetailsBatch, searchQuery, selectedCategory, sortBy]);
 
   useEffect(() => {
     if (initialCatalog) return;
@@ -980,34 +963,15 @@ export function SkillsHubClient({
                     size="sm"
                     variant="outline"
                     onClick={() => {
-                      switchCatalogSource("aitmpl");
+                      applyDiscoverCacheIfPresent("all", "popular", 1, "unified", "");
+                      setSelectedCategory("all");
+                      setSortBy("popular");
+                      setPage(1);
                       selectSection("discover");
                     }}
                   >
-                    <Flame className="h-3.5 w-3.5 text-[#FFC63E]" />
-                    AITMPL Top (400)
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      switchCatalogSource("uiskills");
-                      selectSection("discover");
-                    }}
-                  >
-                    <Boxes className="h-3.5 w-3.5 text-[#EA580C]" />
-                    UI Skills (887)
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      switchCatalogSource("curated");
-                      selectSection("discover");
-                    }}
-                  >
-                    <Compass className="h-3.5 w-3.5" />
-                    Browse All
+                    <Compass className="h-3.5 w-3.5 text-[#EA580C]" />
+                    Browse All 1,440 Skills
                   </Button>
                 </div>
               </div>
@@ -1022,7 +986,7 @@ export function SkillsHubClient({
                   <button
                     type="button"
                     onClick={() => {
-                      applyDiscoverCacheIfPresent("all", "popular", 1, "curated", searchQuery);
+                      applyDiscoverCacheIfPresent("all", "popular", 1, "unified", searchQuery);
                       setSelectedCategory("all");
                       setSortBy("popular");
                       setPage(1);
@@ -1030,7 +994,7 @@ export function SkillsHubClient({
                     }}
                     className="text-xs font-medium text-[#CC5500] hover:underline"
                   >
-                    Browse All 183 Packs &rarr;
+                    Browse All 1,440 Skills &rarr;
                   </button>
                 </div>
 
@@ -1065,8 +1029,7 @@ export function SkillsHubClient({
                     <button
                       type="button"
                       onClick={() => {
-                        applyDiscoverCacheIfPresent("all", "trending", 1, "curated", "");
-                        setCatalogSource("curated");
+                        applyDiscoverCacheIfPresent("all", "trending", 1, "unified", "");
                         setSelectedCategory("all");
                         setSortBy("trending");
                         setPage(1);
@@ -1100,10 +1063,10 @@ export function SkillsHubClient({
                 <FloatingWindow interactive showDots={false} title="Catalog">
                   <div className="p-4">
                     <div className="text-2xl font-bold text-ink tabular-nums">
-                      1,470 Skills
+                      1,440 Skills
                     </div>
                     <div className="mt-1 text-xs text-ink-secondary">
-                      183 Skillwick packs &middot; 400 AITMPL top &middot; 887 UI Skills
+                      All AI coding, design, UI, animation &amp; workflow skills unified
                     </div>
                   </div>
                 </FloatingWindow>
@@ -1141,39 +1104,16 @@ export function SkillsHubClient({
                 title="Filter & Sort Catalog"
                 rightSlot={
                   <span className="text-[11px] font-mono text-ink-muted tabular-nums">
-                    {totalAvailable}{" "}
-                    {catalogSource === "uiskills"
-                      ? "UI Skills"
-                      : catalogSource === "aitmpl"
-                        ? "AITMPL Skills"
-                        : "skills"}
+                    {totalAvailable} skills
                   </span>
                 }
               >
                 <div className="p-4 space-y-3.5">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <GooeyPills<"curated" | "aitmpl" | "uiskills">
-                      items={[
-                        { id: "curated", label: "Skillwick Packs (183)" },
-                        { id: "aitmpl", label: "AITMPL Top (400)" },
-                        { id: "uiskills", label: "UI Skills (887)" },
-                      ]}
-                      activeId={catalogSource}
-                      onSelect={switchCatalogSource}
-                      fill="#EA580C"
-                      radius={8}
-                      className="inline-block max-w-full rounded-xl border border-border-subtle bg-elevated/50 p-1"
-                      buttonClassName="rounded-lg px-3 py-1.5 text-xs font-medium"
-                    />
-                    <div className="w-full sm:w-64">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-12 items-end">
+                    <div className="md:col-span-5">
                       <Input
-                        placeholder={
-                          catalogSource === "uiskills"
-                            ? "Search 887 UI Skills..."
-                            : catalogSource === "aitmpl"
-                              ? "Search 400 AITMPL Skills..."
-                              : "Search curated skills..."
-                        }
+                        label="Search All Skills"
+                        placeholder="Search all 1,440 skills..."
                         value={searchQuery}
                         onChange={(e) => {
                           setSearchQuery(e.target.value);
@@ -1181,65 +1121,42 @@ export function SkillsHubClient({
                         }}
                       />
                     </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-12 items-end">
-                    <div className="md:col-span-7">
+                    <div className="md:col-span-4">
                       <Select
-                        label={
-                          catalogSource === "uiskills"
-                            ? "UI Skills Topic"
-                            : catalogSource === "aitmpl"
-                              ? "AITMPL Category"
-                              : "Browse by Category"
-                        }
+                        label="Browse by Category"
                         value={
-                          catalogSource === "curated" &&
-                          selectedCategory === "video-shorts" &&
-                          sortBy === "trending"
+                          selectedCategory === "video-shorts" && sortBy === "trending"
                             ? "video-shorts:trending"
-                            : catalogSource === "curated" &&
-                                selectedCategory === "all" &&
-                                sortBy === "trending"
+                            : selectedCategory === "all" && sortBy === "trending"
                               ? "trending"
                               : selectedCategory
                         }
                         onChange={(e) => {
                           const nextVal = e.target.value;
-                          if (catalogSource === "curated" && nextVal === "video-shorts:trending") {
-                            applyDiscoverCacheIfPresent("video-shorts", "trending", 1, "curated", searchQuery);
+                          if (nextVal === "video-shorts:trending") {
+                            applyDiscoverCacheIfPresent("video-shorts", "trending", 1, "unified", searchQuery);
                             setSelectedCategory("video-shorts");
                             setSortBy("trending");
                             setPage(1);
                             return;
                           }
-                          if (catalogSource === "curated" && nextVal === "trending") {
-                            applyDiscoverCacheIfPresent("all", "trending", 1, "curated", searchQuery);
+                          if (nextVal === "trending") {
+                            applyDiscoverCacheIfPresent("all", "trending", 1, "unified", searchQuery);
                             setSelectedCategory("all");
                             setSortBy("trending");
                             setPage(1);
                             return;
                           }
-                          applyDiscoverCacheIfPresent(nextVal, sortBy, 1, catalogSource, searchQuery);
+                          applyDiscoverCacheIfPresent(nextVal, sortBy, 1, "unified", searchQuery);
                           setPage(1);
                           setSelectedCategory(nextVal);
                         }}
                       >
-                        <option value="all">
-                          {catalogSource === "uiskills"
-                            ? "All 18 UI Topics (887)"
-                            : catalogSource === "aitmpl"
-                              ? "All AITMPL Categories (400)"
-                              : "All Categories"}
+                        <option value="all">All Categories (1,440)</option>
+                        <option value="video-shorts:trending">
+                          Video &amp; Shorts &middot; Trending
                         </option>
-                        {catalogSource === "curated" && (
-                          <>
-                            <option value="video-shorts:trending">
-                              Video &amp; Shorts &middot; Trending
-                            </option>
-                            <option value="trending">All Categories &middot; Trending</option>
-                          </>
-                        )}
+                        <option value="trending">All Categories &middot; Trending</option>
                         {categories.map((cat) => (
                           <option key={cat.slug} value={cat.slug}>
                             {cat.name}
@@ -1247,41 +1164,21 @@ export function SkillsHubClient({
                         ))}
                       </Select>
                     </div>
-                    <div className="md:col-span-5">
+                    <div className="md:col-span-3">
                       <Select
                         label="Sort Order"
                         value={sortBy}
                         onChange={(e) => {
                           const nextSort = e.target.value as MarketplaceSort;
-                          applyDiscoverCacheIfPresent(selectedCategory, nextSort, 1, catalogSource, searchQuery);
+                          applyDiscoverCacheIfPresent(selectedCategory, nextSort, 1, "unified", searchQuery);
                           setPage(1);
                           setSortBy(nextSort);
                         }}
                       >
-                        <option value="popular">
-                          {catalogSource === "uiskills"
-                            ? "Best & Featured First"
-                            : catalogSource === "aitmpl"
-                              ? "Best & SAFE First"
-                              : "Best Skills First"}
-                        </option>
-                        <option value="trending">
-                          {catalogSource === "uiskills"
-                            ? "Trending (Motion & Interactive)"
-                            : catalogSource === "aitmpl"
-                              ? "Trending AI & Engineering"
-                              : "Trending Now"}
-                        </option>
-                        <option value="recent">
-                          {catalogSource === "aitmpl" ? "Rising Gems (#81 → #400)" : "Newest Additions"}
-                        </option>
-                        <option value="all">
-                          {catalogSource === "uiskills"
-                            ? "Directory Order (#1 → #887)"
-                            : catalogSource === "aitmpl"
-                              ? "Most Downloaded (#1 → #400)"
-                              : "Top Quality Score (#1 → #183)"}
-                        </option>
+                        <option value="popular">Best Skills First</option>
+                        <option value="trending">Trending Now</option>
+                        <option value="recent">Newest &amp; Rising</option>
+                        <option value="all">Most Downloaded</option>
                       </Select>
                     </div>
                   </div>
@@ -1293,24 +1190,10 @@ export function SkillsHubClient({
                     </span>
                     <GooeyPills<MarketplaceSort>
                       items={[
-                        {
-                          id: "popular",
-                          label: catalogSource === "aitmpl" ? "Best & SAFE" : "Best First",
-                        },
+                        { id: "popular", label: "Best First" },
                         { id: "trending", label: "Trending Now" },
-                        {
-                          id: "recent",
-                          label: catalogSource === "aitmpl" ? "Rising Gems" : "Newest",
-                        },
-                        {
-                          id: "all",
-                          label:
-                            catalogSource === "uiskills"
-                              ? "#1 → #887 Order"
-                              : catalogSource === "aitmpl"
-                                ? "Most Downloaded"
-                                : "Score Order",
-                        },
+                        { id: "recent", label: "Newest & Rising" },
+                        { id: "all", label: "Most Downloaded" },
                       ]}
                       activeId={sortBy}
                       onSelect={(nextSort) => {
@@ -1318,7 +1201,7 @@ export function SkillsHubClient({
                           selectedCategory,
                           nextSort,
                           1,
-                          catalogSource,
+                          "unified",
                           searchQuery
                         );
                         setSortBy(nextSort);
@@ -1333,101 +1216,74 @@ export function SkillsHubClient({
 
                   {/* Quick Category & Trending Pills */}
                   <div className="pt-2 border-t border-border-subtle">
-                    {catalogSource === "uiskills" || catalogSource === "aitmpl" ? (
-                      <GooeyPills<string>
-                        items={[
-                          {
-                            id: "all",
-                            label:
-                              catalogSource === "aitmpl"
-                                ? "All Categories (400)"
-                                : "All Topics (887)",
-                          },
-                          ...categories.slice(0, 12).map((cat) => ({
+                    <GooeyPills<string>
+                      items={[
+                        {
+                          id: "video-shorts:trending",
+                          label: (
+                            <span className="inline-flex items-center gap-1">
+                              <Flame className="h-3 w-3" />
+                              Video &amp; Shorts &middot; Trending
+                            </span>
+                          ),
+                        },
+                        {
+                          id: "all:trending",
+                          label: (
+                            <span className="inline-flex items-center gap-1">
+                              <Sparkles className="h-3 w-3" />
+                              Trending Now
+                            </span>
+                          ),
+                        },
+                        {
+                          id: "all:popular",
+                          label: "All Skills (1,440)",
+                        },
+                        ...categories
+                          .filter((cat) => cat.slug !== "video-shorts")
+                          .slice(0, 7)
+                          .map((cat) => ({
                             id: cat.slug,
                             label: cat.name,
                           })),
-                        ]}
-                        activeId={selectedCategory}
-                        onSelect={(nextTopic) => {
-                          applyDiscoverCacheIfPresent(nextTopic, sortBy, 1, catalogSource, searchQuery);
-                          setSelectedCategory(nextTopic);
+                      ]}
+                      activeId={
+                        selectedCategory === "video-shorts" && sortBy === "trending"
+                          ? "video-shorts:trending"
+                          : selectedCategory === "all" && sortBy === "trending"
+                            ? "all:trending"
+                            : selectedCategory === "all"
+                              ? "all:popular"
+                              : selectedCategory
+                      }
+                      onSelect={(nextId) => {
+                        if (nextId === "video-shorts:trending") {
+                          applyDiscoverCacheIfPresent("video-shorts", "trending", 1, "unified", searchQuery);
+                          setSelectedCategory("video-shorts");
+                          setSortBy("trending");
                           setPage(1);
-                        }}
-                        fill="#EA580C"
-                        radius={9999}
-                        className="rounded-2xl border border-border-subtle bg-elevated/45 p-1"
-                        buttonClassName="rounded-full px-3 py-1 text-[11px] font-medium"
-                      />
-                    ) : (
-                      <GooeyPills<string>
-                        items={[
-                          {
-                            id: "video-shorts:trending",
-                            label: (
-                              <span className="inline-flex items-center gap-1">
-                                <Flame className="h-3 w-3" />
-                                Video &amp; Shorts &middot; Trending
-                              </span>
-                            ),
-                          },
-                          {
-                            id: "all:trending",
-                            label: (
-                              <span className="inline-flex items-center gap-1">
-                                <Sparkles className="h-3 w-3" />
-                                Trending
-                              </span>
-                            ),
-                          },
-                          {
-                            id: "all:all",
-                            label: "All Categories",
-                          },
-                          ...categories.slice(0, 6).map((cat) => ({
-                            id: cat.slug,
-                            label: cat.name,
-                          })),
-                        ]}
-                        activeId={
-                          selectedCategory === "video-shorts" && sortBy === "trending"
-                            ? "video-shorts:trending"
-                            : selectedCategory === "all" && sortBy === "trending"
-                              ? "all:trending"
-                              : selectedCategory === "all"
-                                ? "all:all"
-                                : selectedCategory
+                        } else if (nextId === "all:trending") {
+                          applyDiscoverCacheIfPresent("all", "trending", 1, "unified", searchQuery);
+                          setSelectedCategory("all");
+                          setSortBy("trending");
+                          setPage(1);
+                        } else if (nextId === "all:popular") {
+                          applyDiscoverCacheIfPresent("all", "popular", 1, "unified", searchQuery);
+                          setSelectedCategory("all");
+                          setSortBy("popular");
+                          setPage(1);
+                        } else {
+                          applyDiscoverCacheIfPresent(nextId, sortBy, 1, "unified", searchQuery);
+                          setSelectedCategory(nextId);
+                          setPage(1);
                         }
-                        onSelect={(nextId) => {
-                          if (nextId === "video-shorts:trending") {
-                            applyDiscoverCacheIfPresent("video-shorts", "trending", 1, "curated", searchQuery);
-                            setSelectedCategory("video-shorts");
-                            setSortBy("trending");
-                            setPage(1);
-                          } else if (nextId === "all:trending") {
-                            applyDiscoverCacheIfPresent("all", "trending", 1, "curated", searchQuery);
-                            setSelectedCategory("all");
-                            setSortBy("trending");
-                            setPage(1);
-                          } else if (nextId === "all:all") {
-                            applyDiscoverCacheIfPresent("all", "all", 1, "curated", searchQuery);
-                            setSelectedCategory("all");
-                            setSortBy("all");
-                            setPage(1);
-                          } else {
-                            const nextSort = sortBy === "trending" ? "all" : sortBy;
-                            applyDiscoverCacheIfPresent(nextId, nextSort, 1, "curated", searchQuery);
-                            setSelectedCategory(nextId);
-                            setSortBy(nextSort);
-                            setPage(1);
-                          }
-                        }}
-                        fill="#EA580C"
-                        radius={9999}
-                        className="rounded-2xl border border-border-subtle bg-elevated/45 p-1"
-                        buttonClassName="rounded-full px-3 py-1 text-[11px] font-medium"
-                      />
-                    )}
+                      }}
+                      fill="#EA580C"
+                      radius={9999}
+                      className="rounded-2xl border border-border-subtle bg-elevated/45 p-1"
+                      buttonClassName="rounded-full px-3 py-1 text-[11px] font-medium"
+                    />
                   </div>
                 </div>
               </FloatingWindow>
