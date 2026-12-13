@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { BorderBeam, type BorderBeamColorVariant } from "border-beam";
 import { useReducedMotion } from "framer-motion";
+import { useIntroAndView } from "@/components/motion/useIntroAndView";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Wrapper around libraries.dev's `border-beam` scoped to main panels and active main tabs
- * on both mobile and desktop viewports. Uses warm Skillwick orange (`sunset` + `staticColors`).
+ * Wrapper around libraries.dev's `border-beam` scoped to main panels and active main tabs.
+ * Automatically pauses when offscreen and defers GPU blur layers until LogoRevealIntro finishes,
+ * preventing home-page opening lag on mobile and desktop.
  */
 export function SkillwickBorderBeam({
   children,
@@ -27,6 +29,8 @@ export function SkillwickBorderBeam({
   className?: string;
 }) {
   const reduced = useReducedMotion();
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const { introReady, inView } = useIntroAndView(hostRef, "80px");
   const [compact, setCompact] = useState(false);
 
   useEffect(() => {
@@ -37,24 +41,32 @@ export function SkillwickBorderBeam({
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  const restStrength = compact ? 0.52 : 0.62;
-  const activeStrength = compact ? 0.88 : 0.95;
+  const layoutClass = cn(fullWidth ? "w-full" : "inline-flex w-fit", className);
+  const canMountBeam = !reduced && introReady;
+  const restStrength = compact ? 0.5 : 0.6;
+  const activeStrength = compact ? 0.85 : 0.92;
 
   return (
-    <BorderBeam
-      size="md"
-      colorVariant={colorVariant}
-      staticColors={staticColors}
-      theme="dark"
-      active={!reduced}
-      borderRadius={borderRadius}
-      strength={energized ? activeStrength : restStrength}
-      brightness={energized ? 1.75 : 1.4}
-      duration={energized ? 2.1 : 3.2}
-      glowSize={compact ? 0.9 : energized ? 1.25 : 1.02}
-      className={cn(fullWidth ? "w-full" : "inline-flex w-fit", className)}
-    >
-      {children}
-    </BorderBeam>
+    <div ref={hostRef} className={layoutClass}>
+      {canMountBeam ? (
+        <BorderBeam
+          size="md"
+          colorVariant={colorVariant}
+          staticColors={staticColors}
+          theme="dark"
+          active={inView}
+          borderRadius={borderRadius}
+          strength={energized ? activeStrength : restStrength}
+          brightness={energized ? 1.65 : 1.35}
+          duration={energized ? 2.2 : 3.4}
+          glowSize={compact ? 0.55 : energized ? 0.92 : 0.68}
+          className="w-full h-full"
+        >
+          {children}
+        </BorderBeam>
+      ) : (
+        <div className="w-full h-full">{children}</div>
+      )}
+    </div>
   );
 }

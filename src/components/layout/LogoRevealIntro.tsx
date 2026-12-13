@@ -150,11 +150,15 @@ function LogoRevealIntroOverlay() {
   const outlineBoltRef = useRef<SVGSVGElement | null>(null);
 
   useEffect(() => {
+    const win = window as Window & { __skillwickIntroDone?: boolean };
     if (!active) {
       document.documentElement.removeAttribute("data-intro-pending");
+      win.__skillwickIntroDone = true;
+      window.dispatchEvent(new Event("skillwick:intro-done"));
       return;
     }
 
+    win.__skillwickIntroDone = false;
     const prevBodyOverflow = document.body.style.overflow;
     const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
@@ -167,6 +171,8 @@ function LogoRevealIntroOverlay() {
 
     const finishIntro = () => {
       document.documentElement.removeAttribute("data-intro-pending");
+      win.__skillwickIntroDone = true;
+      window.dispatchEvent(new Event("skillwick:intro-done"));
       restoreScroll();
       setActive(false);
     };

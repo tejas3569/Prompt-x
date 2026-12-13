@@ -41,15 +41,14 @@ export default function HomePage() {
         aria-labelledby="hero-heading"
         className="relative overflow-hidden border-b border-border-subtle bg-grid-subtle bg-[#07090B] shadow-[inset_0_0_120px_32px_#07090B]"
       >
-        {/* Subtle animated ambient aura glow behind Hero matter */}
+        {/* Lightweight static ambient glow behind Hero (zero per-frame blur repaint on mobile/laptop) */}
         <div
           aria-hidden="true"
-          className="hero-aura-glow pointer-events-none transform-gpu absolute left-1/2 top-4 sm:top-6 -translate-x-1/2 h-60 w-[24rem] sm:w-[44rem] rounded-full bg-[#EA580C]/24 blur-[100px]"
+          className="pointer-events-none absolute left-1/2 top-4 sm:top-6 -translate-x-1/2 h-56 w-[22rem] sm:w-[40rem] rounded-full bg-[#EA580C]/20 blur-[72px] sm:blur-[88px] hero-aura-glow"
         />
         <div
           aria-hidden="true"
-          className="hero-aura-glow pointer-events-none transform-gpu absolute left-1/2 top-14 -translate-x-1/2 h-36 w-64 sm:w-96 rounded-full bg-[#D97706]/18 blur-[80px]"
-          style={{ animationDelay: "-5s" }}
+          className="hidden sm:block pointer-events-none absolute left-1/2 top-14 -translate-x-1/2 h-32 w-80 rounded-full bg-[#D97706]/15 blur-[64px]"
         />
         <div className="relative mx-auto w-full max-w-6xl px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:pt-4 lg:pb-10 lg:px-8 text-center">
           <div className="mb-3 sm:mb-4 inline-flex max-w-full items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap border border-border-subtle bg-[#0E1216]/95 px-3 sm:px-3.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-mono uppercase tracking-wider sm:tracking-widest text-ink-secondary">

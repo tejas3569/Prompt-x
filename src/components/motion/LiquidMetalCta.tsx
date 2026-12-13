@@ -2,13 +2,14 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { MetalFx, useMetalBend, type MetalFxPreset } from "metal-fx";
+import { BEND_DEFAULTS, MetalFx, useMetalBend, type MetalFxPreset } from "metal-fx";
+import { useIntroAndView } from "@/components/motion/useIntroAndView";
 import { cn } from "@/lib/utils/cn";
 
 /**
  * Interactive Liquid Metal wrapper (`metal-fx`) for send / enhance / generate action buttons.
- * Uses `preset="chromatic"`, `strength={0.9}`, `innerShadow`, and `useMetalBend` cursor bending
- * on both mobile and desktop viewports while keeping SSR HTML crisp and shift-free.
+ * Defers WebGL initialization until after LogoRevealIntro, pauses when scrolled offscreen,
+ * and disables pointer-displacement bend on coarse/touch screens so mobile stays 60fps.
  */
 export function LiquidMetalButton({
   children,
@@ -26,36 +27,48 @@ export function LiquidMetalButton({
   className?: string;
 }) {
   const reduced = useReducedMotion();
-  const [mounted, setMounted] = useState(false);
+  const hostRef = useRef<HTMLDivElement | null>(null);
   const metalRef = useRef<HTMLDivElement | null>(null);
-
-  useMetalBend(metalRef);
+  const { introReady, inView } = useIntroAndView(hostRef, "60px");
+  const [finePointer, setFinePointer] = useState(false);
 
   useEffect(() => {
-    const id = requestAnimationFrame(() => setMounted(true));
-    return () => cancelAnimationFrame(id);
+    const mq = window.matchMedia("(pointer: fine)");
+    const sync = () => setFinePointer(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
   }, []);
 
-  const layoutClass = cn(fullWidth ? "block w-full" : "inline-flex", className);
+  useMetalBend(metalRef, () => ({
+    ...BEND_DEFAULTS,
+    enabled: Boolean(finePointer && introReady && inView && !reduced),
+  }));
 
-  if (reduced || !mounted) {
-    return <span className={layoutClass}>{children}</span>;
-  }
+  const layoutClass = cn(fullWidth ? "block w-full" : "inline-flex", className);
+  const shouldMountWebGL = !reduced && introReady;
 
   return (
-    <MetalFx
-      ref={metalRef}
-      preset={preset}
-      variant="button"
-      theme="dark"
-      strength={strength}
-      glowGain={0.95}
-      innerShadow
-      borderRadius={borderRadius}
-      className={layoutClass}
-    >
-      {children}
-    </MetalFx>
+    <div ref={hostRef} className={layoutClass}>
+      {shouldMountWebGL ? (
+        <MetalFx
+          ref={metalRef}
+          preset={preset}
+          variant="button"
+          theme="dark"
+          strength={strength}
+          glowGain={0.9}
+          innerShadow
+          paused={!inView}
+          borderRadius={borderRadius}
+          className={cn(fullWidth ? "w-full" : "inline-flex")}
+        >
+          {children}
+        </MetalFx>
+      ) : (
+        children
+      )}
+    </div>
   );
 }
 
