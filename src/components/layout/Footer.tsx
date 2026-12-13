@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { RepoBranchIcon } from "@/components/icons/SkillwickIcons";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 
 export function Footer() {
@@ -43,8 +44,18 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/docs" className="hover:text-ink transition-colors">
+                  Documentation
+                </Link>
+              </li>
+              <li>
                 <Link href="/pricing" className="hover:text-ink transition-colors">
                   Pricing &amp; Roadmap
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className="hover:text-ink transition-colors">
+                  About Skillwick
                 </Link>
               </li>
             </ul>
@@ -109,6 +120,17 @@ export function Footer() {
                 <Link href="/#faq" className="hover:text-ink transition-colors">
                   FAQ
                 </Link>
+              </li>
+              <li>
+                <a
+                  href="https://github.com/tejas3569/Prompt-x"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:text-ink transition-colors"
+                >
+                  <RepoBranchIcon className="h-3.5 w-3.5 text-[#FFC63E]" />
+                  GitHub Repository
+                </a>
               </li>
             </ul>
           </div>

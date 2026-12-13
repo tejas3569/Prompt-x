@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
+import { PauseBarsIcon, PlayTriIcon } from "@/components/icons/SkillwickIcons";
 import { cn } from "@/lib/utils/cn";
 
 /** Slow, pausable CSS-transform infinite horizontal marquee (pauses offscreen for zero offscreen GPU work). */
@@ -80,12 +80,12 @@ export function Marquee({
           >
             {paused ? (
               <>
-                <Play className="h-3 w-3" />
+                <PlayTriIcon className="h-3 w-3" />
                 Resume
               </>
             ) : (
               <>
-                <Pause className="h-3 w-3" />
+                <PauseBarsIcon className="h-3 w-3" />
                 Pause
               </>
             )}

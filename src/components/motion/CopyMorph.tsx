@@ -2,7 +2,7 @@
 
 import React from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check, Copy } from "lucide-react";
+import { CheckMarkIcon, CopySheetIcon } from "@/components/icons/SkillwickIcons";
 
 /** Animated copy label/icon that morphs from Copy -> Checkmark with a short pop. */
 export function CopyMorph({
@@ -28,7 +28,7 @@ export function CopyMorph({
             transition={{ type: "spring", stiffness: 420, damping: 22 }}
             className="inline-flex items-center justify-center text-emerald-400"
           >
-            <Check className="h-3.5 w-3.5" />
+            <CheckMarkIcon className="h-3.5 w-3.5" />
           </motion.span>
         ) : (
           <motion.span
@@ -39,7 +39,7 @@ export function CopyMorph({
             transition={{ duration: 0.14 }}
             className="inline-flex items-center justify-center"
           >
-            <Copy className="h-3.5 w-3.5" />
+            <CopySheetIcon className="h-3.5 w-3.5" />
           </motion.span>
         )}
       </AnimatePresence>

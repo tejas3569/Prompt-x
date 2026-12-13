@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Boxes, Sparkles } from "lucide-react";
+import { SkillGridIcon, WickSparkIcon } from "@/components/icons/SkillwickIcons";
 import {
   BeforeAfterShowcase,
   FAQSection,
@@ -85,7 +85,7 @@ export default function HomePage() {
               href="/skills"
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#EA580C] bg-[#EA580C] px-4 py-2.5 text-sm font-semibold text-[#F3F5F7] shadow-[0_0_20px_rgba(234,88,12,0.28)] transition-colors hover:bg-[#F97316] whitespace-nowrap"
             >
-              <Boxes className="h-4 w-4 shrink-0" />
+              <SkillGridIcon className="h-4 w-4 shrink-0" />
               <span>Explore Skills Hub</span>
               <span className="rounded-full bg-[#C2410C] border border-[#FB923C]/50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#FFF7ED]">
                 Main
@@ -95,7 +95,7 @@ export default function HomePage() {
               href="/studio"
               className={buttonVariants({ variant: "outline", size: "md" })}
             >
-              <Sparkles className="h-4 w-4 text-[#FFC63E]" />
+              <WickSparkIcon className="h-4 w-4 text-[#FFC63E]" />
               Open Skillwick Studio
             </Link>
           </div>

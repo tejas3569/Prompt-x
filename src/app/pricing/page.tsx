@@ -1,7 +1,12 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, Clock, Info, Sparkles } from "lucide-react";
+import {
+  CheckMarkIcon,
+  ClockRingIcon,
+  InfoCircleIcon,
+  WickSparkIcon,
+} from "@/components/icons/SkillwickIcons";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { Badge } from "@/components/ui/Badge";
@@ -116,7 +121,7 @@ export default function PricingPage() {
       </FadeIn>
 
       <FadeIn delay={0.08} className="mx-auto max-w-3xl rounded-2xl border border-border-strong bg-surface px-4 py-3.5 flex items-start gap-3 text-xs sm:text-sm text-ink-secondary">
-        <Info className="h-4 w-4 text-ink-muted shrink-0 mt-0.5" />
+        <InfoCircleIcon className="h-4 w-4 text-ink-muted shrink-0 mt-0.5" />
         <span>
           Items marked <strong className="text-ink">Implemented</strong> work live
           today. Items marked <strong className="text-ink">Planned</strong> are
@@ -163,9 +168,9 @@ export default function PricingPage() {
                   >
                     <span className="flex items-start gap-2 text-ink-secondary">
                       {feat.implemented ? (
-                        <Check className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
+                        <CheckMarkIcon className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
                       ) : (
-                        <Clock className="h-4 w-4 text-ink-muted shrink-0 mt-0.5" />
+                        <ClockRingIcon className="h-4 w-4 text-ink-muted shrink-0 mt-0.5" />
                       )}
                       <span>{feat.text}</span>
                     </span>
@@ -187,7 +192,7 @@ export default function PricingPage() {
                 })}
               >
                 {tier.status === "Available Now" && (
-                  <Sparkles className="h-4 w-4" />
+                  <WickSparkIcon className="h-4 w-4" />
                 )}
                 {tier.ctaLabel}
               </Link>

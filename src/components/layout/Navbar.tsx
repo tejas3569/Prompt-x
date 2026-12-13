@@ -5,18 +5,20 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  Bookmark,
-  BookOpen,
-  Boxes,
-  DollarSign,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Settings,
-  Sparkles,
-  User as UserIcon,
-  X,
-} from "lucide-react";
+  BookmarkTabIcon,
+  CloseCrossIcon,
+  CoinTagIcon,
+  ExitDoorIcon,
+  GearCogIcon,
+  GuideBookIcon,
+  HubGridIcon,
+  InfoCircleIcon,
+  MenuBarsIcon,
+  PackZipIcon,
+  SkillGridIcon,
+  UserBadgeIcon,
+  WickSparkIcon,
+} from "@/components/icons/SkillwickIcons";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { SignOutConfirmModal } from "@/components/auth/SignOutConfirmModal";
 import { useApp } from "@/components/providers/AppProviders";
@@ -26,17 +28,20 @@ import { cn } from "@/lib/utils/cn";
 const NAV_LINKS = [
   { href: "/studio", label: "Studio" },
   { href: "/skills", label: "Skills Hub" },
+  { href: "/docs", label: "Docs" },
   { href: "/guides", label: "Guides" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/settings", label: "Settings" },
+  { href: "/about", label: "About" },
 ];
 
 const MOBILE_DRAWER_LINKS = [
   { href: "/studio", label: "Prompt Studio" },
   { href: "/skills", label: "Skills Hub" },
+  { href: "/docs", label: "Docs & Spec" },
   { href: "/guides", label: "Guides" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/about", label: "About" },
   { href: "/settings", label: "Settings" },
 ];
 
@@ -190,7 +195,7 @@ export function Navbar() {
                   className: "whitespace-nowrap",
                 })}
               >
-                <Bookmark className="h-3.5 w-3.5 text-ink-secondary" />
+                <BookmarkTabIcon className="h-3.5 w-3.5 text-ink-secondary" />
                 Dashboard
               </Link>
               <Link
@@ -201,7 +206,7 @@ export function Navbar() {
                   className: "whitespace-nowrap",
                 })}
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <WickSparkIcon className="h-3.5 w-3.5" />
                 Open Studio
               </Link>
               <Link
@@ -209,7 +214,7 @@ export function Navbar() {
                 className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:text-ink hover:border-border-strong transition-colors"
                 title={user.email ?? "Account"}
               >
-                <UserIcon className="h-3.5 w-3.5 text-ink-muted shrink-0" />
+                <UserBadgeIcon className="h-3.5 w-3.5 text-ink-muted shrink-0" />
                 <span className="hidden xl:inline max-w-[120px] truncate">
                   {user.user_metadata?.full_name || user.email}
                 </span>
@@ -220,7 +225,7 @@ export function Navbar() {
                 onClick={() => setConfirmSignOutOpen(true)}
                 aria-label="Sign out"
               >
-                <LogOut className="h-4 w-4" />
+                <ExitDoorIcon className="h-4 w-4" />
               </Button>
             </div>
           ) : (
@@ -243,7 +248,7 @@ export function Navbar() {
                   className: "whitespace-nowrap",
                 })}
               >
-                <Boxes className="h-3.5 w-3.5 text-[#D97706]" />
+                <SkillGridIcon className="h-3.5 w-3.5 text-[#D97706]" />
                 Skills Hub
               </Link>
               <Link
@@ -254,7 +259,7 @@ export function Navbar() {
                   className: "whitespace-nowrap",
                 })}
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <WickSparkIcon className="h-3.5 w-3.5" />
                 Open Studio
               </Link>
             </>
@@ -279,7 +284,11 @@ export function Navbar() {
                 transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 className="flex items-center justify-center"
               >
-                {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+                {mobileOpen ? (
+                  <CloseCrossIcon className="h-4 w-4" />
+                ) : (
+                  <MenuBarsIcon className="h-4 w-4" />
+                )}
               </motion.span>
             </AnimatePresence>
           </button>
@@ -322,15 +331,17 @@ export function Navbar() {
                           : "text-ink-secondary hover:bg-elevated/60 hover:text-ink"
                       )}
                     >
-                      {link.href === "/studio" && <Sparkles className="h-4 w-4 text-[#EA580C]" />}
-                      {link.href === "/skills" && <Boxes className="h-4 w-4 text-[#D97706]" />}
-                      {link.href === "/guides" && <BookOpen className="h-4 w-4 text-ink-secondary" />}
+                      {link.href === "/studio" && <WickSparkIcon className="h-4 w-4 text-[#EA580C]" />}
+                      {link.href === "/skills" && <SkillGridIcon className="h-4 w-4 text-[#D97706]" />}
+                      {link.href === "/docs" && <PackZipIcon className="h-4 w-4 text-ink-secondary" />}
+                      {link.href === "/guides" && <GuideBookIcon className="h-4 w-4 text-ink-secondary" />}
                       {link.href === "/dashboard" && (
-                        <LayoutDashboard className="h-4 w-4 text-ink-secondary" />
+                        <HubGridIcon className="h-4 w-4 text-ink-secondary" />
                       )}
-                      {link.href === "/pricing" && <DollarSign className="h-4 w-4 text-ink-secondary" />}
+                      {link.href === "/pricing" && <CoinTagIcon className="h-4 w-4 text-ink-secondary" />}
+                      {link.href === "/about" && <InfoCircleIcon className="h-4 w-4 text-ink-secondary" />}
                       {link.href === "/settings" && (
-                        <Settings className="h-4 w-4 text-ink-secondary" />
+                        <GearCogIcon className="h-4 w-4 text-ink-secondary" />
                       )}
                       {link.label}
                     </Link>
@@ -352,7 +363,7 @@ export function Navbar() {
                         setConfirmSignOutOpen(true);
                       }}
                     >
-                      <LogOut className="h-4 w-4" />
+                      <ExitDoorIcon className="h-4 w-4" />
                       Sign out
                     </Button>
                   </>

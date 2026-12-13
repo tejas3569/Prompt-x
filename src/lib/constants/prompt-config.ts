@@ -166,10 +166,28 @@ export interface ShowcaseExample {
   mode: EnhancementMode;
   rawInput: string;
   enhancedOutput: string;
+  plainPreview: string;
   highlights: string[];
 }
 
-export const SHOWCASE_EXAMPLES: ShowcaseExample[] = [
+export function formatPromptPlainPreview(markdown: string): string {
+  return markdown
+    .split("\n")
+    .map((line) => {
+      const heading = line.match(/^#{1,6}\s+(.+)$/);
+      if (heading) {
+        return heading[1].toUpperCase();
+      }
+      const cleaned = line
+        .replace(/\*\*([^*]+)\*\*/g, "$1")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/^-\s+/, "• ");
+      return cleaned;
+    })
+    .join("\n");
+}
+
+const RAW_SHOWCASE_EXAMPLES: Array<Omit<ShowcaseExample, "plainPreview">> = [
   {
     id: "portfolio",
     label: "Portfolio Website",
@@ -268,6 +286,13 @@ Organize as a week-by-week execution roadmap with templates for 1 cold outreach 
     ],
   },
 ];
+
+export const SHOWCASE_EXAMPLES: ShowcaseExample[] = RAW_SHOWCASE_EXAMPLES.map(
+  (example) => ({
+    ...example,
+    plainPreview: formatPromptPlainPreview(example.enhancedOutput),
+  })
+);
 
 export const QUICK_IDEAS: Array<{
   label: string;
