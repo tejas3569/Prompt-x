@@ -11,6 +11,7 @@ import {
   TOP_50_SKILL_SEEDS,
   type CuratedSkillSeed,
 } from "./top50-seeds.ts";
+import { AITMPL_BEST_SKILL_SEEDS } from "./aitmpl-seeds.ts";
 import { ANIMATION_SKILL_SEEDS } from "./animation-seeds.ts";
 import { DESIGN_MOTION_SKILL_SEEDS } from "./design-motion-seeds.ts";
 import { EXPLAINER_TOPIC_SKILL_SEEDS } from "./explainer-seeds.ts";
@@ -1280,6 +1281,7 @@ const CURATED_SEEDS: CuratedSkillSeed[] = [
 
 const ALL_CURATED_SEEDS: CuratedSkillSeed[] = [
   ...CURATED_SEEDS,
+  ...AITMPL_BEST_SKILL_SEEDS,
   ...LIBRARIES_DEV_SKILL_SEEDS,
   ...WEB_ANIMATION_SKILL_SEEDS,
   ...DESIGN_MOTION_SKILL_SEEDS,
@@ -1296,16 +1298,23 @@ function computeCompositeSkillScore(item: MarketplaceSkillSummary): number {
   return Number((quality * 0.45 + item.githubStars * 0.55).toFixed(2));
 }
 
-const POPULAR_SLUGS = new Set([
+const POPULAR_ORDER = [
   "watermarks-remover",
+  "code-reviewer",
+  "senior-frontend",
+  "ui-ux-pro-max",
   "impeccable-design-craft",
   "libraries-dev-master",
   "60fps-animation",
-  "accessible-animation",
+  "react-best-practices",
   "taste-anti-slop-ui",
   "motion-framer-choreography",
   "border-beam-fx",
+  "accessible-animation",
   "gsap-web",
+  "ui-design-system",
+  "senior-security",
+  "vulnerability-scanner",
   "micro-interaction",
   "page-transition-animation",
   "thinking-orbs-fx",
@@ -1325,23 +1334,36 @@ const POPULAR_SLUGS = new Set([
   "master-prompt-engineer",
   "edgespec-testbench",
   "sprinttriage-copilot",
-]);
+];
 
-const TRENDING_SLUGS = new Set([
+const POPULAR_PRIORITY = new Map(POPULAR_ORDER.map((slug, idx) => [slug, idx]));
+const POPULAR_SLUGS = new Set(POPULAR_ORDER);
+
+const TRENDING_ORDER = [
   "libraries-dev-master",
+  "code-reviewer",
+  "senior-frontend",
+  "ui-ux-pro-max",
   "60fps-animation",
-  "accessible-animation",
+  "border-beam-fx",
+  "react-best-practices",
   "gsap-web",
+  "thinking-orbs-fx",
+  "liquid-gooey-fx",
+  "accessible-animation",
+  "impeccable-design-craft",
+  "brainstorming",
+  "nextjs-best-practices",
+  "systematic-debugging",
+  "agent-development",
+  "vulnerability-scanner",
+  "supabase-postgres-best-practices",
   "micro-interaction",
   "page-transition-animation",
   "svg-animation",
-  "border-beam-fx",
-  "thinking-orbs-fx",
-  "liquid-gooey-fx",
   "metal-fx-shader",
   "distortion-waves-fx",
   "bot-avatars-fx",
-  "impeccable-design-craft",
   "taste-anti-slop-ui",
   "motion-framer-choreography",
   "mirroir-iphone-mcp-driver",
@@ -1374,15 +1396,29 @@ const TRENDING_SLUGS = new Set([
   "instagram-carousel-architect",
   "coldcase-reel-director",
   "client-radar-scout",
-]);
+];
 
-const RECENT_SLUGS = new Set([
-  "libraries-dev-master",
-  "60fps-animation",
-  "accessible-animation",
+const TRENDING_PRIORITY = new Map(TRENDING_ORDER.map((slug, idx) => [slug, idx]));
+const TRENDING_SLUGS = new Set(TRENDING_ORDER);
+
+const RECENT_ORDER = [
+  "senior-backend",
+  "senior-architect",
+  "senior-fullstack",
+  "mobile-design",
+  "clean-code",
+  "git-commit-helper",
+  "3d-web-experience",
+  "docker-expert",
+  "api-security-best-practices",
+  "writing-plans",
+  "product-manager-toolkit",
   "lottie-animation",
   "glassmorphism",
   "ascii-animation",
+  "60fps-animation",
+  "accessible-animation",
+  "libraries-dev-master",
   "voice-glow-fx",
   "img-fx-loader",
   "voice-ring-fx",
@@ -1455,7 +1491,10 @@ const RECENT_SLUGS = new Set([
   "paperchronicle-atlas",
   "sunnyframe-storytime",
   "brickstage-storyboarder",
-]);
+];
+
+const RECENT_PRIORITY = new Map(RECENT_ORDER.map((slug, idx) => [slug, idx]));
+const RECENT_SLUGS = new Set(RECENT_ORDER);
 
 const BUILT_SKILLS: MarketplaceSkillDetail[] = ALL_CURATED_SEEDS.map((seed) => {
   const skillMdContent = renderCanonicalSkillMd({
@@ -1653,6 +1692,9 @@ export function queryCuratedCatalog(options: {
     });
   } else if (sort === "popular") {
     matches = [...matches].sort((a, b) => {
+      const aRank = POPULAR_PRIORITY.get(a.slug) ?? Number.MAX_SAFE_INTEGER;
+      const bRank = POPULAR_PRIORITY.get(b.slug) ?? Number.MAX_SAFE_INTEGER;
+      if (aRank !== bRank) return aRank - bRank;
       const fDiff = Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured));
       if (fDiff !== 0) return fDiff;
       const cDiff = computeCompositeSkillScore(b) - computeCompositeSkillScore(a);
@@ -1660,6 +1702,9 @@ export function queryCuratedCatalog(options: {
     });
   } else if (sort === "trending") {
     matches = [...matches].sort((a, b) => {
+      const aRank = TRENDING_PRIORITY.get(a.slug) ?? Number.MAX_SAFE_INTEGER;
+      const bRank = TRENDING_PRIORITY.get(b.slug) ?? Number.MAX_SAFE_INTEGER;
+      if (aRank !== bRank) return aRank - bRank;
       const tDiff = Number(Boolean(b.isTrending)) - Number(Boolean(a.isTrending));
       if (tDiff !== 0) return tDiff;
       const cDiff = computeCompositeSkillScore(b) - computeCompositeSkillScore(a);
@@ -1667,6 +1712,9 @@ export function queryCuratedCatalog(options: {
     });
   } else if (sort === "recent") {
     matches = [...matches].sort((a, b) => {
+      const aRank = RECENT_PRIORITY.get(a.slug) ?? Number.MAX_SAFE_INTEGER;
+      const bRank = RECENT_PRIORITY.get(b.slug) ?? Number.MAX_SAFE_INTEGER;
+      if (aRank !== bRank) return aRank - bRank;
       const rDiff = Number(Boolean(b.isRecent)) - Number(Boolean(a.isRecent));
       if (rDiff !== 0) return rDiff;
       const cDiff = computeCompositeSkillScore(b) - computeCompositeSkillScore(a);

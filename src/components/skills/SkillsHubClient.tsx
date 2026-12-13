@@ -1019,7 +1019,7 @@ export function SkillsHubClient({
                     }}
                     className="text-xs font-medium text-[#CC5500] hover:underline"
                   >
-                    Browse All 153 Packs &rarr;
+                    Browse All 183 Packs &rarr;
                   </button>
                 </div>
 
@@ -1089,10 +1089,10 @@ export function SkillsHubClient({
                 <FloatingWindow interactive showDots={false} title="Catalog">
                   <div className="p-4">
                     <div className="text-2xl font-bold text-ink tabular-nums">
-                      1,040 Skills
+                      1,070 Skills
                     </div>
                     <div className="mt-1 text-xs text-ink-secondary">
-                      153 Skillwick packs + 887 ordered UI Skills
+                      183 Skillwick packs + 887 ordered UI Skills
                     </div>
                   </div>
                 </FloatingWindow>
@@ -1138,7 +1138,7 @@ export function SkillsHubClient({
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <GooeyPills<"curated" | "uiskills">
                       items={[
-                        { id: "curated", label: "Skillwick Packs (153)" },
+                        { id: "curated", label: "Skillwick Packs (183)" },
                         { id: "uiskills", label: "UI Skills Directory (887)" },
                       ]}
                       activeId={catalogSource}
@@ -1243,7 +1243,7 @@ export function SkillsHubClient({
                         <option value="all">
                           {catalogSource === "uiskills"
                             ? "Directory Order (#1 → #887)"
-                            : "Ordered Packs (#1 → #153)"}
+                            : "Top Quality Score (#1 → #183)"}
                         </option>
                       </Select>
                     </div>
@@ -1261,7 +1261,7 @@ export function SkillsHubClient({
                         { id: "recent", label: "Newest" },
                         {
                           id: "all",
-                          label: catalogSource === "uiskills" ? "#1 → #887 Order" : "All Ordered",
+                          label: catalogSource === "uiskills" ? "#1 → #887 Order" : "Score Order",
                         },
                       ]}
                       activeId={sortBy}

@@ -854,9 +854,10 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     pageSize: 200,
   });
   assert.equal(allRes.categories[0]?.slug, "video-shorts");
-  assert.equal(allRes.totalAvailable, 153);
-  assert.equal(allRes.skills.length, 153);
+  assert.equal(allRes.totalAvailable, 183);
+  assert.equal(allRes.skills.length, 183);
   assert.equal(allRes.skills[0]?.slug, "watermarks-remover");
+  assert.equal(allRes.skills[1]?.slug, "code-reviewer");
   const allSlugSet = new Set(allRes.skills.map((s) => s.slug));
   assert.ok(allSlugSet.has("impeccable-design-craft"));
   assert.ok(allSlugSet.has("taste-anti-slop-ui"));
@@ -892,6 +893,41 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
   ];
   for (const animSlug of webAnimationSlugs) {
     assert.ok(allSlugSet.has(animSlug), `Missing Web Animation skill: ${animSlug}`);
+  }
+  const aitmplBestSlugs = [
+    "code-reviewer",
+    "senior-frontend",
+    "ui-ux-pro-max",
+    "senior-backend",
+    "senior-architect",
+    "ui-design-system",
+    "react-best-practices",
+    "senior-fullstack",
+    "brainstorming",
+    "mobile-design",
+    "senior-security",
+    "clean-code",
+    "git-commit-helper",
+    "3d-web-experience",
+    "ux-researcher-designer",
+    "web-performance-optimization",
+    "senior-devops",
+    "senior-qa",
+    "supabase-postgres-best-practices",
+    "api-integration-specialist",
+    "vulnerability-scanner",
+    "tailwind-patterns",
+    "senior-data-engineer",
+    "docker-expert",
+    "agent-development",
+    "systematic-debugging",
+    "api-security-best-practices",
+    "nextjs-best-practices",
+    "writing-plans",
+    "product-manager-toolkit",
+  ];
+  for (const aiSlug of aitmplBestSlugs) {
+    assert.ok(allSlugSet.has(aiSlug), `Missing aitmpl best skill: ${aiSlug}`);
   }
   for (const s of allRes.skills) {
     assert.ok(s.logoKey && s.logoKey.length > 0);
