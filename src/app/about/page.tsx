@@ -22,18 +22,12 @@ export const metadata: Metadata = {
   },
 };
 
-const ARCHITECTURE_PILLARS = [
+const SECONDARY_PILLARS = [
   {
     icon: SkillGridIcon,
     title: "Curated & Generated Agent Skills",
     detail:
       "Every curated pack follows a consistent frontmatter, trigger, workflow, and verification format. Exported .zip bundles drop directly into Claude Code (~/.claude/skills/) or Cursor (.cursor/rules/).",
-  },
-  {
-    icon: DialGaugeIcon,
-    title: "5-Provider Server-Side Fallback",
-    detail:
-      "API requests execute strictly on the server with automatic failover across Groq, Google Gemini, OpenRouter, Anthropic Claude, and DeepSeek—never exposing provider secrets to the browser.",
   },
   {
     icon: ShieldBadgeIcon,
@@ -52,7 +46,7 @@ export default function AboutPage() {
           Built to turn plain ideas into repeatable AI instructions.
         </h1>
         <p className="text-base text-ink-secondary leading-relaxed max-w-3xl">
-          Skillwick AI (originally launched as PromptX) started from a practical frustration: getting reliable results out of coding assistants and chat models shouldn&apos;t require memorizing magic phrasing or buying closed prompt templates.
+          Skillwick AI started from a practical frustration: getting reliable results out of coding assistants and chat models shouldn&apos;t require memorizing magic phrasing or buying closed prompt templates.
         </p>
         <div className="flex flex-wrap items-center gap-3 pt-2">
           <Link
@@ -81,21 +75,47 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="grid grid-cols-1 gap-5 md:grid-cols-3">
-        {ARCHITECTURE_PILLARS.map((item) => {
-          const Icon = item.icon;
-          return (
-            <Card key={item.title} className="p-6 space-y-3 bg-surface">
-              <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#EA580C]">
-                <Icon className="h-4 w-4" />
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-stretch">
+        <Card className="lg:col-span-7 p-6 sm:p-7 space-y-4 bg-surface border-[#CC5500]/40 flex flex-col justify-between">
+          <div className="space-y-3">
+            <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#EA580C]">
+              <DialGaugeIcon className="h-4 w-4" />
+            </div>
+            <h2 className="text-xl font-bold text-ink">
+              5-Provider Server-Side Fallback Engine
+            </h2>
+            <p className="text-sm text-ink-secondary leading-relaxed">
+              Every enhancement, skill generation, and diagnostic call executes strictly on the server with automatic failover across five providers—keeping API keys private and requests resilient during rate spikes.
+            </p>
+          </div>
+          <div className="rounded-xl border border-border-subtle bg-elevated/60 p-4 space-y-2">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+              Automatic Routing Order
+            </div>
+            <div className="font-mono text-xs text-ink leading-relaxed">
+              Groq (Llama 3.3 70B) -&gt; Google Gemini -&gt; OpenRouter -&gt; Anthropic Claude -&gt; DeepSeek
+            </div>
+          </div>
+        </Card>
+
+        <Card className="lg:col-span-5 divide-y divide-border-subtle bg-surface flex flex-col justify-between overflow-hidden">
+          {SECONDARY_PILLARS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.title} className="p-6 space-y-2.5 flex-1">
+                <div className="flex items-center gap-2.5">
+                  <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border-strong bg-elevated text-[#FFC63E]">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <h2 className="text-base font-semibold text-ink">{item.title}</h2>
+                </div>
+                <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                  {item.detail}
+                </p>
               </div>
-              <h2 className="text-base font-semibold text-ink">{item.title}</h2>
-              <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
-                {item.detail}
-              </p>
-            </Card>
-          );
-        })}
+            );
+          })}
+        </Card>
       </section>
 
       <section className="rounded-2xl border border-border-strong bg-surface p-6 sm:p-8 space-y-4">

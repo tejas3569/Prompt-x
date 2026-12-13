@@ -60,43 +60,48 @@ export default function DocsPage() {
       {/* Quickstart Installation Paths */}
       <section className="space-y-4">
         <h2 className="text-xl font-bold text-ink">1. Installing Exported Skill Packs</h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <Card className="p-5 space-y-2.5 bg-surface">
-            <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <SkillGridIcon className="h-4 w-4 text-[#EA580C]" />
-              Claude Code
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-stretch">
+          <Card className="lg:col-span-7 p-6 space-y-3 bg-surface border-[#CC5500]/40 flex flex-col justify-between">
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-base font-semibold text-ink">
+                  <SkillGridIcon className="h-4 w-4 text-[#EA580C]" />
+                  Claude Code (Recommended Workspace Format)
+                </div>
+                <span className="font-mono text-[11px] text-[#FFC63E]">Primary</span>
+              </div>
+              <p className="text-sm text-ink-secondary leading-relaxed">
+                Extract the downloaded Skillwick .zip bundle directly into your project or global Claude skills directory. Supporting checklists unpack automatically alongside the main skill file.
+              </p>
             </div>
-            <p className="text-xs text-ink-secondary leading-relaxed">
-              Extract the downloaded .zip bundle into your project or global skills folder:
-            </p>
-            <div className="rounded-lg border border-border-subtle bg-elevated px-3 py-2 font-mono text-[11px] text-ink">
-              ~/.claude/skills/&lt;skill-slug&gt;/SKILL.md
-            </div>
-          </Card>
-
-          <Card className="p-5 space-y-2.5 bg-surface">
-            <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <WickSparkIcon className="h-4 w-4 text-[#FFC63E]" />
-              Cursor IDE
-            </div>
-            <p className="text-xs text-ink-secondary leading-relaxed">
-              Drop the exported Markdown file inside your workspace rules directory:
-            </p>
-            <div className="rounded-lg border border-border-subtle bg-elevated px-3 py-2 font-mono text-[11px] text-ink">
-              .cursor/rules/&lt;skill-slug&gt;.mdc
+            <div className="rounded-xl border border-border-subtle bg-elevated p-4 font-mono text-xs text-ink space-y-1">
+              <div>~/.claude/skills/&lt;skill-slug&gt;/SKILL.md</div>
+              <div className="text-ink-muted">~/.claude/skills/&lt;skill-slug&gt;/references/checklist.md</div>
             </div>
           </Card>
 
-          <Card className="p-5 space-y-2.5 bg-surface">
-            <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <PackZipIcon className="h-4 w-4 text-[#94A3B8]" />
-              ChatGPT &amp; Gemini
+          <Card className="lg:col-span-5 divide-y divide-border-subtle bg-surface overflow-hidden flex flex-col justify-between">
+            <div className="p-5 space-y-2 flex-1">
+              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <WickSparkIcon className="h-4 w-4 text-[#FFC63E]" />
+                Cursor IDE Rules
+              </div>
+              <p className="text-xs text-ink-secondary leading-relaxed">
+                Save exported rules directly inside your repository:
+              </p>
+              <div className="rounded-lg border border-border-subtle bg-elevated px-3 py-2 font-mono text-[11px] text-ink">
+                .cursor/rules/&lt;skill-slug&gt;.mdc
+              </div>
             </div>
-            <p className="text-xs text-ink-secondary leading-relaxed">
-              Click Copy to Clipboard and paste directly into Custom Instructions or Gems.
-            </p>
-            <div className="rounded-lg border border-border-subtle bg-elevated px-3 py-2 font-mono text-[11px] text-ink">
-              Universal Markdown / Plain Prompt
+
+            <div className="p-5 space-y-2 flex-1">
+              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <PackZipIcon className="h-4 w-4 text-[#94A3B8]" />
+                ChatGPT &amp; Gemini
+              </div>
+              <p className="text-xs text-ink-secondary leading-relaxed">
+                Use Copy to Clipboard and paste straight into Custom Instructions, Projects, or Gemini Gems.
+              </p>
             </div>
           </Card>
         </div>

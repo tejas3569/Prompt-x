@@ -623,10 +623,10 @@ export function FeaturesAndHowItWorks() {
                       Quality 94/100 · Safe
                     </span>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 text-center border-y border-border-subtle/80 py-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-y border-border-subtle/80 py-2.5 text-left">
                     <div>
                       <div className="text-base font-bold text-ink tabular-nums">103</div>
-                      <div className="text-[11px] text-ink-muted">Ready Packs</div>
+                      <div className="text-[11px] text-ink-muted">Curated Packs</div>
                     </div>
                     <div>
                       <div className="text-base font-bold text-[#FFC63E] tabular-nums">5</div>
@@ -637,23 +637,20 @@ export function FeaturesAndHowItWorks() {
                       <div className="text-[11px] text-ink-muted">Sign-Up Required</div>
                     </div>
                   </div>
-                  <p className="text-xs text-ink-secondary italic leading-relaxed">
-                    &ldquo;Instead of debugging why an AI missed a constraint, you start from a vetted rule checklist and copy or download the bundle in one click.&rdquo;
+                  <p className="text-xs text-ink-secondary leading-relaxed">
+                    Checks useEffect dependencies, AbortController teardown, and Context memoization automatically before PR merge.
                   </p>
                 </div>
               </div>
             </Reveal>
 
-            {/* Supporting Steps 02 & 03 */}
-            <RevealStagger
-              stagger={0.12}
-              className="lg:col-span-5 flex flex-col gap-5 justify-between"
-            >
-              {SUPPORTING_STEPS.map((item) => (
-                <RevealItem key={item.step} y={18} duration={0.7} className="flex-1">
-                  <div className="relative h-full rounded-2xl border border-border-strong bg-surface p-6 shadow-lg shadow-black/25 flex flex-col justify-between gap-3">
+            {/* Unified Supporting Steps Panel (02 & 03) */}
+            <Reveal duration={0.74} delay={0.08} y={18} className="lg:col-span-5">
+              <div className="h-full rounded-2xl border border-border-strong bg-surface shadow-lg shadow-black/25 divide-y divide-border-subtle flex flex-col justify-between">
+                {SUPPORTING_STEPS.map((item) => (
+                  <div key={item.step} className="p-6 flex-1 flex flex-col justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-2.5 mb-3">
+                      <div className="flex items-center gap-2.5 mb-2.5">
                         <span className={cn("h-2 w-2 rounded-full", item.accent)} />
                         <span className="font-mono text-xs font-semibold text-ink-muted">
                           STEP {item.step}
@@ -664,7 +661,7 @@ export function FeaturesAndHowItWorks() {
                         {item.description}
                       </p>
                     </div>
-                    <div className="pt-2 border-t border-border-subtle/70 flex items-center justify-between text-xs font-mono text-ink-muted">
+                    <div className="pt-2 flex items-center justify-between text-xs font-mono text-ink-muted">
                       <span>{item.step === "02" ? "7 style modes · 6 targets" : "Clipboard · .md · .zip export"}</span>
                       <Link
                         href={item.step === "02" ? "/studio" : "/docs"}
@@ -675,9 +672,9 @@ export function FeaturesAndHowItWorks() {
                       </Link>
                     </div>
                   </div>
-                </RevealItem>
-              ))}
-            </RevealStagger>
+                ))}
+              </div>
+            </Reveal>
           </div>
         </div>
       </section>
