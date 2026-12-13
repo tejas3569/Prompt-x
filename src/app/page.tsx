@@ -12,8 +12,8 @@ import {
 import { buttonVariants } from "@/components/ui/button-variants";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { CountUp } from "@/components/motion/CountUp";
-import { LiquidMetalCta } from "@/components/motion/LiquidMetalCta";
 import { Reveal } from "@/components/motion/Reveal";
+import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import {
   TypewriterCycle,
   TypewriterSplitText,
@@ -88,18 +88,23 @@ export default function HomePage() {
 
           <Reveal y={8} delay={0.06}>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3 w-full">
-              <LiquidMetalCta className="inline-flex rounded-xl">
+              <SkillwickBorderBeam
+                energized
+                fullWidth={false}
+                borderRadius={12}
+                className="rounded-xl"
+              >
                 <Link
                   href="/skills"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#EA580C]/70 bg-[#EA580C] px-4 py-2.5 text-sm font-semibold text-[#F3F5F7] shadow-[0_0_20px_rgba(234,88,12,0.28)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-[#D97706] active:scale-[0.98] whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#EA580C] bg-[#EA580C] px-4 py-2.5 text-sm font-semibold text-[#F3F5F7] shadow-[0_0_20px_rgba(234,88,12,0.32)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-[#F97316] active:scale-[0.98] whitespace-nowrap"
                 >
                   <Boxes className="h-4 w-4 shrink-0" />
                   <span>Explore Skills Hub</span>
-                  <span className="rounded-full bg-[#07090B]/35 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#FFB77D]">
+                  <span className="rounded-full bg-[#C2410C] border border-[#FB923C]/50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#FFF7ED]">
                     Main
                   </span>
                 </Link>
-              </LiquidMetalCta>
+              </SkillwickBorderBeam>
               <Link
                 href="/studio"
                 className={buttonVariants({ variant: "outline", size: "md" })}

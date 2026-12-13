@@ -3,16 +3,21 @@ import { cn } from "@/lib/utils/cn";
 
 export function Card({
   className,
+  children,
+  showGlow = true,
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+}: React.HTMLAttributes<HTMLDivElement> & { showGlow?: boolean }) {
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border-subtle bg-surface shadow-sm",
+        "relative overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-sm",
         className
       )}
       {...props}
-    />
+    >
+      {showGlow && <span aria-hidden="true" className="panel-glow-beam" />}
+      {children}
+    </div>
   );
 }
 

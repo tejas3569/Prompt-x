@@ -203,6 +203,7 @@ export function HeroPromptLauncher() {
           }
           highlighted
           animateIn={false}
+          showGlow={false}
         >
           <form onSubmit={handleQuickEnhance} className="p-3 sm:p-4">
             <label htmlFor="hero-prompt-input" className="sr-only">
@@ -640,6 +641,7 @@ export function FeaturesAndHowItWorks() {
             {STEPS.map((item) => (
               <RevealItem key={item.step}>
                 <SpotlightCard className="h-full rounded-2xl border border-border-strong bg-surface shadow-lg shadow-black/25 hover:border-[#636B7B] hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(234,88,12,0.1)] transition-all duration-200">
+                  <span aria-hidden="true" className="panel-glow-beam" />
                   <div className="relative h-full p-6">
                     <div className="flex items-center gap-2.5 mb-3">
                       <span className={cn("h-2 w-2 rounded-full", item.accent)} />
@@ -675,7 +677,8 @@ export function FeaturesAndHowItWorks() {
           </p>
         </Reveal>
 
-        <RevealStagger className="grid grid-cols-1 md:grid-cols-2 gap-px rounded-2xl border border-border-strong bg-border-subtle overflow-hidden shadow-xl shadow-black/35">
+        <RevealStagger className="relative grid grid-cols-1 md:grid-cols-2 gap-px rounded-2xl border border-border-strong bg-border-subtle overflow-hidden shadow-xl shadow-black/35">
+          <span aria-hidden="true" className="panel-glow-beam" />
           {FEATURES.map((feature) => {
             const Icon = feature.icon;
             return (
@@ -720,8 +723,9 @@ export function FeaturesAndHowItWorks() {
             {SUPPORTED_PLATFORMS.map((platform) => (
               <div
                 key={platform.name}
-                className="flex min-w-[148px] sm:min-w-[164px] flex-col items-center justify-center rounded-xl border border-border-subtle bg-surface px-4 py-3.5 text-center hover:border-border-strong hover:bg-elevated/60 transition-colors"
+                className="relative overflow-hidden flex min-w-[148px] sm:min-w-[164px] flex-col items-center justify-center rounded-xl border border-border-subtle bg-surface px-4 py-3.5 text-center hover:border-border-strong hover:bg-elevated/60 transition-colors"
               >
+                <span aria-hidden="true" className="panel-glow-beam" />
                 <span className="text-sm font-semibold text-ink whitespace-nowrap">
                   {platform.name}
                 </span>
@@ -757,8 +761,9 @@ export function FAQSection() {
           return (
             <ScrollReveal key={item.q} delay={idx * 0.05}>
               <div
-                className="rounded-2xl border border-border-subtle bg-surface overflow-hidden transition-colors hover:border-border-strong"
+                className="relative rounded-2xl border border-border-subtle bg-surface overflow-hidden transition-colors hover:border-border-strong"
               >
+              <span aria-hidden="true" className="panel-glow-beam" />
               <button
                 type="button"
                 onClick={() => setOpenIndex(isOpen ? null : idx)}

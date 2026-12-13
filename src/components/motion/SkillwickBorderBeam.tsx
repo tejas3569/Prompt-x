@@ -6,18 +6,19 @@ import { useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Wrapper around libraries.dev's `border-beam` for the Hero Quick Prompt Helper.
- * Clearly visible subtle glow at rest, stronger and faster on focus or typing,
- * active on both mobile and desktop viewports.
+ * Wrapper around libraries.dev's `border-beam` using warm Skillwick orange (`sunset` + `staticColors`)
+ * so the glowing beam rotates continuously around both Hero primary CTA and Quick Prompt Helper.
  */
 export function SkillwickBorderBeam({
   children,
   energized = false,
+  fullWidth = true,
   borderRadius = 16,
   className,
 }: {
   children: React.ReactNode;
   energized?: boolean;
+  fullWidth?: boolean;
   borderRadius?: number;
   className?: string;
 }) {
@@ -32,21 +33,22 @@ export function SkillwickBorderBeam({
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  const restStrength = compact ? 0.56 : 0.64;
-  const activeStrength = compact ? 0.92 : 1;
+  const restStrength = compact ? 0.58 : 0.68;
+  const activeStrength = compact ? 0.94 : 1;
 
   return (
     <BorderBeam
       size="md"
       colorVariant="sunset"
+      staticColors
       theme="dark"
       active={!reduced}
       borderRadius={borderRadius}
       strength={energized ? activeStrength : restStrength}
       brightness={energized ? 1.85 : 1.45}
-      duration={energized ? 1.8 : 3.2}
-      glowSize={compact ? 0.95 : energized ? 1.4 : 1.1}
-      className={cn("w-full", className)}
+      duration={energized ? 2.1 : 3.2}
+      glowSize={compact ? 0.95 : energized ? 1.3 : 1.08}
+      className={cn(fullWidth ? "w-full" : "inline-flex w-fit", className)}
     >
       {children}
     </BorderBeam>

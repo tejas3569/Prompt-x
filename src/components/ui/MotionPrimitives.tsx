@@ -138,6 +138,7 @@ export function FloatingWindow({
   highlighted = false,
   interactive = false,
   showDots = true,
+  showGlow = true,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -148,6 +149,7 @@ export function FloatingWindow({
   highlighted?: boolean;
   interactive?: boolean;
   showDots?: boolean;
+  showGlow?: boolean;
 }) {
   const containerClassName = cn(
     "relative rounded-2xl bg-surface overflow-hidden flex flex-col transition-all duration-300 ease-out",
@@ -161,6 +163,7 @@ export function FloatingWindow({
 
   const innerContent = (
     <>
+      {showGlow && <span aria-hidden="true" className="panel-glow-beam" />}
       {highlighted && (
         <div
           aria-hidden="true"
