@@ -27,7 +27,6 @@ import {
   Wrench,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
-import { GooeyPills } from "@/components/motion/GooeyPills";
 import { SkillGeneratorPanel } from "@/components/skills/SkillGeneratorPanel";
 import {
   SkillImportModal,
@@ -1181,109 +1180,6 @@ export function SkillsHubClient({
                         <option value="all">Most Downloaded</option>
                       </Select>
                     </div>
-                  </div>
-
-                  {/* Quick Sort Mode Switcher */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border-subtle">
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                      Sort Mode
-                    </span>
-                    <GooeyPills<MarketplaceSort>
-                      items={[
-                        { id: "popular", label: "Best First" },
-                        { id: "trending", label: "Trending Now" },
-                        { id: "recent", label: "Newest & Rising" },
-                        { id: "all", label: "Most Downloaded" },
-                      ]}
-                      activeId={sortBy}
-                      onSelect={(nextSort) => {
-                        applyDiscoverCacheIfPresent(
-                          selectedCategory,
-                          nextSort,
-                          1,
-                          "unified",
-                          searchQuery
-                        );
-                        setSortBy(nextSort);
-                        setPage(1);
-                      }}
-                      fill="#EA580C"
-                      radius={9999}
-                      className="inline-block max-w-full rounded-full border border-border-subtle bg-elevated/45 p-1"
-                      buttonClassName="rounded-full px-3 py-1 text-[11px] font-medium"
-                    />
-                  </div>
-
-                  {/* Quick Category & Trending Pills */}
-                  <div className="pt-2 border-t border-border-subtle">
-                    <GooeyPills<string>
-                      items={[
-                        {
-                          id: "video-shorts:trending",
-                          label: (
-                            <span className="inline-flex items-center gap-1">
-                              <Flame className="h-3 w-3" />
-                              Video &amp; Shorts &middot; Trending
-                            </span>
-                          ),
-                        },
-                        {
-                          id: "all:trending",
-                          label: (
-                            <span className="inline-flex items-center gap-1">
-                              <Sparkles className="h-3 w-3" />
-                              Trending Now
-                            </span>
-                          ),
-                        },
-                        {
-                          id: "all:popular",
-                          label: "All Skills (1,540)",
-                        },
-                        ...categories
-                          .filter((cat) => cat.slug !== "video-shorts")
-                          .slice(0, 7)
-                          .map((cat) => ({
-                            id: cat.slug,
-                            label: cat.name,
-                          })),
-                      ]}
-                      activeId={
-                        selectedCategory === "video-shorts" && sortBy === "trending"
-                          ? "video-shorts:trending"
-                          : selectedCategory === "all" && sortBy === "trending"
-                            ? "all:trending"
-                            : selectedCategory === "all"
-                              ? "all:popular"
-                              : selectedCategory
-                      }
-                      onSelect={(nextId) => {
-                        if (nextId === "video-shorts:trending") {
-                          applyDiscoverCacheIfPresent("video-shorts", "trending", 1, "unified", searchQuery);
-                          setSelectedCategory("video-shorts");
-                          setSortBy("trending");
-                          setPage(1);
-                        } else if (nextId === "all:trending") {
-                          applyDiscoverCacheIfPresent("all", "trending", 1, "unified", searchQuery);
-                          setSelectedCategory("all");
-                          setSortBy("trending");
-                          setPage(1);
-                        } else if (nextId === "all:popular") {
-                          applyDiscoverCacheIfPresent("all", "popular", 1, "unified", searchQuery);
-                          setSelectedCategory("all");
-                          setSortBy("popular");
-                          setPage(1);
-                        } else {
-                          applyDiscoverCacheIfPresent(nextId, sortBy, 1, "unified", searchQuery);
-                          setSelectedCategory(nextId);
-                          setPage(1);
-                        }
-                      }}
-                      fill="#EA580C"
-                      radius={9999}
-                      className="rounded-2xl border border-border-subtle bg-elevated/45 p-1"
-                      buttonClassName="rounded-full px-3 py-1 text-[11px] font-medium"
-                    />
                   </div>
                 </div>
               </FloatingWindow>
