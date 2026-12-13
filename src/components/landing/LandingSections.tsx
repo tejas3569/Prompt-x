@@ -179,7 +179,7 @@ export function HeroPromptLauncher() {
           </Badge>
         }
         rightSlot={
-          <span className="hidden sm:inline text-[11px] font-mono text-[#FFC63E]">
+          <span className="text-[11px] font-mono text-[#D97706]">
             Style: {mode}
           </span>
         }

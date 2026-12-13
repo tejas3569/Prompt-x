@@ -110,19 +110,19 @@ export default function HomePage() {
           </FadeIn>
 
           <FadeIn y={8} delay={0.08}>
-            <div className="hidden sm:flex flex-wrap items-center justify-center gap-5 mt-5 text-xs font-mono text-ink-muted">
-              <span className="inline-flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#CC5500]" />100+ Ready AI Skills
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 sm:gap-5 mt-5 text-[11px] sm:text-xs font-mono text-ink-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" />100+ Ready AI Skills
               </span>
-              <span className="text-border-strong">/</span>
-              <span className="inline-flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#FFC63E]" />Easy Prompt Enhancer
+              <span className="hidden sm:inline text-border-strong">/</span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />Easy Prompt Enhancer
               </span>
-              <span className="text-border-strong">/</span>
-              <span className="inline-flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#636B7B]" />Works with ChatGPT, Claude &amp; Cursor
+              <span className="hidden sm:inline text-border-strong">/</span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#64748B]" />Works with ChatGPT, Claude &amp; Cursor
               </span>
-              <span className="text-border-strong">/</span>
+              <span className="hidden sm:inline text-border-strong">/</span>
               <span>Free · No Sign-Up Needed</span>
             </div>
           </FadeIn>

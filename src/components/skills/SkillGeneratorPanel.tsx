@@ -273,13 +273,13 @@ export function SkillGeneratorPanel({
 
               <div className="space-y-1.5">
                 <span className="text-xs font-medium text-ink-secondary">Complexity</span>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                   {(["focused", "standard", "comprehensive"] as const).map((lvl) => (
                     <button
                       key={lvl}
                       type="button"
                       onClick={() => setComplexity(lvl)}
-                      className={`rounded-lg border px-3 py-2 text-xs font-medium capitalize transition-colors ${
+                      className={`rounded-lg border px-1.5 sm:px-3 py-2 text-[11px] sm:text-xs font-medium capitalize truncate transition-colors ${
                         complexity === lvl
                           ? "border-[#EA580C] bg-[#2F1500] text-[#FFB77D]"
                           : "border-border-subtle bg-elevated/40 text-ink-secondary hover:text-ink hover:border-border-strong"
@@ -683,7 +683,7 @@ export function SkillGeneratorPanel({
                   </Button>
                 </div>
 
-                <Button loading={saving} onClick={handleSave}>
+                <Button loading={saving} onClick={handleSave} className="w-full sm:w-auto">
                   <BookmarkPlus className="h-4 w-4" />
                   Save to My Skills
                 </Button>

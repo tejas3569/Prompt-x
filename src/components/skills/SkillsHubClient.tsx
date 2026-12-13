@@ -887,8 +887,8 @@ export function SkillsHubClient({
               {/* Skills Hub Welcome Typing Strip */}
               <div className="rounded-2xl border border-border-subtle bg-surface/85 px-4 py-4 sm:px-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-1.5 min-w-0">
-                  <div className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-lg border border-border-subtle bg-[#0a0d0b] px-2.5 py-1 text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-ink-secondary">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#CC5500] shrink-0" />
+                  <div className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-lg border border-border-subtle bg-[#0E1216] px-2.5 py-1 text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-ink-secondary">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C] shrink-0" />
                     <span className="shrink-0">Skills Hub &middot;</span>
                     <TypewriterCycle
                       phrases={[
@@ -897,7 +897,7 @@ export function SkillsHubClient({
                         "1-Click Skill Packs",
                         "Beginner Skill Hub",
                       ]}
-                      className="text-[#EFF1F0]"
+                      className="text-[#F3F5F7]"
                     />
                   </div>
                   <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-ink leading-[1.28]">
