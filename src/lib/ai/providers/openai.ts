@@ -28,6 +28,22 @@ export const openAIProvider: AIProvider = {
       process.env.OPENAI_BASE_URL?.trim() || "https://api.openai.com/v1"
     ).replace(/\/+$/, "");
     const model = this.getModel();
+    const expectsXml =
+      input.systemPrompt.includes("<IMPROVED_SKILL_MD>") ||
+      input.systemPrompt.includes("<TRANSLATED_SKILL_MD>");
+
+    const body: Record<string, unknown> = {
+      model,
+      temperature: input.temperature,
+      max_tokens: input.maxTokens,
+      messages: [
+        { role: "system", content: input.systemPrompt },
+        { role: "user", content: input.userPrompt },
+      ],
+    };
+    if (!expectsXml) {
+      body.response_format = { type: "json_object" };
+    }
 
     const response = await fetch(`${baseUrl}/chat/completions`, {
       method: "POST",
@@ -35,16 +51,7 @@ export const openAIProvider: AIProvider = {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
       },
-      body: JSON.stringify({
-        model,
-        temperature: input.temperature,
-        max_tokens: input.maxTokens,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: input.systemPrompt },
-          { role: "user", content: input.userPrompt },
-        ],
-      }),
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(55_000),
     });
 
