@@ -59,37 +59,6 @@ const SUPPORTED_PLATFORMS = [
   { name: "Universal AI", tag: "Works Anywhere" },
 ];
 
-const FEATURES = [
-  {
-    code: "01",
-    icon: SkillGridIcon,
-    title: "100+ Ready AI Skills",
-    description:
-      "Start with tested step-by-step skill packs instead of figuring out complex instructions from scratch.",
-  },
-  {
-    code: "02",
-    icon: WickSparkIcon,
-    title: "Plain English to Better Prompts",
-    description:
-      "Type a simple idea in everyday words—Skillwick turns it into a clear prompt any AI understands.",
-  },
-  {
-    code: "03",
-    icon: SculptWandIcon,
-    title: "Built-In AI Helpers",
-    description:
-      "Generate a brand-new skill, improve weak rules, translate languages, or check quality with one click.",
-  },
-  {
-    code: "04",
-    icon: ShieldBadgeIcon,
-    title: "Beginner-Friendly & Safe",
-    description:
-      "Try everything free with no sign-up required. Save skills and prompts safely when you create an account.",
-  },
-];
-
 const SUPPORTING_STEPS = [
   {
     step: "02",
@@ -492,15 +461,6 @@ export function SkillsHubHomeSection() {
           className="border-[#CC5500]/65 [contain:layout_style]"
           title="Start Here · Skillwick AI Skills Hub"
           badge={<Badge variant="accent">100+ Ready Skills</Badge>}
-          rightSlot={
-            <Link
-              href="/skills"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#CC5500] px-3 py-1.5 text-xs font-bold text-[#EFF1F0] shadow-sm transition-colors hover:bg-[#df620a]"
-            >
-              <SkillGridIcon className="h-3.5 w-3.5" />
-              Explore Skills Hub
-            </Link>
-          }
         >
           <div className="bg-surface p-5 sm:p-8 space-y-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -720,56 +680,6 @@ export function FeaturesAndHowItWorks() {
             </RevealStagger>
           </div>
         </div>
-      </section>
-
-      {/* Why Skillwick Grid */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:py-16 lg:px-8">
-        <Reveal
-          duration={0.72}
-          y={16}
-          className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-8"
-        >
-          <div className="max-w-2xl">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500] mb-2">
-              Skills + Prompts Together
-            </p>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
-              Everything you need without the guesswork
-            </h2>
-          </div>
-          <p className="max-w-md text-sm text-ink-secondary leading-relaxed">
-            Built so anyone can start quickly—no complex setup or prompt jargon required.
-          </p>
-        </Reveal>
-
-        <RevealStagger
-          stagger={0.1}
-          className="grid grid-cols-1 md:grid-cols-2 gap-px rounded-2xl border border-border-strong bg-border-subtle overflow-hidden shadow-xl shadow-black/35"
-        >
-          {FEATURES.map((feature) => {
-            const Icon = feature.icon;
-            return (
-              <RevealItem key={feature.title} y={16} duration={0.68} className="h-full">
-                <div className="bg-surface p-6 hover:bg-elevated/45 transition-colors flex flex-col justify-between gap-3 h-full">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs text-ink-muted">
-                      {feature.code}
-                    </span>
-                    <Icon className="h-4 w-4 text-[#CC5500]" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-semibold text-ink">
-                      {feature.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm text-ink-secondary leading-relaxed">
-                      {feature.description}
-                    </p>
-                  </div>
-                </div>
-              </RevealItem>
-            );
-          })}
-        </RevealStagger>
       </section>
 
       {/* Supported Platforms Marquee Strip */}

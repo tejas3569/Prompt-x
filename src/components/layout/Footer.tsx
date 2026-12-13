@@ -11,11 +11,9 @@ export function Footer() {
           <div className="space-y-3">
             <BrandLogo showTagline />
             <p className="text-sm text-ink-secondary leading-relaxed">
-              Skillwick AI (Skillwick) turns rough thoughts into structured, high-precision
-              prompts and reusable AI agent skills for ChatGPT, Gemini, Claude, DeepSeek,
-              Copilot, Cursor, and Grok.
+              Skillwick AI turns rough ideas into structured prompts and reusable AI
+              agent skills for ChatGPT, Gemini, Claude, DeepSeek, Copilot, and Cursor.
             </p>
-            <p className="text-xs text-ink-muted">Formerly PromptX.</p>
           </div>
 
           <div className="space-y-3">
@@ -138,9 +136,9 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-border-subtle pt-6 text-xs text-ink-muted sm:flex-row sm:items-center">
           <p>
-            © 2026 Skillwick AI. Model-agnostic prompt engineering workspace.
+            © 2026 Skillwick AI. Model-agnostic prompt &amp; agent skill workspace.
           </p>
-          <p>Server-side AI abstraction · Row-level security ready</p>
+          <p>Free guest access · Open source on GitHub</p>
         </div>
       </div>
     </footer>

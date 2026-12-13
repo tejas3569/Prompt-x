@@ -103,23 +103,6 @@ export default function HomePage() {
           <div className="mt-5 w-full">
             <HeroPromptLauncher />
           </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 sm:gap-5 mt-5 text-[11px] sm:text-xs font-mono text-ink-muted">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" />
-              100+ Ready AI Skills
-            </span>
-            <span className="hidden sm:inline text-border-strong">/</span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />Easy Prompt Enhancer
-            </span>
-            <span className="hidden sm:inline text-border-strong">/</span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#64748B]" />Works with ChatGPT, Claude &amp; Cursor
-            </span>
-            <span className="hidden sm:inline text-border-strong">/</span>
-            <span>Free · No Sign-Up Needed</span>
-          </div>
         </div>
       </section>
 

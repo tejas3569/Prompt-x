@@ -74,7 +74,7 @@ export function Navbar() {
       const currentY = Math.max(0, window.scrollY);
       const delta = currentY - lastScrollYRef.current;
 
-      if (currentY <= 72) {
+      if (currentY <= 48) {
         setHiddenState((prev) =>
           prev.path === pathname && !prev.hidden ? prev : { path: pathname, hidden: false }
         );
@@ -85,7 +85,7 @@ export function Navbar() {
           lastDirRef.current = "down";
           dirAnchorYRef.current = lastScrollYRef.current;
         }
-        if (currentY - dirAnchorYRef.current >= 18) {
+        if (currentY > 56 && currentY - dirAnchorYRef.current >= 10) {
           setHiddenState((prev) =>
             prev.path === pathname && prev.hidden ? prev : { path: pathname, hidden: true }
           );
@@ -95,7 +95,7 @@ export function Navbar() {
           lastDirRef.current = "up";
           dirAnchorYRef.current = lastScrollYRef.current;
         }
-        if (dirAnchorYRef.current - currentY >= 20) {
+        if (dirAnchorYRef.current - currentY >= 18) {
           setHiddenState((prev) =>
             prev.path === pathname && !prev.hidden ? prev : { path: pathname, hidden: false }
           );
@@ -135,7 +135,7 @@ export function Navbar() {
     <>
       <header
         className={cn(
-          "sticky top-0 z-40 border-b border-border-subtle glass-panel focus-within:translate-y-0 will-change-transform",
+          "sticky top-0 z-40 border-b border-border-subtle glass-panel will-change-transform",
           !reduced && "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
           isHeaderHidden ? "-translate-y-full" : "translate-y-0"
         )}
