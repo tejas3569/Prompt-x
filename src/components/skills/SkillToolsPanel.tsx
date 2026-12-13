@@ -32,6 +32,7 @@ import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
+import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
@@ -531,19 +532,25 @@ export function SkillToolsPanel({
               </div>
             )}
 
-            <Button
-              className="w-full"
-              loading={loading}
-              disabled={
-                activeTool === "suggest_names"
-                  ? nameTopic.trim().length < 3
-                  : skillMd.trim().length < 10
-              }
-              onClick={handleRunTool}
-            >
-              <Sparkles className="h-4 w-4" />
-              Run {TOOL_TABS.find((t) => t.id === activeTool)?.label}
-            </Button>
+            <LiquidMetalButton fullWidth borderRadius={12}>
+              <Button
+                className="w-full"
+                disabled={
+                  loading ||
+                  (activeTool === "suggest_names"
+                    ? nameTopic.trim().length < 3
+                    : skillMd.trim().length < 10)
+                }
+                onClick={handleRunTool}
+              >
+                {loading ? (
+                  <SkillwickOrb state="working" size={20} color="#F3F5F7" />
+                ) : (
+                  <Sparkles className="h-4 w-4" />
+                )}
+                Run {TOOL_TABS.find((t) => t.id === activeTool)?.label}
+              </Button>
+            </LiquidMetalButton>
           </div>
         </FloatingWindow>
 

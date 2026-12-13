@@ -27,6 +27,7 @@ import {
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
+import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
@@ -326,17 +327,22 @@ export function SkillGeneratorPanel({
                 </div>
               )}
 
-              <Button
-                className="w-full"
-                loading={generating}
-                disabled={goalPrompt.trim().length < 8}
-                onClick={handleGenerate}
-              >
-                <Wand2 className="h-4 w-4" />
-                {generating
-                  ? "Enhancing Prompt in Skillwick & Creating Skill..."
-                  : "Enhance in Skillwick & Generate SKILL.md"}
-              </Button>
+              <LiquidMetalButton fullWidth borderRadius={12}>
+                <Button
+                  className="w-full"
+                  disabled={generating || goalPrompt.trim().length < 8}
+                  onClick={handleGenerate}
+                >
+                  {generating ? (
+                    <SkillwickOrb state="working" size={20} color="#F3F5F7" />
+                  ) : (
+                    <Wand2 className="h-4 w-4" />
+                  )}
+                  {generating
+                    ? "Enhancing Prompt in Skillwick & Creating Skill..."
+                    : "Enhance in Skillwick & Generate SKILL.md"}
+                </Button>
+              </LiquidMetalButton>
             </>
           ) : (
             <>

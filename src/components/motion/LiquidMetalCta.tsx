@@ -1,47 +1,62 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
+import React, { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-
-const DynamicMetalFx = dynamic(
-  () => import("metal-fx").then((m) => m.MetalFx),
-  { ssr: false }
-);
+import { MetalFx, useMetalBend, type MetalFxPreset } from "metal-fx";
+import { cn } from "@/lib/utils/cn";
 
 /**
- * Liquid Metal wrapper (`metal-fx`) scoped strictly to the single Hero primary CTA
- * on both mobile and desktop viewports. Keeps link SSR-visible immediately with zero CLS.
+ * Interactive Liquid Metal wrapper (`metal-fx`) for send / enhance / generate action buttons.
+ * Uses `preset="chromatic"`, `strength={0.9}`, `innerShadow`, and `useMetalBend` cursor bending
+ * on both mobile and desktop viewports while keeping SSR HTML crisp and shift-free.
  */
-export function LiquidMetalCta({
+export function LiquidMetalButton({
   children,
+  fullWidth = false,
+  preset = "chromatic",
+  strength = 0.9,
+  borderRadius = 12,
   className,
 }: {
   children: React.ReactElement;
+  fullWidth?: boolean;
+  preset?: MetalFxPreset;
+  strength?: number;
+  borderRadius?: number;
   className?: string;
 }) {
   const reduced = useReducedMotion();
   const [mounted, setMounted] = useState(false);
+  const metalRef = useRef<HTMLDivElement | null>(null);
+
+  useMetalBend(metalRef);
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setMounted(true));
     return () => cancelAnimationFrame(id);
   }, []);
 
+  const layoutClass = cn(fullWidth ? "block w-full" : "inline-flex", className);
+
   if (reduced || !mounted) {
-    return <span className={className}>{children}</span>;
+    return <span className={layoutClass}>{children}</span>;
   }
 
   return (
-    <DynamicMetalFx
-      preset="chromatic"
+    <MetalFx
+      ref={metalRef}
+      preset={preset}
       variant="button"
       theme="dark"
-      strength={0.95}
-      glowGain={1}
-      className={className}
+      strength={strength}
+      glowGain={0.95}
+      innerShadow
+      borderRadius={borderRadius}
+      className={layoutClass}
     >
       {children}
-    </DynamicMetalFx>
+    </MetalFx>
   );
 }
+
+export const LiquidMetalCta = LiquidMetalButton;

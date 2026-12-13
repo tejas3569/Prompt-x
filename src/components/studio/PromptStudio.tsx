@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
 import { CopyMorph } from "@/components/motion/CopyMorph";
+import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { Badge } from "@/components/ui/Badge";
@@ -804,19 +805,21 @@ export function PromptStudio() {
           </div>
 
           {/* Primary Action */}
-          <Button
-            size="lg"
-            className="w-full"
-            disabled={loading}
-            onClick={() => void runEnhancement(false)}
-          >
-            {loading ? (
-              <SkillwickOrb state="working" size={20} color="#F3F5F7" />
-            ) : (
-              <Sparkles className="h-4 w-4" />
-            )}
-            {workflowType === "improve" ? "Improve Prompt" : "Enhance Prompt"}
-          </Button>
+          <LiquidMetalButton fullWidth borderRadius={12}>
+            <Button
+              size="lg"
+              className="w-full"
+              disabled={loading}
+              onClick={() => void runEnhancement(false)}
+            >
+              {loading ? (
+                <SkillwickOrb state="working" size={20} color="#F3F5F7" />
+              ) : (
+                <Sparkles className="h-4 w-4" />
+              )}
+              {workflowType === "improve" ? "Improve Prompt" : "Enhance Prompt"}
+            </Button>
+          </LiquidMetalButton>
           </div>
         </motion.section>
 

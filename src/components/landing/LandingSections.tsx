@@ -20,6 +20,7 @@ import { useApp } from "@/components/providers/AppProviders";
 import { CopyMorph } from "@/components/motion/CopyMorph";
 import { CountUp } from "@/components/motion/CountUp";
 import { GooeyPills } from "@/components/motion/GooeyPills";
+import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { Marquee } from "@/components/motion/Marquee";
 import {
   Reveal,
@@ -241,19 +242,21 @@ export function HeroPromptLauncher() {
                   Full Studio
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
-                <Button type="submit" size="md" disabled={loading}>
-                  {loading ? (
-                    <SkillwickOrb
-                      state="working"
-                      size={20}
-                      color="#F3F5F7"
-                      label="Enhancing prompt"
-                    />
-                  ) : (
-                    <Sparkles className="h-4 w-4" />
-                  )}
-                  Improve My Prompt
-                </Button>
+                <LiquidMetalButton borderRadius={12}>
+                  <Button type="submit" size="md" disabled={loading}>
+                    {loading ? (
+                      <SkillwickOrb
+                        state="working"
+                        size={20}
+                        color="#F3F5F7"
+                        label="Enhancing prompt"
+                      />
+                    ) : (
+                      <Sparkles className="h-4 w-4" />
+                    )}
+                    Improve My Prompt
+                  </Button>
+                </LiquidMetalButton>
               </div>
             </div>
           </form>
