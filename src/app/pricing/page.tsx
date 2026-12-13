@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, Clock, Info, Sparkles } from "lucide-react";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { Badge } from "@/components/ui/Badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
@@ -124,8 +125,8 @@ export default function PricingPage() {
       </FadeIn>
 
       <StaggerContainer className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {TIERS.map((tier) => (
-          <StaggerCard key={tier.name} className="h-full">
+        {TIERS.map((tier) => {
+          const tierCard = (
             <Card
               className={
                 tier.highlighted
@@ -192,8 +193,19 @@ export default function PricingPage() {
               </Link>
             </div>
           </Card>
-          </StaggerCard>
-        ))}
+          );
+          return (
+            <StaggerCard key={tier.name} className="h-full">
+              {tier.highlighted ? (
+                <SkillwickBorderBeam borderRadius={16} className="h-full">
+                  {tierCard}
+                </SkillwickBorderBeam>
+              ) : (
+                tierCard
+              )}
+            </StaggerCard>
+          );
+        })}
       </StaggerContainer>
     </div>
   );

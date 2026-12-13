@@ -27,6 +27,7 @@ import {
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
+import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
 import {
@@ -426,48 +427,53 @@ export function SkillGeneratorPanel({
         </div>
       </FloatingWindow>
 
-      <FloatingWindow
-        animateIn={false}
-        title="Generated / Custom SKILL.md Output"
-        rightSlot={
-          skillMd ? (
-            <div className="flex items-center gap-1">
-              {(
-                [
-                  { id: "preview", label: "Preview", icon: Eye },
-                  { id: "raw", label: "Edit", icon: Code2 },
-                  { id: "quality", label: "Score", icon: Gauge },
-                ] as const
-              ).map((tab) => {
-                const Icon = tab.icon;
-                const active = viewMode === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setViewMode(tab.id)}
-                    className={`relative z-0 inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs transition-colors ${
-                      active
-                        ? "text-ink font-medium"
-                        : "text-ink-muted hover:text-ink"
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="generator-view-pill"
-                        transition={{ duration: 0.2, ease: EASE_SMOOTH }}
-                        className="absolute inset-0 rounded-lg bg-elevated border border-border-subtle -z-10"
-                      />
-                    )}
-                    <Icon className="h-3.5 w-3.5" /> {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-          ) : null
-        }
+      <SkillwickBorderBeam
+        energized={generating}
+        borderRadius={16}
         className="lg:col-span-7 flex flex-col"
       >
+        <FloatingWindow
+          animateIn={false}
+          title="Generated / Custom SKILL.md Output"
+          rightSlot={
+            skillMd ? (
+              <div className="flex items-center gap-1">
+                {(
+                  [
+                    { id: "preview", label: "Preview", icon: Eye },
+                    { id: "raw", label: "Edit", icon: Code2 },
+                    { id: "quality", label: "Score", icon: Gauge },
+                  ] as const
+                ).map((tab) => {
+                  const Icon = tab.icon;
+                  const active = viewMode === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setViewMode(tab.id)}
+                      className={`relative z-0 inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs transition-colors ${
+                        active
+                          ? "text-ink font-medium"
+                          : "text-ink-muted hover:text-ink"
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="generator-view-pill"
+                          transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+                          className="absolute inset-0 rounded-lg bg-elevated border border-border-subtle -z-10"
+                        />
+                      )}
+                      <Icon className="h-3.5 w-3.5" /> {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null
+          }
+          className="h-full w-full flex flex-col"
+        >
         <div className="p-5 space-y-4 flex-1 flex flex-col justify-between">
           {generating ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center py-16 space-y-4">
@@ -679,6 +685,7 @@ export function SkillGeneratorPanel({
           )}
         </div>
       </FloatingWindow>
+      </SkillwickBorderBeam>
     </div>
   );
 }

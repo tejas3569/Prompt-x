@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
 import { CopyMorph } from "@/components/motion/CopyMorph";
+import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
@@ -502,7 +503,6 @@ export function PromptStudio() {
           aria-label="Prompt configuration and input"
           className="relative lg:col-span-5 rounded-2xl border border-[#636B7B]/50 bg-surface overflow-hidden shadow-2xl shadow-black/12 dark:shadow-black/55 ring-1 ring-[#CC5500]/15"
         >
-          <span aria-hidden="true" className="panel-glow-beam" />
           <div className="h-[2px] w-full bg-[#CC5500]" aria-hidden="true" />
           <div className="flex items-center justify-between border-b border-[#1f2622] bg-[#020403] px-4 py-2.5 text-[#EFF1F0]">
             <div className="flex items-center gap-2.5">
@@ -518,46 +518,48 @@ export function PromptStudio() {
           <div className="p-4 sm:p-5 space-y-5">
           {/* Workflow Toggle */}
           <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-elevated p-1 border border-border-subtle">
-            <button
-              type="button"
-              onClick={() => setWorkflowType("create")}
-              className={cn(
-                "relative z-0 rounded-lg py-2 px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-1.5",
-                workflowType === "create"
-                  ? "text-ink"
-                  : "text-ink-secondary hover:text-ink"
-              )}
-            >
-              {workflowType === "create" && (
-                <motion.span
-                  layoutId="studio-workflow-pill"
-                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute inset-0 rounded-lg bg-surface shadow-sm -z-10"
-                />
-              )}
-              <Sparkles className="h-3.5 w-3.5 text-ink" />
-              Enhance Idea
-            </button>
-            <button
-              type="button"
-              onClick={() => setWorkflowType("improve")}
-              className={cn(
-                "relative z-0 rounded-lg py-2 px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-1.5",
-                workflowType === "improve"
-                  ? "text-ink"
-                  : "text-ink-secondary hover:text-ink"
-              )}
-            >
-              {workflowType === "improve" && (
-                <motion.span
-                  layoutId="studio-workflow-pill"
-                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute inset-0 rounded-lg bg-surface shadow-sm -z-10"
-                />
-              )}
-              <Wand2 className="h-3.5 w-3.5 text-ink" />
-              Improve Draft
-            </button>
+            {workflowType === "create" ? (
+              <SkillwickBorderBeam borderRadius={8} energized className="w-full">
+                <button
+                  type="button"
+                  onClick={() => setWorkflowType("create")}
+                  className="relative z-0 w-full rounded-lg py-2 px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-1.5 bg-surface text-ink shadow-sm"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-[#EA580C]" />
+                  Enhance Idea
+                </button>
+              </SkillwickBorderBeam>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setWorkflowType("create")}
+                className="relative z-0 rounded-lg py-2 px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-1.5 text-ink-secondary hover:text-ink"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-ink" />
+                Enhance Idea
+              </button>
+            )}
+            {workflowType === "improve" ? (
+              <SkillwickBorderBeam borderRadius={8} energized className="w-full">
+                <button
+                  type="button"
+                  onClick={() => setWorkflowType("improve")}
+                  className="relative z-0 w-full rounded-lg py-2 px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-1.5 bg-surface text-ink shadow-sm"
+                >
+                  <Wand2 className="h-3.5 w-3.5 text-[#EA580C]" />
+                  Improve Draft
+                </button>
+              </SkillwickBorderBeam>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setWorkflowType("improve")}
+                className="relative z-0 rounded-lg py-2 px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer flex items-center justify-center gap-1.5 text-ink-secondary hover:text-ink"
+              >
+                <Wand2 className="h-3.5 w-3.5 text-ink" />
+                Improve Draft
+              </button>
+            )}
           </div>
 
           {/* Quick Example Chips */}
@@ -819,17 +821,18 @@ export function PromptStudio() {
         </motion.section>
 
         {/* RIGHT COLUMN: Editable Enhanced Output & Analysis */}
+        <SkillwickBorderBeam
+          energized={loading}
+          borderRadius={16}
+          className="lg:col-span-7 flex flex-col"
+        >
         <motion.section
           initial={{ opacity: 0, y: 20, scale: 0.988 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.54, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
           aria-label="Enhanced prompt output"
-          className="relative lg:col-span-7 rounded-2xl border border-[#636B7B]/55 bg-surface overflow-hidden shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/20 min-h-[540px] flex flex-col"
+          className="relative h-full w-full rounded-2xl border border-[#636B7B]/55 bg-surface overflow-hidden shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/20 min-h-[540px] flex flex-col"
         >
-          <span
-            aria-hidden="true"
-            className={cn("panel-glow-beam", loading && "panel-glow-beam--fast")}
-          />
           <div className="h-[2px] w-full bg-[#CC5500]" aria-hidden="true" />
           <div className="flex items-center justify-between border-b border-[#1f2622] bg-[#020403] px-4 py-2.5 text-[#EFF1F0]">
             <div className="flex items-center gap-2.5">
@@ -1220,6 +1223,7 @@ export function PromptStudio() {
           </AnimatePresence>
           </div>
         </motion.section>
+        </SkillwickBorderBeam>
       </div>
     </div>
   );

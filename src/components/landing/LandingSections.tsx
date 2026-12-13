@@ -444,40 +444,42 @@ export function BeforeAfterShowcase() {
 
           {/* After Floating Card */}
           <div className="lg:col-span-8">
-            <FloatingWindow
-              title="Enhanced Output"
-              highlighted
-              badge={
-                <Badge
-                  variant="outline"
-                  className="border-[#636B7B]/60 text-[#FFC63E] bg-[#121714]"
-                >
-                  Mode: {current.mode}
-                </Badge>
-              }
-              rightSlot={
-                <div className="flex items-center gap-3">
-                  <Button size="sm" variant="secondary" onClick={handleCopyShowcase}>
-                    <CopyMorph copied={copiedShowcase} />
-                  </Button>
-                  <Link
-                    href={`/studio?idea=${encodeURIComponent(current.rawInput)}&mode=${current.mode}`}
-                    className="text-xs font-semibold text-[#CC5500] hover:underline inline-flex items-center gap-1"
+            <SkillwickBorderBeam borderRadius={16}>
+              <FloatingWindow
+                title="Enhanced Output"
+                highlighted
+                badge={
+                  <Badge
+                    variant="outline"
+                    className="border-[#636B7B]/60 text-[#FFC63E] bg-[#121714]"
                   >
-                    Try in Studio
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
+                    Mode: {current.mode}
+                  </Badge>
+                }
+                rightSlot={
+                  <div className="flex items-center gap-3">
+                    <Button size="sm" variant="secondary" onClick={handleCopyShowcase}>
+                      <CopyMorph copied={copiedShowcase} />
+                    </Button>
+                    <Link
+                      href={`/studio?idea=${encodeURIComponent(current.rawInput)}&mode=${current.mode}`}
+                      className="text-xs font-semibold text-[#CC5500] hover:underline inline-flex items-center gap-1"
+                    >
+                      Try in Studio
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                }
+                animateIn={false}
+              >
+                <div className="p-4 sm:p-5">
+                  <pre className="h-72 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border-subtle bg-elevated/60 p-4 font-mono text-xs sm:text-[13px] text-ink leading-relaxed">
+                    {displayedStream}
+                    <TypeStreamCaret active={phase === "streaming"} />
+                  </pre>
                 </div>
-              }
-              animateIn={false}
-            >
-              <div className="p-4 sm:p-5">
-                <pre className="h-72 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border-subtle bg-elevated/60 p-4 font-mono text-xs sm:text-[13px] text-ink leading-relaxed">
-                  {displayedStream}
-                  <TypeStreamCaret active={phase === "streaming"} />
-                </pre>
-              </div>
-            </FloatingWindow>
+              </FloatingWindow>
+            </SkillwickBorderBeam>
           </div>
         </motion.div>
       </AnimatePresence>
@@ -488,25 +490,26 @@ export function BeforeAfterShowcase() {
 export function SkillsHubHomeSection() {
   return (
     <section className="mx-auto w-full max-w-7xl px-4 pt-10 pb-8 sm:px-6 lg:pt-12 lg:pb-10 lg:px-8">
-      <FloatingWindow
-        highlighted
-        className="border-[#CC5500]/65"
-        title="Start Here · Skillwick AI Skills Hub"
-        badge={
-          <Badge variant="accent">
-            <CountUp to={100} suffix="+" /> Ready Skills
-          </Badge>
-        }
-        rightSlot={
-          <Link
-            href="/skills"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#CC5500] px-3 py-1.5 text-xs font-bold text-[#EFF1F0] shadow-sm transition-colors hover:bg-[#df620a]"
-          >
-            <Boxes className="h-3.5 w-3.5" />
-            Explore Skills Hub
-          </Link>
-        }
-      >
+      <SkillwickBorderBeam borderRadius={16}>
+        <FloatingWindow
+          highlighted
+          className="border-[#CC5500]/65"
+          title="Start Here · Skillwick AI Skills Hub"
+          badge={
+            <Badge variant="accent">
+              <CountUp to={100} suffix="+" /> Ready Skills
+            </Badge>
+          }
+          rightSlot={
+            <Link
+              href="/skills"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#CC5500] px-3 py-1.5 text-xs font-bold text-[#EFF1F0] shadow-sm transition-colors hover:bg-[#df620a]"
+            >
+              <Boxes className="h-3.5 w-3.5" />
+              Explore Skills Hub
+            </Link>
+          }
+        >
         <div className="bg-surface p-5 sm:p-8 space-y-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl space-y-2">
@@ -608,6 +611,7 @@ export function SkillsHubHomeSection() {
           </RevealStagger>
         </div>
       </FloatingWindow>
+      </SkillwickBorderBeam>
     </section>
   );
 }
@@ -641,7 +645,6 @@ export function FeaturesAndHowItWorks() {
             {STEPS.map((item) => (
               <RevealItem key={item.step}>
                 <SpotlightCard className="h-full rounded-2xl border border-border-strong bg-surface shadow-lg shadow-black/25 hover:border-[#636B7B] hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(234,88,12,0.1)] transition-all duration-200">
-                  <span aria-hidden="true" className="panel-glow-beam" />
                   <div className="relative h-full p-6">
                     <div className="flex items-center gap-2.5 mb-3">
                       <span className={cn("h-2 w-2 rounded-full", item.accent)} />
@@ -678,7 +681,6 @@ export function FeaturesAndHowItWorks() {
         </Reveal>
 
         <RevealStagger className="relative grid grid-cols-1 md:grid-cols-2 gap-px rounded-2xl border border-border-strong bg-border-subtle overflow-hidden shadow-xl shadow-black/35">
-          <span aria-hidden="true" className="panel-glow-beam" />
           {FEATURES.map((feature) => {
             const Icon = feature.icon;
             return (
@@ -725,7 +727,6 @@ export function FeaturesAndHowItWorks() {
                 key={platform.name}
                 className="relative overflow-hidden flex min-w-[148px] sm:min-w-[164px] flex-col items-center justify-center rounded-xl border border-border-subtle bg-surface px-4 py-3.5 text-center hover:border-border-strong hover:bg-elevated/60 transition-colors"
               >
-                <span aria-hidden="true" className="panel-glow-beam" />
                 <span className="text-sm font-semibold text-ink whitespace-nowrap">
                   {platform.name}
                 </span>
@@ -763,7 +764,6 @@ export function FAQSection() {
               <div
                 className="relative rounded-2xl border border-border-subtle bg-surface overflow-hidden transition-colors hover:border-border-strong"
               >
-              <span aria-hidden="true" className="panel-glow-beam" />
               <button
                 type="button"
                 onClick={() => setOpenIndex(isOpen ? null : idx)}
@@ -801,63 +801,65 @@ export function FAQSection() {
 
       {/* Floating Bottom CTA Window */}
       <div className="mt-14">
-        <FloatingWindow
-          title="Get Started with Skillwick"
-          highlighted
-          badge={
-            <Badge
-              variant="outline"
-              className="border-[#636B7B]/60 text-[#FFC63E] bg-[#121714]"
-            >
-              Free to Try
-            </Badge>
-          }
-        >
-          <div className="p-8 sm:p-10 text-center">
-            <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-border-subtle bg-elevated text-ink">
-              <Lock className="h-5 w-5" />
+        <SkillwickBorderBeam borderRadius={16}>
+          <FloatingWindow
+            title="Get Started with Skillwick"
+            highlighted
+            badge={
+              <Badge
+                variant="outline"
+                className="border-[#636B7B]/60 text-[#FFC63E] bg-[#121714]"
+              >
+                Free to Try
+              </Badge>
+            }
+          >
+            <div className="p-8 sm:p-10 text-center">
+              <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-border-subtle bg-elevated text-ink">
+                <Lock className="h-5 w-5" />
+              </div>
+              <h3 className="text-[1.3rem] sm:text-2xl font-bold text-ink leading-[1.28]">
+                <TypewriterSplitText
+                  prefix="Ready to try"
+                  highlight="AI Skills & Better Prompts?"
+                  breakBeforeHighlight
+                  showUnderline
+                  triggerOnView
+                  charDelayMs={38}
+                  startDelayMs={260}
+                />
+              </h3>
+              <p className="mt-2 max-w-xl mx-auto text-sm text-ink-secondary">
+                Start in Skills Hub right away or open Prompt Studio as a guest—no complex setup needed.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  href="/skills"
+                  className={buttonVariants({
+                    size: "lg",
+                    className: "border border-[#FFC63E]/70 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#df620a]",
+                  })}
+                >
+                  <Boxes className="h-4 w-4" />
+                  Explore Skills Hub
+                </Link>
+                <Link
+                  href="/studio"
+                  className={buttonVariants({ variant: "outline", size: "lg" })}
+                >
+                  <Sparkles className="h-4 w-4 text-[#FFC63E]" />
+                  Open Skillwick Studio
+                </Link>
+                <Link
+                  href="/pricing"
+                  className={buttonVariants({ variant: "outline", size: "lg" })}
+                >
+                  View Plans
+                </Link>
+              </div>
             </div>
-            <h3 className="text-[1.3rem] sm:text-2xl font-bold text-ink leading-[1.28]">
-              <TypewriterSplitText
-                prefix="Ready to try"
-                highlight="AI Skills & Better Prompts?"
-                breakBeforeHighlight
-                showUnderline
-                triggerOnView
-                charDelayMs={38}
-                startDelayMs={260}
-              />
-            </h3>
-            <p className="mt-2 max-w-xl mx-auto text-sm text-ink-secondary">
-              Start in Skills Hub right away or open Prompt Studio as a guest—no complex setup needed.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/skills"
-                className={buttonVariants({
-                  size: "lg",
-                  className: "border border-[#FFC63E]/70 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#df620a]",
-                })}
-              >
-                <Boxes className="h-4 w-4" />
-                Explore Skills Hub
-              </Link>
-              <Link
-                href="/studio"
-                className={buttonVariants({ variant: "outline", size: "lg" })}
-              >
-                <Sparkles className="h-4 w-4 text-[#FFC63E]" />
-                Open Skillwick Studio
-              </Link>
-              <Link
-                href="/pricing"
-                className={buttonVariants({ variant: "outline", size: "lg" })}
-              >
-                View Plans
-              </Link>
-            </div>
-          </div>
-        </FloatingWindow>
+          </FloatingWindow>
+        </SkillwickBorderBeam>
       </div>
     </section>
   );

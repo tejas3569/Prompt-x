@@ -40,6 +40,7 @@ import { SkillRewriterModal } from "@/components/skills/SkillRewriterModal";
 import { SkillLogo } from "@/components/skills/SkillLogo";
 import { SkillToolsPanel } from "@/components/skills/SkillToolsPanel";
 import type { InitialCuratedHubData } from "@/lib/skills/skillwick-catalog";
+import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/FormControls";
@@ -758,12 +759,13 @@ export function SkillsHubClient({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3, ease: EASE_SMOOTH }}
           >
-            <FloatingWindow
-              highlighted
-              animateIn={false}
-              className="mx-auto w-full max-w-5xl"
-              title={`Skills Hub · ${activeSectionMeta?.label ?? "Workspace"}`}
-            >
+            <SkillwickBorderBeam borderRadius={16}>
+              <FloatingWindow
+                highlighted
+                animateIn={false}
+                className="mx-auto w-full max-w-5xl"
+                title={`Skills Hub · ${activeSectionMeta?.label ?? "Workspace"}`}
+              >
               <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <Button
@@ -786,6 +788,7 @@ export function SkillsHubClient({
                 </span>
               </div>
             </FloatingWindow>
+            </SkillwickBorderBeam>
           </motion.div>
         )}
       </AnimatePresence>
@@ -800,54 +803,68 @@ export function SkillsHubClient({
       >
         {section === "overview" && (
           <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-20">
-            <FloatingWindow
-              highlighted
-              animateIn={false}
-              title="Hub Workspace"
-              badge={<Badge variant="outline">8 Panels</Badge>}
-            >
-              <nav aria-label="Skills Hub Navigation" className="p-2.5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5">
-                {SIDEBAR_ITEMS.map((item) => {
-                  const active = section === item.id;
-                  const isAiHighlight =
-                    (item.id === "generator" || item.id === "tools") && !active;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => selectSection(item.id)}
-                      className={`relative min-w-0 flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-2 text-[11px] sm:text-xs font-medium transition-colors text-left ${
-                        active
-                          ? "bg-[#CC5500]/15 text-[#CC5500] border border-[#CC5500]/30"
-                          : isAiHighlight
-                            ? "border border-[#FFC63E]/55 bg-[#FFC63E]/12 text-[#FFC63E] hover:bg-[#FFC63E]/20 font-semibold shadow-sm shadow-[#FFC63E]/10"
-                            : "text-ink-secondary hover:bg-elevated/60 hover:text-ink border border-transparent"
-                      }`}
-                    >
-                      <span className="flex items-center gap-1.5 min-w-0">
-                        <span className="shrink-0">{item.icon}</span>
-                        <span className="truncate">{item.label}</span>
-                      </span>
-                      {item.id === "generator" && (
-                        <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#FFC63E]">
-                          AI
+            <SkillwickBorderBeam borderRadius={16}>
+              <FloatingWindow
+                highlighted
+                animateIn={false}
+                title="Hub Workspace"
+                badge={<Badge variant="outline">8 Panels</Badge>}
+              >
+                <nav aria-label="Skills Hub Navigation" className="p-2.5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5">
+                  {SIDEBAR_ITEMS.map((item) => {
+                    const active = section === item.id;
+                    const isAiHighlight =
+                      (item.id === "generator" || item.id === "tools") && !active;
+                    const tabBtn = (
+                      <button
+                        type="button"
+                        onClick={() => selectSection(item.id)}
+                        className={`relative w-full min-w-0 flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-2 text-[11px] sm:text-xs font-medium transition-colors text-left ${
+                          active
+                            ? "bg-[#CC5500]/15 text-[#CC5500] border border-[#CC5500]/30"
+                            : isAiHighlight
+                              ? "border border-[#FFC63E]/55 bg-[#FFC63E]/12 text-[#FFC63E] hover:bg-[#FFC63E]/20 font-semibold shadow-sm shadow-[#FFC63E]/10"
+                              : "text-ink-secondary hover:bg-elevated/60 hover:text-ink border border-transparent"
+                        }`}
+                      >
+                        <span className="flex items-center gap-1.5 min-w-0">
+                          <span className="shrink-0">{item.icon}</span>
+                          <span className="truncate">{item.label}</span>
                         </span>
-                      )}
-                      {item.id === "tools" && (
-                        <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#FFC63E]">
-                          5 Tools
-                        </span>
-                      )}
-                      {item.id === "my-skills" && mySkills.length > 0 && (
-                        <span className="shrink-0 whitespace-nowrap rounded-full bg-elevated px-1.5 py-0.5 text-[10px] leading-none text-ink-muted">
-                          {mySkills.length}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </nav>
-            </FloatingWindow>
+                        {item.id === "generator" && (
+                          <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#FFC63E]">
+                            AI
+                          </span>
+                        )}
+                        {item.id === "tools" && (
+                          <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#FFC63E]">
+                            5 Tools
+                          </span>
+                        )}
+                        {item.id === "my-skills" && mySkills.length > 0 && (
+                          <span className="shrink-0 whitespace-nowrap rounded-full bg-elevated px-1.5 py-0.5 text-[10px] leading-none text-ink-muted">
+                            {mySkills.length}
+                          </span>
+                        )}
+                      </button>
+                    );
+
+                    return active ? (
+                      <SkillwickBorderBeam
+                        key={item.id}
+                        borderRadius={12}
+                        energized
+                        className="w-full"
+                      >
+                        {tabBtn}
+                      </SkillwickBorderBeam>
+                    ) : (
+                      <React.Fragment key={item.id}>{tabBtn}</React.Fragment>
+                    );
+                  })}
+                </nav>
+              </FloatingWindow>
+            </SkillwickBorderBeam>
 
             <FloatingWindow showDots={false} title="Skillwick Native Library" className="hidden lg:flex">
               <div className="p-4 space-y-2">

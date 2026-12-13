@@ -32,6 +32,7 @@ import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
+import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
 import {
@@ -304,24 +305,38 @@ export function SkillToolsPanel({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap gap-2">
-        {TOOL_TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => {
-              setActiveTool(t.id);
-              setError(null);
-            }}
-            className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
-              activeTool === t.id
-                ? "border-[#CC5500] bg-[#CC5500]/15 text-ink font-semibold"
-                : "border-border-subtle bg-surface text-ink-secondary hover:text-ink"
-            }`}
-          >
-            {t.icon}
-            {t.label}
-          </button>
-        ))}
+        {TOOL_TABS.map((t) => {
+          const isActive = activeTool === t.id;
+          const btn = (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTool(t.id);
+                setError(null);
+              }}
+              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
+                isActive
+                  ? "border-[#CC5500] bg-[#CC5500]/15 text-ink font-semibold"
+                  : "border-border-subtle bg-surface text-ink-secondary hover:text-ink"
+              }`}
+            >
+              {t.icon}
+              {t.label}
+            </button>
+          );
+          return isActive ? (
+            <SkillwickBorderBeam
+              key={t.id}
+              fullWidth={false}
+              borderRadius={12}
+              energized
+            >
+              {btn}
+            </SkillwickBorderBeam>
+          ) : (
+            <React.Fragment key={t.id}>{btn}</React.Fragment>
+          );
+        })}
       </div>
 
       <FloatingWindow
@@ -532,11 +547,16 @@ export function SkillToolsPanel({
           </div>
         </FloatingWindow>
 
-        <FloatingWindow
-          animateIn={false}
-          title="Tool Diagnostics & Output"
+        <SkillwickBorderBeam
+          energized={loading}
+          borderRadius={16}
           className="lg:col-span-7"
         >
+          <FloatingWindow
+            animateIn={false}
+            title="Tool Diagnostics & Output"
+            className="h-full w-full"
+          >
           <div className="p-5 space-y-4">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -801,6 +821,7 @@ export function SkillToolsPanel({
             </AnimatePresence>
           </div>
         </FloatingWindow>
+        </SkillwickBorderBeam>
       </div>
     </div>
   );

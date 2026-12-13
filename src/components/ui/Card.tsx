@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils/cn";
 export function Card({
   className,
   children,
-  showGlow = true,
+  showGlow = false,
   ...props
 }: React.HTMLAttributes<HTMLDivElement> & { showGlow?: boolean }) {
   return (
