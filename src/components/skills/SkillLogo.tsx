@@ -75,6 +75,9 @@ interface LogoSpec {
 }
 
 const SLUG_OR_KEY_LOGO_MAP: Record<string, LogoSpec> = {
+  "impeccable-design-craft": { palette: "orange", renderIcon: (c) => <Palette className={c} /> },
+  "taste-anti-slop-ui": { palette: "gold", renderIcon: (c) => <PenTool className={c} /> },
+  "motion-framer-choreography": { palette: "cyan", renderIcon: (c) => <Sparkles className={c} /> },
   spreadsheet: { palette: "emerald", renderIcon: (c) => <FileSpreadsheet className={c} /> },
   "xlsx-spreadsheet-architect": { palette: "emerald", renderIcon: (c) => <FileSpreadsheet className={c} /> },
   "hojas-inteligentes": { palette: "emerald", renderIcon: (c) => <FileSpreadsheet className={c} /> },

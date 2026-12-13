@@ -3,15 +3,15 @@
 import React from "react";
 import { motion, useReducedMotion, type HTMLMotionProps } from "framer-motion";
 
-export const MOTION_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+export const MOTION_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export function Reveal({
   children,
   className,
   delay = 0,
-  duration = 0.72,
-  y = 20,
-  scale = 0.985,
+  duration = 0.68,
+  y = 18,
+  scale = 0.988,
   ...props
 }: Omit<HTMLMotionProps<"div">, "children"> & {
   children: React.ReactNode;
@@ -23,7 +23,18 @@ export function Reveal({
   const reduced = useReducedMotion();
 
   if (reduced) {
-    return <div className={className}>{children}</div>;
+    return (
+      <motion.div
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.18 }}
+        className={className}
+        {...props}
+      >
+        {children}
+      </motion.div>
+    );
   }
 
   return (

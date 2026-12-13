@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowFwdIcon,
   CheckMarkIcon,
@@ -496,13 +496,13 @@ export function SkillsHubHomeSection() {
             </div>
 
             <RevealStagger
-              stagger={0.11}
+              stagger={0.09}
               className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
             >
               <RevealItem y={18} duration={0.68}>
                 <Link
                   href="/skills"
-                  className="block h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#CC5500] hover:bg-[#CC5500]/10"
+                  className="block h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#CC5500] hover:bg-[#CC5500]/10"
                 >
                   <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                     <SkillGridIcon className="h-4 w-4 text-[#CC5500] shrink-0" />
@@ -516,7 +516,7 @@ export function SkillsHubHomeSection() {
               <RevealItem y={18} duration={0.68}>
                 <Link
                   href="/skills"
-                  className="block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
+                  className="block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
                 >
                   <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                     <SculptWandIcon className="h-4 w-4 text-[#FFC63E] shrink-0" />
@@ -530,7 +530,7 @@ export function SkillsHubHomeSection() {
               <RevealItem y={18} duration={0.68}>
                 <Link
                   href="/skills"
-                  className="block h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#CC5500] hover:bg-[#CC5500]/10"
+                  className="block h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#CC5500] hover:bg-[#CC5500]/10"
                 >
                   <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                     <DialGaugeIcon className="h-4 w-4 text-[#CC5500] shrink-0" />
@@ -544,7 +544,7 @@ export function SkillsHubHomeSection() {
               <RevealItem y={18} duration={0.68}>
                 <Link
                   href="/skills"
-                  className="block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-colors hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
+                  className="block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
                 >
                   <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                     <PackZipIcon className="h-4 w-4 text-[#FFC63E] shrink-0" />
@@ -712,51 +712,64 @@ export function FeaturesAndHowItWorks() {
 
 export function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const reduced = useReducedMotion();
 
   return (
-    <section id="faq" className="mx-auto w-full max-w-4xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
-      <Reveal duration={0.72} y={16} className="text-center mb-10">
-        <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500] mb-2">
-          Quick Answers
-        </p>
-        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
-          Common questions for beginners
-        </h2>
-      </Reveal>
+    <section id="faq" className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
+      <div className="mx-auto max-w-4xl">
+        <Reveal duration={0.72} y={16} className="text-center mb-10">
+          <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500] mb-2">
+            Quick Answers
+          </p>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+            Common questions for beginners
+          </h2>
+        </Reveal>
 
-      <RevealStagger stagger={0.09} className="space-y-3">
-        {LANDING_FAQS.map((item, idx) => {
-          const isOpen = openIndex === idx;
-          return (
-            <RevealItem key={item.q} y={14} duration={0.62}>
-              <div className="rounded-2xl border border-border-subtle bg-surface overflow-hidden transition-colors hover:border-border-strong">
-                <button
-                  type="button"
-                  onClick={() => setOpenIndex(isOpen ? null : idx)}
-                  aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm sm:text-base font-medium text-ink hover:bg-elevated/40 transition-colors cursor-pointer"
-                >
-                  <span>{item.q}</span>
-                  <ChevronToggleIcon
-                    className={cn(
-                      "h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200",
-                      isOpen && "rotate-180"
+        <RevealStagger stagger={0.08} className="space-y-3">
+          {LANDING_FAQS.map((item, idx) => {
+            const isOpen = openIndex === idx;
+            return (
+              <RevealItem key={item.q} y={14} duration={0.62}>
+                <div className="rounded-2xl border border-border-subtle bg-surface overflow-hidden transition-colors hover:border-border-strong">
+                  <button
+                    type="button"
+                    onClick={() => setOpenIndex(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm sm:text-base font-medium text-ink hover:bg-elevated/40 transition-colors cursor-pointer"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronToggleIcon
+                      className={cn(
+                        "h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                        isOpen && "rotate-180 text-[#EA580C]"
+                      )}
+                    />
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        key="faq-answer"
+                        initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                        animate={reduced ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+                        exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <p className="border-t border-border-subtle px-5 py-4 text-sm text-ink-secondary leading-relaxed">
+                          {item.a}
+                        </p>
+                      </motion.div>
                     )}
-                  />
-                </button>
-                {isOpen && (
-                  <p className="border-t border-border-subtle px-5 py-4 text-sm text-ink-secondary leading-relaxed">
-                    {item.a}
-                  </p>
-                )}
-              </div>
-            </RevealItem>
-          );
-        })}
-      </RevealStagger>
+                  </AnimatePresence>
+                </div>
+              </RevealItem>
+            );
+          })}
+        </RevealStagger>
 
-      {/* Floating Bottom CTA Window */}
-      <Reveal duration={0.76} y={20} className="mt-14">
+        {/* Floating Bottom CTA Window */}
+        <Reveal duration={0.76} y={20} className="mt-14">
         <FloatingWindow
           title="Get Started with Skillwick"
           highlighted
@@ -817,6 +830,7 @@ export function FAQSection() {
           </div>
         </FloatingWindow>
       </Reveal>
+      </div>
     </section>
   );
 }

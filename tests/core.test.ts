@@ -848,9 +848,13 @@ test("Video & Shorts curated skills are separate and extractIndividualSkillsFrom
     pageSize: 150,
   });
   assert.equal(allRes.categories[0]?.slug, "video-shorts");
-  assert.equal(allRes.totalAvailable, 128);
-  assert.equal(allRes.skills.length, 128);
+  assert.equal(allRes.totalAvailable, 131);
+  assert.equal(allRes.skills.length, 131);
   assert.equal(allRes.skills[0]?.slug, "watermarks-remover");
+  const allSlugSet = new Set(allRes.skills.map((s) => s.slug));
+  assert.ok(allSlugSet.has("impeccable-design-craft"));
+  assert.ok(allSlugSet.has("taste-anti-slop-ui"));
+  assert.ok(allSlugSet.has("motion-framer-choreography"));
   for (const s of allRes.skills) {
     assert.ok(s.logoKey && s.logoKey.length > 0);
   }

@@ -47,7 +47,7 @@ export default function HomePage() {
           aria-hidden="true"
           className="pointer-events-none absolute left-1/2 top-14 -translate-x-1/2 h-32 w-64 sm:w-80 rounded-full bg-[#D97706]/14 blur-[70px]"
         />
-        <div className="relative mx-auto w-full max-w-6xl px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:pt-4 lg:pb-10 lg:px-8 text-center">
+        <div className="relative mx-auto w-full max-w-7xl px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:pt-5 lg:pb-12 lg:px-8 text-center">
           <div className="mb-3 sm:mb-4 inline-flex max-w-full items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap border border-border-subtle bg-[#0E1216]/95 px-3 sm:px-3.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-mono uppercase tracking-wider sm:tracking-widest text-ink-secondary">
             <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C] shrink-0" />
             <span className="shrink-0">Skillwick AI &middot;</span>
@@ -64,7 +64,7 @@ export default function HomePage() {
 
           <h1
             id="hero-heading"
-            className="mx-auto max-w-4xl text-[1.5rem] sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-ink leading-[1.24]"
+            className="mx-auto max-w-4xl text-[1.5rem] sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-[-0.028em] text-ink leading-[1.22]"
           >
             <TypewriterSplitText
               prefix="Your Ideas Deserve"
@@ -76,14 +76,14 @@ export default function HomePage() {
             />
           </h1>
 
-          <p className="mx-auto mt-3 max-w-2xl text-sm sm:text-base text-ink-secondary leading-relaxed">
+          <p className="mx-auto mt-3.5 max-w-[60ch] text-sm sm:text-base text-ink-secondary leading-relaxed">
             Start with 100+ ready-to-use AI skills, build custom agent packs in minutes, and turn rough thoughts into clear prompts—simple enough for complete beginners.
           </p>
 
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-3 w-full">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3 w-full">
             <Link
               href="/skills"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#EA580C] bg-[#EA580C] px-4 py-2.5 text-sm font-semibold text-[#F3F5F7] shadow-[0_0_20px_rgba(234,88,12,0.28)] transition-colors hover:bg-[#F97316] whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#EA580C] bg-[#EA580C] px-4 py-2.5 text-sm font-semibold text-[#F3F5F7] shadow-[0_0_20px_rgba(234,88,12,0.28)] transition-[transform,background-color,box-shadow] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] hover:bg-[#F97316] active:translate-y-0 active:scale-[0.985] whitespace-nowrap"
             >
               <SkillGridIcon className="h-4 w-4 shrink-0" />
               <span>Explore Skills Hub</span>

@@ -12,6 +12,7 @@ import {
   type CuratedSkillSeed,
 } from "./top50-seeds.ts";
 import { ANIMATION_SKILL_SEEDS } from "./animation-seeds.ts";
+import { DESIGN_MOTION_SKILL_SEEDS } from "./design-motion-seeds.ts";
 import { EXPLAINER_TOPIC_SKILL_SEEDS } from "./explainer-seeds.ts";
 import { MIRROIR_SKILL_SEEDS } from "./mirroir-seeds.ts";
 
@@ -1277,6 +1278,7 @@ const CURATED_SEEDS: CuratedSkillSeed[] = [
 
 const ALL_CURATED_SEEDS: CuratedSkillSeed[] = [
   ...CURATED_SEEDS,
+  ...DESIGN_MOTION_SKILL_SEEDS,
   ...TOP_50_SKILL_SEEDS,
   ...ANIMATION_SKILL_SEEDS,
   ...EXPLAINER_TOPIC_SKILL_SEEDS,
@@ -1291,6 +1293,9 @@ function computeCompositeSkillScore(item: MarketplaceSkillSummary): number {
 }
 
 const POPULAR_SLUGS = new Set([
+  "impeccable-design-craft",
+  "taste-anti-slop-ui",
+  "motion-framer-choreography",
   "watermarks-remover",
   "componentry-loom",
   "threat-surface-sentinel",
@@ -1309,6 +1314,7 @@ const POPULAR_SLUGS = new Set([
 ]);
 
 const TRENDING_SLUGS = new Set([
+  "impeccable-design-craft",
   "mirroir-iphone-mcp-driver",
   "mirroir-skill-compiler",
   "ios-expo-visual-regression",
@@ -1342,6 +1348,9 @@ const TRENDING_SLUGS = new Set([
 ]);
 
 const RECENT_SLUGS = new Set([
+  "impeccable-design-craft",
+  "taste-anti-slop-ui",
+  "motion-framer-choreography",
   "ios-calendar-scheduler",
   "ios-notes-reminders-assistant",
   "ios-clock-alarm-timer",

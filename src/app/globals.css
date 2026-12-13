@@ -165,6 +165,22 @@ body {
   color: var(--text-primary);
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   text-rendering: optimizeLegibility;
+  caret-color: #ea580c;
+}
+
+::selection {
+  background-color: rgba(234, 88, 12, 0.28);
+  color: #f3f5f7;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 /* Subtle architectural grid using flat SVG lines (zero CSS gradients) */
