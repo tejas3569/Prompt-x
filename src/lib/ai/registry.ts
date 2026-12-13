@@ -108,7 +108,13 @@ export async function completeWithFallback(
       return await provider.complete(input);
     } catch (err) {
       lastErr = err;
-      const msg = err instanceof Error ? err.message : String(err);
+      const msg = (err instanceof Error ? err.message : String(err))
+        .replace(/sk-[a-zA-Z0-9_-]+/g, "[REDACTED]")
+        .replace(/gsk_[a-zA-Z0-9_-]+/g, "[REDACTED]")
+        .replace(/AIza[a-zA-Z0-9_-]+/g, "[REDACTED]");
+      console.warn(
+        `[AI Fallback] Provider "${provider.name}" (${provider.getModel()}) failed; trying next provider. Reason: ${msg.slice(0, 220)}`
+      );
       if (
         msg.includes("429") ||
         msg.toLowerCase().includes("quota") ||

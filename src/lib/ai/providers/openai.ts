@@ -26,7 +26,9 @@ export const openAIProvider: AIProvider = {
 
     const baseUrl = (
       process.env.OPENAI_BASE_URL?.trim() || "https://api.openai.com/v1"
-    ).replace(/\/+$/, "");
+    )
+      .replace(/\/+$/, "")
+      .replace(/\/chat\/completions$/i, "");
     const model = this.getModel();
     const expectsXml =
       input.systemPrompt.includes("<IMPROVED_SKILL_MD>") ||
