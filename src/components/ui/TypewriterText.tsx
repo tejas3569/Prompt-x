@@ -57,7 +57,7 @@ export function TypewriterSplitText({
       if (prefixTextRef.current) prefixTextRef.current.textContent = "";
       if (prefixCaretRef.current) prefixCaretRef.current.style.display = "inline-block";
       if (highlightWrapRef.current) {
-        highlightWrapRef.current.style.display = breakBeforeHighlight ? "none" : "none";
+        highlightWrapRef.current.style.visibility = "hidden";
       }
       if (highlightTextRef.current) highlightTextRef.current.textContent = "";
       if (highlightCaretRef.current) highlightCaretRef.current.style.display = "none";
