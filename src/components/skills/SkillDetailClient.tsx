@@ -26,6 +26,12 @@ import {
   SafeSkillMarkdownPreview,
 } from "@/components/skills/SkillPreviewRenderer";
 import { SkillLogo } from "@/components/skills/SkillLogo";
+import {
+  QualityScoreRing,
+  SafetyStatusBadge,
+} from "@/components/skills/SkillQualityBadge";
+import { scanSkillSafety } from "@/lib/skills/parser";
+import { evaluateSkillQualityDeterministic } from "@/lib/skills/quality";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
@@ -406,27 +412,60 @@ export function SkillDetailClient({ id }: { id: string }) {
         </div>
       )}
 
-      {qualityReport && (
-        <FloatingWindow showDots={false} animateIn={false} title="AI Quality Score Breakdown">
-          <div className="p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
-            <div className="flex items-center gap-3">
-              <span className="text-2xl font-bold text-[#CC5500]">
-                {qualityReport.overallScore}/100
-              </span>
-              <span className="text-ink-secondary">
-                {qualityReport.recommendations[0] ?? "Well-structured SKILL.md specification."}
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {Object.entries(qualityReport.dimensions).map(([k, v]) => (
-                <Badge key={k} variant="outline">
-                  {k}: {v}
-                </Badge>
-              ))}
-            </div>
-          </div>
-        </FloatingWindow>
-      )}
+          {(() => {
+            const activeQuality =
+              qualityReport ??
+              (skillMd.trim()
+                ? evaluateSkillQualityDeterministic(
+                    name || skill?.name || "skill",
+                    skillMd,
+                    targetAgent
+                  )
+                : null);
+            const activeWarnings = skillMd.trim()
+              ? scanSkillSafety(skillMd)
+              : skill.safety_warnings;
+            if (!activeQuality) return null;
+            return (
+              <FloatingWindow
+                showDots={false}
+                animateIn={false}
+                title={
+                  qualityReport
+                    ? "AI Quality Score & Safety Breakdown"
+                    : "Live Quality Score & Safety Breakdown"
+                }
+              >
+                <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+                  <div className="flex items-center gap-3.5">
+                    <QualityScoreRing
+                      score={activeQuality.overallScore}
+                      size="md"
+                    />
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono font-semibold text-ink">
+                          {activeQuality.overallScore}/100
+                        </span>
+                        <SafetyStatusBadge warnings={activeWarnings} />
+                      </div>
+                      <p className="text-ink-secondary">
+                        {activeQuality.recommendations[0] ??
+                          "Well-structured SKILL.md specification."}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {Object.entries(activeQuality.dimensions).map(([k, v]) => (
+                      <Badge key={k} variant="outline">
+                        {k}: {v}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              </FloatingWindow>
+            );
+          })()}
 
       {/* Main Split Editor & Preview */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

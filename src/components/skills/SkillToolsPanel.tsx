@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CheckCircle2,
@@ -20,7 +20,13 @@ import {
   downloadSkillMarkdownFile,
   SafeSkillMarkdownPreview,
 } from "@/components/skills/SkillPreviewRenderer";
+import {
+  QualityScoreRing,
+  SafetyStatusBadge,
+} from "@/components/skills/SkillQualityBadge";
 import { prepareSkillFileForUpload, type ExtractedZipSkill } from "@/lib/skills/file-compress";
+import { scanSkillSafety } from "@/lib/skills/parser";
+import { evaluateSkillQualityDeterministic } from "@/lib/skills/quality";
 import { copyTextToClipboard } from "@/lib/utils/export";
 import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import { Badge } from "@/components/ui/Badge";
@@ -102,6 +108,20 @@ export function SkillToolsPanel({
   );
   const [translatedMd, setTranslatedMd] = useState<string | null>(null);
   const [zipSubSkills, setZipSubSkills] = useState<ExtractedZipSkill[]>([]);
+
+  const liveDraftQuality = useMemo(() => {
+    if (!skillMd.trim() || skillMd.trim().length < 10) return null;
+    return evaluateSkillQualityDeterministic(
+      skillName.trim() || "Workspace Skill",
+      skillMd,
+      targetAgent
+    );
+  }, [skillName, skillMd, targetAgent]);
+
+  const liveDraftSafety = useMemo(() => {
+    if (!skillMd.trim()) return [];
+    return scanSkillSafety(skillMd);
+  }, [skillMd]);
 
   const handlePickSavedSkill = (id: string) => {
     setSelectedSkillId(id);
@@ -528,14 +548,18 @@ export function SkillToolsPanel({
               >
             {activeTool === "analyze" && qualityResult ? (
               <div className="space-y-4">
-                <div className="flex items-center justify-between rounded-xl border border-border-subtle bg-elevated/50 p-4">
-                  <div>
-                    <div className="text-xs uppercase tracking-wider text-ink-muted">
-                      Overall Skill Quality Score
-                    </div>
-                    <div className="text-3xl font-bold text-[#CC5500]">
-                      {qualityResult.overallScore}
-                      <span className="text-base text-ink-muted">/100</span>
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-elevated/50 p-4">
+                  <div className="flex items-center gap-3.5">
+                    <QualityScoreRing score={qualityResult.overallScore} size="md" />
+                    <div className="space-y-1">
+                      <div className="text-[11px] font-mono uppercase tracking-wider text-ink-muted">
+                        Overall Skill Quality Score
+                      </div>
+                      <div className="text-sm font-semibold text-ink">
+                        {qualityResult.overallScore}/100 &middot;{" "}
+                        {qualityResult.overallScore >= 80 ? "Production Ready" : "Needs Polish"}
+                      </div>
+                      <SafetyStatusBadge warnings={liveDraftSafety} />
                     </div>
                   </div>
                   <Badge
@@ -735,8 +759,24 @@ export function SkillToolsPanel({
                 </div>
               </div>
             ) : (
-              <div className="py-16 text-center text-xs text-ink-muted">
-                Configure an input on the left and run the selected AI tool to view structured diagnostics here.
+              <div className="py-10 sm:py-14 flex flex-col items-center justify-center text-center space-y-3">
+                {activeTool !== "suggest_names" && liveDraftQuality && (
+                  <div className="w-full max-w-md rounded-xl border border-border-subtle bg-elevated/40 p-3.5 flex items-center justify-between gap-3 text-left">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <QualityScoreRing score={liveDraftQuality.overallScore} size="sm" />
+                      <div className="min-w-0 space-y-1">
+                        <div className="text-xs font-medium text-ink truncate">
+                          Live Draft Pre-Check ({liveDraftQuality.overallScore}/100)
+                        </div>
+                        <SafetyStatusBadge warnings={liveDraftSafety} />
+                      </div>
+                    </div>
+                    <span className="text-[11px] font-mono text-ink-muted shrink-0">Ready</span>
+                  </div>
+                )}
+                <p className="text-xs text-ink-muted max-w-md">
+                  Configure an input on the left and run the selected AI tool to view full AI diagnostics here.
+                </p>
               </div>
             )}
               </motion.div>

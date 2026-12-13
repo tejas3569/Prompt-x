@@ -3,7 +3,6 @@
 import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  AlertTriangle,
   BookmarkPlus,
   ChevronDown,
   Code2,
@@ -12,7 +11,6 @@ import {
   FileArchive,
   Gauge,
   PenTool,
-  ShieldCheck,
   Sparkles,
   Wand2,
 } from "lucide-react";
@@ -22,6 +20,10 @@ import {
   downloadSkillZipBundle,
   SafeSkillMarkdownPreview,
 } from "@/components/skills/SkillPreviewRenderer";
+import {
+  QualityScoreRing,
+  SafetyStatusBadge,
+} from "@/components/skills/SkillQualityBadge";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
@@ -527,44 +529,13 @@ export function SkillGeneratorPanel({
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       {liveQuality && (
-                        <div
-                          className="relative flex h-11 w-11 shrink-0 items-center justify-center"
-                          aria-label={`Quality score ${liveQuality.overallScore} out of 100`}
-                        >
-                          <svg className="h-11 w-11 -rotate-90" viewBox="0 0 44 44" aria-hidden="true">
-                            <circle cx="22" cy="22" r="18" fill="none" stroke="#1E242B" strokeWidth="3.5" />
-                            <circle
-                              cx="22"
-                              cy="22"
-                              r="18"
-                              fill="none"
-                              stroke="#EA580C"
-                              strokeWidth="3.5"
-                              strokeDasharray="113.1"
-                              strokeDashoffset={113.1 - (113.1 * liveQuality.overallScore) / 100}
-                              strokeLinecap="round"
-                            />
-                          </svg>
-                          <span className="absolute font-mono text-xs font-semibold text-ink tabular-nums">
-                            {liveQuality.overallScore}
-                          </span>
-                        </div>
+                        <QualityScoreRing score={liveQuality.overallScore} size="sm" />
                       )}
                       <div className="flex flex-col gap-1">
                         <span className="text-[11px] font-mono uppercase tracking-wider text-[#D97706]">
                           Skill Spec Ready
                         </span>
-                        {liveSafetyWarnings.length === 0 ? (
-                          <span className="inline-flex w-fit items-center gap-1 rounded bg-[#0C221A] px-2 py-0.5 text-[11px] font-medium text-[#6EE7B7]">
-                            <ShieldCheck className="h-3.5 w-3.5" />
-                            Safety Check Passed
-                          </span>
-                        ) : (
-                          <span className="inline-flex w-fit items-center gap-1 rounded bg-[#2A1215] px-2 py-0.5 text-[11px] font-medium text-[#FF897D]">
-                            <AlertTriangle className="h-3.5 w-3.5" />
-                            {liveSafetyWarnings.length} Safety Warning(s)
-                          </span>
-                        )}
+                        <SafetyStatusBadge warnings={liveSafetyWarnings} />
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
