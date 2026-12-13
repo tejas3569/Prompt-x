@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
+import { GooeyPills } from "@/components/motion/GooeyPills";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/FormControls";
@@ -647,52 +648,47 @@ export function SkillImportModal({
             )
           ) : (
             <div className="space-y-5">
-              <div className="flex flex-wrap gap-2 border-b border-border-subtle pb-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTab("github");
+              <div className="border-b border-border-subtle pb-3">
+                <GooeyPills<"github" | "file" | "registry">
+                  items={[
+                    {
+                      id: "github",
+                      label: (
+                        <span className="inline-flex items-center gap-2">
+                          <GitBranch className="h-3.5 w-3.5" />
+                          Public GitHub Repo
+                        </span>
+                      ),
+                    },
+                    {
+                      id: "file",
+                      label: (
+                        <span className="inline-flex items-center gap-2">
+                          <Upload className="h-3.5 w-3.5" />
+                          Upload / Paste SKILL.md
+                        </span>
+                      ),
+                    },
+                    {
+                      id: "registry",
+                      label: (
+                        <span className="inline-flex items-center gap-2">
+                          <Globe className="h-3.5 w-3.5" />
+                          External Directory
+                        </span>
+                      ),
+                    },
+                  ]}
+                  activeId={tab}
+                  onSelect={(next) => {
+                    setTab(next);
                     setError(null);
                   }}
-                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium transition-colors ${
-                    tab === "github"
-                      ? "bg-[#CC5500] text-[#EFF1F0] font-semibold"
-                      : "bg-elevated text-ink-secondary hover:text-ink"
-                  }`}
-                >
-                  <GitBranch className="h-3.5 w-3.5" />
-                  Public GitHub Repo
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTab("file");
-                    setError(null);
-                  }}
-                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium transition-colors ${
-                    tab === "file"
-                      ? "bg-[#CC5500] text-[#EFF1F0] font-semibold"
-                      : "bg-elevated text-ink-secondary hover:text-ink"
-                  }`}
-                >
-                  <Upload className="h-3.5 w-3.5" />
-                  Upload / Paste SKILL.md
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTab("registry");
-                    setError(null);
-                  }}
-                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium transition-colors ${
-                    tab === "registry"
-                      ? "bg-[#CC5500] text-[#EFF1F0] font-semibold"
-                      : "bg-elevated text-ink-secondary hover:text-ink"
-                  }`}
-                >
-                  <Globe className="h-3.5 w-3.5" />
-                  External Directory
-                </button>
+                  fill="#EA580C"
+                  radius={10}
+                  className="inline-block max-w-full rounded-xl bg-elevated p-1 border border-border-subtle"
+                  buttonClassName="rounded-[10px] px-3.5 py-2 text-xs font-medium"
+                />
               </div>
 
               {tab === "github" ? (

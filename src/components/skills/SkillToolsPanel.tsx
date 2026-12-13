@@ -32,6 +32,7 @@ import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
+import { GooeyPills } from "@/components/motion/GooeyPills";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
@@ -305,40 +306,27 @@ export function SkillToolsPanel({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap gap-2">
-        {TOOL_TABS.map((t) => {
-          const isActive = activeTool === t.id;
-          const btn = (
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTool(t.id);
-                setError(null);
-              }}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
-                isActive
-                  ? "border-[#CC5500] bg-[#CC5500]/15 text-ink font-semibold"
-                  : "border-border-subtle bg-surface text-ink-secondary hover:text-ink"
-              }`}
-            >
+      <GooeyPills<ToolTab>
+        items={TOOL_TABS.map((t) => ({
+          id: t.id,
+          label: (
+            <span className="inline-flex items-center gap-2">
               {t.icon}
               {t.label}
-            </button>
-          );
-          return isActive ? (
-            <SkillwickBorderBeam
-              key={t.id}
-              fullWidth={false}
-              borderRadius={12}
-              energized
-            >
-              {btn}
-            </SkillwickBorderBeam>
-          ) : (
-            <React.Fragment key={t.id}>{btn}</React.Fragment>
-          );
-        })}
-      </div>
+            </span>
+          ),
+        }))}
+        activeId={activeTool}
+        onSelect={(next) => {
+          setActiveTool(next);
+          setError(null);
+        }}
+        fill="#EA580C"
+        radius={10}
+        className="inline-block max-w-full rounded-2xl border border-border-subtle bg-surface p-1.5"
+        itemsClassName="flex flex-wrap items-center gap-1.5"
+        buttonClassName="rounded-[10px] px-3.5 py-2 text-xs font-medium"
+      />
 
       <FloatingWindow
         highlighted

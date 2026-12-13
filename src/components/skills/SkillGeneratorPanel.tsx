@@ -27,6 +27,7 @@ import {
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
+import { GooeyPills } from "@/components/motion/GooeyPills";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
@@ -278,22 +279,20 @@ export function SkillGeneratorPanel({
 
               <div className="space-y-1.5">
                 <span className="text-xs font-medium text-ink-secondary">Complexity</span>
-                <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-                  {(["focused", "standard", "comprehensive"] as const).map((lvl) => (
-                    <button
-                      key={lvl}
-                      type="button"
-                      onClick={() => setComplexity(lvl)}
-                      className={`rounded-lg border px-1.5 sm:px-3 py-2 text-[11px] sm:text-xs font-medium capitalize truncate transition-colors ${
-                        complexity === lvl
-                          ? "border-[#EA580C] bg-[#2F1500] text-[#FFB77D]"
-                          : "border-border-subtle bg-elevated/40 text-ink-secondary hover:text-ink hover:border-border-strong"
-                      }`}
-                    >
-                      {lvl}
-                    </button>
-                  ))}
-                </div>
+                <GooeyPills<"focused" | "standard" | "comprehensive">
+                  items={[
+                    { id: "focused", label: "Focused" },
+                    { id: "standard", label: "Standard" },
+                    { id: "comprehensive", label: "Comprehensive" },
+                  ]}
+                  activeId={complexity}
+                  onSelect={setComplexity}
+                  fill="#EA580C"
+                  radius={8}
+                  className="rounded-xl border border-border-subtle bg-elevated/40 p-1"
+                  itemsClassName="grid grid-cols-3 gap-1"
+                  buttonClassName="w-full rounded-lg px-1.5 sm:px-3 py-2 text-[11px] sm:text-xs font-medium text-center truncate"
+                />
               </div>
 
               <div className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-elevated/35 p-3">
@@ -443,39 +442,41 @@ export function SkillGeneratorPanel({
           title="Generated / Custom SKILL.md Output"
           rightSlot={
             skillMd ? (
-              <div className="flex items-center gap-1">
-                {(
-                  [
-                    { id: "preview", label: "Preview", icon: Eye },
-                    { id: "raw", label: "Edit", icon: Code2 },
-                    { id: "quality", label: "Score", icon: Gauge },
-                  ] as const
-                ).map((tab) => {
-                  const Icon = tab.icon;
-                  const active = viewMode === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setViewMode(tab.id)}
-                      className={`relative z-0 inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs transition-colors ${
-                        active
-                          ? "text-ink font-medium"
-                          : "text-ink-muted hover:text-ink"
-                      }`}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="generator-view-pill"
-                          transition={{ duration: 0.2, ease: EASE_SMOOTH }}
-                          className="absolute inset-0 rounded-lg bg-elevated border border-border-subtle -z-10"
-                        />
-                      )}
-                      <Icon className="h-3.5 w-3.5" /> {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
+              <GooeyPills<"preview" | "raw" | "quality">
+                items={[
+                  {
+                    id: "preview",
+                    label: (
+                      <span className="inline-flex items-center gap-1">
+                        <Eye className="h-3.5 w-3.5" /> Preview
+                      </span>
+                    ),
+                  },
+                  {
+                    id: "raw",
+                    label: (
+                      <span className="inline-flex items-center gap-1">
+                        <Code2 className="h-3.5 w-3.5" /> Edit
+                      </span>
+                    ),
+                  },
+                  {
+                    id: "quality",
+                    label: (
+                      <span className="inline-flex items-center gap-1">
+                        <Gauge className="h-3.5 w-3.5" /> Score
+                      </span>
+                    ),
+                  },
+                ]}
+                activeId={viewMode}
+                onSelect={setViewMode}
+                fill="#EA580C"
+                radius={8}
+                className="rounded-xl border border-border-subtle bg-elevated/50 p-0.5"
+                itemsClassName="flex items-center gap-1"
+                buttonClassName="rounded-lg px-2.5 py-1 text-xs font-medium"
+              />
             ) : null
           }
           className="h-full w-full flex flex-col"

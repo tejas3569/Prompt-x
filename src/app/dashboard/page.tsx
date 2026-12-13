@@ -16,6 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
+import { GooeyPills } from "@/components/motion/GooeyPills";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -290,39 +291,19 @@ export default function DashboardPage() {
       {/* Filters */}
       <FadeIn delay={0.08}>
         <div className="flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface p-4 md:flex-row md:items-center md:justify-between shadow-md shadow-black/5 dark:shadow-black/25">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {(
-            [
-              { id: "all", label: `Recent (${stats.total})` },
-              { id: "saved", label: `Saved (${stats.saved})` },
-              { id: "favorites", label: `Favorites (${stats.favorites})` },
-            ] as const
-          ).map((tab) => {
-            const active = filter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setFilter(tab.id)}
-                className={cn(
-                  "relative z-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer border",
-                  active
-                    ? "text-ink border-border-strong"
-                    : "text-ink-secondary hover:bg-elevated border-transparent"
-                )}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="dashboard-filter-pill"
-                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute inset-0 rounded-xl bg-elevated -z-10"
-                  />
-                )}
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        <GooeyPills<"all" | "saved" | "favorites">
+          items={[
+            { id: "all", label: `Recent (${stats.total})` },
+            { id: "saved", label: `Saved (${stats.saved})` },
+            { id: "favorites", label: `Favorites (${stats.favorites})` },
+          ]}
+          activeId={filter}
+          onSelect={setFilter}
+          fill="#EA580C"
+          radius={10}
+          className="inline-block max-w-full rounded-xl border border-border-subtle bg-elevated/50 p-1"
+          buttonClassName="rounded-[10px] px-3.5 py-2 text-xs sm:text-sm font-medium"
+        />
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative">

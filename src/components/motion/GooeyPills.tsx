@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils/cn";
 
 export interface GooeyPillItem<T extends string = string> {
   id: T;
-  label: string;
+  label: React.ReactNode;
+  disabled?: boolean;
 }
 
 interface PillRect {
@@ -29,6 +30,7 @@ export function GooeyPills<T extends string>({
   fill = "#EA580C",
   radius = 8,
   className,
+  itemsClassName = "flex flex-wrap items-center gap-1.5",
   buttonClassName,
   activeButtonClassName = "text-[#F3F5F7]",
   inactiveButtonClassName = "text-ink-secondary hover:text-ink",
@@ -39,6 +41,7 @@ export function GooeyPills<T extends string>({
   fill?: string;
   radius?: number;
   className?: string;
+  itemsClassName?: string;
   buttonClassName?: string;
   activeButtonClassName?: string;
   inactiveButtonClassName?: string;
@@ -173,7 +176,7 @@ export function GooeyPills<T extends string>({
         />
       ) : null}
 
-      <div className="relative z-10 flex flex-wrap items-center gap-1.5">
+      <div className={cn("relative z-10", itemsClassName)}>
         {items.map((item) => {
           const active = item.id === activeId;
           return (
@@ -183,13 +186,15 @@ export function GooeyPills<T extends string>({
                 buttonRefs.current[item.id] = el;
               }}
               type="button"
+              disabled={item.disabled}
               onClick={() => {
+                if (item.disabled) return;
                 wakeLiquid(1100);
                 onSelect(item.id);
               }}
               aria-pressed={active}
               className={cn(
-                "relative cursor-pointer transition-colors",
+                "relative cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed",
                 buttonClassName,
                 active
                   ? cn(

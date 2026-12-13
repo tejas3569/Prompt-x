@@ -15,6 +15,7 @@ import {
 import { PasswordInputWithToggle } from "@/components/auth/PasswordStrengthChecklist";
 import { SignOutConfirmModal } from "@/components/auth/SignOutConfirmModal";
 import { useApp } from "@/components/providers/AppProviders";
+import { GooeyPills } from "@/components/motion/GooeyPills";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/FormControls";
@@ -245,50 +246,22 @@ export default function AuthPage() {
       >
         <div className="p-6 space-y-5">
           {!forgotMode && (
-            <div className="grid grid-cols-2 gap-1 rounded-xl bg-elevated p-1 border border-border-subtle">
-              <button
-                type="button"
-                onClick={() => {
-                  setTab("login");
-                  setStatusMessage(null);
-                }}
-                className={cn(
-                  "relative z-0 rounded-lg py-2 text-sm font-medium transition-colors cursor-pointer",
-                  tab === "login" ? "text-ink" : "text-ink-secondary hover:text-ink"
-                )}
-              >
-                {tab === "login" && (
-                  <motion.span
-                    layoutId="auth-tab-pill"
-                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute inset-0 rounded-lg bg-surface shadow-sm -z-10"
-                  />
-                )}
-                Login
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setTab("signup");
-                  setStatusMessage(null);
-                }}
-                className={cn(
-                  "relative z-0 rounded-lg py-2 text-sm font-medium transition-colors cursor-pointer",
-                  tab === "signup"
-                    ? "text-ink"
-                    : "text-ink-secondary hover:text-ink"
-                )}
-              >
-                {tab === "signup" && (
-                  <motion.span
-                    layoutId="auth-tab-pill"
-                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute inset-0 rounded-lg bg-surface shadow-sm -z-10"
-                  />
-                )}
-                Sign Up
-              </button>
-            </div>
+            <GooeyPills<"login" | "signup">
+              items={[
+                { id: "login", label: "Login" },
+                { id: "signup", label: "Sign Up" },
+              ]}
+              activeId={tab}
+              onSelect={(next) => {
+                setTab(next);
+                setStatusMessage(null);
+              }}
+              fill="#EA580C"
+              radius={8}
+              className="rounded-xl bg-elevated p-1 border border-border-subtle"
+              itemsClassName="grid grid-cols-2 gap-1"
+              buttonClassName="w-full rounded-lg py-2 text-sm font-medium text-center"
+            />
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
