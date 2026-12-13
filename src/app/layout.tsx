@@ -24,7 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
 const siteUrl = getSiteUrl();
 
 export const viewport: Viewport = {
-  themeColor: "#020403",
+  themeColor: "#07090B",
   width: "device-width",
   initialScale: 1,
 };
@@ -114,7 +114,7 @@ export default function RootLayout({
         <style
           dangerouslySetInnerHTML={{
             __html:
-              'html[data-intro-pending="1"],html[data-intro-pending="1"] body{overflow:hidden!important}html[data-intro-pending="1"] body::before{content:"";position:fixed;inset:0;z-index:2147483646;background:#020403;pointer-events:auto}',
+              'html[data-intro-pending="1"],html[data-intro-pending="1"] body{overflow:hidden!important}html[data-intro-pending="1"] body::before{content:"";position:fixed;inset:0;z-index:2147483646;background:#07090B;pointer-events:auto}',
           }}
         />
         <script

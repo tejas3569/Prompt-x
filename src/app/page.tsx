@@ -37,20 +37,20 @@ export default function HomePage() {
       {/* Hero */}
       <section
         aria-labelledby="hero-heading"
-        className="relative overflow-hidden border-b border-border-subtle bg-grid-subtle bg-[#020403] shadow-[inset_0_0_120px_32px_#020403]"
+        className="relative overflow-hidden border-b border-border-subtle bg-grid-subtle bg-[#07090B] shadow-[inset_0_0_120px_32px_#07090B]"
       >
         {/* Subtle back ambient glow behind Hero matter (flat blurred circles, zero gradients) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none transform-gpu absolute left-1/2 top-8 sm:top-10 -translate-x-1/2 h-52 w-[26rem] sm:w-[40rem] rounded-full bg-[#CC5500]/22 blur-[90px]"
+          className="pointer-events-none transform-gpu absolute left-1/2 top-8 sm:top-10 -translate-x-1/2 h-52 w-[26rem] sm:w-[40rem] rounded-full bg-[#EA580C]/16 blur-[95px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none transform-gpu absolute left-1/2 top-16 -translate-x-1/2 h-28 w-64 sm:w-80 rounded-full bg-[#FFC63E]/12 blur-[70px]"
+          className="pointer-events-none transform-gpu absolute left-1/2 top-16 -translate-x-1/2 h-28 w-64 sm:w-80 rounded-full bg-[#D97706]/12 blur-[75px]"
         />
         <div className="relative mx-auto max-w-6xl px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:pt-4 lg:pb-10 lg:px-8 text-center">
-          <div className="mb-3 sm:mb-4 inline-flex max-w-full items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap border border-border-subtle bg-[#0a0d0b]/95 px-3 sm:px-3.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-mono uppercase tracking-wider sm:tracking-widest text-ink-secondary">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#CC5500] shrink-0" />
+          <div className="mb-3 sm:mb-4 inline-flex max-w-full items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap border border-border-subtle bg-[#0E1216]/95 px-3 sm:px-3.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-mono uppercase tracking-wider sm:tracking-widest text-ink-secondary">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C] shrink-0" />
             <span className="shrink-0">Skillwick AI &middot;</span>
             <TypewriterCycle
               phrases={[
@@ -87,11 +87,11 @@ export default function HomePage() {
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3 w-full">
               <Link
                 href="/skills"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#FFC63E]/70 bg-[#CC5500] px-4 py-2.5 text-sm font-bold text-[#EFF1F0] shadow-[0_0_18px_rgba(204,85,0,0.4)] transition-colors hover:bg-[#df620a] whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#EA580C]/70 bg-[#EA580C] px-4 py-2.5 text-sm font-semibold text-[#F3F5F7] shadow-[0_0_20px_rgba(234,88,12,0.28)] transition-colors hover:bg-[#D97706] whitespace-nowrap"
               >
                 <Boxes className="h-4 w-4 shrink-0" />
                 <span>Explore Skills Hub</span>
-                <span className="rounded-full bg-[#020403]/35 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#FFC63E]">
+                <span className="rounded-full bg-[#07090B]/35 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#FFB77D]">
                   Main
                 </span>
               </Link>

@@ -447,10 +447,10 @@ function LogoRevealIntroOverlay() {
       className="fixed inset-0 flex items-center justify-center overflow-hidden pointer-events-auto select-none"
     >
       {/* Pre-warmed masked obsidian layer */}
-      <div ref={backdropRef} className="absolute inset-0 bg-[#020403]" />
+      <div ref={backdropRef} className="absolute inset-0 bg-[#07090B]" />
 
       {/* Solid obsidian safety cover prevents any mask blink before expansion begins */}
-      <div ref={solidCoverRef} className="absolute inset-0 bg-[#020403]" />
+      <div ref={solidCoverRef} className="absolute inset-0 bg-[#07090B]" />
 
       {/* Solid center plug matches initial cutout aperture while gradient dissolves */}
       <svg
@@ -468,8 +468,8 @@ function LogoRevealIntroOverlay() {
       >
         <path
           d={BOLT_PATH}
-          fill="#020403"
-          stroke="#020403"
+          fill="#07090B"
+          stroke="#07090B"
           strokeWidth={4}
           strokeLinejoin="round"
         />

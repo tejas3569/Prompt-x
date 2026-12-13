@@ -1,15 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  AlertTriangle,
   BookmarkPlus,
   ChevronDown,
   Code2,
   Download,
   Eye,
   FileArchive,
+  Gauge,
   PenTool,
+  ShieldCheck,
   Sparkles,
   Wand2,
 } from "lucide-react";
@@ -29,6 +32,7 @@ import {
 } from "@/lib/constants/skill-config";
 import { renderCanonicalSkillMd } from "@/lib/skills/ai-skills";
 import { scanSkillSafety, slugifySkillName } from "@/lib/skills/parser";
+import { evaluateSkillQualityDeterministic } from "@/lib/skills/quality";
 import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import type {
   GeneratedSkillPayload,
@@ -65,10 +69,24 @@ export function SkillGeneratorPanel({
   const [workflowsText, setWorkflowsText] = useState("");
   const [examplesText, setExamplesText] = useState("");
   const [skillMd, setSkillMd] = useState("");
-  const [viewMode, setViewMode] = useState<"preview" | "raw">("preview");
+  const [viewMode, setViewMode] = useState<"preview" | "raw" | "quality">("preview");
   const [showEnhancedPrompt, setShowEnhancedPrompt] = useState(false);
   const [saving, setSaving] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
+
+  const liveQuality = useMemo(() => {
+    if (!skillMd.trim()) return null;
+    return evaluateSkillQualityDeterministic(
+      name.trim() || "Skillwick Skill",
+      skillMd,
+      targetAgent
+    );
+  }, [name, skillMd, targetAgent]);
+
+  const liveSafetyWarnings = useMemo(() => {
+    if (!skillMd.trim()) return [];
+    return scanSkillSafety(skillMd);
+  }, [skillMd]);
 
   const handleGenerate = async () => {
     setGenError(null);
@@ -253,32 +271,50 @@ export function SkillGeneratorPanel({
                 </Select>
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
-                {(["focused", "standard", "comprehensive"] as const).map((lvl) => (
-                  <button
-                    key={lvl}
-                    type="button"
-                    onClick={() => setComplexity(lvl)}
-                    className={`rounded-xl border px-3 py-2 text-xs capitalize transition-colors ${
-                      complexity === lvl
-                        ? "border-[#CC5500] bg-[#CC5500]/15 text-ink font-semibold"
-                        : "border-border-subtle bg-elevated/40 text-ink-secondary hover:text-ink"
-                    }`}
-                  >
-                    {lvl}
-                  </button>
-                ))}
+              <div className="space-y-1.5">
+                <span className="text-xs font-medium text-ink-secondary">Complexity</span>
+                <div className="grid grid-cols-3 gap-2">
+                  {(["focused", "standard", "comprehensive"] as const).map((lvl) => (
+                    <button
+                      key={lvl}
+                      type="button"
+                      onClick={() => setComplexity(lvl)}
+                      className={`rounded-lg border px-3 py-2 text-xs font-medium capitalize transition-colors ${
+                        complexity === lvl
+                          ? "border-[#EA580C] bg-[#2F1500] text-[#FFB77D]"
+                          : "border-border-subtle bg-elevated/40 text-ink-secondary hover:text-ink hover:border-border-strong"
+                      }`}
+                    >
+                      {lvl}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <label className="flex items-center gap-2.5 text-xs text-ink-secondary cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={includeSupportingFiles}
-                  onChange={(e) => setIncludeSupportingFiles(e.target.checked)}
-                  className="h-4 w-4 rounded border-border-strong bg-surface accent-[#CC5500]"
-                />
-                Generate supporting checklist &amp; reference files for ZIP export
-              </label>
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-elevated/35 p-3">
+                <div className="flex flex-col">
+                  <span className="text-xs font-medium text-ink">
+                    Include supporting reference files
+                  </span>
+                  <span className="text-[11px] text-ink-muted">
+                    Bundles checklist &amp; templates for ZIP export
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={includeSupportingFiles}
+                  aria-label="Include supporting reference files"
+                  onClick={() => setIncludeSupportingFiles((prev) => !prev)}
+                  className={`flex h-5 w-10 shrink-0 items-center rounded-full p-0.5 transition-colors cursor-pointer ${
+                    includeSupportingFiles
+                      ? "justify-end bg-[#EA580C]"
+                      : "justify-start bg-surface border border-border-strong"
+                  }`}
+                >
+                  <span className="h-4 w-4 rounded-full bg-[#07090B]" />
+                </button>
+              </div>
 
               {genError && (
                 <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-rose-300">
@@ -407,13 +443,24 @@ export function SkillGeneratorPanel({
               <button
                 type="button"
                 onClick={() => setViewMode("raw")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs ${
+                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs transition-colors ${
                   viewMode === "raw"
                     ? "bg-elevated text-ink font-medium"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
                 <Code2 className="h-3.5 w-3.5" /> Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("quality")}
+                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs transition-colors ${
+                  viewMode === "quality"
+                    ? "bg-elevated text-ink font-medium"
+                    : "text-ink-muted hover:text-ink"
+                }`}
+              >
+                <Gauge className="h-3.5 w-3.5" /> Score
               </button>
             </div>
           ) : null
@@ -476,11 +523,50 @@ export function SkillGeneratorPanel({
                   </div>
                 )}
 
-                <div className="rounded-xl border border-border-subtle bg-elevated/35 p-4 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#FFC63E]">
-                      About This Skill
-                    </span>
+                <div className="rounded-xl border border-border-subtle bg-elevated/35 p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      {liveQuality && (
+                        <div
+                          className="relative flex h-11 w-11 shrink-0 items-center justify-center"
+                          aria-label={`Quality score ${liveQuality.overallScore} out of 100`}
+                        >
+                          <svg className="h-11 w-11 -rotate-90" viewBox="0 0 44 44" aria-hidden="true">
+                            <circle cx="22" cy="22" r="18" fill="none" stroke="#1E242B" strokeWidth="3.5" />
+                            <circle
+                              cx="22"
+                              cy="22"
+                              r="18"
+                              fill="none"
+                              stroke="#EA580C"
+                              strokeWidth="3.5"
+                              strokeDasharray="113.1"
+                              strokeDashoffset={113.1 - (113.1 * liveQuality.overallScore) / 100}
+                              strokeLinecap="round"
+                            />
+                          </svg>
+                          <span className="absolute font-mono text-xs font-semibold text-ink tabular-nums">
+                            {liveQuality.overallScore}
+                          </span>
+                        </div>
+                      )}
+                      <div className="flex flex-col gap-1">
+                        <span className="text-[11px] font-mono uppercase tracking-wider text-[#D97706]">
+                          Skill Spec Ready
+                        </span>
+                        {liveSafetyWarnings.length === 0 ? (
+                          <span className="inline-flex w-fit items-center gap-1 rounded bg-[#0C221A] px-2 py-0.5 text-[11px] font-medium text-[#6EE7B7]">
+                            <ShieldCheck className="h-3.5 w-3.5" />
+                            Safety Check Passed
+                          </span>
+                        ) : (
+                          <span className="inline-flex w-fit items-center gap-1 rounded bg-[#2A1215] px-2 py-0.5 text-[11px] font-medium text-[#FF897D]">
+                            <AlertTriangle className="h-3.5 w-3.5" />
+                            {liveSafetyWarnings.length} Safety Warning(s)
+                          </span>
+                        )}
+                      </div>
+                    </div>
                     <div className="flex flex-wrap gap-1.5">
                       <Badge variant="accent">{category}</Badge>
                       <Badge variant="outline">{targetAgent}</Badge>
@@ -510,7 +596,7 @@ export function SkillGeneratorPanel({
                       <div className="rounded-xl border border-border-subtle bg-elevated/35 p-4 sm:p-5 max-h-[460px] overflow-y-auto">
                         <SafeSkillMarkdownPreview content={skillMd} />
                       </div>
-                    ) : (
+                    ) : viewMode === "raw" ? (
                       <Textarea
                         label="Markdown Content"
                         rows={16}
@@ -518,6 +604,45 @@ export function SkillGeneratorPanel({
                         value={skillMd}
                         onChange={(e) => setSkillMd(e.target.value)}
                       />
+                    ) : (
+                      <div className="rounded-xl border border-border-subtle bg-elevated/35 p-4 space-y-4">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                          <div className="rounded-lg border border-border-subtle bg-surface p-3">
+                            <div className="text-[11px] text-ink-muted">Clarity</div>
+                            <div className="text-lg font-semibold text-ink tabular-nums">
+                              {liveQuality?.dimensions.clarity ?? 0}%
+                            </div>
+                          </div>
+                          <div className="rounded-lg border border-border-subtle bg-surface p-3">
+                            <div className="text-[11px] text-ink-muted">Triggers</div>
+                            <div className="text-lg font-semibold text-ink tabular-nums">
+                              {liveQuality?.dimensions.triggerPrecision ?? 0}%
+                            </div>
+                          </div>
+                          <div className="rounded-lg border border-border-subtle bg-surface p-3">
+                            <div className="text-[11px] text-ink-muted">Workflow</div>
+                            <div className="text-lg font-semibold text-ink tabular-nums">
+                              {liveQuality?.dimensions.workflowDepth ?? 0}%
+                            </div>
+                          </div>
+                          <div className="rounded-lg border border-border-subtle bg-surface p-3">
+                            <div className="text-[11px] text-ink-muted">Safety</div>
+                            <div className="text-lg font-semibold text-[#6EE7B7] tabular-nums">
+                              {liveQuality?.dimensions.safetyHygiene ?? 100}%
+                            </div>
+                          </div>
+                        </div>
+                        {liveQuality && liveQuality.recommendations.length > 0 && (
+                          <div className="rounded-lg border border-border-subtle bg-surface p-3 space-y-1.5">
+                            <div className="text-xs font-medium text-ink">Recommendations</div>
+                            <ul className="list-disc pl-4 space-y-1 text-xs text-ink-secondary">
+                              {liveQuality.recommendations.map((rec, i) => (
+                                <li key={i}>{rec}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
                     )}
                   </motion.div>
                 </AnimatePresence>

@@ -3,33 +3,37 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================================
-   Skillwick AI Design System — Dark Obsidian Editorial Palette
+   Skillwick AI Design System — Stitch Obsidian & Charcoal Editorial Palette
    Swatches:
-     - Obsidian Black: #020403
-     - Alabaster Mist: #EFF1F0
-     - Cool Slate:     #636B7B
-     - Burnt Orange:   #CC5500
-     - Amber Gold:     #FFC63E
+     - Obsidian Canvas: #07090B
+     - Charcoal Surface: #0E1216
+     - Elevated Hover:   #14191F
+     - Hairline Border:  #1E242B
+     - Strong Border:    #2D3540
+     - Off-White Ink:    #F3F5F7
+     - Muted Slate:      #94A3B8
+     - Orange Accent:    #EA580C
+     - Amber Accent:     #D97706
    ============================================================================ */
 
 :root {
   color-scheme: dark;
-  --bg-canvas: #020403;
-  --bg-surface: #0a0d0b;
-  --bg-elevated: #121714;
-  --bg-glass: rgba(2, 4, 3, 0.94);
-  --border-subtle: rgba(99, 107, 123, 0.28);
-  --border-strong: rgba(99, 107, 123, 0.48);
-  --text-primary: #eff1f0;
-  --text-secondary: #b4bcc8;
-  --text-muted: #8a93a3;
-  --accent-primary: #cc5500;
-  --accent-primary-ink: #eff1f0;
-  --accent-link: #cc5500;
-  --accent-amber: #ffc63e;
-  --accent-slate: #636b7b;
-  --obsidian: #020403;
-  --alabaster: #eff1f0;
+  --bg-canvas: #07090b;
+  --bg-surface: #0e1216;
+  --bg-elevated: #14191f;
+  --bg-glass: rgba(7, 9, 11, 0.92);
+  --border-subtle: #1e242b;
+  --border-strong: #2d3540;
+  --text-primary: #f3f5f7;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-primary: #ea580c;
+  --accent-primary-ink: #f3f5f7;
+  --accent-link: #ea580c;
+  --accent-amber: #d97706;
+  --accent-slate: #64748b;
+  --obsidian: #07090b;
+  --alabaster: #f3f5f7;
 }
 
 @theme inline {
@@ -51,7 +55,7 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #020403;
+  background-color: #07090b;
 }
 
 body {
@@ -63,7 +67,7 @@ body {
 
 /* Subtle architectural grid using flat SVG lines (zero CSS gradients) */
 .bg-grid-subtle {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M44 0H0v44' fill='none' stroke='rgba(99,107,123,0.24)' stroke-width='1'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M44 0H0v44' fill='none' stroke='rgba(148,163,184,0.09)' stroke-width='1'/%3E%3C/svg%3E");
   background-size: 44px 44px;
 }
 
@@ -83,10 +87,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(99, 107, 123, 0.4);
+  background: rgba(148, 163, 184, 0.28);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(99, 107, 123, 0.65);
+  background: rgba(148, 163, 184, 0.48);
 }
