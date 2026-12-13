@@ -2,6 +2,7 @@ import { anthropicProvider } from "./providers/anthropic.ts";
 import { deepseekProvider } from "./providers/deepseek.ts";
 import { geminiProvider } from "./providers/gemini.ts";
 import { openAIProvider } from "./providers/openai.ts";
+import { openRouterProvider } from "./providers/openrouter.ts";
 import type {
   AIProvider,
   AIProviderCompletionInput,
@@ -13,12 +14,19 @@ import type { AIProviderName } from "../../types/prompt.ts";
 const PROVIDERS: Record<AIProviderName, AIProvider> = {
   openai: openAIProvider,
   gemini: geminiProvider,
+  openrouter: openRouterProvider,
   anthropic: anthropicProvider,
   deepseek: deepseekProvider,
 };
 
-// Primary order: OpenAI-compatible (Groq) first, then Gemini as automatic backup.
-const AUTO_ORDER: AIProviderName[] = ["openai", "gemini", "anthropic", "deepseek"];
+// Primary order: OpenAI-compatible (Groq) -> Gemini -> OpenRouter (free) -> Anthropic -> DeepSeek.
+const AUTO_ORDER: AIProviderName[] = [
+  "openai",
+  "gemini",
+  "openrouter",
+  "anthropic",
+  "deepseek",
+];
 
 const providerCooldownUntil = new Map<AIProviderName, number>();
 const COOLDOWN_MS = 10 * 60 * 1000;

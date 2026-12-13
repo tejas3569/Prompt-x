@@ -199,12 +199,14 @@ test("checkRateLimit enforces configured window limit", () => {
 test("getProviderStatus reports unconfigured clearly when keys are absent", () => {
   const prevOpenAI = process.env.OPENAI_API_KEY;
   const prevGemini = process.env.GEMINI_API_KEY;
+  const prevOpenRouter = process.env.OPENROUTER_API_KEY;
   const prevAnthropic = process.env.ANTHROPIC_API_KEY;
   const prevDeepseek = process.env.DEEPSEEK_API_KEY;
   const prevProvider = process.env.AI_PROVIDER;
 
   delete process.env.OPENAI_API_KEY;
   delete process.env.GEMINI_API_KEY;
+  delete process.env.OPENROUTER_API_KEY;
   delete process.env.ANTHROPIC_API_KEY;
   delete process.env.DEEPSEEK_API_KEY;
   delete process.env.AI_PROVIDER;
@@ -217,6 +219,7 @@ test("getProviderStatus reports unconfigured clearly when keys are absent", () =
   } finally {
     if (prevOpenAI) process.env.OPENAI_API_KEY = prevOpenAI;
     if (prevGemini) process.env.GEMINI_API_KEY = prevGemini;
+    if (prevOpenRouter) process.env.OPENROUTER_API_KEY = prevOpenRouter;
     if (prevAnthropic) process.env.ANTHROPIC_API_KEY = prevAnthropic;
     if (prevDeepseek) process.env.DEEPSEEK_API_KEY = prevDeepseek;
     if (prevProvider) process.env.AI_PROVIDER = prevProvider;
@@ -1133,6 +1136,68 @@ test("completeWithFallback uses Groq first and falls back to Gemini when Groq hi
     else delete process.env.GEMINI_API_KEY;
     if (prevGeminiModel) process.env.GEMINI_MODEL = prevGeminiModel;
     else delete process.env.GEMINI_MODEL;
+    if (prevProvider) process.env.AI_PROVIDER = prevProvider;
+    else delete process.env.AI_PROVIDER;
+  }
+});
+
+test("completeWithFallback falls back from Groq and Gemini to free OpenRouter", async () => {
+  const prevKey = process.env.OPENAI_API_KEY;
+  const prevBase = process.env.OPENAI_BASE_URL;
+  const prevGemini = process.env.GEMINI_API_KEY;
+  const prevOpenRouter = process.env.OPENROUTER_API_KEY;
+  const prevProvider = process.env.AI_PROVIDER;
+  const origFetch = globalThis.fetch;
+
+  resetProviderCooldowns();
+  delete process.env.AI_PROVIDER;
+  process.env.OPENAI_API_KEY = "gsk_test_key";
+  process.env.OPENAI_BASE_URL = "https://api.groq.com/openai/v1";
+  process.env.GEMINI_API_KEY = "test-gemini-key";
+  process.env.OPENROUTER_API_KEY = "sk-or-test-key";
+
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+    if (url.includes("api.groq.com")) {
+      return new Response("Rate limit reached", { status: 429 });
+    }
+    if (url.includes("generativelanguage.googleapis.com")) {
+      return new Response("Quota exceeded", { status: 429 });
+    }
+    if (url.includes("openrouter.ai")) {
+      return new Response(
+        JSON.stringify({
+          model: "google/gemma-4-31b-it:free",
+          choices: [{ message: { content: '{"suggestions":[{"name":"FreeRouter","tagline":"Zero cost"}]}' } }],
+          usage: { total_tokens: 30 },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }
+    return new Response("Not Found", { status: 404 });
+  }) as typeof fetch;
+
+  try {
+    const res = await completeWithFallback({
+      systemPrompt: "Return ONLY JSON",
+      userPrompt: "test 3-way free fallback",
+      temperature: 0.2,
+      maxTokens: 500,
+    });
+    assert.equal(res.provider, "openrouter");
+    assert.equal(res.model, "google/gemma-4-31b-it:free");
+    assert.ok(res.rawText.includes("FreeRouter"));
+  } finally {
+    resetProviderCooldowns();
+    globalThis.fetch = origFetch;
+    if (prevKey) process.env.OPENAI_API_KEY = prevKey;
+    else delete process.env.OPENAI_API_KEY;
+    if (prevBase) process.env.OPENAI_BASE_URL = prevBase;
+    else delete process.env.OPENAI_BASE_URL;
+    if (prevGemini) process.env.GEMINI_API_KEY = prevGemini;
+    else delete process.env.GEMINI_API_KEY;
+    if (prevOpenRouter) process.env.OPENROUTER_API_KEY = prevOpenRouter;
+    else delete process.env.OPENROUTER_API_KEY;
     if (prevProvider) process.env.AI_PROVIDER = prevProvider;
     else delete process.env.AI_PROVIDER;
   }
