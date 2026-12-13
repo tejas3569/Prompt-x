@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { enhancePromptWithAI } from "@/lib/ai/engine";
-import { resolveActiveProvider } from "@/lib/ai/registry";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { GenerateSkillRequestSchema } from "@/lib/security/skill-validation";
 import { parseRequestJsonBody, unexpectedApiErrorResponse } from "@/lib/security/api-error";
@@ -98,50 +97,43 @@ export async function POST(request: Request) {
   );
 
   // Stage 1: Connect to Skillwick Prompt Architect to enhance the raw prompt first
-  // (Skip Stage 1 when local Ollama is active so Vercel completes well inside its 60s timeout)
-  const activeProviderName = resolveActiveProvider()?.name;
-  let enhancedPrompt: string | undefined;
-  let detectedIntent: string | undefined;
+  const detailLevel: OutputDetailLevel =
+    parsed.data.complexity === "focused"
+      ? "short"
+      : parsed.data.complexity === "comprehensive"
+        ? "detailed"
+        : "balanced";
 
-  if (activeProviderName !== "ollama") {
-    const detailLevel: OutputDetailLevel =
-      parsed.data.complexity === "focused"
-        ? "short"
-        : parsed.data.complexity === "comprehensive"
-          ? "detailed"
-          : "balanced";
+  const enhanceOutcome = await enhancePromptWithAI({
+    input: parsed.data.prompt,
+    mode: "expert",
+    platform: mapAgentToPromptPlatform(parsed.data.targetAgent),
+    detailLevel,
+    category: mapSkillCategoryToPromptCategory(parsed.data.category),
+    workflowType: "create",
+    advanced: {
+      outputFormat: `Structured ${parsed.data.targetAgent} agent SKILL.md specification`,
+      generateAlternatives: false,
+    },
+  });
 
-    const enhanceOutcome = await enhancePromptWithAI({
-      input: parsed.data.prompt,
-      mode: "expert",
-      platform: mapAgentToPromptPlatform(parsed.data.targetAgent),
-      detailLevel,
-      category: mapSkillCategoryToPromptCategory(parsed.data.category),
-      workflowType: "create",
-      advanced: {
-        outputFormat: `Structured ${parsed.data.targetAgent} agent SKILL.md specification`,
-        generateAlternatives: false,
+  if (!enhanceOutcome.ok && enhanceOutcome.code === "PROVIDER_NOT_CONFIGURED") {
+    return NextResponse.json(
+      {
+        error: enhanceOutcome.message,
+        code: enhanceOutcome.code,
+        setupHint: enhanceOutcome.setupHint,
       },
-    });
-
-    if (!enhanceOutcome.ok && enhanceOutcome.code === "PROVIDER_NOT_CONFIGURED") {
-      return NextResponse.json(
-        {
-          error: enhanceOutcome.message,
-          code: enhanceOutcome.code,
-          setupHint: enhanceOutcome.setupHint,
-        },
-        { status: enhanceOutcome.status }
-      );
-    }
-
-    enhancedPrompt = enhanceOutcome.ok
-      ? enhanceOutcome.data.enhancedPrompt
-      : undefined;
-    detectedIntent = enhanceOutcome.ok
-      ? enhanceOutcome.data.detectedIntent
-      : undefined;
+      { status: enhanceOutcome.status }
+    );
   }
+
+  const enhancedPrompt = enhanceOutcome.ok
+    ? enhanceOutcome.data.enhancedPrompt
+    : undefined;
+  const detectedIntent = enhanceOutcome.ok
+    ? enhanceOutcome.data.detectedIntent
+    : undefined;
 
   // Stage 2: Generate complete SKILL.md pack from the Skillwick-enhanced brief
   const outcome = await generateSkillWithAI({

@@ -29,12 +29,7 @@ export type PromptCategory =
   | "Business & Strategy"
   | "Data & Analysis";
 
-export type AIProviderName =
-  | "openai"
-  | "gemini"
-  | "anthropic"
-  | "deepseek"
-  | "ollama";
+export type AIProviderName = "openai" | "gemini" | "anthropic" | "deepseek";
 
 export interface ImprovementItem {
   category:

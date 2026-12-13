@@ -1,7 +1,6 @@
 import { anthropicProvider } from "./providers/anthropic.ts";
 import { deepseekProvider } from "./providers/deepseek.ts";
 import { geminiProvider } from "./providers/gemini.ts";
-import { ollamaProvider } from "./providers/ollama.ts";
 import { openAIProvider } from "./providers/openai.ts";
 import type {
   AIProvider,
@@ -16,24 +15,16 @@ const PROVIDERS: Record<AIProviderName, AIProvider> = {
   gemini: geminiProvider,
   anthropic: anthropicProvider,
   deepseek: deepseekProvider,
-  ollama: ollamaProvider,
 };
 
-const AUTO_ORDER: AIProviderName[] = [
-  "openai",
-  "gemini",
-  "anthropic",
-  "deepseek",
-  "ollama",
-];
+// Primary order: OpenAI-compatible (Groq) first, then Gemini as automatic backup.
+const AUTO_ORDER: AIProviderName[] = ["openai", "gemini", "anthropic", "deepseek"];
 
-// Brief cooldown when an external cloud provider hits quota/rate limit or region block,
-// so subsequent requests jump straight to the local fallback without waiting.
 const providerCooldownUntil = new Map<AIProviderName, number>();
-const COOLDOWN_MS = 30 * 60 * 1000;
+const COOLDOWN_MS = 10 * 60 * 1000;
 
 export const SETUP_REQUIRED_MESSAGE =
-  "No AI provider is configured on the server yet. Add OPENAI_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY, DEEPSEEK_API_KEY, or OLLAMA_BASE_URL to .env.local and restart the server.";
+  "No AI provider API key is configured on the server yet. Add OPENAI_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY, or DEEPSEEK_API_KEY to .env.local and restart the server to enable live prompt enhancement.";
 
 export function resetProviderCooldowns(): void {
   providerCooldownUntil.clear();
@@ -80,7 +71,6 @@ export function resolveProviderChain(): AIProvider[] {
     chain.push(primary);
   }
 
-  // Always allow fallback to any other configured provider (especially local Ollama)
   for (const name of AUTO_ORDER) {
     const candidate = PROVIDERS[name];
     if (
@@ -92,7 +82,6 @@ export function resolveProviderChain(): AIProvider[] {
     }
   }
 
-  // If primary was cooling down and no other provider exists, still include primary as last resort
   if (chain.length === 0) {
     chain.push(primary);
   }
@@ -121,13 +110,12 @@ export async function completeWithFallback(
       lastErr = err;
       const msg = err instanceof Error ? err.message : String(err);
       if (
-        provider.name !== "ollama" &&
-        (msg.includes("429") ||
-          msg.toLowerCase().includes("quota") ||
-          msg.toLowerCase().includes("rate") ||
-          msg.includes("User location is not supported") ||
-          msg.includes("403") ||
-          msg.includes("401"))
+        msg.includes("429") ||
+        msg.toLowerCase().includes("quota") ||
+        msg.toLowerCase().includes("rate") ||
+        msg.includes("User location is not supported") ||
+        msg.includes("403") ||
+        msg.includes("401")
       ) {
         providerCooldownUntil.set(provider.name, Date.now() + COOLDOWN_MS);
       }
@@ -146,7 +134,7 @@ export function getProviderStatus(): ProviderStatusInfo {
   let setupMessage: string | null = null;
   if (!active) {
     if (preferred && preferred in PROVIDERS) {
-      setupMessage = `AI_PROVIDER is set to "${preferred}", but its configuration is missing in .env.local. Add the corresponding API key/URL or clear AI_PROVIDER to auto-detect another provider.`;
+      setupMessage = `AI_PROVIDER is set to "${preferred}", but its API key is missing in .env.local. Add the corresponding API key or clear AI_PROVIDER to auto-detect another key.`;
     } else {
       setupMessage = SETUP_REQUIRED_MESSAGE;
     }

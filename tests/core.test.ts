@@ -5,7 +5,7 @@ import {
   parseStructuredAIOutput,
 } from "../src/lib/ai/prompt-architect.ts";
 import { geminiProvider } from "../src/lib/ai/providers/gemini.ts";
-import { ollamaProvider } from "../src/lib/ai/providers/ollama.ts";
+import { openAIProvider } from "../src/lib/ai/providers/openai.ts";
 import {
   completeWithFallback,
   getProviderStatus,
@@ -201,14 +201,12 @@ test("getProviderStatus reports unconfigured clearly when keys are absent", () =
   const prevGemini = process.env.GEMINI_API_KEY;
   const prevAnthropic = process.env.ANTHROPIC_API_KEY;
   const prevDeepseek = process.env.DEEPSEEK_API_KEY;
-  const prevOllama = process.env.OLLAMA_BASE_URL;
   const prevProvider = process.env.AI_PROVIDER;
 
   delete process.env.OPENAI_API_KEY;
   delete process.env.GEMINI_API_KEY;
   delete process.env.ANTHROPIC_API_KEY;
   delete process.env.DEEPSEEK_API_KEY;
-  delete process.env.OLLAMA_BASE_URL;
   delete process.env.AI_PROVIDER;
 
   try {
@@ -221,7 +219,6 @@ test("getProviderStatus reports unconfigured clearly when keys are absent", () =
     if (prevGemini) process.env.GEMINI_API_KEY = prevGemini;
     if (prevAnthropic) process.env.ANTHROPIC_API_KEY = prevAnthropic;
     if (prevDeepseek) process.env.DEEPSEEK_API_KEY = prevDeepseek;
-    if (prevOllama) process.env.OLLAMA_BASE_URL = prevOllama;
     if (prevProvider) process.env.AI_PROVIDER = prevProvider;
   }
 });
@@ -1028,91 +1025,85 @@ test("importSkillFromGitHubUrl discovers individual skills in a multi-skill GitH
   }
 });
 
-test("ollamaProvider sets json format for JSON prompts and text mode for XML skill tools", async () => {
-  const prevUrl = process.env.OLLAMA_BASE_URL;
-  const prevModel = process.env.OLLAMA_MODEL;
+test("openAIProvider skips response_format json_object for XML-tagged skill tools", async () => {
+  const prevKey = process.env.OPENAI_API_KEY;
+  const prevBase = process.env.OPENAI_BASE_URL;
+  const prevModel = process.env.OPENAI_MODEL;
   const origFetch = globalThis.fetch;
   const capturedBodies: Array<Record<string, unknown>> = [];
 
-  process.env.OLLAMA_BASE_URL = "http://127.0.0.1:11434";
-  process.env.OLLAMA_MODEL = "qwen2.5:3b-instruct";
+  process.env.OPENAI_API_KEY = "gsk_test_key";
+  process.env.OPENAI_BASE_URL = "https://api.groq.com/openai/v1";
+  process.env.OPENAI_MODEL = "llama-3.3-70b-versatile";
 
-  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
-    const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
-    if (url.endsWith("/api/tags")) {
-      return new Response(
-        JSON.stringify({ models: [{ name: "qwen2.5:3b-instruct" }] }),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    }
-    if (url.endsWith("/api/chat")) {
-      capturedBodies.push(JSON.parse(String(init?.body || "{}")));
-      return new Response(
-        JSON.stringify({ message: { content: '{"ok": true}' }, eval_count: 10, prompt_eval_count: 20 }),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    }
-    return new Response("Not Found", { status: 404 });
+  globalThis.fetch = (async (_input: string | URL | Request, init?: RequestInit) => {
+    capturedBodies.push(JSON.parse(String(init?.body || "{}")));
+    return new Response(
+      JSON.stringify({
+        choices: [{ message: { content: '{"ok": true}' } }],
+        usage: { total_tokens: 42 },
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    );
   }) as typeof fetch;
 
   try {
-    const jsonRes = await ollamaProvider.complete({
+    const jsonRes = await openAIProvider.complete({
       systemPrompt: "Return ONLY valid JSON",
       userPrompt: "test",
       temperature: 0.2,
       maxTokens: 500,
     });
-    assert.equal(jsonRes.provider, "ollama");
-    assert.equal(capturedBodies[0]?.format, "json");
+    assert.equal(jsonRes.provider, "openai");
+    assert.deepEqual(capturedBodies[0]?.response_format, { type: "json_object" });
 
-    await ollamaProvider.complete({
+    await openAIProvider.complete({
       systemPrompt: "Wrap markdown inside <IMPROVED_SKILL_MD> and </IMPROVED_SKILL_MD>",
       userPrompt: "test",
       temperature: 0.3,
       maxTokens: 1200,
     });
-    assert.equal(capturedBodies[1]?.format, undefined);
+    assert.equal(capturedBodies[1]?.response_format, undefined);
   } finally {
     globalThis.fetch = origFetch;
-    if (prevUrl) process.env.OLLAMA_BASE_URL = prevUrl;
-    else delete process.env.OLLAMA_BASE_URL;
-    if (prevModel) process.env.OLLAMA_MODEL = prevModel;
-    else delete process.env.OLLAMA_MODEL;
+    if (prevKey) process.env.OPENAI_API_KEY = prevKey;
+    else delete process.env.OPENAI_API_KEY;
+    if (prevBase) process.env.OPENAI_BASE_URL = prevBase;
+    else delete process.env.OPENAI_BASE_URL;
+    if (prevModel) process.env.OPENAI_MODEL = prevModel;
+    else delete process.env.OPENAI_MODEL;
   }
 });
 
-test("completeWithFallback switches to local Ollama automatically when Gemini hits 429 quota", async () => {
+test("completeWithFallback uses Groq first and falls back to Gemini when Groq hits 429 limit", async () => {
+  const prevKey = process.env.OPENAI_API_KEY;
+  const prevBase = process.env.OPENAI_BASE_URL;
+  const prevModel = process.env.OPENAI_MODEL;
   const prevGemini = process.env.GEMINI_API_KEY;
-  const prevOllama = process.env.OLLAMA_BASE_URL;
-  const prevModel = process.env.OLLAMA_MODEL;
+  const prevGeminiModel = process.env.GEMINI_MODEL;
   const prevProvider = process.env.AI_PROVIDER;
   const origFetch = globalThis.fetch;
 
   resetProviderCooldowns();
   delete process.env.AI_PROVIDER;
-  process.env.GEMINI_API_KEY = "test-gemini-quota-key";
-  process.env.OLLAMA_BASE_URL = "http://127.0.0.1:11434";
-  process.env.OLLAMA_MODEL = "qwen2.5:3b-instruct";
+  process.env.OPENAI_API_KEY = "gsk_test_key";
+  process.env.OPENAI_BASE_URL = "https://api.groq.com/openai/v1";
+  process.env.OPENAI_MODEL = "llama-3.3-70b-versatile";
+  process.env.GEMINI_API_KEY = "test-gemini-backup-key";
+  process.env.GEMINI_MODEL = "gemini-2.5-flash";
 
   globalThis.fetch = (async (input: string | URL | Request) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+    if (url.includes("api.groq.com")) {
+      return new Response("Rate limit reached", { status: 429, statusText: "Too Many Requests" });
+    }
     if (url.includes("generativelanguage.googleapis.com") && url.includes("generateContent")) {
-      return new Response("Quota exceeded", { status: 429, statusText: "Too Many Requests" });
-    }
-    if (url.includes("generativelanguage.googleapis.com") && url.includes("/models?")) {
-      return new Response(JSON.stringify({ models: [] }), { status: 200 });
-    }
-    if (url.endsWith("/api/tags")) {
-      return new Response(
-        JSON.stringify({ models: [{ name: "qwen2.5:3b-instruct" }] }),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    }
-    if (url.endsWith("/api/chat")) {
       return new Response(
         JSON.stringify({
-          message: { content: '{"suggestions": [{"name": "Local Craft", "tagline": "Offline ready"}]}' },
-          eval_count: 15,
+          candidates: [
+            { content: { parts: [{ text: '{"suggestions":[{"name":"Backup Craft","tagline":"Gemini backup"}]}' }] } },
+          ],
+          usageMetadata: { totalTokenCount: 55 },
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },
       );
@@ -1123,22 +1114,25 @@ test("completeWithFallback switches to local Ollama automatically when Gemini hi
   try {
     const res = await completeWithFallback({
       systemPrompt: "Return ONLY JSON",
-      userPrompt: "test fallback",
+      userPrompt: "test groq to gemini fallback",
       temperature: 0.2,
       maxTokens: 500,
     });
-    assert.equal(res.provider, "ollama");
-    assert.equal(res.model, "qwen2.5:3b-instruct");
-    assert.ok(res.rawText.includes("Local Craft"));
+    assert.equal(res.provider, "gemini");
+    assert.ok(res.rawText.includes("Backup Craft"));
   } finally {
     resetProviderCooldowns();
     globalThis.fetch = origFetch;
+    if (prevKey) process.env.OPENAI_API_KEY = prevKey;
+    else delete process.env.OPENAI_API_KEY;
+    if (prevBase) process.env.OPENAI_BASE_URL = prevBase;
+    else delete process.env.OPENAI_BASE_URL;
+    if (prevModel) process.env.OPENAI_MODEL = prevModel;
+    else delete process.env.OPENAI_MODEL;
     if (prevGemini) process.env.GEMINI_API_KEY = prevGemini;
     else delete process.env.GEMINI_API_KEY;
-    if (prevOllama) process.env.OLLAMA_BASE_URL = prevOllama;
-    else delete process.env.OLLAMA_BASE_URL;
-    if (prevModel) process.env.OLLAMA_MODEL = prevModel;
-    else delete process.env.OLLAMA_MODEL;
+    if (prevGeminiModel) process.env.GEMINI_MODEL = prevGeminiModel;
+    else delete process.env.GEMINI_MODEL;
     if (prevProvider) process.env.AI_PROVIDER = prevProvider;
     else delete process.env.AI_PROVIDER;
   }
