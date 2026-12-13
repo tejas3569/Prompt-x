@@ -58,6 +58,12 @@ import {
   queryCuratedCatalog,
 } from "../src/lib/skills/skillwick-catalog.ts";
 import {
+  getUiSkillDetailsSummaryBatch,
+  isUiSkillsSlug,
+  queryUiSkillsCatalog,
+  UI_SKILLS_TOTAL_COUNT,
+} from "../src/lib/skills/ui-skills-catalog.ts";
+import {
   compactMarkdownSkillText,
   convertZipEntriesToMarkdown,
   extractIndividualSkillsFromZip,
@@ -1205,4 +1211,41 @@ test("completeWithFallback falls back from Groq and Gemini to free OpenRouter", 
     if (prevProvider) process.env.AI_PROVIDER = prevProvider;
     else delete process.env.AI_PROVIDER;
   }
+});
+
+test("UI Skills Directory exposes all 887 ordered skills and 18 topics cleanly", () => {
+  assert.equal(UI_SKILLS_TOTAL_COUNT, 887);
+
+  const ordered = queryUiSkillsCatalog({
+    sort: "all",
+    page: 1,
+    pageSize: 887,
+  });
+  assert.equal(ordered.totalAvailable, 887);
+  assert.equal(ordered.skills.length, 887);
+  assert.equal(ordered.categories.length, 18);
+  assert.equal(ordered.skills[0]?.slug, "uiskills--addyosmani--accessibility");
+  assert.equal(ordered.skills[0]?.tags[0], "#1");
+  assert.equal(ordered.skills[886]?.tags[0], "#887");
+
+  const featuredFirst = queryUiSkillsCatalog({
+    sort: "popular",
+    page: 1,
+    pageSize: 12,
+  });
+  assert.equal(featuredFirst.skills[0]?.slug, "uiskills--ibelick--ui-skills-root");
+
+  const motionOnly = queryUiSkillsCatalog({
+    category: "motion",
+    sort: "all",
+    page: 1,
+    pageSize: 300,
+  });
+  assert.ok(motionOnly.totalAvailable >= 200);
+  assert.ok(motionOnly.skills.every((s) => s.tags.includes("motion")));
+
+  assert.equal(isUiSkillsSlug("uiskills--ibelick--ui-skills-root"), true);
+  assert.equal(isUiSkillsSlug("nonexistent-slug"), false);
+  const batch = getUiSkillDetailsSummaryBatch(["uiskills--ibelick--ui-skills-root"]);
+  assert.ok(batch["uiskills--ibelick--ui-skills-root"]?.skillMdContent.includes("## Purpose"));
 });

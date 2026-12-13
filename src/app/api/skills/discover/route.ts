@@ -9,6 +9,12 @@ import {
   getCuratedSkillDetail,
   queryCuratedCatalog,
 } from "@/lib/skills/skillwick-catalog";
+import {
+  getUiSkillDetail,
+  getUiSkillDetailsSummaryBatch,
+  isUiSkillsSlug,
+  queryUiSkillsCatalog,
+} from "@/lib/skills/ui-skills-catalog";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { getClientIp } from "@/lib/security/validation";
 import { unexpectedApiErrorResponse } from "@/lib/security/api-error";
@@ -40,8 +46,10 @@ export async function GET(request: Request) {
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
+    const curatedBatch = getCuratedDetailsBatch(slugList);
+    const uiBatch = getUiSkillDetailsSummaryBatch(slugList);
     return NextResponse.json(
-      { skills: getCuratedDetailsBatch(slugList), source: "skillwick" },
+      { skills: { ...curatedBatch, ...uiBatch }, source: "skillwick" },
       { headers: curatedCacheHeaders }
     );
   }
@@ -53,6 +61,16 @@ export async function GET(request: Request) {
         { skill: curated, source: "skillwick" },
         { headers: curatedCacheHeaders }
       );
+    }
+
+    if (isUiSkillsSlug(slug)) {
+      const uiSkill = await getUiSkillDetail(slug);
+      if (uiSkill) {
+        return NextResponse.json(
+          { skill: uiSkill, source: "uiskills" },
+          { headers: curatedCacheHeaders }
+        );
+      }
     }
 
     if (source === "external") {
@@ -115,6 +133,31 @@ export async function GET(request: Request) {
       },
       source: "external",
     });
+  }
+
+  if (source === "uiskills") {
+    const uiResult = queryUiSkillsCatalog({
+      q,
+      category,
+      sort: sortParam === "popular" || sortParam === "trending" || sortParam === "recent" ? sortParam : "all",
+      page,
+      pageSize,
+    });
+
+    return NextResponse.json(
+      {
+        skills: uiResult.skills,
+        categories: uiResult.categories,
+        pagination: {
+          page: uiResult.page,
+          pageSize: uiResult.pageSize,
+          totalAvailable: uiResult.totalAvailable,
+          totalPages: uiResult.totalPages,
+        },
+        source: "uiskills",
+      },
+      { headers: curatedCacheHeaders }
+    );
   }
 
   const curatedResult = queryCuratedCatalog({
