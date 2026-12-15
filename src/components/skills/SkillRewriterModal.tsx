@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
 import { GooeyPills } from "@/components/motion/GooeyPills";
+import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import type { ImportedSourceDraft } from "@/components/skills/SkillImportModal";
 import {
   downloadSkillMarkdownFile,
@@ -243,14 +244,16 @@ export function SkillRewriterModal({
             </div>
 
             <div className="md:col-span-3 flex justify-end">
-              <Button
-                className="w-full"
-                loading={isRewriting}
-                onClick={handleRunRewrite}
-              >
-                <Wand2 className="h-4 w-4" />
-                {result ? "Transform with AI Again" : "Transform with AI"}
-              </Button>
+              <LiquidMetalButton fullWidth borderRadius={12}>
+                <Button
+                  className="w-full"
+                  loading={isRewriting}
+                  onClick={handleRunRewrite}
+                >
+                  <Wand2 className="h-4 w-4" />
+                  {result ? "Transform with AI Again" : "Transform with AI"}
+                </Button>
+              </LiquidMetalButton>
             </div>
           </div>
 

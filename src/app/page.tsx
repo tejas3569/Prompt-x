@@ -37,7 +37,7 @@ export default function HomePage() {
       {/* Hero */}
       <section
         aria-labelledby="hero-heading"
-        className="relative overflow-hidden border-b border-border-subtle bg-[#07090B] shadow-[inset_0_0_120px_32px_#07090B]"
+        className="relative overflow-hidden border-b border-border-subtle bg-[#07090B]"
       >
         {/* Interactive WebGL2 FluxLines backdrop + CSS obsidian/amber fallback */}
         <HeroFluxBackground />

@@ -21,7 +21,7 @@
   --bg-canvas: #07090b;
   --bg-surface: #0e1216;
   --bg-elevated: #14191f;
-  --bg-glass: rgba(7, 9, 11, 0.92);
+  --bg-glass: rgba(7, 9, 11, 0.94);
   --border-subtle: #1e242b;
   --border-strong: #2d3540;
   --text-primary: #f3f5f7;
@@ -192,8 +192,8 @@ p {
 
 .glass-panel {
   background: var(--bg-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 ::-webkit-scrollbar {

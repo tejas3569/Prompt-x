@@ -136,7 +136,7 @@ export function ScrollStorySection() {
   return (
     <section
       ref={sectionRef}
-      className="relative border-y border-border-subtle bg-[#0a0d0b]/75 overflow-hidden"
+      className="relative border-y border-border-subtle bg-[#0a0d0b]/75 overflow-x-clip"
     >
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20 lg:px-8">
         <Reveal duration={0.72} y={16} className="max-w-2xl mb-10">

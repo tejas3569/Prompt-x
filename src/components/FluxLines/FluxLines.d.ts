@@ -24,6 +24,7 @@ export interface FluxLinesProps
   transparent?: boolean;
   backgroundColor?: string;
   paused?: boolean;
+  maxFps?: number;
   dpr?: number;
   mixBlendMode?: CSSProperties["mixBlendMode"];
   className?: string;

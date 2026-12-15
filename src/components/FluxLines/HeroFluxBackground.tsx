@@ -14,6 +14,15 @@ const FluxLines = dynamic(() => import("./FluxLines"), {
  */
 export function HeroFluxBackground() {
   const [scrolling, setScrolling] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(true);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     let timer = 0;
@@ -57,7 +66,8 @@ export function HeroFluxBackground() {
         intro
         transparent
         paused={scrolling}
-        dpr={1}
+        maxFps={isDesktop ? 28 : 60}
+        dpr={isDesktop ? 0.5 : 1}
       />
 
       {/* Editorial obsidian edge & center contrast scrim keeping hero typography crisp */}

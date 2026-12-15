@@ -83,9 +83,9 @@ export function SkillwickBorderBeam({
             active={inView}
             borderRadius={borderRadius}
             strength={energized ? activeStrength : restStrength}
-            brightness={energized ? 1.75 : 1.4}
-            duration={energized ? 2.1 : 3.2}
-            glowSize={compact ? 0.9 : energized ? 1.25 : 1.02}
+            brightness={energized ? 1.65 : 1.35}
+            duration={energized ? 2.2 : 3.4}
+            glowSize={compact ? 0.85 : energized ? 1.08 : 0.92}
             className="h-full w-full"
           >
             <div className="h-full w-full" style={{ borderRadius }} />

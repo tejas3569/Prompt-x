@@ -14,7 +14,7 @@ export function LiquidMetalButton({
   children,
   fullWidth = false,
   preset = "chromatic",
-  strength = 0.9,
+  strength = 1,
   borderRadius = 12,
   className,
 }: {
@@ -34,8 +34,8 @@ export function LiquidMetalButton({
   const metalRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setMounted(true), 220);
-    return () => window.clearTimeout(timer);
+    const rafId = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(rafId);
   }, []);
 
   useEffect(() => {
@@ -65,7 +65,7 @@ export function LiquidMetalButton({
     const onScroll = () => {
       setScrolling((prev) => (prev ? prev : true));
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => setScrolling(false), 140);
+      timer = window.setTimeout(() => setScrolling(false), 120);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
@@ -90,11 +90,17 @@ export function LiquidMetalButton({
           variant="button"
           theme="dark"
           strength={strength}
-          glowGain={0.95}
-          disableGlow
+          glowGain={1.35}
+          ringCssPx={3}
           innerShadow
           paused={!inView || scrolling}
           borderRadius={borderRadius}
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(31, 38, 48, 0.98) 0%, rgba(15, 19, 25, 0.99) 100%)",
+            boxShadow:
+              "0 6px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
+          }}
           className={cn(fullWidth ? "w-full" : "inline-flex")}
         >
           {children}

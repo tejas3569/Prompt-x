@@ -119,10 +119,10 @@ export function GooeyPills<T extends string>({
                 effect="move"
                 radius={radius}
                 move={{
-                  springiness: 0.45,
-                  wobble: 0.6,
-                  stretch: 0.48,
-                  trail: 0.62,
+                  springiness: 0.38,
+                  wobble: 0.68,
+                  stretch: 0.56,
+                  trail: 0.68,
                 }}
                 style={{
                   position: "absolute",

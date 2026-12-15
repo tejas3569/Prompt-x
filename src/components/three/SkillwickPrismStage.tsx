@@ -1,10 +1,32 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Float, Sparkles } from "@react-three/drei";
 import { useReducedMotion } from "framer-motion";
 import * as THREE from "three";
+
+function DemandLoopPacer({ active }: { active: boolean }) {
+  const invalidate = useThree((s) => s.invalidate);
+
+  useEffect(() => {
+    if (!active) return;
+    invalidate();
+    let rafId = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      if (now - last >= 33) {
+        last = now;
+        invalidate();
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [active, invalidate]);
+
+  return null;
+}
 
 interface PrismMeshProps {
   pointerOffset: React.MutableRefObject<{ x: number; y: number }>;
@@ -16,6 +38,7 @@ function KineticSkillPrism({ pointerOffset, paused }: PrismMeshProps) {
   const coreRef = useRef<THREE.Mesh | null>(null);
   const ringARef = useRef<THREE.Mesh | null>(null);
   const ringBRef = useRef<THREE.Mesh | null>(null);
+  const invalidate = useThree((s) => s.invalidate);
 
   useFrame((_, delta) => {
     if (paused) return;
@@ -36,6 +59,7 @@ function KineticSkillPrism({ pointerOffset, paused }: PrismMeshProps) {
     if (ringBRef.current) {
       ringBRef.current.rotation.x += dt * 0.28;
     }
+    void invalidate;
   });
 
   return (
@@ -191,16 +215,17 @@ export function SkillwickPrismStage({
     >
       {webglReady ? (
         <Canvas
-          dpr={[1, 1.25]}
-          frameloop={activeLoop ? "always" : "demand"}
+          dpr={1}
+          frameloop="demand"
           camera={{ position: [0, 0, 5.1], fov: 38 }}
           gl={{
             alpha: true,
-            antialias: true,
-            powerPreference: "high-performance",
+            antialias: false,
+            powerPreference: "default",
           }}
           style={{ width: "100%", height: "100%" }}
         >
+          <DemandLoopPacer active={activeLoop} />
           <ambientLight intensity={0.75} />
           <directionalLight position={[4, 5, 5]} intensity={2.2} color="#FFD29A" />
           <pointLight position={[-4, -3, 3]} intensity={1.6} color="#EA580C" />

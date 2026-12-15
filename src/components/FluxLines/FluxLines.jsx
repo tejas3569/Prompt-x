@@ -206,6 +206,7 @@ const FluxLines = ({
   transparent = true,
   backgroundColor,
   paused = false,
+  maxFps = 60,
   dpr,
   mixBlendMode,
   className = '',
@@ -238,6 +239,7 @@ const FluxLines = ({
     transparent,
     backgroundColor,
     paused,
+    maxFps: Math.max(10, maxFps),
     dpr
   };
   const settingsRef = useRef(settings);
@@ -299,6 +301,7 @@ const FluxLines = ({
     let reveal = settingsRef.current.intro && !reduce ? 0 : 1;
     let raf = 0;
     let last = 0;
+    let lastDraw = 0;
     let visible = true;
 
     const render = () => {
@@ -340,6 +343,11 @@ const FluxLines = ({
       raf = 0;
       if (!visible || document.hidden) return;
       const s = settingsRef.current;
+      if (s.maxFps < 58 && lastDraw > 0 && now - lastDraw < 1000 / s.maxFps - 2) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      lastDraw = now;
       const dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
       last = now;
       const motion = s.paused || reduce ? 0 : 1;
