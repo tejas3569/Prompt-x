@@ -416,17 +416,18 @@ export function SkillGeneratorPanel({
                 onChange={(e) => setExamplesText(e.target.value)}
               />
 
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => {
-                  buildManualMarkdown();
-                  toast("Compiled structured fields into SKILL.md", "info");
-                }}
-              >
-                <PenTool className="h-4 w-4" />
-                Compile into SKILL.md Preview
-              </Button>
+              <LiquidMetalButton fullWidth borderRadius={12}>
+                <Button
+                  className="w-full"
+                  onClick={() => {
+                    buildManualMarkdown();
+                    toast("Compiled structured fields into SKILL.md", "info");
+                  }}
+                >
+                  <PenTool className="h-4 w-4" />
+                  Compile into SKILL.md Preview
+                </Button>
+              </LiquidMetalButton>
             </>
           )}
         </div>

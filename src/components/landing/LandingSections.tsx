@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowFwdIcon,
   CheckMarkIcon,
@@ -597,7 +597,6 @@ export function FeaturesAndHowItWorks() {
 
 export function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const reduced = useReducedMotion();
 
   return (
     <section id="faq" className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
@@ -635,9 +634,9 @@ export function FAQSection() {
                     {isOpen && (
                       <motion.div
                         key="faq-answer"
-                        initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                        animate={reduced ? { opacity: 1 } : { height: "auto", opacity: 1 }}
-                        exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                         className="overflow-hidden"
                       >

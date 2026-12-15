@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
 import { BEND_DEFAULTS, MetalFx, useMetalBend, type MetalFxPreset } from "metal-fx";
 import { cn } from "@/lib/utils/cn";
 
@@ -25,7 +24,6 @@ export function LiquidMetalButton({
   borderRadius?: number;
   className?: string;
 }) {
-  const reduced = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [inView, setInView] = useState(true);
   const [scrolling, setScrolling] = useState(false);
@@ -76,14 +74,14 @@ export function LiquidMetalButton({
 
   useMetalBend(metalRef, () => ({
     ...BEND_DEFAULTS,
-    enabled: Boolean(finePointer && inView && !scrolling && !reduced),
+    enabled: Boolean(finePointer && inView && !scrolling),
   }));
 
   const layoutClass = cn(fullWidth ? "block w-full" : "inline-flex", className);
 
   return (
     <div ref={hostRef} className={layoutClass}>
-      {!reduced && mounted ? (
+      {mounted ? (
         <MetalFx
           ref={metalRef}
           preset={preset}

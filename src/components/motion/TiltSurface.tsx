@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useSyncExternalStore } from "react";
-import { useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils/cn";
 
 function subscribeFinePointer(cb: () => void) {
@@ -34,14 +33,13 @@ export function TiltSurface({
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number>(0);
-  const reduced = useReducedMotion();
   const finePointer = useSyncExternalStore(
     subscribeFinePointer,
     getFinePointerSnapshot,
     getFinePointerServer
   );
 
-  const enabled = finePointer && !reduced;
+  const enabled = finePointer;
 
   useEffect(() => {
     return () => {

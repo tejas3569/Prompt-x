@@ -125,16 +125,13 @@
   animation-duration: 2.2s;
 }
 
+.skillwick-reduced-beam {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .motion-marquee-track,
-  .hero-aura-glow,
-  .panel-glow-beam,
-  .panel-glow-beam--fast {
-    animation: none !important;
-  }
-  .panel-glow-beam,
-  .panel-glow-beam--fast {
-    background: none !important;
+  .skillwick-reduced-beam {
+    display: block;
   }
 }
 

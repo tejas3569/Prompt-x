@@ -108,7 +108,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         toast,
       }}
     >
-      <MotionConfig reducedMotion="user">
+      <MotionConfig reducedMotion="never">
         {children}
 
         {/* Toast Portal */}

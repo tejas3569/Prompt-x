@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -30,17 +29,8 @@ export function useBeforeAfterTypeStream({
   const streamTextRef = useRef<HTMLSpanElement | null>(null);
   const streamCaretRef = useRef<HTMLSpanElement | null>(null);
   const hasTriggeredRef = useRef(false);
-  const reduced = useReducedMotion();
 
   useEffect(() => {
-    if (reduced) {
-      if (rawTextRef.current) rawTextRef.current.textContent = rawText;
-      if (streamTextRef.current) streamTextRef.current.textContent = streamedText;
-      if (rawCaretRef.current) rawCaretRef.current.style.display = "none";
-      if (streamCaretRef.current) streamCaretRef.current.style.display = "none";
-      return;
-    }
-
     let cancelled = false;
     let timerId = 0;
     let observer: IntersectionObserver | null = null;
@@ -119,7 +109,6 @@ export function useBeforeAfterTypeStream({
   }, [
     rawSpeedMs,
     rawText,
-    reduced,
     streamChunkSize,
     streamIntervalMs,
     streamKey,

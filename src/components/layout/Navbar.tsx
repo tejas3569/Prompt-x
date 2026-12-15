@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   BookmarkTabIcon,
   CloseCrossIcon,
@@ -49,7 +49,6 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, signOut, toast } = useApp();
-  const reduced = useReducedMotion();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [confirmSignOutOpen, setConfirmSignOutOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -135,8 +134,7 @@ export function Navbar() {
     <>
       <header
         className={cn(
-          "sticky top-0 z-40 border-b border-border-subtle glass-panel will-change-transform",
-          !reduced && "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "sticky top-0 z-40 border-b border-border-subtle glass-panel will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
           isHeaderHidden ? "-translate-y-full" : "translate-y-0"
         )}
       >

@@ -70,7 +70,7 @@ export function ScrollStorySection() {
     const mm = gsap.matchMedia();
 
     mm.add(
-      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+      "(min-width: 1024px)",
       () => {
         const cards = gsap.utils.toArray<HTMLElement>("[data-story-step]", el);
         let lastActive = -1;

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
 import { PauseBarsIcon, PlayTriIcon } from "@/components/icons/SkillwickIcons";
 import { cn } from "@/lib/utils/cn";
 
@@ -17,7 +16,6 @@ export function Marquee({
   className?: string;
   showControls?: boolean;
 }) {
-  const reduced = useReducedMotion();
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [inView, setInView] = useState(true);
   const [paused, setPaused] = useState(false);
@@ -35,14 +33,6 @@ export function Marquee({
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-
-  if (reduced) {
-    return (
-      <div className={cn("flex flex-wrap items-center justify-center gap-3", className)}>
-        {children}
-      </div>
-    );
-  }
 
   return (
     <div ref={hostRef} className={cn("relative group", className)}>

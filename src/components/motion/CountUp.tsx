@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { useInView, useReducedMotion } from "framer-motion";
+import { useInView } from "framer-motion";
 import { cn } from "@/lib/utils/cn";
 
 /** Viewport-triggered numeric count-up that waits for any opening intro curtain before counting. */
@@ -20,12 +20,11 @@ export function CountUp({
 }) {
   const ref = useRef<HTMLSpanElement | null>(null);
   const inView = useInView(ref, { once: true, amount: "some" });
-  const reduced = useReducedMotion();
   const [value, setValue] = useState<number>(to);
   const hasAnimatedRef = useRef(false);
 
   useEffect(() => {
-    if (!inView || reduced || hasAnimatedRef.current) {
+    if (!inView || hasAnimatedRef.current) {
       return;
     }
 
@@ -80,7 +79,7 @@ export function CountUp({
       observer?.disconnect();
       if (fallbackTimer) clearTimeout(fallbackTimer);
     };
-  }, [durationMs, from, inView, reduced, to]);
+  }, [durationMs, from, inView, to]);
 
   return (
     <span ref={ref} className={cn("relative inline-grid tabular-nums", className)}>
@@ -89,7 +88,7 @@ export function CountUp({
         {suffix}
       </span>
       <span className="col-start-1 row-start-1">
-        {reduced ? to : value}
+        {value}
         {suffix}
       </span>
     </span>

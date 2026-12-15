@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { BorderBeam, type BorderBeamColorVariant } from "border-beam";
-import { useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -28,7 +27,6 @@ export function SkillwickBorderBeam({
   staticColors?: boolean;
   className?: string;
 }) {
-  const reduced = useReducedMotion();
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [compact, setCompact] = useState(false);
   const [inView, setInView] = useState(true);
@@ -69,29 +67,33 @@ export function SkillwickBorderBeam({
       style={{ borderRadius }}
     >
       <div className="relative z-10 h-full w-full">{children}</div>
-      {!reduced && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-20"
-          style={{ borderRadius }}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-20"
+        style={{ borderRadius }}
+      >
+        <span
+          className={cn(
+            "skillwick-reduced-beam panel-glow-beam",
+            energized && "panel-glow-beam--fast"
+          )}
+        />
+        <BorderBeam
+          size="md"
+          colorVariant={colorVariant}
+          staticColors={staticColors}
+          theme="dark"
+          active={inView}
+          borderRadius={borderRadius}
+          strength={energized ? activeStrength : restStrength}
+          brightness={energized ? 1.65 : 1.35}
+          duration={energized ? 2.2 : 3.4}
+          glowSize={compact ? 0.85 : energized ? 1.08 : 0.92}
+          className="h-full w-full"
         >
-          <BorderBeam
-            size="md"
-            colorVariant={colorVariant}
-            staticColors={staticColors}
-            theme="dark"
-            active={inView}
-            borderRadius={borderRadius}
-            strength={energized ? activeStrength : restStrength}
-            brightness={energized ? 1.65 : 1.35}
-            duration={energized ? 2.2 : 3.4}
-            glowSize={compact ? 0.85 : energized ? 1.08 : 0.92}
-            className="h-full w-full"
-          >
-            <div className="h-full w-full" style={{ borderRadius }} />
-          </BorderBeam>
-        </div>
-      )}
+          <div className="h-full w-full" style={{ borderRadius }} />
+        </BorderBeam>
+      </div>
     </div>
   );
 }

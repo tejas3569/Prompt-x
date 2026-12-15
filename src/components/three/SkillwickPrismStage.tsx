@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Float, Sparkles } from "@react-three/drei";
-import { useReducedMotion } from "framer-motion";
 import * as THREE from "three";
 
 function DemandLoopPacer({ active }: { active: boolean }) {
@@ -151,14 +150,12 @@ export function SkillwickPrismStage({
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const pointerOffset = useRef({ x: 0, y: 0 });
-  const reduced = useReducedMotion();
   const [inView, setInView] = useState(true);
   const [scrolling, setScrolling] = useState(false);
 
   const webglReady = useSyncExternalStore(
     subscribeResize,
     () => {
-      if (reduced) return false;
       if (window.innerWidth < 640) return false;
       return hasWebglSupport();
     },
@@ -203,7 +200,7 @@ export function SkillwickPrismStage({
     pointerOffset.current = { x: 0, y: 0 };
   };
 
-  const activeLoop = inView && !scrolling && !reduced;
+  const activeLoop = inView && !scrolling;
 
   return (
     <div

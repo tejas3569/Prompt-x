@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { CheckMarkIcon, CopySheetIcon } from "@/components/icons/SkillwickIcons";
 
 /** Animated copy label/icon that morphs from Copy -> Checkmark with a short pop. */
@@ -14,17 +14,15 @@ export function CopyMorph({
   idleLabel?: string;
   copiedLabel?: string;
 }) {
-  const reduced = useReducedMotion();
-
   return (
     <>
       <AnimatePresence mode="wait" initial={false}>
         {copied ? (
           <motion.span
             key="check"
-            initial={reduced ? undefined : { scale: 0.55, opacity: 0, rotate: -20 }}
-            animate={reduced ? undefined : { scale: 1, opacity: 1, rotate: 0 }}
-            exit={reduced ? undefined : { scale: 0.75, opacity: 0 }}
+            initial={{ scale: 0.55, opacity: 0, rotate: -20 }}
+            animate={{ scale: 1, opacity: 1, rotate: 0 }}
+            exit={{ scale: 0.75, opacity: 0 }}
             transition={{ type: "spring", stiffness: 420, damping: 22 }}
             className="inline-flex items-center justify-center text-emerald-400"
           >
@@ -33,9 +31,9 @@ export function CopyMorph({
         ) : (
           <motion.span
             key="copy"
-            initial={reduced ? undefined : { scale: 0.85, opacity: 0 }}
-            animate={reduced ? undefined : { scale: 1, opacity: 1 }}
-            exit={reduced ? undefined : { scale: 0.85, opacity: 0 }}
+            initial={{ scale: 0.85, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.85, opacity: 0 }}
             transition={{ duration: 0.14 }}
             className="inline-flex items-center justify-center"
           >

@@ -293,7 +293,7 @@ const FluxLines = ({
     };
     const palette = new Float32Array(MAX_COLORS * 3);
 
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reduce = false;
     const pointer = { x: 0, y: 0, inside: false };
     const magnet = { x: 0, y: 0, active: 0 };
     const swirl = { x: 0, y: 0, age: 10 };

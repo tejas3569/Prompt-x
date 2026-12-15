@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
 import { Liquid } from "liquid-gooey";
 import { cn } from "@/lib/utils/cn";
 
@@ -47,7 +46,6 @@ export function GooeyPills<T extends string>({
   activeButtonClassName?: string;
   inactiveButtonClassName?: string;
 }) {
-  const reduced = useReducedMotion();
   const trackRef = useRef<HTMLDivElement | null>(null);
   const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [rect, setRect] = useState<PillRect | null>(null);
@@ -102,7 +100,7 @@ export function GooeyPills<T extends string>({
   return (
     <div className={className}>
       <div ref={trackRef} className={cn("relative", itemsClassName)}>
-        {hasRect && !reduced ? (
+        {hasRect ? (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-0 overflow-visible"
@@ -141,19 +139,6 @@ export function GooeyPills<T extends string>({
               </Liquid.Item>
             </Liquid>
           </div>
-        ) : hasRect ? (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 z-0"
-            style={{
-              width: rect.w,
-              height: rect.h,
-              borderRadius: radius,
-              backgroundColor: fill,
-              boxShadow: "0 2px 14px rgba(234, 88, 12, 0.38)",
-              transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`,
-            }}
-          />
         ) : null}
 
         {items.map((item) => {

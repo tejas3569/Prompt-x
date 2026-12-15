@@ -2,7 +2,6 @@
 
 import React from "react";
 import dynamic from "next/dynamic";
-import { useReducedMotion } from "framer-motion";
 import type { OrbSize, OrbState } from "thinking-orbs";
 import { cn } from "@/lib/utils/cn";
 
@@ -30,8 +29,6 @@ export function SkillwickOrb({
   className?: string;
   label?: string;
 }) {
-  const reduced = useReducedMotion();
-
   return (
     <span
       className={cn("relative inline-flex items-center justify-center shrink-0", className)}
@@ -43,7 +40,6 @@ export function SkillwickOrb({
         theme="dark"
         color={color}
         speed={speed}
-        paused={Boolean(reduced)}
         aria-label={label ?? "AI thinking indicator"}
       />
     </span>
