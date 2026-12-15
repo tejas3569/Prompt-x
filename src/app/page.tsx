@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SkillGridIcon, WickSparkIcon } from "@/components/icons/SkillwickIcons";
+import { HeroFluxBackground } from "@/components/FluxLines/HeroFluxBackground";
 import {
   BeforeAfterShowcase,
   FAQSection,
@@ -9,6 +10,7 @@ import {
   HeroPromptLauncher,
   SkillsHubHomeSection,
 } from "@/components/landing/LandingSections";
+import { HeroPrismClient } from "@/components/three/HeroPrismClient";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
@@ -36,18 +38,15 @@ export default function HomePage() {
       {/* Hero */}
       <section
         aria-labelledby="hero-heading"
-        className="relative overflow-hidden border-b border-border-subtle bg-grid-subtle bg-[#07090B] shadow-[inset_0_0_120px_32px_#07090B]"
+        className="relative overflow-hidden border-b border-border-subtle bg-[#07090B] shadow-[inset_0_0_120px_32px_#07090B]"
       >
-        {/* Static subtle ambient aura glow behind Hero */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-4 sm:top-6 -translate-x-1/2 h-56 w-[24rem] sm:w-[40rem] rounded-full bg-[#EA580C]/20 blur-[90px]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-14 -translate-x-1/2 h-32 w-64 sm:w-80 rounded-full bg-[#D97706]/14 blur-[70px]"
-        />
-        <div className="relative mx-auto w-full max-w-7xl px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:pt-5 lg:pb-12 lg:px-8 text-center">
+        {/* Interactive WebGL2 FluxLines backdrop + CSS obsidian/amber fallback */}
+        <HeroFluxBackground />
+
+        {/* Subtle desktop 3D floating prism accent above FluxLines */}
+        <HeroPrismClient />
+
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:pt-6 lg:pb-12 lg:px-8 text-center">
           <div className="mb-3 sm:mb-4 inline-flex max-w-full items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap border border-border-subtle bg-[#0E1216]/95 px-3 sm:px-3.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-mono uppercase tracking-wider sm:tracking-widest text-ink-secondary">
             <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C] shrink-0" />
             <span className="shrink-0">Skillwick AI &middot;</span>
@@ -64,11 +63,12 @@ export default function HomePage() {
 
           <h1
             id="hero-heading"
-            className="mx-auto max-w-4xl text-[1.5rem] sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-[-0.028em] text-ink leading-[1.22]"
+            className="mx-auto max-w-4xl text-[1.5rem] sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-[-0.028em] text-ink leading-[1.22]"
           >
             <TypewriterSplitText
               prefix="Your Ideas Deserve"
               highlight="Better Skills & Prompts."
+              highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
               breakBeforeHighlight
               showUnderline
               charDelayMs={42}

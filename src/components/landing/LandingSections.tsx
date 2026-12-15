@@ -11,7 +11,6 @@ import {
   DialGaugeIcon,
   PackZipIcon,
   SculptWandIcon,
-  ShieldBadgeIcon,
   SkillGridIcon,
   VaultLockIcon,
   WickSparkIcon,
@@ -26,8 +25,10 @@ import {
   RevealItem,
   RevealStagger,
 } from "@/components/motion/Reveal";
+import { ScrollStorySection } from "@/components/motion/ScrollStorySection";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
+import { TiltSurface } from "@/components/motion/TiltSurface";
 import {
   TypeStreamCaret,
   useBeforeAfterTypeStream,
@@ -57,23 +58,6 @@ const SUPPORTED_PLATFORMS = [
   { name: "DeepSeek", tag: "Reasoning" },
   { name: "Copilot", tag: "Workplace" },
   { name: "Universal AI", tag: "Works Anywhere" },
-];
-
-const SUPPORTING_STEPS = [
-  {
-    step: "02",
-    accent: "bg-[#FFC63E]",
-    title: "Tailor Tone, Depth & Agent Target",
-    description:
-      "Pick Quick, Professional, Developer, Expert, or Creative mode and target ChatGPT, Claude Code, Cursor, or Gemini.",
-  },
-  {
-    step: "03",
-    accent: "bg-[#636B7B]",
-    title: "Audit Quality, Copy & Export",
-    description:
-      "Check clarity and safety against our 100-point rubric, copy in one click, or download a clean skill bundle (.md / .zip).",
-  },
 ];
 
 /**
@@ -361,16 +345,17 @@ export function BeforeAfterShowcase() {
         >
           {/* Before Floating Card */}
           <Reveal duration={0.72} y={20} className="lg:col-span-4">
-            <FloatingWindow
-              title="Original Input"
-              rightSlot={
-                <span className="text-[11px] font-mono text-ink-muted">
-                  {current.category}
-                </span>
-              }
-              className="h-full"
-              animateIn={false}
-            >
+            <TiltSurface maxTiltDeg={3} className="h-full">
+              <FloatingWindow
+                title="Original Input"
+                rightSlot={
+                  <span className="text-[11px] font-mono text-ink-muted">
+                    {current.category}
+                  </span>
+                }
+                className="h-full"
+                animateIn={false}
+              >
               <div className="p-5 sm:p-6 flex flex-col justify-between flex-1 gap-5">
                 <div>
                   <div className="rounded-xl border border-dashed border-border-strong bg-elevated/50 p-4 font-mono text-sm text-ink min-h-[3.5rem]">
@@ -405,13 +390,15 @@ export function BeforeAfterShowcase() {
                   </ul>
                 </div>
               </div>
-            </FloatingWindow>
+              </FloatingWindow>
+            </TiltSurface>
           </Reveal>
 
           {/* After Floating Card */}
           <Reveal duration={0.76} delay={0.1} y={22} className="lg:col-span-8">
-            <FloatingWindow
-              title="Enhanced Output"
+            <TiltSurface maxTiltDeg={2.5} className="h-full">
+              <FloatingWindow
+                title="Enhanced Output"
               highlighted
               badge={
                 <Badge
@@ -443,7 +430,8 @@ export function BeforeAfterShowcase() {
                   <TypeStreamCaret caretRef={streamCaretRef} />
                 </pre>
               </div>
-            </FloatingWindow>
+              </FloatingWindow>
+            </TiltSurface>
           </Reveal>
         </motion.div>
       </AnimatePresence>
@@ -500,60 +488,68 @@ export function SkillsHubHomeSection() {
               className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
             >
               <RevealItem y={18} duration={0.68}>
-                <Link
-                  href="/skills"
-                  className="block h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#CC5500] hover:bg-[#CC5500]/10"
-                >
-                  <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                    <SkillGridIcon className="h-4 w-4 text-[#CC5500] shrink-0" />
-                    <span>Pick a Ready Skill</span>
-                  </div>
-                  <p className="text-xs text-ink-secondary leading-relaxed">
-                    Browse 1,500+ ready-to-use skills across coding, UI craft, animation, security, docs, and video creation.
-                  </p>
-                </Link>
+                <TiltSurface maxTiltDeg={4} className="h-full">
+                  <Link
+                    href="/skills"
+                    className="block h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#CC5500] hover:bg-[#CC5500]/10"
+                  >
+                    <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                      <SkillGridIcon className="h-4 w-4 text-[#CC5500] shrink-0" />
+                      <span>Pick a Ready Skill</span>
+                    </div>
+                    <p className="text-xs text-ink-secondary leading-relaxed">
+                      Browse 1,500+ ready-to-use skills across coding, UI craft, animation, security, docs, and video creation.
+                    </p>
+                  </Link>
+                </TiltSurface>
               </RevealItem>
               <RevealItem y={18} duration={0.68}>
-                <Link
-                  href="/skills"
-                  className="block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
-                >
-                  <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                    <SculptWandIcon className="h-4 w-4 text-[#FFC63E] shrink-0" />
-                    <span>Create With AI</span>
-                  </div>
-                  <p className="text-xs text-ink-secondary leading-relaxed">
-                    Describe what you want in plain words—AI builds a complete skill pack automatically.
-                  </p>
-                </Link>
+                <TiltSurface maxTiltDeg={4} className="h-full">
+                  <Link
+                    href="/skills"
+                    className="block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
+                  >
+                    <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                      <SculptWandIcon className="h-4 w-4 text-[#FFC63E] shrink-0" />
+                      <span>Create With AI</span>
+                    </div>
+                    <p className="text-xs text-ink-secondary leading-relaxed">
+                      Describe what you want in plain words—AI builds a complete skill pack automatically.
+                    </p>
+                  </Link>
+                </TiltSurface>
               </RevealItem>
               <RevealItem y={18} duration={0.68}>
-                <Link
-                  href="/skills"
-                  className="block h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#CC5500] hover:bg-[#CC5500]/10"
-                >
-                  <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                    <DialGaugeIcon className="h-4 w-4 text-[#CC5500] shrink-0" />
-                    <span>5 Helpful Skill Tools</span>
-                  </div>
-                  <p className="text-xs text-ink-secondary leading-relaxed">
-                    Check skill quality, improve rules automatically, translate languages, or test AI compatibility.
-                  </p>
-                </Link>
+                <TiltSurface maxTiltDeg={4} className="h-full">
+                  <Link
+                    href="/skills"
+                    className="block h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#CC5500] hover:bg-[#CC5500]/10"
+                  >
+                    <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                      <DialGaugeIcon className="h-4 w-4 text-[#CC5500] shrink-0" />
+                      <span>5 Helpful Skill Tools</span>
+                    </div>
+                    <p className="text-xs text-ink-secondary leading-relaxed">
+                      Check skill quality, improve rules automatically, translate languages, or test AI compatibility.
+                    </p>
+                  </Link>
+                </TiltSurface>
               </RevealItem>
               <RevealItem y={18} duration={0.68}>
-                <Link
-                  href="/skills"
-                  className="block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
-                >
-                  <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                    <PackZipIcon className="h-4 w-4 text-[#FFC63E] shrink-0" />
-                    <span>1-Click Download &amp; Save</span>
-                  </div>
-                  <p className="text-xs text-ink-secondary leading-relaxed">
-                    Copy skill files, download a clean .zip bundle, or save your favorite skills in My Skills.
-                  </p>
-                </Link>
+                <TiltSurface maxTiltDeg={4} className="h-full">
+                  <Link
+                    href="/skills"
+                    className="block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
+                  >
+                    <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                      <PackZipIcon className="h-4 w-4 text-[#FFC63E] shrink-0" />
+                      <span>1-Click Download &amp; Save</span>
+                    </div>
+                    <p className="text-xs text-ink-secondary leading-relaxed">
+                      Copy skill files, download a clean .zip bundle, or save your favorite skills in My Skills.
+                    </p>
+                  </Link>
+                </TiltSurface>
               </RevealItem>
             </RevealStagger>
           </div>
@@ -566,118 +562,7 @@ export function SkillsHubHomeSection() {
 export function FeaturesAndHowItWorks() {
   return (
     <>
-      {/* How It Works — Plain 3-Step Guide */}
-      <section className="border-y border-border-subtle bg-[#0a0d0b]/60">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16 lg:px-8">
-          <Reveal duration={0.72} y={16} className="max-w-2xl mb-8">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-[#FFC63E] mb-2">
-              Easy 3-Step Guide
-            </p>
-            <h2 className="text-[1.4rem] sm:text-3xl font-bold tracking-tight text-ink leading-[1.26]">
-              <TypewriterSplitText
-                prefix="How Skillwick works"
-                highlight="for beginners"
-                breakBeforeHighlight
-                showUnderline
-                underlineColorClass="bg-[#FFC63E]"
-                triggerOnView
-                charDelayMs={38}
-                startDelayMs={200}
-                highlightClassName="text-[#FFC63E]"
-              />
-            </h2>
-          </Reveal>
-
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-stretch">
-            {/* Primary Lead Step with Live Detail & Metrics */}
-            <Reveal duration={0.72} y={18} className="lg:col-span-7">
-              <div className="relative h-full rounded-2xl border border-[#CC5500]/45 bg-surface p-6 sm:p-7 shadow-xl shadow-black/35 flex flex-col justify-between gap-6">
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#CC5500]" />
-                      <span className="font-mono text-xs font-semibold text-[#CC5500]">
-                        STEP 01 · PRIMARY WORKFLOW
-                      </span>
-                    </div>
-                    <span className="rounded-md border border-border-subtle bg-elevated px-2 py-0.5 font-mono text-[11px] text-ink-muted">
-                      Avg setup &lt; 15 sec
-                    </span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-bold text-ink">
-                    Pick a Verified Skill Pack — or Start with One Plain Sentence
-                  </h3>
-                  <p className="text-sm text-ink-secondary leading-relaxed">
-                    Skip blank-page prompt trial and error. Choose any curated pack from the Skills Hub or enter a rough goal above—Skillwick enforces role framing, edge-case constraints, and output format automatically.
-                  </p>
-                </div>
-
-                {/* Real Concrete Spec Preview & Metrics */}
-                <div className="rounded-xl border border-border-subtle bg-elevated/60 p-4 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-ink">
-                      react-hook-auditor
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
-                      <ShieldBadgeIcon className="h-3 w-3" />
-                      Quality 94/100 · Safe
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-4 border-y border-border-subtle/80 py-2.5 text-left">
-                    <div>
-                      <div className="text-base font-bold text-ink tabular-nums">103</div>
-                      <div className="text-[11px] text-ink-muted">Curated Packs</div>
-                    </div>
-                    <div>
-                      <div className="text-base font-bold text-[#FFC63E] tabular-nums">5</div>
-                      <div className="text-[11px] text-ink-muted">AI Fallbacks</div>
-                    </div>
-                    <div>
-                      <div className="text-base font-bold text-ink tabular-nums">0</div>
-                      <div className="text-[11px] text-ink-muted">Sign-Up Required</div>
-                    </div>
-                  </div>
-                  <p className="text-xs text-ink-secondary leading-relaxed">
-                    Checks useEffect dependencies, AbortController teardown, and Context memoization automatically before PR merge.
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-
-            {/* Unified Supporting Steps Panel (02 & 03) */}
-            <Reveal duration={0.74} delay={0.08} y={18} className="lg:col-span-5">
-              <div className="h-full rounded-2xl border border-border-strong bg-surface shadow-lg shadow-black/25 divide-y divide-border-subtle flex flex-col justify-between">
-                {SUPPORTING_STEPS.map((item) => (
-                  <div key={item.step} className="p-6 flex-1 flex flex-col justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2.5 mb-2.5">
-                        <span className={cn("h-2 w-2 rounded-full", item.accent)} />
-                        <span className="font-mono text-xs font-semibold text-ink-muted">
-                          STEP {item.step}
-                        </span>
-                      </div>
-                      <h3 className="text-lg font-semibold text-ink">{item.title}</h3>
-                      <p className="mt-2 text-sm text-ink-secondary leading-relaxed">
-                        {item.description}
-                      </p>
-                    </div>
-                    <div className="pt-2 flex items-center justify-between text-xs font-mono text-ink-muted">
-                      <span>{item.step === "02" ? "7 style modes · 6 targets" : "Clipboard · .md · .zip export"}</span>
-                      <Link
-                        href={item.step === "02" ? "/studio" : "/docs"}
-                        className="text-[#CC5500] hover:underline inline-flex items-center gap-1 font-sans font-medium"
-                      >
-                        {item.step === "02" ? "Open Studio" : "Read Docs"}
-                        <ArrowFwdIcon className="h-3 w-3" />
-                      </Link>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
+      <ScrollStorySection />
 
       {/* Supported Platforms Marquee Strip */}
       <section className="border-y border-border-subtle bg-[#0a0d0b]">
