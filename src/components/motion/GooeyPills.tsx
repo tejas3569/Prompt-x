@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import React, { useLayoutEffect, useRef, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import { Liquid } from "liquid-gooey";
 import { cn } from "@/lib/utils/cn";
 
@@ -20,8 +20,9 @@ interface PillRect {
 
 /**
  * Gooey pill / tab selector powered by `libraries.dev`'s `liquid-gooey`.
- * Renders an identical GPU-positioned pill at rest (0 idle `getBoundingClientRect` RAF loops)
- * and wakes the full SVG `<Liquid>` stretchy droplet engine on pointer/focus/click interaction.
+ * Keeps `<Liquid>` mounted so its built-in MutationObserver + spring droplet engine
+ * stretches and glides smoothly from the previous pill on every click/keyboard change,
+ * and sleeps automatically after 30 idle frames (~0.5s) with zero idle CPU usage.
  */
 export function GooeyPills<T extends string>({
   items,
@@ -50,10 +51,8 @@ export function GooeyPills<T extends string>({
   const trackRef = useRef<HTMLDivElement | null>(null);
   const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [rect, setRect] = useState<PillRect | null>(null);
-  const [liquidEngaged, setLiquidEngaged] = useState(false);
-  const settleTimerRef = useRef<number>(0);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const measure = () => {
       const btn = buttonRefs.current[activeId];
       if (!btn) return;
@@ -74,12 +73,14 @@ export function GooeyPills<T extends string>({
       );
     };
 
+    measure();
     const rafId = requestAnimationFrame(measure);
     if (typeof document !== "undefined" && document.fonts?.ready) {
       void document.fonts.ready.then(() => {
         requestAnimationFrame(measure);
       });
     }
+
     const el = trackRef.current;
     if (!el || typeof ResizeObserver === "undefined") {
       return () => cancelAnimationFrame(rafId);
@@ -89,37 +90,19 @@ export function GooeyPills<T extends string>({
     observer.observe(el);
     const activeBtn = buttonRefs.current[activeId];
     if (activeBtn) observer.observe(activeBtn);
+
     return () => {
       cancelAnimationFrame(rafId);
       observer.disconnect();
     };
   }, [activeId, items]);
 
-  useEffect(() => {
-    return () => window.clearTimeout(settleTimerRef.current);
-  }, []);
-
-  const wakeLiquid = (durationMs = 1100) => {
-    if (reduced) return;
-    setLiquidEngaged(true);
-    window.clearTimeout(settleTimerRef.current);
-    settleTimerRef.current = window.setTimeout(() => {
-      setLiquidEngaged(false);
-    }, durationMs);
-  };
-
   const hasRect = rect !== null && rect.w > 0;
-  const showLiquid = !reduced && liquidEngaged && hasRect;
 
   return (
-    <div
-      onPointerEnter={() => wakeLiquid(1400)}
-      onPointerDown={() => wakeLiquid(1200)}
-      onFocus={() => wakeLiquid(1200)}
-      className={className}
-    >
+    <div className={className}>
       <div ref={trackRef} className={cn("relative", itemsClassName)}>
-        {showLiquid ? (
+        {hasRect && !reduced ? (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-0 overflow-visible"
@@ -129,7 +112,7 @@ export function GooeyPills<T extends string>({
               contrast={18}
               fill={fill}
               shadow="0 2px 14px rgba(234, 88, 12, 0.38)"
-              filterPadding={28}
+              filterPadding={14}
               className="relative h-full w-full"
             >
               <Liquid.Item
@@ -147,22 +130,12 @@ export function GooeyPills<T extends string>({
                   left: 0,
                 }}
               >
-                <motion.div
-                  initial={false}
-                  animate={{
-                    x: rect.x,
-                    y: rect.y,
+                <div
+                  style={{
                     width: rect.w,
                     height: rect.h,
-                  }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 340,
-                    damping: 24,
-                    mass: 0.85,
-                  }}
-                  style={{
                     borderRadius: radius,
+                    transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`,
                   }}
                 />
               </Liquid.Item>
@@ -171,7 +144,7 @@ export function GooeyPills<T extends string>({
         ) : hasRect ? (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 z-0 will-change-transform"
+            className="pointer-events-none absolute left-0 top-0 z-0"
             style={{
               width: rect.w,
               height: rect.h,
@@ -194,9 +167,7 @@ export function GooeyPills<T extends string>({
               type="button"
               disabled={item.disabled}
               onClick={() => {
-                if (item.disabled) return;
-                wakeLiquid(1100);
-                onSelect(item.id);
+                if (!item.disabled) onSelect(item.id);
               }}
               aria-pressed={active}
               className={cn(

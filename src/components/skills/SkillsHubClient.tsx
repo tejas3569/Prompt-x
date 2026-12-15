@@ -808,7 +808,7 @@ export function SkillsHubClient({
                 </div>
                 <span className="text-xs text-ink-muted">
                   {section === "discover"
-                    ? `${totalAvailable || 103} curated skills`
+                    ? `${totalAvailable || 1540} skills`
                     : "Skillwick Skills Workspace"}
                 </span>
               </div>

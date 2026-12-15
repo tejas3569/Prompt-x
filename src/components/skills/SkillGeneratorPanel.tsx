@@ -440,8 +440,14 @@ export function SkillGeneratorPanel({
         <FloatingWindow
           animateIn={false}
           title="Generated / Custom SKILL.md Output"
-          rightSlot={
-            skillMd ? (
+          className="h-full w-full flex flex-col"
+        >
+        <div className="p-5 space-y-4 flex-1 flex flex-col justify-between">
+          {skillMd && !generating && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                Output View
+              </span>
               <GooeyPills<"preview" | "raw" | "quality">
                 items={[
                   {
@@ -473,15 +479,12 @@ export function SkillGeneratorPanel({
                 onSelect={setViewMode}
                 fill="#EA580C"
                 radius={8}
-                className="rounded-xl border border-border-subtle bg-elevated/50 p-0.5"
+                className="rounded-xl border border-border-subtle bg-elevated/50 p-1"
                 itemsClassName="flex items-center gap-1"
-                buttonClassName="rounded-lg px-2.5 py-1 text-xs font-medium"
+                buttonClassName="rounded-lg px-2.5 py-1.5 text-xs font-medium"
               />
-            ) : null
-          }
-          className="h-full w-full flex flex-col"
-        >
-        <div className="p-5 space-y-4 flex-1 flex flex-col justify-between">
+            </div>
+          )}
           {generating ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center py-16 space-y-4">
               <SkillwickOrb
