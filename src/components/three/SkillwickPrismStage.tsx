@@ -40,7 +40,7 @@ function KineticSkillPrism({ pointerOffset, paused }: PrismMeshProps) {
 
   return (
     <group ref={groupRef}>
-      <Float speed={1.5} rotationIntensity={0.22} floatIntensity={0.45}>
+      <Float speed={1.4} rotationIntensity={0.22} floatIntensity={0.42}>
         {/* Faceted obsidian-ember core octahedron */}
         <mesh ref={coreRef} scale={0.95}>
           <octahedronGeometry args={[1, 0]} />
@@ -66,7 +66,7 @@ function KineticSkillPrism({ pointerOffset, paused }: PrismMeshProps) {
 
         {/* Orbital precision rings */}
         <mesh ref={ringARef} rotation={[Math.PI / 3, 0.2, 0]}>
-          <torusGeometry args={[1.55, 0.018, 12, 64]} />
+          <torusGeometry args={[1.55, 0.018, 10, 48]} />
           <meshStandardMaterial
             color="#FFB36B"
             emissive="#EA580C"
@@ -77,16 +77,16 @@ function KineticSkillPrism({ pointerOffset, paused }: PrismMeshProps) {
         </mesh>
 
         <mesh ref={ringBRef} rotation={[-Math.PI / 4, -0.35, 0.4]}>
-          <torusGeometry args={[1.82, 0.012, 12, 64]} />
+          <torusGeometry args={[1.82, 0.012, 10, 48]} />
           <meshBasicMaterial color="#94A3B8" transparent opacity={0.38} />
         </mesh>
 
         <Sparkles
-          count={16}
-          scale={3.6}
+          count={12}
+          scale={3.5}
           size={1.6}
-          speed={0.35}
-          opacity={0.65}
+          speed={0.32}
+          opacity={0.6}
           color="#FFD29A"
         />
       </Float>
@@ -115,11 +115,11 @@ function hasWebglSupport(): boolean {
 
 /**
  * Interactive transparent Three.js stage featuring a cursor-reactive faceted ember prism.
- * Automatically pauses rendering when scrolled offscreen, honors `prefers-reduced-motion`,
- * and falls back cleanly to a minimalist geometric SVG mark when WebGL is disabled or on compact phones.
+ * Pauses rendering cleanly when offscreen or actively scrolling to guarantee 60fps laptop
+ * scroll smoothness, honors `prefers-reduced-motion`, and degrades to an ambient ember glow
+ * on narrow phones or when WebGL is disabled.
  */
 export function SkillwickPrismStage({
-  size = "hero",
   className = "",
 }: {
   size?: "hero" | "story";
@@ -129,12 +129,13 @@ export function SkillwickPrismStage({
   const pointerOffset = useRef({ x: 0, y: 0 });
   const reduced = useReducedMotion();
   const [inView, setInView] = useState(true);
+  const [scrolling, setScrolling] = useState(false);
+
   const webglReady = useSyncExternalStore(
     subscribeResize,
     () => {
       if (reduced) return false;
-      const minWidth = size === "story" ? 640 : 1024;
-      if (window.innerWidth < minWidth) return false;
+      if (window.innerWidth < 640) return false;
       return hasWebglSupport();
     },
     () => false
@@ -153,6 +154,20 @@ export function SkillwickPrismStage({
     return () => io.disconnect();
   }, []);
 
+  useEffect(() => {
+    let timer = 0;
+    const onScroll = () => {
+      setScrolling((prev) => (prev ? prev : true));
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setScrolling(false), 120);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(timer);
+    };
+  }, []);
+
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
@@ -164,6 +179,8 @@ export function SkillwickPrismStage({
     pointerOffset.current = { x: 0, y: 0 };
   };
 
+  const activeLoop = inView && !scrolling && !reduced;
+
   return (
     <div
       ref={containerRef}
@@ -174,8 +191,8 @@ export function SkillwickPrismStage({
     >
       {webglReady ? (
         <Canvas
-          dpr={[1, 1.75]}
-          frameloop={inView && !reduced ? "always" : "demand"}
+          dpr={[1, 1.25]}
+          frameloop={activeLoop ? "always" : "demand"}
           camera={{ position: [0, 0, 5.1], fov: 38 }}
           gl={{
             alpha: true,
@@ -189,27 +206,16 @@ export function SkillwickPrismStage({
           <pointLight position={[-4, -3, 3]} intensity={1.6} color="#EA580C" />
           <KineticSkillPrism
             pointerOffset={pointerOffset}
-            paused={!inView || Boolean(reduced)}
+            paused={!activeLoop}
           />
         </Canvas>
       ) : (
-        <div className="flex h-full w-full items-center justify-center">
-          <div className="relative flex h-28 w-28 items-center justify-center rounded-full border border-[#EA580C]/35 bg-[#0E1216]/85 shadow-[0_0_40px_rgba(234,88,12,0.18)]">
-            <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
-              <path
-                d="M32 6L54 32L32 58L10 32L32 6Z"
-                stroke="#EA580C"
-                strokeWidth="2"
-                fill="rgba(234,88,12,0.14)"
-              />
-              <path
-                d="M32 6V58M10 32H54"
-                stroke="#FFD29A"
-                strokeOpacity="0.45"
-                strokeWidth="1.2"
-              />
-              <circle cx="32" cy="32" r="4.5" fill="#F3F5F7" />
-            </svg>
+        <div className="flex h-full w-full items-center justify-center px-4 text-center">
+          <div className="space-y-1.5">
+            <div className="mx-auto h-16 w-16 rounded-2xl border border-[#EA580C]/30 bg-[radial-gradient(circle_at_35%_35%,rgba(255,210,154,0.28),rgba(234,88,12,0.12)_65%,transparent)] shadow-[0_0_28px_rgba(234,88,12,0.16)]" />
+            <p className="font-mono text-[11px] text-ink-muted">
+              Structured Spec Engine
+            </p>
           </div>
         </div>
       )}

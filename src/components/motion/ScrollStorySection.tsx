@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import gsap from "gsap";
@@ -57,12 +57,11 @@ const STORY_STEPS = [
 
 /**
  * Asymmetric editorial How It Works storytelling section enhanced with
- * GSAP ScrollTrigger scrub-progress on wide desktop viewports and lazy Three.js centerpiece.
+ * zero-rerender GSAP ScrollTrigger scrub-progress on desktop and lazy Three.js 3D prism.
  */
 export function ScrollStorySection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
-  const [activeStep, setActiveStep] = useState(0);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -74,12 +73,25 @@ export function ScrollStorySection() {
       "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
       () => {
         const cards = gsap.utils.toArray<HTMLElement>("[data-story-step]", el);
+        let lastActive = -1;
+
+        const setHighlight = (activeIdx: number) => {
+          if (activeIdx === lastActive) return;
+          lastActive = activeIdx;
+          cards.forEach((card, i) => {
+            if (i === activeIdx) {
+              card.dataset.active = "true";
+            } else {
+              delete card.dataset.active;
+            }
+          });
+        };
 
         ScrollTrigger.create({
           trigger: el,
           start: "top 68%",
           end: "bottom 42%",
-          scrub: 0.45,
+          scrub: 0.35,
           onUpdate: (self) => {
             if (progressBarRef.current) {
               progressBarRef.current.style.transform = `scaleY(${Math.max(
@@ -88,26 +100,26 @@ export function ScrollStorySection() {
               )})`;
             }
             const nextIdx = Math.min(
-              STORY_STEPS.length - 1,
-              Math.floor(self.progress * STORY_STEPS.length)
+              cards.length - 1,
+              Math.floor(self.progress * cards.length)
             );
-            setActiveStep(nextIdx);
+            setHighlight(nextIdx);
           },
         });
 
         cards.forEach((card, idx) => {
           gsap.fromTo(
             card,
-            { y: 24, opacity: 0.72 },
+            { y: 20, opacity: 0.78 },
             {
               y: 0,
               opacity: 1,
-              duration: 0.7,
-              delay: idx * 0.06,
+              duration: 0.65,
+              delay: idx * 0.05,
               ease: "power3.out",
               scrollTrigger: {
                 trigger: card,
-                start: "top 84%",
+                start: "top 85%",
                 once: true,
               },
             }
@@ -210,57 +222,49 @@ export function ScrollStorySection() {
             >
               <div
                 ref={progressBarRef}
-                className="h-full w-full origin-top rounded-full bg-gradient-to-b from-[#EA580C] via-[#FFC63E] to-[#6EE7B7] scale-y-[0.15] transition-transform duration-75"
+                className="h-full w-full origin-top rounded-full bg-gradient-to-b from-[#EA580C] via-[#FFC63E] to-[#6EE7B7] scale-y-[0.15]"
               />
             </div>
 
             <div className="flex-1 space-y-4">
-              {STORY_STEPS.map((item, idx) => {
-                const isActive = activeStep === idx;
-                return (
-                  <TiltSurface key={item.step} maxTiltDeg={3}>
-                    <div
-                      data-story-step
-                      onMouseEnter={() => setActiveStep(idx)}
-                      className={cn(
-                        "rounded-2xl border p-5 sm:p-6 transition-colors duration-200 flex flex-col gap-3",
-                        isActive
-                          ? "border-[#EA580C]/60 bg-surface shadow-lg shadow-black/30"
-                          : "border-border-subtle bg-surface/70 hover:border-border-strong"
-                      )}
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                          <span className={cn("h-2.5 w-2.5 rounded-full", item.accent)} />
-                          <span className="font-mono text-xs font-semibold text-ink-secondary">
-                            {item.tag}
-                          </span>
-                        </div>
-                        <span className="rounded-md border border-border-subtle bg-elevated px-2 py-0.5 font-mono text-[11px] text-ink-muted">
-                          {item.meta}
+              {STORY_STEPS.map((item, idx) => (
+                <TiltSurface key={item.step} maxTiltDeg={3}>
+                  <div
+                    data-story-step
+                    data-active={idx === 0 ? "true" : undefined}
+                    className="rounded-2xl border border-border-subtle bg-surface/75 data-[active=true]:border-[#EA580C]/60 data-[active=true]:bg-surface data-[active=true]:shadow-lg data-[active=true]:shadow-black/30 hover:border-[#EA580C]/60 p-5 sm:p-6 transition-colors duration-200 flex flex-col gap-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className={cn("h-2.5 w-2.5 rounded-full", item.accent)} />
+                        <span className="font-mono text-xs font-semibold text-ink-secondary">
+                          {item.tag}
                         </span>
                       </div>
-
-                      <h3 className="text-lg sm:text-xl font-bold text-ink">
-                        {item.title}
-                      </h3>
-                      <p className="text-sm text-ink-secondary leading-relaxed">
-                        {item.detail}
-                      </p>
-
-                      <div className="pt-1 flex items-center justify-end">
-                        <Link
-                          href={item.href}
-                          className="text-xs font-semibold text-[#EA580C] hover:underline inline-flex items-center gap-1"
-                        >
-                          <span>{item.cta}</span>
-                          <ArrowFwdIcon className="h-3.5 w-3.5" />
-                        </Link>
-                      </div>
+                      <span className="rounded-md border border-border-subtle bg-elevated px-2 py-0.5 font-mono text-[11px] text-ink-muted">
+                        {item.meta}
+                      </span>
                     </div>
-                  </TiltSurface>
-                );
-              })}
+
+                    <h3 className="text-lg sm:text-xl font-bold text-ink">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-ink-secondary leading-relaxed">
+                      {item.detail}
+                    </p>
+
+                    <div className="pt-1 flex items-center justify-end">
+                      <Link
+                        href={item.href}
+                        className="text-xs font-semibold text-[#EA580C] hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>{item.cta}</span>
+                        <ArrowFwdIcon className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+                </TiltSurface>
+              ))}
             </div>
           </div>
         </div>

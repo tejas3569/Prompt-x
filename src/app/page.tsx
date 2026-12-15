@@ -10,7 +10,6 @@ import {
   HeroPromptLauncher,
   SkillsHubHomeSection,
 } from "@/components/landing/LandingSections";
-import { HeroPrismClient } from "@/components/three/HeroPrismClient";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
@@ -42,9 +41,6 @@ export default function HomePage() {
       >
         {/* Interactive WebGL2 FluxLines backdrop + CSS obsidian/amber fallback */}
         <HeroFluxBackground />
-
-        {/* Subtle desktop 3D floating prism accent above FluxLines */}
-        <HeroPrismClient />
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:pt-6 lg:pb-12 lg:px-8 text-center">
           <div className="mb-3 sm:mb-4 inline-flex max-w-full items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap border border-border-subtle bg-[#0E1216]/95 px-3 sm:px-3.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-mono uppercase tracking-wider sm:tracking-widest text-ink-secondary">

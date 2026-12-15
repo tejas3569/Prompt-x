@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useSyncExternalStore } from "react";
+import React, { useEffect, useRef, useSyncExternalStore } from "react";
 import { useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils/cn";
 
@@ -20,8 +20,8 @@ function getFinePointerServer(): boolean {
 
 /**
  * Tactile 3D perspective tilt wrapper for interactive cards and key surfaces.
- * Uses pure GPU `transform`, disables itself automatically on touch screens
- * or when `prefers-reduced-motion` is active.
+ * Batches pointer transforms through `requestAnimationFrame` with zero transition-fight
+ * during mouse tracking, disabling automatically on touch screens or reduced motion.
  */
 export function TiltSurface({
   children,
@@ -33,6 +33,7 @@ export function TiltSurface({
   maxTiltDeg?: number;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
+  const rafRef = useRef<number>(0);
   const reduced = useReducedMotion();
   const finePointer = useSyncExternalStore(
     subscribeFinePointer,
@@ -42,18 +43,32 @@ export function TiltSurface({
 
   const enabled = finePointer && !reduced;
 
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!enabled || !ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
+    const target = ref.current;
+    const rect = target.getBoundingClientRect();
     const px = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
     const py = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
     const rx = (-py * maxTiltDeg).toFixed(2);
     const ry = (px * maxTiltDeg).toFixed(2);
-    ref.current.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(0, -2px, 0)`;
+
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      target.style.transition = "transform 60ms linear";
+      target.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(0, -2px, 0)`;
+    });
   };
 
   const handleLeave = () => {
     if (!ref.current) return;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    ref.current.style.transition = "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)";
     ref.current.style.transform =
       "perspective(1000px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)";
   };
@@ -63,10 +78,7 @@ export function TiltSurface({
       ref={ref}
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
-      className={cn(
-        "transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform",
-        className
-      )}
+      className={cn(className)}
     >
       {children}
     </div>
