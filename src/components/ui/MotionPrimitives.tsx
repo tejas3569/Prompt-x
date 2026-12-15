@@ -163,7 +163,18 @@ export function FloatingWindow({
 
   const innerContent = (
     <>
-      {showGlow && <span aria-hidden="true" className="panel-glow-beam" />}
+      {showGlow && (
+        <span aria-hidden="true" className="skillwick-gpu-beam z-20">
+          <span
+            className="skillwick-gpu-beam-spinner"
+            style={{
+              background:
+                "conic-gradient(from 0deg, transparent 0deg 230deg, rgba(234, 88, 12, 0.28) 265deg, rgba(249, 115, 22, 0.96) 312deg, rgba(255, 210, 154, 1) 342deg, transparent 360deg)",
+              animationDuration: "4.5s",
+            }}
+          />
+        </span>
+      )}
       {highlighted && (
         <div
           aria-hidden="true"

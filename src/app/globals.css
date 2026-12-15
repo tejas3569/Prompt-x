@@ -83,59 +83,42 @@
   animation: hero-aura-drift 15s ease-in-out infinite;
 }
 
-@property --panel-beam-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes panel-beam-rotate {
+@keyframes skillwick-spin-beam {
   from {
-    --panel-beam-angle: 0deg;
+    transform: translate3d(-50%, -50%, 0) rotate(0deg);
   }
   to {
-    --panel-beam-angle: 360deg;
+    transform: translate3d(-50%, -50%, 0) rotate(360deg);
   }
 }
 
-.panel-glow-beam {
+.skillwick-gpu-beam {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   padding: 1.5px;
+  overflow: hidden;
   pointer-events: none;
-  z-index: 20;
-  background: conic-gradient(
-    from var(--panel-beam-angle),
-    transparent 0deg,
-    transparent 230deg,
-    rgba(234, 88, 12, 0.25) 265deg,
-    rgba(249, 115, 22, 0.95) 312deg,
-    rgba(255, 183, 125, 0.98) 340deg,
-    transparent 360deg
-  );
+  contain: layout paint style;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
-  animation: panel-beam-rotate 5.5s linear infinite;
 }
 
-.panel-glow-beam--fast {
-  animation-duration: 2.2s;
+.skillwick-gpu-beam-spinner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 165%;
+  min-width: 960px;
+  aspect-ratio: 1 / 1;
+  will-change: transform;
+  animation: skillwick-spin-beam var(--beam-dur, 3.4s) linear infinite;
 }
 
 .skillwick-reduced-beam {
   display: none;
-}
-
-@media (min-width: 768px) {
-  .skillwick-beam-layer {
-    --beam-core-blur: 2px;
-    --beam-bloom-blur: 6px;
-    --beam-bloom-opacity: 0.45;
-    contain: layout style;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
