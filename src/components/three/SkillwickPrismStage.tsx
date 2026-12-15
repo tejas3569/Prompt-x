@@ -35,81 +35,149 @@ interface PrismMeshProps {
 function KineticSkillPrism({ pointerOffset, paused }: PrismMeshProps) {
   const groupRef = useRef<THREE.Group | null>(null);
   const coreRef = useRef<THREE.Mesh | null>(null);
-  const ringARef = useRef<THREE.Mesh | null>(null);
-  const ringBRef = useRef<THREE.Mesh | null>(null);
+  const cageRef = useRef<THREE.Mesh | null>(null);
+  const ringARef = useRef<THREE.Group | null>(null);
+  const ringBRef = useRef<THREE.Group | null>(null);
+  const ringCRef = useRef<THREE.Mesh | null>(null);
   const invalidate = useThree((s) => s.invalidate);
 
   useFrame((_, delta) => {
     if (paused) return;
     const dt = Math.min(delta, 0.05);
     if (groupRef.current) {
-      const targetX = pointerOffset.current.y * 0.34;
-      const targetY = pointerOffset.current.x * 0.42;
-      groupRef.current.rotation.x += (targetX - groupRef.current.rotation.x) * Math.min(1, dt * 4);
-      groupRef.current.rotation.y += (targetY - groupRef.current.rotation.y) * Math.min(1, dt * 4);
+      const targetX = pointerOffset.current.y * 0.38;
+      const targetY = pointerOffset.current.x * 0.48;
+      groupRef.current.rotation.x += (targetX - groupRef.current.rotation.x) * Math.min(1, dt * 4.5);
+      groupRef.current.rotation.y += (targetY - groupRef.current.rotation.y) * Math.min(1, dt * 4.5);
     }
     if (coreRef.current) {
-      coreRef.current.rotation.y += dt * 0.45;
-      coreRef.current.rotation.z += dt * 0.22;
+      coreRef.current.rotation.y += dt * 0.72;
+      coreRef.current.rotation.x += dt * 0.34;
+    }
+    if (cageRef.current) {
+      cageRef.current.rotation.y -= dt * 0.42;
+      cageRef.current.rotation.z += dt * 0.25;
     }
     if (ringARef.current) {
-      ringARef.current.rotation.z -= dt * 0.35;
+      ringARef.current.rotation.z -= dt * 0.65;
+      ringARef.current.rotation.x += dt * 0.18;
     }
     if (ringBRef.current) {
-      ringBRef.current.rotation.x += dt * 0.28;
+      ringBRef.current.rotation.y += dt * 0.56;
+      ringBRef.current.rotation.z += dt * 0.22;
+    }
+    if (ringCRef.current) {
+      ringCRef.current.rotation.z += dt * 0.28;
     }
     void invalidate;
   });
 
   return (
     <group ref={groupRef}>
-      <Float speed={1.4} rotationIntensity={0.22} floatIntensity={0.42}>
-        {/* Faceted obsidian-ember core octahedron */}
-        <mesh ref={coreRef} scale={0.95}>
-          <octahedronGeometry args={[1, 0]} />
+      <Float speed={1.7} rotationIntensity={0.28} floatIntensity={0.48}>
+        {/* Precision glowing molten-ember icosahedron reactor core */}
+        <mesh ref={coreRef} scale={0.76}>
+          <icosahedronGeometry args={[1, 0]} />
           <meshStandardMaterial
-            color="#EA580C"
-            emissive="#9A3412"
-            emissiveIntensity={0.65}
-            metalness={0.84}
-            roughness={0.22}
+            color="#F97316"
+            emissive="#C2410C"
+            emissiveIntensity={0.95}
+            metalness={0.78}
+            roughness={0.18}
           />
         </mesh>
 
-        {/* Precision wireframe cage echoing prompt framing */}
-        <mesh scale={1.18}>
-          <icosahedronGeometry args={[1, 0]} />
+        {/* Counter-rotating precision wireframe octahedron lattice */}
+        <mesh ref={cageRef} scale={1.12}>
+          <octahedronGeometry args={[1, 0]} />
           <meshBasicMaterial
             color="#FFD29A"
             wireframe
             transparent
-            opacity={0.34}
+            opacity={0.58}
           />
         </mesh>
 
-        {/* Orbital precision rings */}
-        <mesh ref={ringARef} rotation={[Math.PI / 3, 0.2, 0]}>
-          <torusGeometry args={[1.55, 0.018, 10, 48]} />
-          <meshStandardMaterial
-            color="#FFB36B"
-            emissive="#EA580C"
-            emissiveIntensity={0.55}
-            metalness={0.75}
-            roughness={0.25}
-          />
-        </mesh>
+        {/* Inner brushed-gold gimbal ring + orbiting ember satellite beacons */}
+        <group ref={ringARef} rotation={[Math.PI / 3.1, 0.28, 0]}>
+          <mesh>
+            <torusGeometry args={[1.46, 0.032, 10, 44]} />
+            <meshStandardMaterial
+              color="#FFC63E"
+              emissive="#D97706"
+              emissiveIntensity={0.62}
+              metalness={0.86}
+              roughness={0.18}
+            />
+          </mesh>
+          <mesh position={[1.46, 0, 0]} scale={0.11}>
+            <octahedronGeometry args={[1, 0]} />
+            <meshStandardMaterial
+              color="#FFF7ED"
+              emissive="#F97316"
+              emissiveIntensity={1.2}
+              metalness={0.6}
+              roughness={0.15}
+            />
+          </mesh>
+          <mesh position={[-1.46, 0, 0]} scale={0.09}>
+            <octahedronGeometry args={[1, 0]} />
+            <meshStandardMaterial
+              color="#FFD29A"
+              emissive="#EA580C"
+              emissiveIntensity={0.95}
+              metalness={0.7}
+              roughness={0.2}
+            />
+          </mesh>
+        </group>
 
-        <mesh ref={ringBRef} rotation={[-Math.PI / 4, -0.35, 0.4]}>
-          <torusGeometry args={[1.82, 0.012, 10, 48]} />
-          <meshBasicMaterial color="#94A3B8" transparent opacity={0.38} />
+        {/* Outer titanium-chrome gyroscopic gimbal ring + dual beacons */}
+        <group ref={ringBRef} rotation={[-Math.PI / 3.6, -0.45, 0.52]}>
+          <mesh>
+            <torusGeometry args={[1.76, 0.022, 10, 48]} />
+            <meshStandardMaterial
+              color="#CBD5E1"
+              emissive="#334155"
+              emissiveIntensity={0.45}
+              metalness={0.9}
+              roughness={0.2}
+            />
+          </mesh>
+          <mesh position={[0, 1.76, 0]} scale={0.085}>
+            <boxGeometry args={[1, 1, 1]} />
+            <meshStandardMaterial
+              color="#F3F5F7"
+              emissive="#60A5FA"
+              emissiveIntensity={0.85}
+              metalness={0.85}
+              roughness={0.18}
+            />
+          </mesh>
+          <mesh position={[0, -1.76, 0]} scale={0.085}>
+            <boxGeometry args={[1, 1, 1]} />
+            <meshStandardMaterial
+              color="#F3F5F7"
+              emissive="#EA580C"
+              emissiveIntensity={0.85}
+              metalness={0.85}
+              roughness={0.18}
+            />
+          </mesh>
+        </group>
+
+        {/* Equatorial fine orbital halo ring */}
+        <mesh ref={ringCRef} rotation={[Math.PI / 2.2, 0.15, -0.3]}>
+          <torusGeometry args={[2.0, 0.012, 8, 52]} />
+          <meshBasicMaterial color="#EA580C" transparent opacity={0.5} />
         </mesh>
 
         <Sparkles
-          count={12}
-          scale={3.5}
-          size={1.6}
-          speed={0.32}
-          opacity={0.6}
+          count={16}
+          scale={3.8}
+          size={1.7}
+          speed={0.42}
+          opacity={0.72}
           color="#FFD29A"
         />
       </Float>
@@ -223,9 +291,10 @@ export function SkillwickPrismStage({
           style={{ width: "100%", height: "100%" }}
         >
           <DemandLoopPacer active={activeLoop} />
-          <ambientLight intensity={0.75} />
-          <directionalLight position={[4, 5, 5]} intensity={2.2} color="#FFD29A" />
-          <pointLight position={[-4, -3, 3]} intensity={1.6} color="#EA580C" />
+          <ambientLight intensity={0.85} />
+          <directionalLight position={[4, 5, 5]} intensity={2.4} color="#FFF2DF" />
+          <pointLight position={[-4, -3, 3]} intensity={1.9} color="#EA580C" />
+          <pointLight position={[3, -2, -4]} intensity={1.2} color="#60A5FA" />
           <KineticSkillPrism
             pointerOffset={pointerOffset}
             paused={!activeLoop}

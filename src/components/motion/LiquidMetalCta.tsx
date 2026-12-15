@@ -4,6 +4,13 @@ import React, { useEffect, useRef, useState } from "react";
 import { BEND_DEFAULTS, MetalFx, useMetalBend, type MetalFxPreset } from "metal-fx";
 import { cn } from "@/lib/utils/cn";
 
+const METAL_SURFACE_STYLE: React.CSSProperties = {
+  background:
+    "linear-gradient(180deg, rgba(31, 38, 48, 0.98) 0%, rgba(15, 19, 25, 0.99) 100%)",
+  boxShadow:
+    "0 6px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
+};
+
 /**
  * Interactive Liquid Metal wrapper (`metal-fx`) for send / enhance / generate action buttons.
  * Preserves full chromatic shader ring, innerShadow rim, and cursor bend while skipping
@@ -93,12 +100,7 @@ export function LiquidMetalButton({
           innerShadow
           paused={!inView || scrolling}
           borderRadius={borderRadius}
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(31, 38, 48, 0.98) 0%, rgba(15, 19, 25, 0.99) 100%)",
-            boxShadow:
-              "0 6px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
-          }}
+          style={METAL_SURFACE_STYLE}
           className={cn(fullWidth ? "w-full" : "inline-flex")}
         >
           {children}

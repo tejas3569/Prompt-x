@@ -69,7 +69,7 @@ export function SkillwickBorderBeam({
       <div className="relative z-10 h-full w-full">{children}</div>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-20"
+        className="skillwick-beam-layer pointer-events-none absolute inset-0 z-20"
         style={{ borderRadius }}
       >
         <span

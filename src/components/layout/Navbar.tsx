@@ -197,17 +197,6 @@ export function Navbar() {
                 Dashboard
               </Link>
               <Link
-                href="/studio"
-                className={buttonVariants({
-                  variant: "primary",
-                  size: "sm",
-                  className: "whitespace-nowrap",
-                })}
-              >
-                <WickSparkIcon className="h-3.5 w-3.5" />
-                Open Studio
-              </Link>
-              <Link
                 href="/dashboard"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:text-ink hover:border-border-strong transition-colors"
                 title={user.email ?? "Account"}
@@ -248,17 +237,6 @@ export function Navbar() {
               >
                 <SkillGridIcon className="h-3.5 w-3.5 text-[#D97706]" />
                 Skills Hub
-              </Link>
-              <Link
-                href="/studio"
-                className={buttonVariants({
-                  variant: "primary",
-                  size: "sm",
-                  className: "whitespace-nowrap",
-                })}
-              >
-                <WickSparkIcon className="h-3.5 w-3.5" />
-                Open Studio
               </Link>
             </>
           )}

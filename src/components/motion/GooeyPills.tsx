@@ -49,6 +49,7 @@ export function GooeyPills<T extends string>({
   const trackRef = useRef<HTMLDivElement | null>(null);
   const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [rect, setRect] = useState<PillRect | null>(null);
+  const itemsKey = items.map((item) => item.id).join("\0");
 
   useLayoutEffect(() => {
     const measure = () => {
@@ -93,7 +94,7 @@ export function GooeyPills<T extends string>({
       cancelAnimationFrame(rafId);
       observer.disconnect();
     };
-  }, [activeId, items]);
+  }, [activeId, itemsKey]);
 
   const hasRect = rect !== null && rect.w > 0;
 

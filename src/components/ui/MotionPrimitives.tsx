@@ -152,7 +152,7 @@ export function FloatingWindow({
   showGlow?: boolean;
 }) {
   const containerClassName = cn(
-    "relative rounded-2xl bg-surface overflow-hidden flex flex-col transition-[transform,border-color,box-shadow] duration-300 ease-out",
+    "relative rounded-2xl bg-surface overflow-hidden flex flex-col [contain:layout_style] transition-[transform,border-color] duration-300 ease-out",
     highlighted
       ? "border border-[#636B7B]/55 shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/25"
       : "border border-border-strong shadow-xl shadow-black/8 dark:shadow-black/45 ring-1 ring-inset ring-white/40 dark:ring-white/[0.03]",

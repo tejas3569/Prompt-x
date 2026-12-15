@@ -129,6 +129,15 @@
   display: none;
 }
 
+@media (min-width: 768px) {
+  .skillwick-beam-layer {
+    --beam-core-blur: 2px;
+    --beam-bloom-blur: 6px;
+    --beam-bloom-opacity: 0.45;
+    contain: layout style;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skillwick-reduced-beam {
     display: block;
