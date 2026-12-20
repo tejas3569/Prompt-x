@@ -125,17 +125,6 @@
   contain: layout style;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .motion-marquee-track,
-  .hero-aura-glow,
-  .motion-caret-blink {
-    animation: none !important;
-  }
-  html {
-    scroll-behavior: auto;
-  }
-}
-
 @theme inline {
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);

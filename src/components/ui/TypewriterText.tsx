@@ -50,25 +50,6 @@ export function TypewriterSplitText({
   const underlineRef = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-    const showAll = () => {
-      for (let i = 0; i < totalLen; i += 1) {
-        const node = charRefs.current[i];
-        if (node) node.style.opacity = "1";
-      }
-      if (underlineRef.current) underlineRef.current.style.transform = "scaleX(1)";
-      if (caretRef.current) caretRef.current.style.opacity = "0";
-    };
-
-    if (prefersReduced) {
-      showAll();
-      if (typingKey) notifyTypingComplete(typingKey);
-      return;
-    }
-
     let cancelled = false;
     let unsubRaf: (() => void) | null = null;
     let observer: IntersectionObserver | null = null;
@@ -268,12 +249,6 @@ export function TypewriterCycle({
 
   useEffect(() => {
     if (phrases.length <= 1) return;
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
 
     let cancelled = false;
     let inView = true;

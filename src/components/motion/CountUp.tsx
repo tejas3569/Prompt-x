@@ -29,8 +29,6 @@ export function CountUp({
     }
 
     let rafId = 0;
-    let observer: MutationObserver | null = null;
-    let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
 
     const runCount = () => {
       if (hasAnimatedRef.current) return;
@@ -51,33 +49,10 @@ export function CountUp({
       rafId = requestAnimationFrame(tick);
     };
 
-    const isIntroBlocking = () =>
-      document.documentElement.getAttribute("data-intro-pending") === "1";
-
-    if (!isIntroBlocking()) {
-      runCount();
-    } else {
-      observer = new MutationObserver(() => {
-        if (!isIntroBlocking()) {
-          observer?.disconnect();
-          if (fallbackTimer) clearTimeout(fallbackTimer);
-          runCount();
-        }
-      });
-      observer.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ["data-intro-pending"],
-      });
-      fallbackTimer = setTimeout(() => {
-        observer?.disconnect();
-        runCount();
-      }, 2800);
-    }
+    runCount();
 
     return () => {
       cancelAnimationFrame(rafId);
-      observer?.disconnect();
-      if (fallbackTimer) clearTimeout(fallbackTimer);
     };
   }, [durationMs, from, inView, to]);
 
