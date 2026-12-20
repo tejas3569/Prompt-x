@@ -1,26 +1,50 @@
 "use client";
 
-import React from "react";
-import dynamic from "next/dynamic";
-import type {
-  BotAvatarFace,
-  BotAvatarGlasses,
-  BotAvatarHat,
-  BotAvatarShading,
-  BotAvatarState,
-  BotAvatarType,
+import React, { useEffect, useRef } from "react";
+import {
+  autoInk,
+  BOT_AVATAR_OVERSCAN,
+  botAvatarParts,
+  botAvatarPresets,
+  BotAvatarSim,
+  botAvatarShapes,
+  drawBotAvatarFrame,
+  type BotAvatarDrawConfig,
+  type BotAvatarFace,
+  type BotAvatarGlasses,
+  type BotAvatarHat,
+  type BotAvatarShading,
+  type BotAvatarState,
+  type BotAvatarType,
 } from "bot-avatars";
+import { isPageVisible, subscribeRaf } from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
 
-const DynamicBotAvatar = dynamic(
-  () => import("bot-avatars").then((m) => m.BotAvatar),
-  { ssr: false }
-);
+const PATH_CACHE = new Map<string, Path2D>();
+function getCachedPath(d: string): Path2D {
+  let cached = PATH_CACHE.get(d);
+  if (!cached) {
+    cached = new Path2D(d);
+    PATH_CACHE.set(d, cached);
+  }
+  return cached;
+}
+
+function seedFromKey(key: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i += 1) {
+    h ^= key.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ((h >>> 0) % 1000) / 1000;
+}
 
 /**
- * Client-safe wrapper around libraries.dev's `bot-avatars` (`BotAvatar`).
- * Renders on a lightweight 2D canvas with shared RAF loop, offscreen auto-pause,
- * pointer eye-tracking, and click-to-hop animations (zero WebGL overhead).
+ * Client-safe wrapper around libraries.dev's `bot-avatars` powered by its public
+ * simulation & renderer (`BotAvatarSim` + `drawBotAvatarFrame`) on Skillwick's
+ * shared `subscribeRaf` loop. Always animates smoothly on laptop & mobile
+ * (including when OS `prefers-reduced-motion: reduce` is enabled), pauses when
+ * offscreen or tab-hidden, tracks nearby pointer movement, and hops/spins on click.
  */
 export function SkillwickBotAvatar({
   type = "clover",
@@ -51,30 +75,172 @@ export function SkillwickBotAvatar({
   label?: string;
   className?: string;
 }) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const simRef = useRef<BotAvatarSim | null>(null);
+  const inViewRef = useRef(true);
+  const initialStateRef = useRef(state);
+
+  // Sync live state changes (default <-> working <-> sleeping) without resetting simulation
+  useEffect(() => {
+    simRef.current?.setState(state);
+  }, [state]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || typeof Path2D === "undefined") return;
+
+    const preset = botAvatarPresets[type] ?? botAvatarPresets.clover;
+    const shapeStr = botAvatarShapes[type] ?? botAvatarShapes.clover;
+    const partStr = botAvatarParts[type];
+    const resolvedColor = color ?? preset.color;
+    const resolvedFace = face ?? preset.face;
+    const resolvedInk = autoInk(resolvedColor);
+
+    const sim = new BotAvatarSim(
+      seedFromKey(`${type}-${resolvedColor}-${size}`),
+      initialStateRef.current
+    );
+    simRef.current = sim;
+
+    const drawCfg: BotAvatarDrawConfig = {
+      path: getCachedPath(shapeStr),
+      parts: partStr ? getCachedPath(partStr) : undefined,
+      face: resolvedFace,
+      faceX: preset.faceX,
+      faceY: preset.faceY,
+      faceScale: preset.faceScale,
+      color: resolvedColor,
+      ink: resolvedInk,
+      shading,
+      depth: 0.65,
+      roundness: 1,
+      typeKey: type,
+      theme: "dark",
+      still: true,
+      wear: {
+        hat,
+        glasses,
+        headphones,
+        bowTie: false,
+        color: "#1e2024",
+        fabric: shading === "fabric",
+      },
+    };
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let dpr = Math.min(2, window.devicePixelRatio || 1);
+    const backing = Math.round(size * BOT_AVATAR_OVERSCAN * dpr);
+    if (canvas.width !== backing || canvas.height !== backing) {
+      canvas.width = backing;
+      canvas.height = backing;
+    }
+    drawCfg.dpr = dpr;
+
+    const renderFrame = (stillNow: boolean) => {
+      const nextDpr = Math.min(2, window.devicePixelRatio || 1);
+      if (nextDpr !== dpr) {
+        dpr = nextDpr;
+        const nextBacking = Math.round(size * BOT_AVATAR_OVERSCAN * dpr);
+        canvas.width = nextBacking;
+        canvas.height = nextBacking;
+        drawCfg.dpr = dpr;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawCfg.still = stillNow;
+      drawBotAvatarFrame(ctx, size, sim.pose, drawCfg);
+    };
+
+    // Draw first frame immediately with `still: true` so the material bakes synchronously
+    renderFrame(true);
+
+    const observer =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              inViewRef.current = entries.some((e) => e.isIntersecting);
+            },
+            { rootMargin: "120px", threshold: 0.01 }
+          )
+        : null;
+    observer?.observe(canvas);
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (!interactive || paused || !inViewRef.current) return;
+      const rect = canvas.getBoundingClientRect();
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.5;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      const reach = 260;
+      if (dist > reach) {
+        sim.setPointer(0, 0, 0);
+        return;
+      }
+      const norm = Math.max(24, size * 1.4);
+      const px = Math.max(-1, Math.min(1, dx / norm));
+      const py = Math.max(-1, Math.min(1, dy / norm));
+      const strength = 1 - dist / reach;
+      sim.setPointer(px, py, strength);
+    };
+
+    const handlePointerLeave = () => {
+      sim.setPointer(0, 0, 0);
+    };
+
+    if (interactive) {
+      window.addEventListener("pointermove", handlePointerMove, { passive: true });
+      document.addEventListener("pointerleave", handlePointerLeave);
+    }
+
+    const unsubRaf = subscribeRaf((_now, dt) => {
+      if (paused || !inViewRef.current || !isPageVisible()) return;
+      sim.update(dt);
+      renderFrame(false);
+    });
+
+    return () => {
+      unsubRaf();
+      observer?.disconnect();
+      if (interactive) {
+        window.removeEventListener("pointermove", handlePointerMove);
+        document.removeEventListener("pointerleave", handlePointerLeave);
+      }
+      simRef.current = null;
+    };
+  }, [color, face, glasses, hat, headphones, interactive, paused, shading, size, type]);
+
+  const canvasCssSize = Math.round(size * BOT_AVATAR_OVERSCAN);
+  const offset = -((canvasCssSize - size) / 2);
+
   return (
     <span
       data-bot-avatar={type}
       data-bot-state={state}
+      onClick={() => {
+        if (interactive && !paused) simRef.current?.poke();
+      }}
       className={cn(
         "relative inline-flex shrink-0 items-center justify-center align-middle select-none",
+        interactive && "cursor-pointer",
         className
       )}
       style={{ width: size, height: size }}
     >
-      <DynamicBotAvatar
-        type={type}
-        state={state}
-        size={size}
-        color={color}
-        shading={shading}
-        face={face}
-        hat={hat}
-        glasses={glasses}
-        headphones={headphones}
-        interactive={interactive}
-        paused={paused}
-        theme="dark"
+      <canvas
+        ref={canvasRef}
+        role="img"
         aria-label={label ?? `Skillwick ${type} agent, ${state}`}
+        className="pointer-events-none block"
+        style={{
+          width: canvasCssSize,
+          height: canvasCssSize,
+          position: "absolute",
+          left: offset,
+          top: offset,
+        }}
       />
     </span>
   );
@@ -127,7 +293,7 @@ export function SkillwickBotRoster({
             headphones={bot.headphones}
             glasses={bot.glasses}
             label={`${bot.name} AI agent`}
-            className="cursor-pointer transition-transform hover:scale-110 hover:z-10"
+            className="transition-transform hover:scale-110 hover:z-10"
           />
         ))}
       </div>

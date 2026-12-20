@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { subscribeResize, subscribeScroll } from "@/lib/motion/runtime";
+import { subscribeResize } from "@/lib/motion/runtime";
 
 const FluxLines = dynamic(() => import("./FluxLines"), {
   ssr: false,
@@ -10,23 +10,16 @@ const FluxLines = dynamic(() => import("./FluxLines"), {
 
 /**
  * Hero animated WebGL2 background powered by FluxLines with a CSS gradient fallback
- * when WebGL2 is unavailable, `dpr={1}` for crisp 60fps laptop/mobile performance,
- * and automatic pause during active wheel scrolling so frames stay locked smooth.
+ * when WebGL2 is unavailable. Stays continuously alive during scroll with capped
+ * `dpr` and frame pacing so laptop & mobile scrolling remain silky smooth.
  */
 export function HeroFluxBackground() {
-  const [scrolling, setScrolling] = useState(false);
   const [isDesktop, setIsDesktop] = useState(true);
 
   useEffect(() => {
     const sync = (w: number) => setIsDesktop(w >= 768);
     sync(window.innerWidth);
     return subscribeResize(({ width }) => sync(width));
-  }, []);
-
-  useEffect(() => {
-    return subscribeScroll(({ scrolling: active }) => {
-      setScrolling((prev) => (prev === active ? prev : active));
-    });
   }, []);
 
   return (
@@ -56,8 +49,7 @@ export function HeroFluxBackground() {
         clickSwirl
         intro
         transparent
-        paused={scrolling}
-        maxFps={isDesktop ? 28 : 60}
+        maxFps={isDesktop ? 30 : 60}
         dpr={isDesktop ? 0.5 : 1}
       />
 

@@ -440,7 +440,6 @@ export function SkillwickPrismStage({
   const scrollProgress = useRef(0);
   const [nearViewport, setNearViewport] = useState(false);
   const [inView, setInView] = useState(false);
-  const [scrolling, setScrolling] = useState(false);
   const [contextLost, setContextLost] = useState(false);
   const [ready, setReady] = useState(false);
 
@@ -474,13 +473,13 @@ export function SkillwickPrismStage({
           ioNear.disconnect();
         }
       },
-      { rootMargin: "260px" }
+      { rootMargin: "900px" }
     );
     const ioVisible = new IntersectionObserver(
       (entries) => {
         setInView(entries.some((e) => e.isIntersecting));
       },
-      { rootMargin: "80px" }
+      { rootMargin: "220px" }
     );
     ioNear.observe(el);
     ioVisible.observe(el);
@@ -491,8 +490,7 @@ export function SkillwickPrismStage({
   }, []);
 
   useEffect(() => {
-    return subscribeScroll(({ scrollY, scrolling: active }) => {
-      setScrolling((prev) => (prev === active ? prev : active));
+    return subscribeScroll(({ scrollY }) => {
       const el = containerRef.current;
       if (el) {
         const rect = el.getBoundingClientRect();
@@ -516,7 +514,7 @@ export function SkillwickPrismStage({
   };
 
   const showCanvas = webglSupported && nearViewport && !contextLost;
-  const activeLoop = inView && pageVisible && !scrolling;
+  const activeLoop = inView && pageVisible;
 
   return (
     <div

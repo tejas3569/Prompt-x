@@ -339,9 +339,9 @@ export function BeforeAfterShowcase() {
   return (
     <section
       ref={triggerRef}
-      className="cv-auto mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:py-20 lg:px-8"
+      className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:py-20 lg:px-8"
     >
-      <Reveal duration={0.72} y={18}>
+      <Reveal duration={0.34} y={12}>
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end mb-8 lg:mb-10">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500] mb-2">
@@ -477,8 +477,8 @@ export function BeforeAfterShowcase() {
 
 export function SkillsHubHomeSection() {
   return (
-    <section className="cv-auto mx-auto w-full max-w-7xl px-4 pt-10 pb-8 sm:px-6 lg:pt-12 lg:pb-10 lg:px-8">
-      <Reveal duration={0.72} y={18}>
+    <section className="mx-auto w-full max-w-7xl px-4 pt-10 pb-8 sm:px-6 lg:pt-12 lg:pb-10 lg:px-8">
+      <Reveal duration={0.34} y={12}>
         <FloatingWindow
           highlighted
           animateIn={false}
@@ -499,8 +499,8 @@ export function SkillsHubHomeSection() {
                     breakBeforeHighlight
                     showUnderline
                     triggerOnView
-                    charDelayMs={38}
-                    startDelayMs={200}
+                    charDelayMs={22}
+                    startDelayMs={40}
                   />
                 </h2>
                 <p className="text-sm text-ink-secondary leading-relaxed">
@@ -520,7 +520,7 @@ export function SkillsHubHomeSection() {
             </div>
 
             <RevealStagger
-              stagger={0.09}
+              stagger={0.04}
               className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
             >
               <RevealItem y={18} duration={0.68}>
@@ -635,9 +635,9 @@ export function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="cv-auto mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
+    <section id="faq" className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
       <div className="mx-auto max-w-4xl">
-        <Reveal duration={0.72} y={16} className="text-center mb-10">
+        <Reveal duration={0.34} y={12} className="text-center mb-10">
           <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500] mb-2">
             Quick Answers
           </p>
@@ -646,12 +646,12 @@ export function FAQSection() {
           </h2>
         </Reveal>
 
-        <RevealStagger stagger={0.08} className="space-y-3">
+        <RevealStagger stagger={0.04} className="space-y-3">
           {LANDING_FAQS.map((item, idx) => {
             const isOpen = openIndex === idx;
             const panelId = `faq-answer-${idx}`;
             return (
-              <RevealItem key={item.q} y={14} duration={0.62}>
+              <RevealItem key={item.q} y={10} duration={0.32}>
                 <div className="rounded-2xl border border-border-subtle bg-surface overflow-hidden transition-colors hover:border-border-strong">
                   <button
                     type="button"
@@ -716,8 +716,8 @@ export function FAQSection() {
                 breakBeforeHighlight
                 showUnderline
                 triggerOnView
-                charDelayMs={38}
-                startDelayMs={200}
+                charDelayMs={22}
+                startDelayMs={40}
               />
             </h3>
             <p className="mt-2 max-w-xl mx-auto text-sm text-ink-secondary">

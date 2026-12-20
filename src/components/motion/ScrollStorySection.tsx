@@ -115,16 +115,16 @@ export function ScrollStorySection() {
         cards.forEach((card, idx) => {
           gsap.fromTo(
             card,
-            { y: 20, opacity: 0.78 },
+            { y: 12, opacity: 0.85 },
             {
               y: 0,
               opacity: 1,
-              duration: 0.65,
-              delay: idx * 0.05,
+              duration: 0.35,
+              delay: idx * 0.03,
               ease: "power3.out",
               scrollTrigger: {
                 trigger: card,
-                start: "top 85%",
+                start: "top 95%",
                 once: true,
               },
             }
@@ -141,10 +141,10 @@ export function ScrollStorySection() {
   return (
     <section
       ref={sectionRef}
-      className="cv-auto relative border-y border-border-subtle bg-[#0a0d0b]/75 overflow-x-clip"
+      className="relative border-y border-border-subtle bg-[#0a0d0b]/75 overflow-x-clip"
     >
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20 lg:px-8">
-        <Reveal duration={0.72} y={16} className="max-w-2xl mb-10">
+        <Reveal duration={0.34} y={12} className="max-w-2xl mb-10">
           <p className="font-mono text-[11px] uppercase tracking-widest text-[#FFC63E] mb-2">
             Easy 3-Step Guide
           </p>
@@ -156,8 +156,8 @@ export function ScrollStorySection() {
               showUnderline
               underlineColorClass="bg-[#FFC63E]"
               triggerOnView
-              charDelayMs={38}
-              startDelayMs={200}
+              charDelayMs={22}
+              startDelayMs={40}
               highlightClassName="text-[#FFC63E]"
             />
           </h2>
