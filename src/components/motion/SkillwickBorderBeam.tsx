@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BorderBeam, type BorderBeamColorVariant } from "border-beam";
 import {
   isPageVisible,
@@ -98,24 +98,25 @@ export function SkillwickBorderBeam({
   className?: string;
 }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
-  const [compact, setCompact] = useState(false);
   const [inView, setInView] = useState(true);
-  const [pageVisible, setPageVisible] = useState(true);
   const [scrolling, setScrolling] = useState(false);
 
+  const compact = useSyncExternalStore(
+    (cb) => subscribeResize(() => cb()),
+    () => window.innerWidth < 640,
+    () => false
+  );
+
+  const pageVisible = useSyncExternalStore(
+    (cb) => subscribeVisibility(() => cb()),
+    () => isPageVisible(),
+    () => true
+  );
+
   useEffect(() => {
-    setCompact(window.innerWidth < 640);
-    setPageVisible(isPageVisible());
-    const unsubResize = subscribeResize(({ width }) => setCompact(width < 640));
-    const unsubVis = subscribeVisibility(setPageVisible);
-    const unsubScroll = subscribeScroll(({ scrolling: active }) => {
+    return subscribeScroll(({ scrolling: active }) => {
       setScrolling((prev) => (prev === active ? prev : active));
     });
-    return () => {
-      unsubResize();
-      unsubVis();
-      unsubScroll();
-    };
   }, []);
 
   useEffect(() => {

@@ -449,9 +449,14 @@ export function SkillwickPrismStage({
   const [nearViewport, setNearViewport] = useState(false);
   const [inView, setInView] = useState(false);
   const [scrolling, setScrolling] = useState(false);
-  const [pageVisible, setPageVisible] = useState(true);
   const [contextLost, setContextLost] = useState(false);
   const [ready, setReady] = useState(false);
+
+  const pageVisible = useSyncExternalStore(
+    (cb) => subscribeVisibility(() => cb()),
+    () => isPageVisible(),
+    () => true
+  );
 
   const webglSupported = useSyncExternalStore(
     (cb) => subscribeResize(() => cb()),
@@ -468,8 +473,6 @@ export function SkillwickPrismStage({
   useEffect(() => {
     const el = containerRef.current;
     if (!el || typeof IntersectionObserver === "undefined") {
-      setNearViewport(true);
-      setInView(true);
       return;
     }
     const ioNear = new IntersectionObserver(
@@ -496,9 +499,7 @@ export function SkillwickPrismStage({
   }, []);
 
   useEffect(() => {
-    setPageVisible(isPageVisible());
-    const unsubVis = subscribeVisibility(setPageVisible);
-    const unsubScroll = subscribeScroll(({ scrollY, scrolling: active }) => {
+    return subscribeScroll(({ scrollY, scrolling: active }) => {
       setScrolling((prev) => (prev === active ? prev : active));
       const el = containerRef.current;
       if (el) {
@@ -509,10 +510,6 @@ export function SkillwickPrismStage({
         scrollProgress.current = Math.min(1, scrollY / 1400);
       }
     });
-    return () => {
-      unsubVis();
-      unsubScroll();
-    };
   }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -538,20 +535,18 @@ export function SkillwickPrismStage({
       className={`relative select-none overflow-hidden ${className}`}
     >
       {/* Instant WebP poster fallback while WebGL loads or on unsupported devices */}
-      <div
-        className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${
-          ready && showCanvas ? "opacity-0" : "opacity-100"
-        }`}
-      >
-        <Image
-          src="/images/skillwick-3d-poster.webp"
-          alt=""
-          fill
-          sizes="(max-width: 640px) 100vw, 440px"
-          className="object-cover"
-          priority={false}
-        />
-      </div>
+      {!(ready && showCanvas) && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <Image
+            src="/images/skillwick-3d-poster.webp"
+            alt=""
+            fill
+            sizes="(max-width: 640px) 100vw, 440px"
+            className="object-cover"
+            priority={false}
+          />
+        </div>
+      )}
 
       {showCanvas && (
         <Canvas

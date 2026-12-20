@@ -178,6 +178,7 @@ export function TypewriterSplitText({
               {ch}
             </span>
           ))}
+          {" "}
         </span>
       ) : (
         <>

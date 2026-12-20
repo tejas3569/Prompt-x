@@ -133,7 +133,7 @@ export function HeroPromptLauncher() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl w-full text-left">
+    <div className="mx-auto max-w-4xl w-full text-left">
       <SkillwickBorderBeam
         energized={inputFocused || idea.trim().length > 0 || loading}
         borderRadius={16}
@@ -201,7 +201,7 @@ export function HeroPromptLauncher() {
             </p>
 
             <div className="mt-1.5 flex flex-col gap-2.5 border-t border-border-subtle pt-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="overflow-x-auto pb-1 lg:pb-0">
+              <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <GooeyPills
                   items={ENHANCEMENT_MODES.map((m) => ({
                     id: m.id,
@@ -211,12 +211,12 @@ export function HeroPromptLauncher() {
                   onSelect={setMode}
                   fill="#EA580C"
                   radius={8}
-                  itemsClassName="flex flex-nowrap sm:flex-wrap items-center gap-1 min-w-max sm:min-w-0"
+                  itemsClassName="flex flex-nowrap items-center gap-1 min-w-max"
                   buttonClassName="rounded-lg px-2.5 py-2 sm:py-1.5 min-h-[38px] text-xs font-medium whitespace-nowrap"
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <Link
                   href={studioHref}
                   className={buttonVariants({ variant: "outline", size: "sm" })}

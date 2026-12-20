@@ -1,4 +1,4 @@
-import { TOTAL_SKILLS_LABEL } from "@/lib/constants/site-stats";
+import { TOTAL_SKILLS_LABEL } from "../constants/site-stats.ts";
 
 export const SITE_NAME = "Skillwick AI";
 export const SITE_TAGLINE = "Structured prompts and SKILL.md packs.";

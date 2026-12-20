@@ -1,4 +1,4 @@
-import { AI_PLATFORMS, ENHANCEMENT_MODES } from "@/lib/constants/prompt-config";
+import { AI_PLATFORMS, ENHANCEMENT_MODES } from "./prompt-config.ts";
 
 /**
  * Single source of truth for public Skillwick AI catalog & configuration counts.

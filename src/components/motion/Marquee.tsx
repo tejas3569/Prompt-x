@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { PauseBarsIcon, PlayTriIcon } from "@/components/icons/SkillwickIcons";
 import { isPageVisible, subscribeVisibility } from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
@@ -19,13 +19,12 @@ export function Marquee({
 }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [inView, setInView] = useState(true);
-  const [pageVisible, setPageVisible] = useState(true);
   const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    setPageVisible(isPageVisible());
-    return subscribeVisibility(setPageVisible);
-  }, []);
+  const pageVisible = useSyncExternalStore(
+    (cb) => subscribeVisibility(() => cb()),
+    () => isPageVisible(),
+    () => true
+  );
 
   useEffect(() => {
     const el = hostRef.current;
