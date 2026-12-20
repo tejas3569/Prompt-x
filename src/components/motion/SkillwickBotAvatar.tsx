@@ -195,9 +195,14 @@ export function SkillwickBotAvatar({
       document.addEventListener("pointerleave", handlePointerLeave);
     }
 
+    let stepAccum = 0;
     const unsubRaf = subscribeRaf((_now, dt) => {
       if (paused || !inViewRef.current || !isPageVisible()) return;
-      sim.update(dt);
+      stepAccum += dt;
+      if (stepAccum < 0.032) return;
+      const elapsed = Math.min(0.05, stepAccum);
+      stepAccum = 0;
+      sim.update(elapsed);
       renderFrame(false);
     });
 

@@ -437,8 +437,8 @@ export function PromptStudio() {
                 highlight="Studio"
                 inline
                 showUnderline
-                charDelayMs={48}
-                startDelayMs={220}
+                charDelayMs={52}
+                startDelayMs={160}
                 typingKey="studio"
               />
             </h1>

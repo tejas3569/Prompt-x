@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { BEND_DEFAULTS, MetalFx, useMetalBend, type MetalFxPreset } from "metal-fx";
+import { subscribeScroll } from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
 
 const METAL_SURFACE_STYLE: React.CSSProperties = {
@@ -13,8 +14,10 @@ const METAL_SURFACE_STYLE: React.CSSProperties = {
 
 /**
  * Interactive Liquid Metal wrapper (`metal-fx`) for send / enhance / generate action buttons.
- * Preserves full chromatic shader ring, innerShadow rim, and cursor bend while skipping
- * synchronous `gl.readPixels` stalls and pausing shader draws during active scroll / offscreen.
+ * - Defers shader initialization slightly past initial paint so page startup & typing are 60fps.
+ * - Paints the full chromatic liquid metal silhouette + rim + glow once, then pauses the heavy
+ *   background shader loop when idle so laptop CPUs/GPUs stay silky smooth (zero 65ms/frame stalls).
+ * - Immediately resumes live animated shimmer + cursor liquid bend whenever hovered or focused.
  */
 export function LiquidMetalButton({
   children,
@@ -32,16 +35,31 @@ export function LiquidMetalButton({
   className?: string;
 }) {
   const [mounted, setMounted] = useState(false);
+  const [settled, setSettled] = useState(false);
   const [inView, setInView] = useState(true);
   const [scrolling, setScrolling] = useState(false);
+  const [active, setActive] = useState(false);
   const [finePointer, setFinePointer] = useState(false);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const metalRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const rafId = requestAnimationFrame(() => setMounted(true));
-    return () => cancelAnimationFrame(rafId);
+    const timer = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(() => setMounted(true), { timeout: 1400 });
+      } else {
+        setMounted(true);
+      }
+    }, 950);
+    return () => window.clearTimeout(timer);
   }, []);
+
+  // Let MetalFx paint its crisp initial chromatic frame, then idle-pause until hovered/focused
+  useEffect(() => {
+    if (!mounted) return;
+    const t = window.setTimeout(() => setSettled(true), 240);
+    return () => window.clearTimeout(t);
+  }, [mounted]);
 
   useEffect(() => {
     const mq = window.matchMedia("(pointer: fine)");
@@ -66,28 +84,35 @@ export function LiquidMetalButton({
   }, []);
 
   useEffect(() => {
-    let timer = 0;
-    const onScroll = () => {
-      setScrolling((prev) => (prev ? prev : true));
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => setScrolling(false), 120);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.clearTimeout(timer);
-    };
+    return subscribeScroll(({ scrolling: isScrolling }) => {
+      setScrolling((prev) => (prev === isScrolling ? prev : isScrolling));
+    });
   }, []);
 
   useMetalBend(metalRef, () => ({
     ...BEND_DEFAULTS,
-    enabled: Boolean(finePointer && inView && !scrolling),
+    applyTo: "ring",
+    enabled: Boolean(finePointer && active && inView && !scrolling),
   }));
 
   const layoutClass = cn(fullWidth ? "block w-full" : "inline-flex", className);
+  const shouldPause = !inView || scrolling || (settled && !active);
 
   return (
-    <div ref={hostRef} className={layoutClass}>
+    <div
+      ref={hostRef}
+      onPointerEnter={() => {
+        setActive(true);
+        if (!mounted) setMounted(true);
+      }}
+      onPointerLeave={() => setActive(false)}
+      onFocus={() => {
+        setActive(true);
+        if (!mounted) setMounted(true);
+      }}
+      onBlur={() => setActive(false)}
+      className={layoutClass}
+    >
       {mounted ? (
         <MetalFx
           ref={metalRef}
@@ -95,10 +120,10 @@ export function LiquidMetalButton({
           variant="button"
           theme="dark"
           strength={strength}
-          glowGain={1.35}
+          glowGain={1.25}
           ringCssPx={3}
           innerShadow
-          paused={!inView || scrolling}
+          paused={shouldPause}
           borderRadius={borderRadius}
           style={METAL_SURFACE_STYLE}
           className={cn(fullWidth ? "w-full" : "inline-flex")}

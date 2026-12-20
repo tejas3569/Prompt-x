@@ -71,8 +71,8 @@ export default function HomePage() {
               highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
               breakBeforeHighlight
               showUnderline
-              charDelayMs={38}
-              startDelayMs={180}
+              charDelayMs={52}
+              startDelayMs={160}
               typingKey="hero"
             />
           </h1>

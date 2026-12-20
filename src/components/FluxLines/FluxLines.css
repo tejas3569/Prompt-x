@@ -3,6 +3,7 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
+  contain: strict;
 }
 
 .flux-lines-canvas {
@@ -11,4 +12,5 @@
   display: block;
   width: 100%;
   height: 100%;
+  transform: translateZ(0);
 }

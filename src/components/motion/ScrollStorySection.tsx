@@ -156,8 +156,8 @@ export function ScrollStorySection() {
               showUnderline
               underlineColorClass="bg-[#FFC63E]"
               triggerOnView
-              charDelayMs={22}
-              startDelayMs={40}
+              charDelayMs={42}
+              startDelayMs={80}
               highlightClassName="text-[#FFC63E]"
             />
           </h2>

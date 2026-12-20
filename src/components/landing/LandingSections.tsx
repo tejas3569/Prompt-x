@@ -499,8 +499,8 @@ export function SkillsHubHomeSection() {
                     breakBeforeHighlight
                     showUnderline
                     triggerOnView
-                    charDelayMs={22}
-                    startDelayMs={40}
+                    charDelayMs={42}
+                    startDelayMs={80}
                   />
                 </h2>
                 <p className="text-sm text-ink-secondary leading-relaxed">
@@ -716,8 +716,8 @@ export function FAQSection() {
                 breakBeforeHighlight
                 showUnderline
                 triggerOnView
-                charDelayMs={22}
-                startDelayMs={40}
+                charDelayMs={42}
+                startDelayMs={80}
               />
             </h3>
             <p className="mt-2 max-w-xl mx-auto text-sm text-ink-secondary">

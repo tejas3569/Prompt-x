@@ -473,13 +473,13 @@ export function SkillwickPrismStage({
           ioNear.disconnect();
         }
       },
-      { rootMargin: "900px" }
+      { rootMargin: "320px" }
     );
     const ioVisible = new IntersectionObserver(
       (entries) => {
         setInView(entries.some((e) => e.isIntersecting));
       },
-      { rootMargin: "220px" }
+      { rootMargin: "100px" }
     );
     ioNear.observe(el);
     ioVisible.observe(el);

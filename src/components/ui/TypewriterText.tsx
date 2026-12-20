@@ -1,7 +1,11 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef } from "react";
-import { notifyTypingComplete, subscribeRaf } from "@/lib/motion/runtime";
+import {
+  notifyTypingComplete,
+  subscribeRaf,
+  subscribeResize,
+} from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
 
 interface TypewriterSplitTextProps {
@@ -19,11 +23,19 @@ interface TypewriterSplitTextProps {
   className?: string;
 }
 
+interface CharPos {
+  x: number;
+  y: number;
+  h: number;
+  endX: number;
+}
+
 /**
- * Single-DOM, zero-rerender typing animation.
- * Renders the heading text **once** in the DOM (no sr-only or invisible duplicates)
- * and reveals each character cleanly via GPU `opacity` + a single positioned caret
- * + `scaleX` underline growth, with zero layout shift (CLS = 0) and full SSR readability.
+ * Single-DOM, zero-reflow, silky smooth typing animation.
+ * Renders the heading text **once** in the DOM (no duplicate sr-only text),
+ * precomputes caret coordinates once outside the RAF loop (zero layout thrash),
+ * and reveals each character smoothly via GPU `opacity` fade (`duration-300`)
+ * with zero layout shift (CLS = 0).
  */
 export function TypewriterSplitText({
   prefix,
@@ -33,8 +45,8 @@ export function TypewriterSplitText({
   highlightClassName = "text-[#EA580C]",
   showUnderline = false,
   underlineColorClass = "bg-[#EA580C]",
-  charDelayMs = 38,
-  startDelayMs = 200,
+  charDelayMs = 52,
+  startDelayMs = 160,
   triggerOnView = false,
   typingKey,
   className,
@@ -52,8 +64,11 @@ export function TypewriterSplitText({
   useEffect(() => {
     let cancelled = false;
     let unsubRaf: (() => void) | null = null;
+    let unsubResize: (() => void) | null = null;
     let observer: IntersectionObserver | null = null;
     let fallbackTimer = 0;
+    let positions: CharPos[] = [];
+    let lastRendered = 0;
 
     // Hide characters initially with opacity only so layout geometry never shifts
     for (let i = 0; i < totalLen; i += 1) {
@@ -63,26 +78,53 @@ export function TypewriterSplitText({
     if (underlineRef.current) underlineRef.current.style.transform = "scaleX(0)";
     if (caretRef.current) caretRef.current.style.opacity = "1";
 
-    const positionCaret = (index: number) => {
-      const caret = caretRef.current;
+    // Measure ALL glyph positions in ONE read pass (never inside RAF!)
+    const measurePositions = () => {
       const host = containerRef.current;
-      if (!caret || !host) return;
-      const target = charRefs.current[Math.min(index, totalLen - 1)];
-      if (!target) return;
+      if (!host) return;
       const hostRect = host.getBoundingClientRect();
-      const charRect = target.getBoundingClientRect();
-      const x =
-        index < totalLen ? charRect.left - hostRect.left : charRect.right - hostRect.left + 2;
-      const y = charRect.top - hostRect.top + charRect.height * 0.1;
-      caret.style.height = `${Math.max(12, Math.round(charRect.height * 0.78))}px`;
-      caret.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      const next: CharPos[] = new Array(totalLen);
+      for (let i = 0; i < totalLen; i += 1) {
+        const node = charRefs.current[i];
+        if (!node) {
+          next[i] = next[i - 1] ?? { x: 0, y: 0, h: 24, endX: 0 };
+          continue;
+        }
+        const rect = node.getBoundingClientRect();
+        next[i] = {
+          x: rect.left - hostRect.left,
+          y: rect.top - hostRect.top + rect.height * 0.1,
+          h: Math.max(12, Math.round(rect.height * 0.78)),
+          endX: rect.right - hostRect.left + 2,
+        };
+      }
+      positions = next;
+    };
+
+    const moveCaret = (index: number) => {
+      const caret = caretRef.current;
+      if (!caret || positions.length === 0) return;
+      const idx = Math.min(index, positions.length - 1);
+      const pos = positions[idx];
+      if (!pos) return;
+      const x = index < totalLen ? pos.x : pos.endX;
+      caret.style.height = `${pos.h}px`;
+      caret.style.transform = `translate3d(${x.toFixed(1)}px, ${pos.y.toFixed(1)}px, 0)`;
     };
 
     const startTyping = () => {
       if (cancelled) return;
+      measurePositions();
+      moveCaret(0);
+
+      unsubResize = subscribeResize(() => {
+        if (lastRendered < totalLen) {
+          measurePositions();
+          moveCaret(lastRendered);
+        }
+      });
+
       let originTime = 0;
-      let lastRendered = 0;
-      positionCaret(0);
 
       unsubRaf = subscribeRaf((now) => {
         if (cancelled) return;
@@ -110,8 +152,10 @@ export function TypewriterSplitText({
           if (typingKey) notifyTypingComplete(typingKey);
           unsubRaf?.();
           unsubRaf = null;
+          unsubResize?.();
+          unsubResize = null;
         } else {
-          positionCaret(count);
+          moveCaret(count);
         }
       });
     };
@@ -130,7 +174,7 @@ export function TypewriterSplitText({
               startTyping();
             }
           },
-          { rootMargin: "0px 0px 120px 0px", threshold: 0.01 }
+          { rootMargin: "0px 0px 80px 0px", threshold: 0.01 }
         );
         observer.observe(node);
       }
@@ -139,6 +183,7 @@ export function TypewriterSplitText({
     return () => {
       cancelled = true;
       unsubRaf?.();
+      unsubResize?.();
       window.clearTimeout(fallbackTimer);
       observer?.disconnect();
     };
@@ -158,7 +203,7 @@ export function TypewriterSplitText({
               ref={(el) => {
                 charRefs.current[idx] = el;
               }}
-              className="transition-opacity duration-75"
+              className="transition-opacity duration-300 ease-out"
             >
               {ch}
             </span>
@@ -173,7 +218,7 @@ export function TypewriterSplitText({
               ref={(el) => {
                 charRefs.current[idx] = el;
               }}
-              className="transition-opacity duration-75"
+              className="transition-opacity duration-300 ease-out"
             >
               {ch}
             </span>
@@ -193,7 +238,7 @@ export function TypewriterSplitText({
             ref={(el) => {
               charRefs.current[prefixChars.length + idx] = el;
             }}
-            className="transition-opacity duration-75"
+            className="transition-opacity duration-300 ease-out"
           >
             {ch}
           </span>
@@ -203,7 +248,7 @@ export function TypewriterSplitText({
             ref={underlineRef}
             aria-hidden="true"
             className={cn(
-              "mt-1 block h-[2.5px] sm:h-[3px] w-full rounded-full origin-left transition-transform duration-100 ease-out",
+              "mt-1 block h-[2.5px] sm:h-[3px] w-full rounded-full origin-left transition-transform duration-200 ease-out",
               underlineColorClass
             )}
             style={{ transform: "scaleX(1)" }}
@@ -214,7 +259,7 @@ export function TypewriterSplitText({
       <span
         ref={caretRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 w-[2.5px] rounded-full bg-[#EA580C] opacity-0 transition-opacity duration-150"
+        className="pointer-events-none absolute left-0 top-0 w-[2.5px] rounded-full bg-[#EA580C] opacity-0 transition-opacity duration-200"
       />
     </span>
   );
@@ -234,9 +279,9 @@ interface TypewriterCycleProps {
  */
 export function TypewriterCycle({
   phrases,
-  typeDelayMs = 46,
-  eraseDelayMs = 24,
-  holdMs = 2400,
+  typeDelayMs = 54,
+  eraseDelayMs = 28,
+  holdMs = 2600,
   className,
 }: TypewriterCycleProps) {
   const hostRef = useRef<HTMLSpanElement | null>(null);
@@ -285,7 +330,7 @@ export function TypewriterCycle({
       if (deleting && subLen <= 0) {
         deleting = false;
         phraseIndex = (phraseIndex + 1) % phrases.length;
-        timer = window.setTimeout(step, 260);
+        timer = window.setTimeout(step, 300);
         return;
       }
 

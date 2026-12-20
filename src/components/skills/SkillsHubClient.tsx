@@ -955,8 +955,8 @@ export function SkillsHubClient({
                       highlight="Custom Skill Packs."
                       breakBeforeHighlight
                       showUnderline
-                      charDelayMs={38}
-                      startDelayMs={240}
+                      charDelayMs={52}
+                      startDelayMs={160}
                       typingKey="skills"
                     />
                   </h1>

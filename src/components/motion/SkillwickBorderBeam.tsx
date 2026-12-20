@@ -14,10 +14,10 @@ import { cn } from "@/lib/utils/cn";
 
 const BEAM_DESKTOP_CSS = `
 [data-beam="{id}"] {
-  contain: layout paint style;
+  contain: strict;
 }
 [data-beam="{id}"] [data-beam-bloom] {
-  filter: blur(5px) brightness(1.35) saturate(1.25);
+  filter: blur(2.5px) brightness(1.3) saturate(1.2);
 }
 `;
 
@@ -116,7 +116,7 @@ export function SkillwickBorderBeam({
 
   useEffect(() => {
     if (!waitForTypingKey || typingReady) return;
-    const t = window.setTimeout(() => setFallbackReady(true), 3200);
+    const t = window.setTimeout(() => setFallbackReady(true), 4800);
     return () => window.clearTimeout(t);
   }, [waitForTypingKey, typingReady]);
 

@@ -9,7 +9,7 @@ export function Reveal({
   children,
   className,
   delay = 0,
-  duration = 0.34,
+  duration = 0.55,
   y = 14,
   scale = 0.992,
   ...props
@@ -68,7 +68,7 @@ export function RevealItem({
   className,
   y = 14,
   scale = 0.99,
-  duration = 0.34,
+  duration = 0.52,
 }: {
   children: React.ReactNode;
   className?: string;
