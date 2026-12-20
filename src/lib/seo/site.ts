@@ -1,8 +1,10 @@
+import { TOTAL_SKILLS_LABEL } from "@/lib/constants/site-stats";
+
 export const SITE_NAME = "Skillwick AI";
-export const SITE_TAGLINE = "AI skills and prompts, ready to use.";
-export const SITE_SUB_TAGLINE = "Light the spark. Build better AI skills.";
+export const SITE_TAGLINE = "Structured prompts and SKILL.md packs.";
+export const SITE_SUB_TAGLINE = "Structured prompts & audited agent skills.";
 export const SITE_DESCRIPTION =
-  "Discover 1,500+ ready-to-use AI agent skills, build custom SKILL.md packs, and turn simple ideas into clear prompts for ChatGPT, Claude, Cursor and Gemini. Free to start.";
+  `Discover ${TOTAL_SKILLS_LABEL} audited AI agent skills, build portable SKILL.md packs, and convert rough notes into clear prompts for ChatGPT, Claude, Cursor, Gemini, and DeepSeek. Free to try.`;
 
 export function getSiteUrl(): string {
   const site = process.env.NEXT_PUBLIC_SITE_URL?.trim();

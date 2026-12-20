@@ -17,6 +17,10 @@ import {
   TypewriterSplitText,
 } from "@/components/ui/TypewriterText";
 import {
+  MODE_AND_TARGET_SUMMARY,
+  TOTAL_SKILLS_LABEL,
+} from "@/lib/constants/site-stats";
+import {
   buildHomeJsonLd,
   SITE_DESCRIPTION,
 } from "@/lib/seo/site";
@@ -48,10 +52,10 @@ export default function HomePage() {
             <span className="shrink-0">Skillwick AI &middot;</span>
             <TypewriterCycle
               phrases={[
-                "AI Skills & Prompts",
-                "1,500+ Ready AI Skills",
-                "1-Click Skill Packs",
-                "Beginner Prompt Hub",
+                `${TOTAL_SKILLS_LABEL} Tested Skills`,
+                "Structured SKILL.md Packs",
+                MODE_AND_TARGET_SUMMARY,
+                "Guest Access · Free to Try",
               ]}
               className="text-[#EFF1F0]"
             />
@@ -59,37 +63,34 @@ export default function HomePage() {
 
           <h1
             id="hero-heading"
-            className="mx-auto max-w-4xl text-[1.5rem] sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-[-0.028em] text-ink leading-[1.22]"
+            className="mx-auto max-w-4xl text-[1.7rem] sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-[-0.028em] text-ink leading-[1.2]"
           >
             <TypewriterSplitText
-              prefix="Your Ideas Deserve"
-              highlight="Better Skills & Prompts."
+              prefix="Turn rough prompts into"
+              highlight="production-ready AI specs."
               highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
               breakBeforeHighlight
               showUnderline
-              charDelayMs={42}
-              startDelayMs={260}
+              charDelayMs={38}
+              startDelayMs={180}
             />
           </h1>
 
           <p className="mx-auto mt-3.5 max-w-[60ch] text-sm sm:text-base text-ink-secondary leading-relaxed">
-            Start with 1,500+ ready-to-use AI skills, build custom agent packs in minutes, and turn rough thoughts into clear prompts—simple enough for complete beginners.
+            Pick from {TOTAL_SKILLS_LABEL} audited AI agent skills, generate portable SKILL.md packs, and convert short notes into structured prompts for ChatGPT, Claude, Cursor, Gemini, and DeepSeek.
           </p>
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3 w-full">
             <Link
               href="/skills"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#EA580C] bg-[#EA580C] px-4 py-2.5 text-sm font-semibold text-[#F3F5F7] shadow-[0_0_20px_rgba(234,88,12,0.28)] transition-[transform,background-color,box-shadow] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] hover:bg-[#F97316] active:translate-y-0 active:scale-[0.985] whitespace-nowrap"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#EA580C] bg-[#EA580C] px-5 py-2.5 text-sm font-semibold text-[#F3F5F7] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] hover:bg-[#F97316] active:translate-y-0 active:scale-[0.985] whitespace-nowrap"
             >
               <SkillGridIcon className="h-4 w-4 shrink-0" />
               <span>Explore Skills Hub</span>
-              <span className="rounded-full bg-[#C2410C] border border-[#FB923C]/50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#FFF7ED]">
-                Main
-              </span>
             </Link>
             <Link
               href="/studio"
-              className={buttonVariants({ variant: "outline", size: "md" })}
+              className={buttonVariants({ variant: "outline", size: "md", className: "min-h-[44px]" })}
             >
               <WickSparkIcon className="h-4 w-4 text-[#FFC63E]" />
               Open Skillwick Studio

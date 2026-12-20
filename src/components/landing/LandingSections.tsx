@@ -45,6 +45,7 @@ import {
   ENHANCEMENT_MODES,
   SHOWCASE_EXAMPLES,
 } from "@/lib/constants/prompt-config";
+import { TOTAL_SKILLS_LABEL } from "@/lib/constants/site-stats";
 import { LANDING_FAQS } from "@/lib/seo/site";
 import { cn } from "@/lib/utils/cn";
 import { copyTextToClipboard } from "@/lib/utils/export";
@@ -75,14 +76,17 @@ export function HeroPromptLauncher() {
   const [result, setResult] = useState<EnhancePromptResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const handleQuickEnhance = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = idea.trim();
     if (trimmed.length < 3) {
+      setValidationError("Enter at least 3 characters describing what you need.");
       toast("Enter a short idea (at least 3 characters) to enhance.", "info");
       return;
     }
+    setValidationError(null);
 
     setLoading(true);
     setErrorMsg(null);
@@ -174,23 +178,43 @@ export function HeroPromptLauncher() {
               value={idea}
               onFocus={() => setInputFocused(true)}
               onBlur={() => setInputFocused(false)}
-              onChange={(e) => setIdea(e.target.value)}
+              onChange={(e) => {
+                setIdea(e.target.value);
+                if (validationError && e.target.value.trim().length >= 3) {
+                  setValidationError(null);
+                }
+              }}
+              aria-invalid={Boolean(validationError)}
+              aria-describedby={validationError ? "hero-prompt-error" : undefined}
               placeholder='Describe what you need in plain words, e.g. "Build a portfolio website" or "Write a clear project plan"'
               className="w-full resize-none bg-transparent px-2 py-1 text-sm sm:text-base text-ink placeholder:text-ink-muted focus:outline-none leading-relaxed"
             />
+            <p
+              id="hero-prompt-error"
+              role="alert"
+              className={cn(
+                "min-h-[1.25rem] px-2 text-xs text-amber-300 transition-opacity duration-150",
+                validationError ? "opacity-100" : "opacity-0"
+              )}
+            >
+              {validationError ?? "\u00A0"}
+            </p>
 
-            <div className="mt-2.5 flex flex-col gap-2.5 border-t border-border-subtle pt-3 sm:flex-row sm:items-center sm:justify-between">
-              <GooeyPills
-                items={ENHANCEMENT_MODES.slice(0, 5).map((m) => ({
-                  id: m.id,
-                  label: m.shortLabel,
-                }))}
-                activeId={mode}
-                onSelect={setMode}
-                fill="#EA580C"
-                radius={8}
-                buttonClassName="rounded-lg px-2.5 py-1 text-xs font-medium"
-              />
+            <div className="mt-1.5 flex flex-col gap-2.5 border-t border-border-subtle pt-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="overflow-x-auto pb-1 lg:pb-0">
+                <GooeyPills
+                  items={ENHANCEMENT_MODES.map((m) => ({
+                    id: m.id,
+                    label: m.shortLabel,
+                  }))}
+                  activeId={mode}
+                  onSelect={setMode}
+                  fill="#EA580C"
+                  radius={8}
+                  itemsClassName="flex flex-nowrap sm:flex-wrap items-center gap-1 min-w-max sm:min-w-0"
+                  buttonClassName="rounded-lg px-2.5 py-2 sm:py-1.5 min-h-[38px] text-xs font-medium whitespace-nowrap"
+                />
+              </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <Link
@@ -315,7 +339,7 @@ export function BeforeAfterShowcase() {
   return (
     <section
       ref={triggerRef}
-      className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:py-20 lg:px-8"
+      className="cv-auto mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:py-20 lg:px-8"
     >
       <Reveal duration={0.72} y={18}>
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end mb-8 lg:mb-10">
@@ -455,7 +479,7 @@ export function BeforeAfterShowcase() {
 
 export function SkillsHubHomeSection() {
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 pt-10 pb-8 sm:px-6 lg:pt-12 lg:pb-10 lg:px-8">
+    <section className="cv-auto mx-auto w-full max-w-7xl px-4 pt-10 pb-8 sm:px-6 lg:pt-12 lg:pb-10 lg:px-8">
       <Reveal duration={0.72} y={18}>
         <SkillwickBorderBeam borderRadius={16}>
         <FloatingWindow
@@ -463,7 +487,7 @@ export function SkillsHubHomeSection() {
           animateIn={false}
           className="border-[#CC5500]/65 [contain:layout_style]"
           title="Start Here · Skillwick AI Skills Hub"
-          badge={<Badge variant="accent">1,500+ Ready Skills</Badge>}
+          badge={<Badge variant="accent">{TOTAL_SKILLS_LABEL} Ready Skills</Badge>}
         >
           <div className="bg-surface p-5 sm:p-8 space-y-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -505,7 +529,7 @@ export function SkillsHubHomeSection() {
               <RevealItem y={18} duration={0.68}>
                 <TiltSurface maxTiltDeg={4} className="h-full">
                   <Link
-                    href="/skills"
+                    href="/skills?section=discover"
                     className="block h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#CC5500] hover:bg-[#CC5500]/10"
                   >
                     <div className="flex items-center gap-2 text-sm font-semibold text-ink">
@@ -513,7 +537,7 @@ export function SkillsHubHomeSection() {
                       <span>Pick a Ready Skill</span>
                     </div>
                     <p className="text-xs text-ink-secondary leading-relaxed">
-                      Browse 1,500+ ready-to-use skills across coding, UI craft, animation, security, docs, and video creation.
+                      Browse {TOTAL_SKILLS_LABEL} ready-to-use skills across coding, UI craft, animation, security, docs, and video creation.
                     </p>
                   </Link>
                 </TiltSurface>
@@ -521,7 +545,7 @@ export function SkillsHubHomeSection() {
               <RevealItem y={18} duration={0.68}>
                 <TiltSurface maxTiltDeg={4} className="h-full">
                   <Link
-                    href="/skills"
+                    href="/skills?section=generator"
                     className="block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
                   >
                     <div className="flex items-center gap-2 text-sm font-semibold text-ink">
@@ -537,7 +561,7 @@ export function SkillsHubHomeSection() {
               <RevealItem y={18} duration={0.68}>
                 <TiltSurface maxTiltDeg={4} className="h-full">
                   <Link
-                    href="/skills"
+                    href="/skills?section=tools"
                     className="block h-full rounded-xl border border-[#CC5500]/35 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#CC5500] hover:bg-[#CC5500]/10"
                   >
                     <div className="flex items-center gap-2 text-sm font-semibold text-ink">
@@ -553,7 +577,7 @@ export function SkillsHubHomeSection() {
               <RevealItem y={18} duration={0.68}>
                 <TiltSurface maxTiltDeg={4} className="h-full">
                   <Link
-                    href="/skills"
+                    href="/skills?section=my-skills"
                     className="block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
                   >
                     <div className="flex items-center gap-2 text-sm font-semibold text-ink">
@@ -615,20 +639,21 @@ export function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
+    <section id="faq" className="cv-auto mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
       <div className="mx-auto max-w-4xl">
         <Reveal duration={0.72} y={16} className="text-center mb-10">
           <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500] mb-2">
             Quick Answers
           </p>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
-            Common questions for beginners
+            Common questions
           </h2>
         </Reveal>
 
         <RevealStagger stagger={0.08} className="space-y-3">
           {LANDING_FAQS.map((item, idx) => {
             const isOpen = openIndex === idx;
+            const panelId = `faq-answer-${idx}`;
             return (
               <RevealItem key={item.q} y={14} duration={0.62}>
                 <div className="rounded-2xl border border-border-subtle bg-surface overflow-hidden transition-colors hover:border-border-strong">
@@ -636,7 +661,8 @@ export function FAQSection() {
                     type="button"
                     onClick={() => setOpenIndex(isOpen ? null : idx)}
                     aria-expanded={isOpen}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm sm:text-base font-medium text-ink hover:bg-elevated/40 transition-colors cursor-pointer"
+                    aria-controls={panelId}
+                    className="flex min-h-[48px] w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm sm:text-base font-medium text-ink hover:bg-elevated/40 transition-colors cursor-pointer"
                   >
                     <span>{item.q}</span>
                     <ChevronToggleIcon
@@ -646,22 +672,21 @@ export function FAQSection() {
                       )}
                     />
                   </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        key="faq-answer"
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                        className="overflow-hidden"
-                      >
-                        <p className="border-t border-border-subtle px-5 py-4 text-sm text-ink-secondary leading-relaxed">
-                          {item.a}
-                        </p>
-                      </motion.div>
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-hidden={!isOpen}
+                    className={cn(
+                      "grid transition-[grid-template-rows,opacity] duration-240 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                      isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
                     )}
-                  </AnimatePresence>
+                  >
+                    <div className="overflow-hidden">
+                      <p className="border-t border-border-subtle px-5 py-4 text-sm text-ink-secondary leading-relaxed">
+                        {item.a}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </RevealItem>
             );

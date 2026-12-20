@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Boxes, Compass, Home, Sparkles } from "lucide-react";
+import { TOTAL_SKILLS_LABEL } from "@/lib/constants/site-stats";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { FloatingWindow } from "@/components/ui/MotionPrimitives";
 
@@ -23,7 +24,7 @@ export default function NotFoundPage() {
               We couldn&apos;t find that page
             </h1>
             <p className="text-sm text-ink-secondary max-w-md mx-auto leading-relaxed">
-              The link may have moved or the saved item is no longer available. Jump back into Prompt Studio or explore 1,500+ curated skills.
+              The link may have moved or the saved item is no longer available. Jump back into Prompt Studio or explore {TOTAL_SKILLS_LABEL} curated skills.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">

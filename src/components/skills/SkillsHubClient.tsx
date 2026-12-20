@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
@@ -26,6 +27,7 @@ import {
   Wand2,
   Wrench,
 } from "lucide-react";
+import { TOTAL_SKILLS_LABEL } from "@/lib/constants/site-stats";
 import { useApp } from "@/components/providers/AppProviders";
 import { SkillGeneratorPanel } from "@/components/skills/SkillGeneratorPanel";
 import {
@@ -104,7 +106,24 @@ export function SkillsHubClient({
   initialCatalog?: InitialCuratedHubData;
 } = {}) {
   const { user, supabaseEnabled, toast } = useApp();
-  const [section, setSection] = useState<HubSection>("overview");
+  const searchParams = useSearchParams();
+  const initialSectionParam = searchParams.get("section");
+  const validSections: HubSection[] = [
+    "overview",
+    "discover",
+    "categories",
+    "generator",
+    "tools",
+    "create",
+    "my-skills",
+    "settings",
+  ];
+  const initialSection: HubSection = validSections.includes(
+    initialSectionParam as HubSection
+  )
+    ? (initialSectionParam as HubSection)
+    : "overview";
+  const [section, setSection] = useState<HubSection>(initialSection);
 
   // Unified skills catalog filter state (all 1,540 skills together)
   const [searchQuery, setSearchQuery] = useState("");
@@ -935,7 +954,7 @@ export function SkillsHubClient({
                     <span className="shrink-0">Skills Hub &middot;</span>
                     <TypewriterCycle
                       phrases={[
-                        "1,500+ Ready AI Skills",
+                        `${TOTAL_SKILLS_LABEL} Ready AI Skills`,
                         "5 Built-In AI Tools",
                         "1-Click Skill Packs",
                         "Beginner Skill Hub",

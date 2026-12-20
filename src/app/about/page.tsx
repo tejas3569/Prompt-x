@@ -1,5 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
+import { TOTAL_SKILLS_LABEL } from "@/lib/constants/site-stats";
 import Link from "next/link";
 import {
   ArrowFwdIcon,
@@ -16,7 +17,7 @@ import { Card } from "@/components/ui/Card";
 export const metadata: Metadata = {
   title: "About Skillwick AI",
   description:
-    "How Skillwick AI (formerly PromptX) works under the hood: server-side multi-provider AI routing, reusable SKILL.md packs, and zero-signup guest access.",
+    "How Skillwick AI works under the hood: server-side multi-provider AI routing, reusable SKILL.md packs, and guest-first access.",
   alternates: {
     canonical: "/about",
   },
@@ -124,7 +125,7 @@ export default function AboutPage() {
           <div className="space-y-1.5">
             <h3 className="font-semibold text-ink">Guest-First Access</h3>
             <p>
-              Core enhancement modes, the 1,500+ Skills Hub catalog, quality diagnostics, and file exports work right away with zero account required. Accounts are strictly optional for cloud sync.
+              Core enhancement modes, the {TOTAL_SKILLS_LABEL} Skills Hub catalog, quality diagnostics, and file exports work right away with guest access. Accounts are optional for cloud sync.
             </p>
           </div>
           <div className="space-y-1.5">
@@ -149,7 +150,7 @@ export default function AboutPage() {
                 rel="noopener noreferrer"
                 className="text-[#CC5500] hover:underline"
               >
-                Prompt-x GitHub repository
+                Skillwick AI GitHub repository
               </a>
               .
             </p>

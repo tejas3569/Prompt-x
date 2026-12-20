@@ -46,7 +46,7 @@ export function BrandLogo({
         </span>
         {showTagline && (
           <span className="text-[11px] font-medium text-ink-muted mt-0.5">
-            Light the spark. Build better AI skills.
+            Structured prompts &amp; SKILL.md packs
           </span>
         )}
       </div>

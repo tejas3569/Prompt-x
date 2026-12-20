@@ -29,9 +29,10 @@ Skillwick AI transforms simple ideas, rough notes, or underperforming drafts int
 
 ## Installation
 
-1. Clone or navigate to the project directory:
+1. Clone the repository and install dependencies:
    ```bash
-   cd promptx-ai
+   git clone https://github.com/tejas3569/Prompt-x.git
+   cd Prompt-x
    npm install
    ```
 

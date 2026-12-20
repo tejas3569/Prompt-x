@@ -1,3 +1,8 @@
+import {
+  ENHANCEMENT_MODE_COUNT,
+  PLATFORM_TARGET_COUNT,
+  TOTAL_SKILLS_LABEL,
+} from "@/lib/constants/site-stats";
 import { SKILLWICK_GUIDES } from "@/lib/seo/guides";
 import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME, SITE_SUB_TAGLINE } from "@/lib/seo/site";
 
@@ -15,8 +20,8 @@ ${SITE_DESCRIPTION}
 
 ## Core Capabilities
 
-- **Skillwick Studio (\`/studio\`)**: Interactive workspace with **Enhance Idea** and **Improve Draft** workflows, 7 enhancement modes (\`Quick\`, \`Professional\`, \`Expert\`, \`Developer\`, \`Creative\`, \`Academic\`, \`Business\`), 3 detail levels (\`Short\`, \`Balanced\`, \`Detailed\`), and 6 platform compatibility targets (\`Universal AI\` default, \`ChatGPT\`, \`Google Gemini\`, \`Claude\`, \`DeepSeek\`, \`Microsoft Copilot\`).
-- **Skills Hub (\`/skills\`)**: 1,500+ ready-to-use AI agent skills across 14 unified categories (including Video & Shorts, Web & Frontend, UI/UX & Motion, Development, AI & Agents, Testing & QA, and Mobile), AI Skill Generator, GitHub & ZIP importers, and safe clean-room AI rewriting.
+- **Skillwick Studio (\`/studio\`)**: Interactive workspace with **Enhance Idea** and **Improve Draft** workflows, ${ENHANCEMENT_MODE_COUNT} enhancement modes (\`Quick\`, \`Professional\`, \`Expert\`, \`Developer\`, \`Creative\`, \`Academic\`, \`Business\`), 3 detail levels (\`Short\`, \`Balanced\`, \`Detailed\`), and ${PLATFORM_TARGET_COUNT} platform compatibility targets (\`Universal AI\` default, \`ChatGPT\`, \`Google Gemini\`, \`Claude\`, \`DeepSeek\`, \`Microsoft Copilot\`).
+- **Skills Hub (\`/skills\`)**: ${TOTAL_SKILLS_LABEL} ready-to-use AI agent skills across 14 unified categories (including Video & Shorts, Web & Frontend, UI/UX & Motion, Development, AI & Agents, Testing & QA, and Mobile), AI Skill Generator, GitHub & ZIP importers, and safe clean-room AI rewriting.
 - **Improvement Audit & Alternatives**: Explains what changed and why across Clarity, Context, Instructions, Structure, and Missing Requirements, and optionally generates alternative prompt versions.
 - **Guest Access & Export**: Visitors can enhance prompts and inspect skills immediately without creating an account, edit outputs inline, and export \`.md\`, \`.txt\`, or \`skillwick-<skill-name>.zip\` bundles.
 - **Optional Library & Auth**: Authenticated users can save prompts and skills, manage favorites, filter history on the Dashboard, and sync studio preferences via Supabase with PostgreSQL Row Level Security.

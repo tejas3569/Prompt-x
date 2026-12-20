@@ -11,6 +11,11 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { TiltSurface } from "@/components/motion/TiltSurface";
 import { TypewriterSplitText } from "@/components/ui/TypewriterText";
+import {
+  MODE_AND_TARGET_SUMMARY,
+  TOTAL_SKILLS_COUNT,
+  TOTAL_SKILLS_LABEL,
+} from "@/lib/constants/site-stats";
 import { cn } from "@/lib/utils/cn";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -27,7 +32,7 @@ const STORY_STEPS = [
     tag: "STEP 01 · PICK OR DESCRIBE",
     title: "Pick a Verified Skill Pack — or Start with One Plain Sentence",
     detail:
-      "Skip blank-page prompt trial and error. Choose any pack from 1,540+ tested skills or type a rough goal—Skillwick locks role framing, constraints, and output structure automatically.",
+      `Skip blank-page prompt trial and error. Choose any pack from ${TOTAL_SKILLS_LABEL} tested skills or type a rough goal—Skillwick locks role framing, constraints, and output structure automatically.`,
     meta: "Avg setup < 15 sec",
     href: "/skills",
     cta: "Browse Skills Hub",
@@ -39,7 +44,7 @@ const STORY_STEPS = [
     title: "Tailor Tone, Depth & AI Target",
     detail:
       "Switch cleanly between Quick, Professional, Developer, Expert, or Creative modes tuned for Claude Code, Cursor, ChatGPT, Gemini, or DeepSeek.",
-    meta: "7 style modes · 6 targets",
+    meta: MODE_AND_TARGET_SUMMARY,
     href: "/studio",
     cta: "Open Studio",
   },
@@ -137,7 +142,7 @@ export function ScrollStorySection() {
   return (
     <section
       ref={sectionRef}
-      className="relative border-y border-border-subtle bg-[#0a0d0b]/75 overflow-x-clip"
+      className="cv-auto relative border-y border-border-subtle bg-[#0a0d0b]/75 overflow-x-clip"
     >
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20 lg:px-8">
         <Reveal duration={0.72} y={16} className="max-w-2xl mb-10">
@@ -190,7 +195,7 @@ export function ScrollStorySection() {
                 <div className="grid grid-cols-3 gap-3 border-y border-border-subtle/80 py-3">
                   <div>
                     <div className="text-base sm:text-lg font-bold text-ink tabular-nums">
-                      <CountUp to={1540} suffix="+" durationMs={1350} />
+                      <CountUp to={TOTAL_SKILLS_COUNT} suffix="+" durationMs={1350} />
                     </div>
                     <div className="text-[11px] text-ink-muted">Verified Skills</div>
                   </div>
@@ -202,9 +207,9 @@ export function ScrollStorySection() {
                   </div>
                   <div>
                     <div className="text-base sm:text-lg font-bold text-ink tabular-nums">
-                      0
+                      Guest
                     </div>
-                    <div className="text-[11px] text-ink-muted">Sign-Up Needed</div>
+                    <div className="text-[11px] text-ink-muted">Sign-In Optional</div>
                   </div>
                 </div>
 

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { SkillsHubClient } from "@/components/skills/SkillsHubClient";
 import { getInitialUnifiedHubData } from "@/lib/skills/unified-catalog";
@@ -13,5 +14,9 @@ export const metadata: Metadata = {
 
 export default function SkillsHubPage() {
   const initialCatalog = getInitialUnifiedHubData();
-  return <SkillsHubClient initialCatalog={initialCatalog} />;
+  return (
+    <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-12 text-sm text-ink-muted">Loading Skills Hub...</div>}>
+      <SkillsHubClient initialCatalog={initialCatalog} />
+    </Suspense>
+  );
 }
