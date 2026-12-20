@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import { subscribeResize, subscribeScroll } from "@/lib/motion/runtime";
 
 const FluxLines = dynamic(() => import("./FluxLines"), {
   ssr: false,
@@ -17,25 +18,15 @@ export function HeroFluxBackground() {
   const [isDesktop, setIsDesktop] = useState(true);
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
-    const sync = () => setIsDesktop(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
+    const sync = (w: number) => setIsDesktop(w >= 768);
+    sync(window.innerWidth);
+    return subscribeResize(({ width }) => sync(width));
   }, []);
 
   useEffect(() => {
-    let timer = 0;
-    const onScroll = () => {
-      setScrolling((prev) => (prev ? prev : true));
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => setScrolling(false), 120);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.clearTimeout(timer);
-    };
+    return subscribeScroll(({ scrolling: active }) => {
+      setScrolling((prev) => (prev === active ? prev : active));
+    });
   }, []);
 
   return (

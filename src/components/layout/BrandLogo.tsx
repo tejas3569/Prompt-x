@@ -17,7 +17,7 @@ export function BrandLogo({
         className
       )}
     >
-      <div className="relative flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-[22%] bg-[#050606] ring-1 ring-white/5 transition-all duration-300 group-hover:ring-[#EA580C]/45 group-hover:shadow-[0_0_14px_rgba(234,88,12,0.28)]">
+      <div className="relative flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-[22%] bg-[#050606] ring-1 ring-white/5 transition-colors duration-200 group-hover:ring-[#EA580C]/45">
         <svg
           viewBox="0 0 512 512"
           fill="none"

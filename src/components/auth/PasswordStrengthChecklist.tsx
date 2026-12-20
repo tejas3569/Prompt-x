@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { Check, Eye, EyeOff, ShieldCheck, X } from "lucide-react";
 import { validateStrongPassword } from "@/lib/security/validation";
 import { cn } from "@/lib/utils/cn";
@@ -125,20 +124,16 @@ export function PasswordInputWithToggle({
         </button>
       </div>
 
-      <AnimatePresence initial={false}>
-        {showChecklist && (
-          <motion.div
-            key={`${id}-checklist`}
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden"
-          >
-            <PasswordStrengthChecklist password={value} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div
+        className={`grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          showChecklist ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        }`}
+        aria-hidden={!showChecklist}
+      >
+        <div className="overflow-hidden">
+          <PasswordStrengthChecklist password={value} />
+        </div>
+      </div>
     </div>
   );
 }

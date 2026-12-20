@@ -35,6 +35,24 @@
   --obsidian: #07090b;
   --alabaster: #f3f5f7;
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Design System Scale: Spacing, Radius & Type */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-full: 9999px;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-display: clamp(1.75rem, 4.2vw, 3.35rem);
 }
 
 /* Inline editorial underline (50% rest -> 100% hover) */
@@ -79,12 +97,43 @@
 }
 
 .hero-aura-glow {
-  will-change: transform, opacity;
   animation: hero-aura-drift 15s ease-in-out infinite;
+}
+
+@keyframes motion-caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.motion-caret-blink {
+  animation: motion-caret-blink 1s steps(1, end) infinite;
+}
+
+/* Below-the-fold rendering optimization (keeps LCP & scroll light on mobile) */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
 }
 
 .skillwick-beam-layer {
   contain: layout style;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-marquee-track,
+  .hero-aura-glow,
+  .motion-caret-blink {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 @theme inline {
@@ -140,9 +189,7 @@ p {
 }
 
 .glass-panel {
-  background: var(--bg-glass);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(7, 9, 11, 0.96);
 }
 
 ::-webkit-scrollbar {

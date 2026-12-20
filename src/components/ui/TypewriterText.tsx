@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
+import { subscribeRaf } from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
 
 interface TypewriterSplitTextProps {
@@ -18,116 +19,116 @@ interface TypewriterSplitTextProps {
 }
 
 /**
- * Zero-rerender, VSYNC-locked typing animation using direct DOM textContent
- * and GPU-composited scaleX underline growth so typing runs smoothly on both
- * mobile and laptop layouts without stuttering.
+ * Single-DOM, zero-rerender typing animation.
+ * Renders the heading text **once** in the DOM (no sr-only or invisible duplicates)
+ * and reveals each character cleanly via GPU `opacity` + a single positioned caret
+ * + `scaleX` underline growth, with zero layout shift (CLS = 0) and full SSR readability.
  */
 export function TypewriterSplitText({
   prefix,
   highlight,
   breakBeforeHighlight = false,
   inline = false,
-  highlightClassName = "text-[#CC5500]",
+  highlightClassName = "text-[#EA580C]",
   showUnderline = false,
-  underlineColorClass = "bg-[#CC5500]",
-  charDelayMs = 40,
-  startDelayMs = 240,
+  underlineColorClass = "bg-[#EA580C]",
+  charDelayMs = 38,
+  startDelayMs = 200,
   triggerOnView = false,
   className,
 }: TypewriterSplitTextProps) {
-  const fullText = `${prefix}${breakBeforeHighlight ? " " : ""}${highlight}`;
   const cleanPrefix = breakBeforeHighlight ? prefix.trimEnd() : prefix;
-  const totalLen = cleanPrefix.length + highlight.length;
+  const prefixChars = useMemo(() => Array.from(cleanPrefix), [cleanPrefix]);
+  const highlightChars = useMemo(() => Array.from(highlight), [highlight]);
+  const totalLen = prefixChars.length + highlightChars.length;
 
   const containerRef = useRef<HTMLSpanElement | null>(null);
-  const prefixTextRef = useRef<HTMLSpanElement | null>(null);
-  const prefixCaretRef = useRef<HTMLSpanElement | null>(null);
-  const highlightWrapRef = useRef<HTMLSpanElement | null>(null);
-  const highlightTextRef = useRef<HTMLSpanElement | null>(null);
-  const highlightCaretRef = useRef<HTMLSpanElement | null>(null);
+  const charRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const caretRef = useRef<HTMLSpanElement | null>(null);
   const underlineRef = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    const showAll = () => {
+      for (let i = 0; i < totalLen; i += 1) {
+        const node = charRefs.current[i];
+        if (node) node.style.opacity = "1";
+      }
+      if (underlineRef.current) underlineRef.current.style.transform = "scaleX(1)";
+      if (caretRef.current) caretRef.current.style.opacity = "0";
+    };
+
+    if (prefersReduced) {
+      showAll();
+      return;
+    }
+
     let cancelled = false;
-    let rafId = 0;
+    let unsubRaf: (() => void) | null = null;
     let observer: IntersectionObserver | null = null;
     let fallbackTimer = 0;
 
-    const resetVisual = () => {
-      if (prefixTextRef.current) prefixTextRef.current.textContent = "";
-      if (prefixCaretRef.current) prefixCaretRef.current.style.display = "inline-block";
-      if (highlightWrapRef.current) {
-        highlightWrapRef.current.style.visibility = "hidden";
-      }
-      if (highlightTextRef.current) highlightTextRef.current.textContent = "";
-      if (highlightCaretRef.current) highlightCaretRef.current.style.display = "none";
-      if (underlineRef.current) underlineRef.current.style.transform = "scaleX(0)";
-    };
+    // Hide characters initially with opacity only so layout geometry never shifts
+    for (let i = 0; i < totalLen; i += 1) {
+      const node = charRefs.current[i];
+      if (node) node.style.opacity = "0";
+    }
+    if (underlineRef.current) underlineRef.current.style.transform = "scaleX(0)";
+    if (caretRef.current) caretRef.current.style.opacity = "1";
 
-    resetVisual();
+    const positionCaret = (index: number) => {
+      const caret = caretRef.current;
+      const host = containerRef.current;
+      if (!caret || !host) return;
+      const target = charRefs.current[Math.min(index, totalLen - 1)];
+      if (!target) return;
+      const hostRect = host.getBoundingClientRect();
+      const charRect = target.getBoundingClientRect();
+      const x =
+        index < totalLen ? charRect.left - hostRect.left : charRect.right - hostRect.left + 2;
+      const y = charRect.top - hostRect.top + charRect.height * 0.1;
+      caret.style.height = `${Math.max(12, Math.round(charRect.height * 0.78))}px`;
+      caret.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    };
 
     const startTyping = () => {
       if (cancelled) return;
       let originTime = 0;
-      let lastRendered = -1;
+      let lastRendered = 0;
+      positionCaret(0);
 
-      const tick = (now: number) => {
+      unsubRaf = subscribeRaf((now) => {
         if (cancelled) return;
-        if (originTime === 0) {
-          originTime = now + startDelayMs;
-        }
-
-        if (now < originTime) {
-          rafId = window.requestAnimationFrame(tick);
-          return;
-        }
+        if (originTime === 0) originTime = now + startDelayMs;
+        if (now < originTime) return;
 
         const elapsed = now - originTime;
         const count = Math.min(totalLen, Math.floor(elapsed / charDelayMs) + 1);
+        if (count === lastRendered) return;
 
-        if (count !== lastRendered) {
-          lastRendered = count;
-          const prefixLen = Math.min(count, cleanPrefix.length);
-          const highlightLen = Math.max(0, count - cleanPrefix.length);
-          const isDone = count >= totalLen;
+        for (let i = lastRendered; i < count; i += 1) {
+          const node = charRefs.current[i];
+          if (node) node.style.opacity = "1";
+        }
+        lastRendered = count;
 
-          if (prefixTextRef.current) {
-            prefixTextRef.current.textContent = cleanPrefix.slice(0, prefixLen);
-          }
-
-          if (highlightLen === 0) {
-            if (prefixCaretRef.current) {
-              prefixCaretRef.current.style.display = "inline-block";
-            }
-            if (highlightWrapRef.current) {
-              highlightWrapRef.current.style.visibility = "hidden";
-            }
-          } else {
-            if (prefixCaretRef.current) {
-              prefixCaretRef.current.style.display = "none";
-            }
-            if (highlightWrapRef.current) {
-              highlightWrapRef.current.style.visibility = "visible";
-            }
-            if (highlightTextRef.current) {
-              highlightTextRef.current.textContent = highlight.slice(0, highlightLen);
-            }
-            if (highlightCaretRef.current) {
-              highlightCaretRef.current.style.display = isDone ? "none" : "inline-block";
-            }
-            if (underlineRef.current && highlight.length > 0) {
-              const scale = Math.min(1, highlightLen / highlight.length);
-              underlineRef.current.style.transform = `scaleX(${scale})`;
-            }
-          }
+        const highlightShown = Math.max(0, count - prefixChars.length);
+        if (underlineRef.current && highlightChars.length > 0) {
+          const scale = Math.min(1, highlightShown / highlightChars.length);
+          underlineRef.current.style.transform = `scaleX(${scale})`;
         }
 
-        if (count < totalLen) {
-          rafId = window.requestAnimationFrame(tick);
+        if (count >= totalLen) {
+          if (caretRef.current) caretRef.current.style.opacity = "0";
+          unsubRaf?.();
+          unsubRaf = null;
+        } else {
+          positionCaret(count);
         }
-      };
-
-      rafId = window.requestAnimationFrame(tick);
+      });
     };
 
     if (!triggerOnView) {
@@ -144,7 +145,7 @@ export function TypewriterSplitText({
               startTyping();
             }
           },
-          { threshold: 0.15 }
+          { threshold: 0.12 }
         );
         observer.observe(node);
       }
@@ -152,88 +153,83 @@ export function TypewriterSplitText({
 
     return () => {
       cancelled = true;
-      window.cancelAnimationFrame(rafId);
+      unsubRaf?.();
       window.clearTimeout(fallbackTimer);
       observer?.disconnect();
     };
-  }, [breakBeforeHighlight, charDelayMs, cleanPrefix, highlight, startDelayMs, totalLen, triggerOnView]);
+  }, [charDelayMs, highlightChars.length, prefixChars.length, startDelayMs, totalLen, triggerOnView]);
 
   const wrapperLayoutClass = inline
     ? "inline-block whitespace-nowrap"
     : "block w-full";
-  const overlayPosClass = inline ? "left-0 top-0" : "inset-x-0 top-0";
 
   return (
     <span ref={containerRef} className={cn("relative", wrapperLayoutClass, className)}>
-      {/* Full text exposed strictly for SEO crawlers & assistive tools */}
-      <span className="sr-only">{fullText}</span>
-
-      {/* Invisible ghost reserves exact multi-line dimensions cleanly */}
-      <span aria-hidden="true" className={cn("invisible select-none", wrapperLayoutClass)}>
-        {breakBeforeHighlight ? (
-          <span className="block">{cleanPrefix}</span>
-        ) : (
-          cleanPrefix
-        )}
-        <span
-          className={cn(
-            highlightClassName,
-            showUnderline && "relative inline-block pb-1"
-          )}
-        >
-          {highlight}
-          {showUnderline && (
+      {breakBeforeHighlight ? (
+        <span className="block">
+          {prefixChars.map((ch, idx) => (
             <span
-              className={cn(
-                "mt-1 block h-[2.5px] sm:h-[3px] w-full rounded-full",
-                underlineColorClass
-              )}
-            />
-          )}
+              key={`p-${idx}`}
+              ref={(el) => {
+                charRefs.current[idx] = el;
+              }}
+              className="transition-opacity duration-75"
+            >
+              {ch}
+            </span>
+          ))}
         </span>
+      ) : (
+        <>
+          {prefixChars.map((ch, idx) => (
+            <span
+              key={`p-${idx}`}
+              ref={(el) => {
+                charRefs.current[idx] = el;
+              }}
+              className="transition-opacity duration-75"
+            >
+              {ch}
+            </span>
+          ))}
+        </>
+      )}
+
+      <span
+        className={cn(
+          highlightClassName,
+          showUnderline && "relative inline-block pb-1"
+        )}
+      >
+        {highlightChars.map((ch, idx) => (
+          <span
+            key={`h-${idx}`}
+            ref={(el) => {
+              charRefs.current[prefixChars.length + idx] = el;
+            }}
+            className="transition-opacity duration-75"
+          >
+            {ch}
+          </span>
+        ))}
+        {showUnderline && (
+          <span
+            ref={underlineRef}
+            aria-hidden="true"
+            className={cn(
+              "mt-1 block h-[2.5px] sm:h-[3px] w-full rounded-full origin-left transition-transform duration-100 ease-out",
+              underlineColorClass
+            )}
+            style={{ transform: "scaleX(1)" }}
+          />
+        )}
       </span>
 
-      {/* Direct-DOM VSYNC typing overlay */}
-      <span aria-hidden="true" className={cn("absolute", overlayPosClass, wrapperLayoutClass)}>
-        {breakBeforeHighlight ? (
-          <span className="block">
-            <span ref={prefixTextRef} />
-            <span ref={prefixCaretRef} className="relative inline-block w-0 align-baseline">
-              <span className="inline-block h-[0.8em] w-[2.5px] sm:w-[3px] translate-y-[0.08em] ml-0.5 bg-[#CC5500]" />
-            </span>
-          </span>
-        ) : (
-          <>
-            <span ref={prefixTextRef} />
-            <span ref={prefixCaretRef} className="relative inline-block w-0 align-baseline">
-              <span className="inline-block h-[0.8em] w-[2.5px] sm:w-[3px] translate-y-[0.08em] ml-0.5 bg-[#CC5500]" />
-            </span>
-          </>
-        )}
-        <span
-          ref={highlightWrapRef}
-          style={{ visibility: "hidden" }}
-          className={cn(
-            highlightClassName,
-            showUnderline && "relative inline-block pb-1"
-          )}
-        >
-          <span ref={highlightTextRef} />
-          <span ref={highlightCaretRef} className="relative inline-block w-0 align-baseline">
-            <span className="inline-block h-[0.8em] w-[2.5px] sm:w-[3px] translate-y-[0.08em] ml-0.5 bg-[#FFC63E]" />
-          </span>
-          {showUnderline && (
-            <span
-              ref={underlineRef}
-              className={cn(
-                "mt-1 block h-[2.5px] sm:h-[3px] w-full rounded-full origin-left transform-gpu",
-                underlineColorClass
-              )}
-              style={{ transform: "scaleX(0)" }}
-            />
-          )}
-        </span>
-      </span>
+      <span
+        ref={caretRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 top-0 w-[2.5px] rounded-full bg-[#EA580C] opacity-0 transition-opacity duration-150"
+      />
     </span>
   );
 }
@@ -247,8 +243,8 @@ interface TypewriterCycleProps {
 }
 
 /**
- * Single-line rotating typewriter text updating DOM directly without React
- * re-renders, inside a fixed horizontal slot width matching the longest phrase.
+ * Single-DOM rotating typewriter pill that reserves slot width via `ch`
+ * and pauses cleanly when offscreen or when the browser tab is hidden.
  */
 export function TypewriterCycle({
   phrases,
@@ -257,32 +253,55 @@ export function TypewriterCycle({
   holdMs = 2400,
   className,
 }: TypewriterCycleProps) {
+  const hostRef = useRef<HTMLSpanElement | null>(null);
   const textRef = useRef<HTMLSpanElement | null>(null);
 
-  const longestPhrase = phrases.reduce(
-    (longest, cur) => (cur.length > longest.length ? cur : longest),
-    phrases[0] ?? ""
+  const longestLen = phrases.reduce(
+    (max, cur) => (cur.length > max ? cur.length : max),
+    phrases[0]?.length ?? 12
   );
 
   useEffect(() => {
     if (phrases.length <= 1) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
 
     let cancelled = false;
+    let inView = true;
     let timer = 0;
     let phraseIndex = 0;
     let subLen = phrases[0]?.length ?? 0;
     let deleting = false;
 
+    const el = hostRef.current;
+    const observer =
+      el && typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              inView = entries.some((e) => e.isIntersecting);
+            },
+            { threshold: 0.05 }
+          )
+        : null;
+    if (el && observer) observer.observe(el);
+
     const step = () => {
       if (cancelled) return;
-      const phrase = phrases[phraseIndex] ?? "";
+      if (!inView || document.hidden) {
+        timer = window.setTimeout(step, 400);
+        return;
+      }
 
+      const phrase = phrases[phraseIndex] ?? "";
       if (!deleting && subLen >= phrase.length) {
         deleting = true;
         timer = window.setTimeout(step, holdMs);
         return;
       }
-
       if (deleting && subLen <= 0) {
         deleting = false;
         phraseIndex = (phraseIndex + 1) % phrases.length;
@@ -294,32 +313,28 @@ export function TypewriterCycle({
       if (textRef.current) {
         textRef.current.textContent = phrase.slice(0, subLen);
       }
-
       timer = window.setTimeout(step, deleting ? eraseDelayMs : typeDelayMs);
     };
 
     timer = window.setTimeout(step, holdMs);
-
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
+      observer?.disconnect();
     };
   }, [eraseDelayMs, holdMs, phrases, typeDelayMs]);
 
   return (
-    <span className={cn("relative inline-block whitespace-nowrap text-left", className)}>
-      <span className="sr-only">{phrases[0] ?? ""}</span>
-      <span aria-hidden="true" className="invisible select-none">
-        {longestPhrase}
-        <span className="ml-1 inline-block w-[2px]" />
-      </span>
+    <span
+      ref={hostRef}
+      style={{ minWidth: `${longestLen}ch` }}
+      className={cn("inline-flex items-center whitespace-nowrap text-left", className)}
+    >
+      <span ref={textRef}>{phrases[0] ?? ""}</span>
       <span
         aria-hidden="true"
-        className="absolute left-0 top-0 inline-flex items-center whitespace-nowrap"
-      >
-        <span ref={textRef}>{phrases[0] ?? ""}</span>
-        <span className="ml-0.5 inline-block h-[0.95em] w-[1.5px] bg-[#CC5500] animate-pulse shrink-0" />
-      </span>
+        className="ml-0.5 inline-block h-[0.95em] w-[1.5px] bg-[#EA580C] shrink-0 motion-caret-blink"
+      />
     </span>
   );
 }

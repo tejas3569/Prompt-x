@@ -555,19 +555,18 @@ export function SkillGeneratorPanel({
                         />
                       </span>
                     </button>
-                    <AnimatePresence initial={false}>
-                      {showEnhancedPrompt && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.32, ease: EASE_SMOOTH }}
-                          className="overflow-hidden border-t border-[#CC5500]/20 px-3.5 py-3 text-xs text-ink-secondary whitespace-pre-wrap max-h-40 overflow-y-auto leading-relaxed"
-                        >
+                    <div
+                      className={`grid transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        showEnhancedPrompt ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                      }`}
+                      aria-hidden={!showEnhancedPrompt}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="border-t border-[#EA580C]/20 px-3.5 py-3 text-xs text-ink-secondary whitespace-pre-wrap max-h-40 overflow-y-auto leading-relaxed">
                           {generated.enhancedPrompt}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 )}
 

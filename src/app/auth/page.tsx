@@ -3,7 +3,6 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -265,27 +264,26 @@ export default function AuthPage() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            <AnimatePresence initial={false}>
-              {!forgotMode && tab === "signup" && (
-                <motion.div
-                  key="auth-fullname"
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="overflow-hidden"
-                >
-                  <Input
-                    label="Full Name"
-                    type="text"
-                    placeholder="Alex Rivera"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    required
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <div
+              className={`grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                !forgotMode && tab === "signup"
+                  ? "grid-rows-[1fr] opacity-100"
+                  : "grid-rows-[0fr] opacity-0"
+              }`}
+              aria-hidden={forgotMode || tab !== "signup"}
+            >
+              <div className="overflow-hidden">
+                <Input
+                  label="Full Name"
+                  type="text"
+                  placeholder="Alex Rivera"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  required={!forgotMode && tab === "signup"}
+                  tabIndex={!forgotMode && tab === "signup" ? undefined : -1}
+                />
+              </div>
+            </div>
 
             <Input
               label="Email Address"

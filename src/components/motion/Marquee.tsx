@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { PauseBarsIcon, PlayTriIcon } from "@/components/icons/SkillwickIcons";
+import { isPageVisible, subscribeVisibility } from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
 
 /** Slow, pausable CSS-transform infinite horizontal marquee (pauses offscreen for zero offscreen GPU work). */
@@ -18,7 +19,13 @@ export function Marquee({
 }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [inView, setInView] = useState(true);
+  const [pageVisible, setPageVisible] = useState(true);
   const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    setPageVisible(isPageVisible());
+    return subscribeVisibility(setPageVisible);
+  }, []);
 
   useEffect(() => {
     const el = hostRef.current;
@@ -46,10 +53,10 @@ export function Marquee({
         }}
       >
         <div
-          className="flex w-max items-stretch gap-3 will-change-transform motion-marquee-track"
+          className="flex w-max items-stretch gap-3 motion-marquee-track"
           style={{
             animationDuration: `${durationSec}s`,
-            animationPlayState: inView && !paused ? "running" : "paused",
+            animationPlayState: inView && pageVisible && !paused ? "running" : "paused",
           }}
         >
           <div className="flex shrink-0 items-stretch gap-3">{children}</div>
@@ -66,7 +73,7 @@ export function Marquee({
             onClick={() => setPaused((prev) => !prev)}
             aria-pressed={paused}
             aria-label={paused ? "Resume platform marquee" : "Pause platform marquee"}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface/80 px-2.5 py-1 text-[11px] font-mono text-ink-muted hover:text-ink hover:border-border-strong transition-colors cursor-pointer"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-border-subtle bg-surface/80 px-3.5 py-2 text-xs font-mono text-ink-muted hover:text-ink hover:border-border-strong transition-colors cursor-pointer"
           >
             {paused ? (
               <>

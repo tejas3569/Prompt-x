@@ -568,10 +568,10 @@ export function SkillToolsPanel({
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`${loading}:${activeTool}:${Boolean(qualityResult)}:${Boolean(compatResult)}:${Boolean(improvedResult)}:${nameSuggestions.length}:${Boolean(translatedMd)}`}
-                initial={{ opacity: 0, y: 12, filter: "blur(3px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -8, filter: "blur(2px)" }}
-                transition={{ duration: 0.3, ease: EASE_SMOOTH }}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.24, ease: EASE_SMOOTH }}
                 className="space-y-4"
               >
             {loading ? (

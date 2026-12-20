@@ -23,6 +23,7 @@ import { BrandLogo } from "@/components/layout/BrandLogo";
 import { SignOutConfirmModal } from "@/components/auth/SignOutConfirmModal";
 import { useApp } from "@/components/providers/AppProviders";
 import { Button, buttonVariants } from "@/components/ui/Button";
+import { subscribeScroll } from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
 
 const NAV_LINKS = [
@@ -66,11 +67,9 @@ export function Navbar() {
     lastScrollYRef.current = startY;
     dirAnchorYRef.current = startY;
     lastDirRef.current = "up";
-    let ticking = false;
 
-    const updateOnScroll = () => {
-      ticking = false;
-      const currentY = Math.max(0, window.scrollY);
+    return subscribeScroll(({ scrollY }) => {
+      const currentY = Math.max(0, scrollY);
       const delta = currentY - lastScrollYRef.current;
 
       if (currentY <= 48) {
@@ -102,17 +101,7 @@ export function Navbar() {
       }
 
       lastScrollYRef.current = currentY;
-    };
-
-    const handleScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(updateOnScroll);
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    });
   }, [pathname]);
 
   const isHeaderHidden = navHidden && !mobileOpen && !confirmSignOutOpen;
@@ -134,7 +123,7 @@ export function Navbar() {
     <>
       <header
         className={cn(
-          "sticky top-0 z-40 border-b border-border-subtle glass-panel will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "sticky top-0 z-40 border-b border-border-subtle glass-panel pt-[env(safe-area-inset-top)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
           isHeaderHidden ? "-translate-y-full" : "translate-y-0"
         )}
       >
@@ -249,7 +238,7 @@ export function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-surface text-ink hover:border-border-strong transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 shrink-0"
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-border-subtle bg-surface text-ink hover:border-border-strong transition-[transform,border-color,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 shrink-0"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
@@ -271,42 +260,44 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-border-subtle bg-surface/98 backdrop-blur-xl lg:hidden"
-          >
-            <div className="space-y-1 px-4 py-4">
-              {MOBILE_DRAWER_LINKS.map((link, idx) => {
-                const active =
-                  pathname === link.href ||
-                  (link.href === "/skills" && pathname.startsWith("/skills"));
-                return (
-                  <motion.div
-                    key={link.href}
-                    initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={{
-                      duration: 0.26,
-                      delay: idx * 0.03,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
+      {/* Mobile Drawer (CSS grid-rows accordion: compositor-only opacity + transform items) */}
+      <div
+        className={cn(
+          "grid border-t border-border-subtle bg-[#0E1216] transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden",
+          mobileOpen
+            ? "grid-rows-[1fr] opacity-100"
+            : "grid-rows-[0fr] opacity-0 border-t-transparent pointer-events-none"
+        )}
+        aria-hidden={!mobileOpen}
+      >
+        <div className="overflow-hidden">
+          <div className="space-y-1 px-4 py-4">
+            {MOBILE_DRAWER_LINKS.map((link, idx) => {
+              const active =
+                pathname === link.href ||
+                (link.href === "/skills" && pathname.startsWith("/skills"));
+              return (
+                <div
+                  key={link.href}
+                  style={{
+                    transitionDelay: mobileOpen ? `${idx * 24}ms` : "0ms",
+                  }}
+                  className={cn(
+                    "transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                    mobileOpen ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
+                  )}
+                >
+                  <Link
+                    href={link.href}
+                    tabIndex={mobileOpen ? undefined : -1}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      "flex min-h-[44px] items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
+                      active
+                        ? "bg-elevated text-ink"
+                        : "text-ink-secondary hover:bg-elevated/60 hover:text-ink"
+                    )}
                   >
-                    <Link
-                      href={link.href}
-                      onClick={() => setMobileOpen(false)}
-                      className={cn(
-                        "flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors",
-                        active
-                          ? "bg-elevated text-ink"
-                          : "text-ink-secondary hover:bg-elevated/60 hover:text-ink"
-                      )}
-                    >
                       {link.href === "/studio" && <WickSparkIcon className="h-4 w-4 text-[#EA580C]" />}
                       {link.href === "/skills" && <SkillGridIcon className="h-4 w-4 text-[#D97706]" />}
                       {link.href === "/docs" && <PackZipIcon className="h-4 w-4 text-ink-secondary" />}
@@ -321,7 +312,7 @@ export function Navbar() {
                       )}
                       {link.label}
                     </Link>
-                  </motion.div>
+                  </div>
                 );
               })}
 
@@ -366,9 +357,8 @@ export function Navbar() {
                 )}
               </div>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+      </div>
     </header>
 
       <SignOutConfirmModal

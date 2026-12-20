@@ -727,62 +727,65 @@ export function PromptStudio() {
               />
             </button>
 
-            <AnimatePresence initial={false}>
-              {showAdvanced && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.18 }}
-                  className="overflow-hidden border-t border-border-subtle"
-                >
-                  <div className="p-3.5 space-y-3">
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <Input
-                        label="Tone / Voice"
-                        placeholder="e.g., Executive, Concise, Direct"
-                        value={tone}
-                        onChange={(e) => setTone(e.target.value)}
-                        maxLength={160}
-                      />
-                      <Input
-                        label="Target Audience"
-                        placeholder="e.g., Senior engineers, Founders"
-                        value={audience}
-                        onChange={(e) => setAudience(e.target.value)}
-                        maxLength={240}
-                      />
-                    </div>
-                    <Input
-                      label="Preferred Output Format"
-                      placeholder="e.g., Step-by-step checklist, JSON, Markdown table"
-                      value={outputFormat}
-                      onChange={(e) => setOutputFormat(e.target.value)}
-                      maxLength={240}
-                    />
-                    <Textarea
-                      label="Custom Constraints"
-                      rows={2}
-                      placeholder="e.g., Avoid third-party paid libraries, include edge-case tests..."
-                      value={constraints}
-                      onChange={(e) => setConstraints(e.target.value)}
-                      maxLength={800}
-                    />
-                    <label className="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={generateAlternatives}
-                        onChange={(e) => setGenerateAlternatives(e.target.checked)}
-                        className="h-4 w-4 rounded border-border-strong accent-[#CC5500]"
-                      />
-                      <span className="text-xs text-ink-secondary">
-                        Also generate 2 alternative prompt versions
-                      </span>
-                    </label>
-                  </div>
-                </motion.div>
+            <div
+              className={cn(
+                "grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                showAdvanced ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
               )}
-            </AnimatePresence>
+              aria-hidden={!showAdvanced}
+            >
+              <div className="overflow-hidden">
+                <div className="border-t border-border-subtle p-3.5 space-y-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Input
+                      label="Tone / Voice"
+                      placeholder="e.g., Executive, Concise, Direct"
+                      value={tone}
+                      onChange={(e) => setTone(e.target.value)}
+                      maxLength={160}
+                      tabIndex={showAdvanced ? undefined : -1}
+                    />
+                    <Input
+                      label="Target Audience"
+                      placeholder="e.g., Senior engineers, Founders"
+                      value={audience}
+                      onChange={(e) => setAudience(e.target.value)}
+                      maxLength={240}
+                      tabIndex={showAdvanced ? undefined : -1}
+                    />
+                  </div>
+                  <Input
+                    label="Preferred Output Format"
+                    placeholder="e.g., Step-by-step checklist, JSON, Markdown table"
+                    value={outputFormat}
+                    onChange={(e) => setOutputFormat(e.target.value)}
+                    maxLength={240}
+                    tabIndex={showAdvanced ? undefined : -1}
+                  />
+                  <Textarea
+                    label="Custom Constraints"
+                    rows={2}
+                    placeholder="e.g., Avoid third-party paid libraries, include edge-case tests..."
+                    value={constraints}
+                    onChange={(e) => setConstraints(e.target.value)}
+                    maxLength={800}
+                    tabIndex={showAdvanced ? undefined : -1}
+                  />
+                  <label className="flex items-center gap-2.5 pt-1 cursor-pointer select-none min-h-[44px]">
+                    <input
+                      type="checkbox"
+                      checked={generateAlternatives}
+                      onChange={(e) => setGenerateAlternatives(e.target.checked)}
+                      tabIndex={showAdvanced ? undefined : -1}
+                      className="h-4 w-4 rounded border-border-strong accent-[#EA580C]"
+                    />
+                    <span className="text-xs text-ink-secondary">
+                      Also generate 2 alternative prompt versions
+                    </span>
+                  </label>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Primary Action */}
@@ -957,10 +960,10 @@ export function PromptStudio() {
                     <AnimatePresence mode="wait">
                       <motion.p
                         key={loadingStageIndex}
-                        initial={{ opacity: 0, y: 4, filter: "blur(2px)" }}
-                        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                        exit={{ opacity: 0, y: -4, filter: "blur(2px)" }}
-                        transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.18, ease: EASE_SMOOTH }}
                         className="text-xs text-ink-secondary"
                       >
                         {LOADING_STAGES[loadingStageIndex]}

@@ -78,7 +78,7 @@ export default function GuidesHubPage() {
         {SKILLWICK_GUIDES.map((guide, idx) => (
           <ScrollReveal key={guide.slug} delay={(idx % 3) * 0.06} className="h-full">
             <Card
-              className="h-full p-6 flex flex-col justify-between gap-4 hover:border-border-strong hover:-translate-y-1 transition-all duration-300 shadow-md"
+              className="h-full p-6 flex flex-col justify-between gap-4 hover:border-border-strong hover:-translate-y-1 transition-[transform,border-color] duration-200 shadow-md"
             >
               <div className="space-y-3">
                 <Badge variant="outline">{guide.badge}</Badge>

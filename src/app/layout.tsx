@@ -14,11 +14,13 @@ import "./globals.css";
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const instrumentSerif = Instrument_Serif({
@@ -26,6 +28,7 @@ const instrumentSerif = Instrument_Serif({
   weight: "400",
   style: ["normal", "italic"],
   subsets: ["latin"],
+  display: "swap",
 });
 
 const siteUrl = getSiteUrl();
@@ -34,6 +37,7 @@ export const viewport: Viewport = {
   themeColor: "#07090B",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export const metadata: Metadata = {
@@ -114,21 +118,8 @@ export default function RootLayout({
       className={`${inter.variable} ${jetbrainsMono.variable} ${instrumentSerif.variable} dark h-full antialiased`}
       suppressHydrationWarning
     >
-      <head>
-        <style
-          dangerouslySetInnerHTML={{
-            __html:
-              'html[data-intro-pending="1"],html[data-intro-pending="1"] body{overflow:hidden!important}html[data-intro-pending="1"] body::before{content:"";position:fixed;inset:0;z-index:2147483646;background:#07090B;pointer-events:auto}',
-          }}
-        />
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              'try{if(!sessionStorage.getItem("skillwick_intro_seen_v4")){document.documentElement.setAttribute("data-intro-pending","1");var c=function(){document.documentElement.removeAttribute("data-intro-pending");};if(!document.prerendering&&document.visibilityState!=="hidden"){setTimeout(c,4000);}else{document.addEventListener("prerenderingchange",function(){setTimeout(c,4000);},{once:true});document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")setTimeout(c,4000);},{once:true});}}}catch(e){}',
-          }}
-        />
-      </head>
-      <body className="min-h-full flex flex-col bg-canvas text-ink">
+      <head />
+      <body className="min-h-[100dvh] flex flex-col bg-canvas text-ink pb-[env(safe-area-inset-bottom)]">
         <AppProviders>
           <LogoRevealIntro />
           <Navbar />

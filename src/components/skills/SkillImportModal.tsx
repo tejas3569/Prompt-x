@@ -386,7 +386,7 @@ export function SkillImportModal({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.14, ease: EASE_SMOOTH }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-6 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 p-3 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label="Inspect and use skill"

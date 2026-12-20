@@ -2,6 +2,12 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { BorderBeam, type BorderBeamColorVariant } from "border-beam";
+import {
+  isPageVisible,
+  subscribeResize,
+  subscribeScroll,
+  subscribeVisibility,
+} from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
 
 const BEAM_DESKTOP_CSS = `
@@ -10,7 +16,6 @@ const BEAM_DESKTOP_CSS = `
 }
 [data-beam="{id}"] [data-beam-bloom] {
   filter: blur(5px) brightness(1.35) saturate(1.25);
-  will-change: opacity;
 }
 `;
 
@@ -95,14 +100,22 @@ export function SkillwickBorderBeam({
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [compact, setCompact] = useState(false);
   const [inView, setInView] = useState(true);
+  const [pageVisible, setPageVisible] = useState(true);
   const [scrolling, setScrolling] = useState(false);
 
   useEffect(() => {
-    const mqCompact = window.matchMedia("(max-width: 639px)");
-    const sync = () => setCompact(mqCompact.matches);
-    sync();
-    mqCompact.addEventListener("change", sync);
-    return () => mqCompact.removeEventListener("change", sync);
+    setCompact(window.innerWidth < 640);
+    setPageVisible(isPageVisible());
+    const unsubResize = subscribeResize(({ width }) => setCompact(width < 640));
+    const unsubVis = subscribeVisibility(setPageVisible);
+    const unsubScroll = subscribeScroll(({ scrolling: active }) => {
+      setScrolling((prev) => (prev === active ? prev : active));
+    });
+    return () => {
+      unsubResize();
+      unsubVis();
+      unsubScroll();
+    };
   }, []);
 
   useEffect(() => {
@@ -117,20 +130,6 @@ export function SkillwickBorderBeam({
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    let timer = 0;
-    const onScroll = () => {
-      setScrolling((prev) => (prev ? prev : true));
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => setScrolling(false), 140);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.clearTimeout(timer);
-    };
   }, []);
 
   return (
@@ -150,7 +149,7 @@ export function SkillwickBorderBeam({
         staticColors={staticColors}
         energized={energized}
         compact={compact}
-        active={inView && !scrolling}
+        active={inView && pageVisible && !scrolling}
       />
     </div>
   );
