@@ -46,7 +46,9 @@ float dbn(vec2 p, float s, float seed) {
   float n0 = vn(p, s, seed);
   float n1 = vn(p + vec2(o, o), s, seed + 0.1);
   float n2 = vn(p + vec2(-o, o), s, seed + 0.2);
-  return (2.0 * n0 + 1.5 * n1 + 1.25 * n2) / 4.75;
+  float n3 = vn(p + vec2(o, -o), s, seed + 0.3);
+  float n4 = vn(p + vec2(-o, -o), s, seed + 0.4);
+  return (2.0 * n0 + 1.5 * n1 + 1.25 * n2 + 1.125 * n3 + n4) / 7.0;
 }
 `;
 

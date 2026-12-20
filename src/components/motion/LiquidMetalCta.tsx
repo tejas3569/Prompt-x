@@ -44,13 +44,7 @@ export function LiquidMetalButton({
   const metalRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (typeof window.requestIdleCallback === "function") {
-        window.requestIdleCallback(() => setMounted(true), { timeout: 1400 });
-      } else {
-        setMounted(true);
-      }
-    }, 950);
+    const timer = window.setTimeout(() => setMounted(true), 1200);
     return () => window.clearTimeout(timer);
   }, []);
 

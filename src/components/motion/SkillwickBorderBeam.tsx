@@ -17,7 +17,8 @@ const BEAM_DESKTOP_CSS = `
   contain: strict;
 }
 [data-beam="{id}"] [data-beam-bloom] {
-  filter: blur(2.5px) brightness(1.3) saturate(1.2);
+  filter: none;
+  opacity: 0.95;
 }
 `;
 
@@ -116,7 +117,7 @@ export function SkillwickBorderBeam({
 
   useEffect(() => {
     if (!waitForTypingKey || typingReady) return;
-    const t = window.setTimeout(() => setFallbackReady(true), 4800);
+    const t = window.setTimeout(() => setFallbackReady(true), 3800);
     return () => window.clearTimeout(t);
   }, [waitForTypingKey, typingReady]);
 

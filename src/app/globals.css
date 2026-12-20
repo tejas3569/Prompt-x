@@ -115,6 +115,44 @@
   animation: motion-caret-blink 1s steps(1, end) infinite;
 }
 
+@keyframes sw-char-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 3px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sw-underline-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.sw-char-wait {
+  opacity: 0;
+  transform: translate3d(0, 3px, 0);
+}
+
+.sw-char-play {
+  animation: sw-char-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+
+.sw-underline-wait {
+  transform: scaleX(0);
+}
+
+.sw-underline-play {
+  animation: sw-underline-in 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* Below-the-fold rendering optimization (keeps LCP & scroll light on mobile) */
 .cv-auto {
   content-visibility: auto;

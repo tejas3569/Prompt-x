@@ -439,6 +439,8 @@ export function SkillwickPrismStage({
   const pointerOffset = useRef({ x: 0, y: 0 });
   const scrollProgress = useRef(0);
   const [nearViewport, setNearViewport] = useState(false);
+  const [urgentViewport, setUrgentViewport] = useState(false);
+  const [prewarmReady, setPrewarmReady] = useState(false);
   const [inView, setInView] = useState(false);
   const [contextLost, setContextLost] = useState(false);
   const [ready, setReady] = useState(false);
@@ -462,6 +464,11 @@ export function SkillwickPrismStage({
   );
 
   useEffect(() => {
+    const t = window.setTimeout(() => setPrewarmReady(true), 1100);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
     const el = containerRef.current;
     if (!el || typeof IntersectionObserver === "undefined") {
       return;
@@ -473,18 +480,29 @@ export function SkillwickPrismStage({
           ioNear.disconnect();
         }
       },
-      { rootMargin: "320px" }
+      { rootMargin: "750px" }
+    );
+    const ioUrgent = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setUrgentViewport(true);
+          ioUrgent.disconnect();
+        }
+      },
+      { rootMargin: "280px" }
     );
     const ioVisible = new IntersectionObserver(
       (entries) => {
         setInView(entries.some((e) => e.isIntersecting));
       },
-      { rootMargin: "100px" }
+      { rootMargin: "220px" }
     );
     ioNear.observe(el);
+    ioUrgent.observe(el);
     ioVisible.observe(el);
     return () => {
       ioNear.disconnect();
+      ioUrgent.disconnect();
       ioVisible.disconnect();
     };
   }, []);
@@ -513,7 +531,10 @@ export function SkillwickPrismStage({
     pointerOffset.current = { x: 0, y: 0 };
   };
 
-  const showCanvas = webglSupported && nearViewport && !contextLost;
+  const showCanvas =
+    webglSupported &&
+    !contextLost &&
+    (urgentViewport || (nearViewport && prewarmReady));
   const activeLoop = inView && pageVisible;
 
   return (
