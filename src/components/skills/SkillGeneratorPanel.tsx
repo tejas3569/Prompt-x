@@ -329,18 +329,30 @@ export function SkillGeneratorPanel({
 
               <LiquidMetalButton fullWidth borderRadius={12}>
                 <Button
-                  className="w-full"
+                  className="w-full h-auto min-h-[44px] py-2.5 px-3 text-center leading-tight"
                   disabled={generating || goalPrompt.trim().length < 8}
                   onClick={handleGenerate}
                 >
                   {generating ? (
                     <SkillwickOrb state="working" size={20} color="#F3F5F7" />
                   ) : (
-                    <Wand2 className="h-4 w-4" />
+                    <Wand2 className="h-4 w-4 shrink-0" />
                   )}
-                  {generating
-                    ? "Enhancing Prompt in Skillwick & Creating Skill..."
-                    : "Enhance in Skillwick & Generate SKILL.md"}
+                  {generating ? (
+                    <span>
+                      <span className="sm:hidden">Generating SKILL.md...</span>
+                      <span className="hidden sm:inline">
+                        Enhancing Prompt in Skillwick &amp; Creating Skill...
+                      </span>
+                    </span>
+                  ) : (
+                    <span>
+                      <span className="sm:hidden">Generate SKILL.md</span>
+                      <span className="hidden sm:inline">
+                        Enhance in Skillwick &amp; Generate SKILL.md
+                      </span>
+                    </span>
+                  )}
                 </Button>
               </LiquidMetalButton>
             </>
@@ -419,13 +431,13 @@ export function SkillGeneratorPanel({
 
               <LiquidMetalButton fullWidth borderRadius={12}>
                 <Button
-                  className="w-full"
+                  className="w-full h-auto min-h-[44px] py-2.5 px-3 text-center leading-tight"
                   onClick={() => {
                     buildManualMarkdown();
                     toast("Compiled structured fields into SKILL.md", "info");
                   }}
                 >
-                  <PenTool className="h-4 w-4" />
+                  <PenTool className="h-4 w-4 shrink-0" />
                   Compile into SKILL.md Preview
                 </Button>
               </LiquidMetalButton>
@@ -525,7 +537,7 @@ export function SkillGeneratorPanel({
                   : "Fill the specification fields and click Compile or edit Markdown directly"}
               </h3>
               <p className="max-w-md text-xs text-ink-secondary">
-                Generates valid YAML frontmatter, triggers, workflows, examples, guardrails, and optional supporting files ready to download or export as `.zip`.
+                Generates valid YAML frontmatter, triggers, workflows, examples, guardrails, and optional supporting files ready to download or export as a .zip pack.
               </p>
             </div>
           ) : (

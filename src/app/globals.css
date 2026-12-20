@@ -160,7 +160,57 @@
 }
 
 .skillwick-beam-layer {
-  contain: layout style;
+  contain: strict;
+}
+
+@keyframes skillwick-beam-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.skillwick-beam-spinner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 170%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 215deg,
+    rgba(234, 88, 12, 0.12) 250deg,
+    rgba(234, 88, 12, 0.72) 295deg,
+    rgba(255, 198, 62, 0.96) 330deg,
+    rgba(255, 240, 200, 1) 346deg,
+    rgba(234, 88, 12, 0.8) 356deg,
+    transparent 360deg
+  );
+  animation: skillwick-beam-spin 3.8s linear infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.skillwick-beam-spinner[data-energized="true"] {
+  animation-duration: 2.2s;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 190deg,
+    rgba(234, 88, 12, 0.28) 235deg,
+    rgba(249, 115, 22, 0.92) 285deg,
+    rgba(255, 214, 102, 1) 330deg,
+    rgba(255, 247, 225, 1) 348deg,
+    rgba(234, 88, 12, 0.9) 357deg,
+    transparent 360deg
+  );
+}
+
+.skillwick-beam-spinner[data-active="false"] {
+  animation-play-state: paused;
 }
 
 @theme inline {

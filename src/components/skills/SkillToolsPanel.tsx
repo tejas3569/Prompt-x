@@ -523,7 +523,7 @@ export function SkillToolsPanel({
 
             <LiquidMetalButton fullWidth borderRadius={12}>
               <Button
-                className="w-full"
+                className="w-full h-auto min-h-[44px] py-2.5 px-3 text-center leading-tight"
                 disabled={
                   loading ||
                   (activeTool === "suggest_names"
@@ -535,7 +535,7 @@ export function SkillToolsPanel({
                 {loading ? (
                   <SkillwickOrb state="working" size={20} color="#F3F5F7" />
                 ) : (
-                  <Sparkles className="h-4 w-4" />
+                  <Sparkles className="h-4 w-4 shrink-0" />
                 )}
                 Run {TOOL_TABS.find((t) => t.id === activeTool)?.label}
               </Button>
