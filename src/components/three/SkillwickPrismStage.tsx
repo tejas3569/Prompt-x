@@ -7,62 +7,111 @@ import React, {
   useState,
   useSyncExternalStore,
 } from "react";
+import Image from "next/image";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Float, Sparkles } from "@react-three/drei";
 import * as THREE from "three";
+import {
+  isPageVisible,
+  subscribeResize,
+  subscribeScroll,
+  subscribeVisibility,
+} from "@/lib/motion/runtime";
 
 /**
- * Generates an instant synchronous equirectangular studio reflection map
- * (warm key softbox, amber rim light, cool fill strip) without triggering heavy
- * runtime PMREM cubemap shader passes that stall software/laptop GPUs.
+ * Generates an instant local equirectangular studio reflection map
+ * (warm key softbox, amber rim light, cool fill strip) with zero external CDN fetch.
  */
-function StudioReflectionRig() {
-  const envTex = useMemo(() => {
-    const w = 64;
-    const h = 32;
-    const data = new Uint8Array(w * h * 4);
+function createStudioEnvTexture(): THREE.DataTexture {
+  const w = 128;
+  const h = 64;
+  const data = new Uint8Array(w * h * 4);
 
-    for (let y = 0; y < h; y++) {
-      const v = y / (h - 1);
-      for (let x = 0; x < w; x++) {
-        const u = x / (w - 1);
-        const keyGlow = Math.exp(-(((u - 0.28) * 3.8) ** 2 + ((v - 0.72) * 3.2) ** 2));
-        const amberRim = Math.exp(-(((u - 0.76) * 3.4) ** 2 + ((v - 0.38) * 2.8) ** 2));
-        const coolFill = Math.exp(-(((u - 0.56) * 4.2) ** 2 + ((v - 0.8) * 3.5) ** 2));
-        const overhead = Math.exp(-(((v - 0.88) * 5.0) ** 2)) * 0.65;
+  for (let y = 0; y < h; y++) {
+    const v = y / (h - 1);
+    for (let x = 0; x < w; x++) {
+      const u = x / (w - 1);
+      const keyGlow = Math.exp(-(((u - 0.26) * 4.2) ** 2 + ((v - 0.74) * 3.4) ** 2));
+      const warmRim = Math.exp(-(((u - 0.78) * 3.8) ** 2 + ((v - 0.36) * 3.0) ** 2));
+      const coolFill = Math.exp(-(((u - 0.56) * 4.6) ** 2 + ((v - 0.82) * 3.8) ** 2));
+      const overhead = Math.exp(-(((v - 0.9) * 6.0) ** 2)) * 0.7;
 
-        const r = Math.min(255, Math.round(14 + keyGlow * 235 + amberRim * 230 + coolFill * 110 + overhead * 180));
-        const g = Math.min(255, Math.round(17 + keyGlow * 210 + amberRim * 115 + coolFill * 165 + overhead * 170));
-        const b = Math.min(255, Math.round(22 + keyGlow * 185 + amberRim * 35 + coolFill * 240 + overhead * 175));
+      const r = Math.min(255, Math.round(12 + keyGlow * 242 + warmRim * 228 + coolFill * 108 + overhead * 185));
+      const g = Math.min(255, Math.round(15 + keyGlow * 218 + warmRim * 112 + coolFill * 162 + overhead * 176));
+      const b = Math.min(255, Math.round(20 + keyGlow * 195 + warmRim * 38 + coolFill * 238 + overhead * 180));
 
-        const idx = (y * w + x) * 4;
-        data[idx] = r;
-        data[idx + 1] = g;
-        data[idx + 2] = b;
-        data[idx + 3] = 255;
-      }
+      const idx = (y * w + x) * 4;
+      data[idx] = r;
+      data[idx + 1] = g;
+      data[idx + 2] = b;
+      data[idx + 3] = 255;
     }
+  }
 
-    const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
-    tex.mapping = THREE.EquirectangularReflectionMapping;
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.needsUpdate = true;
-    return tex;
-  }, []);
+  const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
 
+/**
+ * Generates a fine procedural brushed-metal roughness/bump texture once in memory.
+ */
+function createBrushedMetalTexture(): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.fillStyle = "#c8c8c8";
+    ctx.fillRect(0, 0, size, size);
+    for (let y = 0; y < size; y++) {
+      const shade = 158 + Math.round(Math.sin(y * 1.9) * 20 + Math.cos(y * 4.7) * 18 + ((y * 37) % 24) - 12);
+      ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
+      ctx.fillRect(0, y, size, 1);
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Generates a soft contact shadow radial texture placed beneath the floating emblem.
+ */
+function createContactShadowTexture(): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const grad = ctx.createRadialGradient(64, 64, 8, 64, 64, 60);
+    grad.addColorStop(0, "rgba(0, 0, 0, 0.58)");
+    grad.addColorStop(0.45, "rgba(0, 0, 0, 0.24)");
+    grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function StudioReflectionRig() {
+  const envTex = useMemo(() => createStudioEnvTexture(), []);
   useEffect(() => {
     return () => {
       envTex.dispose();
     };
   }, [envTex]);
-
   return <primitive object={envTex} attach="environment" />;
 }
 
-/**
- * Throttles R3F demand-mode rendering to ~30fps when active and halts
- * completely during page scroll or offscreen intervals for 60fps UI smoothness.
- */
 function DemandLoopPacer({ active }: { active: boolean }) {
   const invalidate = useThree((s) => s.invalidate);
 
@@ -86,8 +135,7 @@ function DemandLoopPacer({ active }: { active: boolean }) {
 }
 
 /**
- * Extrudes the signature Skillwick curved spark mark with multi-segment bevels
- * centered symmetrically on the origin for precision studio lighting.
+ * Extrudes the Skillwick emblem mark with precision chamfer bevels centered at origin.
  */
 function createSkillwickEmblemGeometry(): THREE.ExtrudeGeometry {
   const tx = (x: number) => (x - 257) / 132;
@@ -95,255 +143,278 @@ function createSkillwickEmblemGeometry(): THREE.ExtrudeGeometry {
 
   const shape = new THREE.Shape();
   shape.moveTo(tx(312), ty(80));
-  shape.bezierCurveTo(
-    tx(250),
-    ty(112),
-    tx(208),
-    ty(176),
-    tx(160),
-    ty(264)
-  );
+  shape.bezierCurveTo(tx(250), ty(112), tx(208), ty(176), tx(160), ty(264));
   shape.lineTo(tx(248), ty(264));
   shape.lineTo(tx(246), ty(376));
-  shape.bezierCurveTo(
-    tx(294),
-    ty(330),
-    tx(332),
-    ty(276),
-    tx(354),
-    ty(220)
-  );
+  shape.bezierCurveTo(tx(294), ty(330), tx(332), ty(276), tx(354), ty(220));
   shape.lineTo(tx(268), ty(220));
-  shape.bezierCurveTo(
-    tx(272),
-    ty(170),
-    tx(288),
-    ty(122),
-    tx(312),
-    ty(80)
-  );
+  shape.bezierCurveTo(tx(272), ty(170), tx(288), ty(122), tx(312), ty(80));
   shape.closePath();
 
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: 0.22,
     bevelEnabled: true,
-    bevelThickness: 0.085,
+    bevelThickness: 0.088,
     bevelSize: 0.048,
-    bevelSegments: 3,
-    curveSegments: 16,
+    bevelSegments: 4,
+    curveSegments: 20,
   });
   geometry.center();
   geometry.computeVertexNormals();
   return geometry;
 }
 
-interface PrismMeshProps {
+interface EmblemProps {
   pointerOffset: React.MutableRefObject<{ x: number; y: number }>;
+  scrollProgress: React.MutableRefObject<number>;
   paused: boolean;
-  compact: boolean;
+  onFirstFrame: () => void;
 }
 
 function KineticSkillEmblem({
   pointerOffset,
+  scrollProgress,
   paused,
-  compact,
-}: PrismMeshProps) {
+  onFirstFrame,
+}: EmblemProps) {
   const groupRef = useRef<THREE.Group | null>(null);
   const sparkGroupRef = useRef<THREE.Group | null>(null);
   const bezelRef = useRef<THREE.Group | null>(null);
   const goldRingRef = useRef<THREE.Group | null>(null);
   const chromeRingRef = useRef<THREE.Group | null>(null);
+  const shadowRef = useRef<THREE.Mesh | null>(null);
+  const enteredRef = useRef(0);
+  const firstFrameFired = useRef(false);
 
-  const emblemGeometry = useMemo(() => createSkillwickEmblemGeometry(), []);
-  const emblemMaterials = useMemo(() => {
-    const face = new THREE.MeshStandardMaterial({
-      color: "#FF8424",
-      emissive: "#C84208",
-      emissiveIntensity: 0.45,
-      metalness: 0.72,
+  const assets = useMemo(() => {
+    const emblemGeo = createSkillwickEmblemGeometry();
+    const brushedTex = createBrushedMetalTexture();
+    const shadowTex = createContactShadowTexture();
+
+    const bezelGeo = new THREE.TorusGeometry(1.26, 0.042, 16, 64);
+    const goldRingGeo = new THREE.TorusGeometry(1.52, 0.025, 12, 64);
+    const chromeRingGeo = new THREE.TorusGeometry(1.78, 0.018, 12, 68);
+    const nodeGeo = new THREE.OctahedronGeometry(1, 0);
+    const shadowGeo = new THREE.PlaneGeometry(3.2, 0.9);
+
+    const faceMat = new THREE.MeshPhysicalMaterial({
+      color: "#F07A22",
+      emissive: "#8A2B05",
+      emissiveIntensity: 0.22,
+      metalness: 0.86,
+      roughness: 0.24,
+      roughnessMap: brushedTex,
+      bumpMap: brushedTex,
+      bumpScale: 0.006,
+      clearcoat: 0.88,
+      clearcoatRoughness: 0.12,
+      envMapIntensity: 1.45,
+    });
+
+    const chamferMat = new THREE.MeshPhysicalMaterial({
+      color: "#E8B968",
+      metalness: 0.96,
       roughness: 0.16,
-      envMapIntensity: 1.5,
+      clearcoat: 0.92,
+      clearcoatRoughness: 0.08,
+      envMapIntensity: 1.75,
     });
-    const chamfer = new THREE.MeshStandardMaterial({
-      color: "#FFC857",
-      emissive: "#D97706",
-      emissiveIntensity: 0.35,
-      metalness: 0.94,
-      roughness: 0.12,
-      envMapIntensity: 1.85,
+
+    const obsidianMat = new THREE.MeshPhysicalMaterial({
+      color: "#1B212A",
+      metalness: 0.92,
+      roughness: 0.28,
+      roughnessMap: brushedTex,
+      clearcoat: 0.72,
+      clearcoatRoughness: 0.14,
+      envMapIntensity: 1.55,
     });
-    return [face, chamfer];
+
+    const chromeMat = new THREE.MeshPhysicalMaterial({
+      color: "#CBD5E1",
+      metalness: 0.96,
+      roughness: 0.18,
+      clearcoat: 0.8,
+      clearcoatRoughness: 0.1,
+      envMapIntensity: 1.7,
+    });
+
+    const brassMat = new THREE.MeshPhysicalMaterial({
+      color: "#D8A44D",
+      metalness: 0.95,
+      roughness: 0.2,
+      clearcoat: 0.75,
+      clearcoatRoughness: 0.12,
+      envMapIntensity: 1.65,
+    });
+
+    const shadowMat = new THREE.MeshBasicMaterial({
+      map: shadowTex,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false,
+    });
+
+    return {
+      emblemGeo,
+      bezelGeo,
+      goldRingGeo,
+      chromeRingGeo,
+      nodeGeo,
+      shadowGeo,
+      brushedTex,
+      shadowTex,
+      faceMat,
+      chamferMat,
+      obsidianMat,
+      chromeMat,
+      brassMat,
+      shadowMat,
+    };
   }, []);
 
   useEffect(() => {
     return () => {
-      emblemGeometry.dispose();
-      emblemMaterials.forEach((m) => m.dispose());
+      assets.emblemGeo.dispose();
+      assets.bezelGeo.dispose();
+      assets.goldRingGeo.dispose();
+      assets.chromeRingGeo.dispose();
+      assets.nodeGeo.dispose();
+      assets.shadowGeo.dispose();
+      assets.brushedTex.dispose();
+      assets.shadowTex.dispose();
+      assets.faceMat.dispose();
+      assets.chamferMat.dispose();
+      assets.obsidianMat.dispose();
+      assets.chromeMat.dispose();
+      assets.brassMat.dispose();
+      assets.shadowMat.dispose();
     };
-  }, [emblemGeometry, emblemMaterials]);
+  }, [assets]);
 
   useFrame(({ clock }, delta) => {
+    if (!firstFrameFired.current) {
+      firstFrameFired.current = true;
+      onFirstFrame();
+    }
     if (paused) return;
+
     const dt = Math.min(delta, 0.05);
     const t = clock.elapsedTime;
+    enteredRef.current = Math.min(1, enteredRef.current + dt * 2.2);
+    const ease = 1 - (1 - enteredRef.current) ** 3;
 
+    // Gentle idle float + scroll-linked yaw + damped pointer parallax
+    const floatY = Math.sin(t * 1.15) * 0.09;
     if (groupRef.current) {
-      const targetX = pointerOffset.current.y * 0.36;
-      const targetY = pointerOffset.current.x * 0.52;
+      const targetX = pointerOffset.current.y * 0.34;
+      const targetY =
+        pointerOffset.current.x * 0.48 + scrollProgress.current * 0.55;
       groupRef.current.rotation.x +=
         (targetX - groupRef.current.rotation.x) * Math.min(1, dt * 5);
       groupRef.current.rotation.y +=
         (targetY - groupRef.current.rotation.y) * Math.min(1, dt * 5);
+      groupRef.current.position.y = floatY;
+      const s = 0.88 + 0.12 * ease;
+      groupRef.current.scale.set(s, s, s);
     }
+
     if (sparkGroupRef.current) {
-      sparkGroupRef.current.rotation.y = Math.sin(t * 0.85) * 0.42;
-      sparkGroupRef.current.rotation.z = Math.cos(t * 0.6) * 0.06;
+      sparkGroupRef.current.rotation.y = Math.sin(t * 0.72) * 0.34;
+      sparkGroupRef.current.rotation.z = Math.cos(t * 0.48) * 0.05;
     }
     if (bezelRef.current) {
-      bezelRef.current.rotation.y += dt * 0.34;
-      bezelRef.current.rotation.x = Math.sin(t * 0.5) * 0.14;
+      bezelRef.current.rotation.y += dt * 0.28;
+      bezelRef.current.rotation.x = Math.sin(t * 0.42) * 0.12;
     }
     if (goldRingRef.current) {
-      goldRingRef.current.rotation.z -= dt * 0.58;
-      goldRingRef.current.rotation.x += dt * 0.22;
+      goldRingRef.current.rotation.z -= dt * 0.46;
+      goldRingRef.current.rotation.x += dt * 0.18;
     }
     if (chromeRingRef.current) {
-      chromeRingRef.current.rotation.y -= dt * 0.44;
-      chromeRingRef.current.rotation.z += dt * 0.19;
+      chromeRingRef.current.rotation.y -= dt * 0.36;
+      chromeRingRef.current.rotation.z += dt * 0.14;
+    }
+    if (shadowRef.current) {
+      const s = 1 - floatY * 0.7;
+      shadowRef.current.scale.set(s, s, 1);
     }
   });
 
-  return (
-    <group ref={groupRef}>
-      <Float speed={1.55} rotationIntensity={0.22} floatIntensity={0.38}>
-        {/* Two-tone precision-machined beveled Skillwick Spark centerpiece */}
-        <group ref={sparkGroupRef}>
-          <mesh geometry={emblemGeometry} material={emblemMaterials} scale={0.94} />
+  const emblemMaterials = useMemo(
+    () => [assets.faceMat, assets.chamferMat],
+    [assets.faceMat, assets.chamferMat]
+  );
 
-          {/* Brushed dark obsidian backplate giving sculpted luxury medal depth */}
-          <mesh geometry={emblemGeometry} position={[0, 0, -0.055]} scale={[1.06, 1.06, 0.7]}>
-            <meshStandardMaterial
-              color="#1A2029"
-              metalness={0.94}
-              roughness={0.22}
-              envMapIntensity={1.65}
-            />
-          </mesh>
+  return (
+    <group>
+      <group ref={groupRef}>
+        <group ref={sparkGroupRef}>
+          <mesh geometry={assets.emblemGeo} material={emblemMaterials} scale={0.94} />
+          <mesh
+            geometry={assets.emblemGeo}
+            material={assets.obsidianMat}
+            position={[0, 0, -0.058]}
+            scale={[1.05, 1.05, 0.7]}
+          />
         </group>
 
-        {/* Inner brushed obsidian-titanium bezel ring + cardinal studs */}
         <group ref={bezelRef} rotation={[0.2, 0.15, 0]}>
-          <mesh>
-            <torusGeometry args={[1.26, 0.042, 12, 48]} />
-            <meshStandardMaterial
-              color="#222B38"
-              metalness={0.95}
-              roughness={0.18}
-              envMapIntensity={1.7}
-            />
-          </mesh>
+          <mesh geometry={assets.bezelGeo} material={assets.obsidianMat} />
           {[0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].map((angle, i) => (
             <mesh
               key={i}
+              geometry={assets.nodeGeo}
+              material={assets.chamferMat}
               position={[Math.cos(angle) * 1.26, Math.sin(angle) * 1.26, 0]}
-              scale={0.055}
-            >
-              <octahedronGeometry args={[1, 0]} />
-              <meshStandardMaterial
-                color="#FFD29A"
-                emissive="#EA580C"
-                emissiveIntensity={0.85}
-                metalness={0.9}
-                roughness={0.14}
-              />
-            </mesh>
+              scale={0.052}
+            />
           ))}
         </group>
 
-        {/* Precision champagne-gold inner gyroscopic gimbal ring */}
         <group ref={goldRingRef} rotation={[Math.PI / 3.2, 0.32, 0]}>
-          <mesh>
-            <torusGeometry args={[1.52, 0.025, 10, 48]} />
-            <meshStandardMaterial
-              color="#FBBF24"
-              emissive="#B45309"
-              emissiveIntensity={0.34}
-              metalness={0.95}
-              roughness={0.14}
-              envMapIntensity={1.8}
-            />
-          </mesh>
-          <mesh position={[1.52, 0, 0]} scale={0.085}>
-            <octahedronGeometry args={[1, 0]} />
-            <meshStandardMaterial
-              color="#FFF7ED"
-              emissive="#FF8C32"
-              emissiveIntensity={1.2}
-              metalness={0.75}
-              roughness={0.12}
-            />
-          </mesh>
-          <mesh position={[-1.52, 0, 0]} scale={0.07}>
-            <octahedronGeometry args={[1, 0]} />
-            <meshStandardMaterial
-              color="#FFD29A"
-              emissive="#EA580C"
-              emissiveIntensity={0.95}
-              metalness={0.85}
-              roughness={0.15}
-            />
-          </mesh>
+          <mesh geometry={assets.goldRingGeo} material={assets.brassMat} />
+          <mesh
+            geometry={assets.nodeGeo}
+            material={assets.chamferMat}
+            position={[1.52, 0, 0]}
+            scale={0.078}
+          />
+          <mesh
+            geometry={assets.nodeGeo}
+            material={assets.faceMat}
+            position={[-1.52, 0, 0]}
+            scale={0.064}
+          />
         </group>
 
-        {/* Outer brushed titanium-chrome gyroscope + sapphire/ember calibration nodes */}
         <group ref={chromeRingRef} rotation={[-Math.PI / 3.5, -0.42, 0.48]}>
-          <mesh>
-            <torusGeometry args={[1.78, 0.018, 10, 52]} />
-            <meshStandardMaterial
-              color="#CBD5E1"
-              metalness={0.96}
-              roughness={0.16}
-              envMapIntensity={1.75}
-            />
-          </mesh>
-          <mesh position={[0, 1.78, 0]} scale={0.068}>
-            <octahedronGeometry args={[1, 0]} />
-            <meshStandardMaterial
-              color="#E0F2FE"
-              emissive="#60A5FA"
-              emissiveIntensity={0.9}
-              metalness={0.8}
-              roughness={0.14}
-            />
-          </mesh>
-          <mesh position={[0, -1.78, 0]} scale={0.068}>
-            <octahedronGeometry args={[1, 0]} />
-            <meshStandardMaterial
-              color="#FFEDD5"
-              emissive="#EA580C"
-              emissiveIntensity={0.9}
-              metalness={0.8}
-              roughness={0.14}
-            />
-          </mesh>
+          <mesh geometry={assets.chromeRingGeo} material={assets.chromeMat} />
+          <mesh
+            geometry={assets.nodeGeo}
+            material={assets.chromeMat}
+            position={[0, 1.78, 0]}
+            scale={0.062}
+          />
+          <mesh
+            geometry={assets.nodeGeo}
+            material={assets.faceMat}
+            position={[0, -1.78, 0]}
+            scale={0.062}
+          />
         </group>
+      </group>
 
-        <Sparkles
-          count={compact ? 10 : 14}
-          scale={3.7}
-          size={1.6}
-          speed={0.38}
-          opacity={0.7}
-          color="#FFD29A"
-        />
-      </Float>
+      {/* Soft contact shadow plane underneath */}
+      <mesh
+        ref={shadowRef}
+        geometry={assets.shadowGeo}
+        material={assets.shadowMat}
+        position={[0, -1.86, -0.4]}
+        rotation={[-Math.PI / 2.2, 0, 0]}
+      />
     </group>
   );
-}
-
-function subscribeResize(cb: () => void) {
-  window.addEventListener("resize", cb, { passive: true });
-  return () => window.removeEventListener("resize", cb);
 }
 
 let cachedWebglSupport: boolean | null = null;
@@ -361,9 +432,10 @@ function hasWebglSupport(): boolean {
 }
 
 /**
- * Interactive Three.js Skillwick 3D logo stage rendered across both laptop and
- * mobile viewports with synchronous studio HDRI DataTexture reflections and
- * demand-throttled animation that pauses offscreen or during active scroll.
+ * Photorealistic brushed-metal Skillwick 3D emblem built with raw Three.js + React Three Fiber
+ * (zero `@react-three/drei` bundle overhead). Lazy-mounts near viewport, pauses offscreen /
+ * scrolling / tab-hidden, handles WebGL context loss, disposes all GPU resources, and shows
+ * an optimized static poster WebP fallback while loading or without WebGL.
  */
 export function SkillwickPrismStage({
   className = "",
@@ -373,45 +445,73 @@ export function SkillwickPrismStage({
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const pointerOffset = useRef({ x: 0, y: 0 });
-  const [inView, setInView] = useState(true);
+  const scrollProgress = useRef(0);
+  const [nearViewport, setNearViewport] = useState(false);
+  const [inView, setInView] = useState(false);
   const [scrolling, setScrolling] = useState(false);
+  const [pageVisible, setPageVisible] = useState(true);
+  const [contextLost, setContextLost] = useState(false);
+  const [ready, setReady] = useState(false);
 
-  const webglReady = useSyncExternalStore(
-    subscribeResize,
+  const webglSupported = useSyncExternalStore(
+    (cb) => subscribeResize(() => cb()),
     () => hasWebglSupport(),
     () => false
   );
 
   const isCompact = useSyncExternalStore(
-    subscribeResize,
+    (cb) => subscribeResize(() => cb()),
     () => window.innerWidth < 640,
     () => false
   );
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setNearViewport(true);
+      setInView(true);
+      return;
+    }
+    const ioNear = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNearViewport(true);
+          ioNear.disconnect();
+        }
+      },
+      { rootMargin: "260px" }
+    );
+    const ioVisible = new IntersectionObserver(
       (entries) => {
         setInView(entries.some((e) => e.isIntersecting));
       },
-      { rootMargin: "120px" }
+      { rootMargin: "80px" }
     );
-    io.observe(el);
-    return () => io.disconnect();
+    ioNear.observe(el);
+    ioVisible.observe(el);
+    return () => {
+      ioNear.disconnect();
+      ioVisible.disconnect();
+    };
   }, []);
 
   useEffect(() => {
-    let timer = 0;
-    const onScroll = () => {
-      setScrolling((prev) => (prev ? prev : true));
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => setScrolling(false), 120);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
+    setPageVisible(isPageVisible());
+    const unsubVis = subscribeVisibility(setPageVisible);
+    const unsubScroll = subscribeScroll(({ scrollY, scrolling: active }) => {
+      setScrolling((prev) => (prev === active ? prev : active));
+      const el = containerRef.current;
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        const vh = window.innerHeight || 900;
+        scrollProgress.current = Math.max(-1, Math.min(1, (vh * 0.5 - rect.top) / vh));
+      } else {
+        scrollProgress.current = Math.min(1, scrollY / 1400);
+      }
+    });
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.clearTimeout(timer);
+      unsubVis();
+      unsubScroll();
     };
   }, []);
 
@@ -426,7 +526,8 @@ export function SkillwickPrismStage({
     pointerOffset.current = { x: 0, y: 0 };
   };
 
-  const activeLoop = inView && !scrolling;
+  const showCanvas = webglSupported && nearViewport && !contextLost;
+  const activeLoop = inView && pageVisible && !scrolling;
 
   return (
     <div
@@ -434,49 +535,66 @@ export function SkillwickPrismStage({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       aria-hidden="true"
-      className={`relative select-none ${className}`}
+      className={`relative select-none overflow-hidden ${className}`}
     >
-      {webglReady ? (
+      {/* Instant WebP poster fallback while WebGL loads or on unsupported devices */}
+      <div
+        className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${
+          ready && showCanvas ? "opacity-0" : "opacity-100"
+        }`}
+      >
+        <Image
+          src="/images/skillwick-3d-poster.webp"
+          alt=""
+          fill
+          sizes="(max-width: 640px) 100vw, 440px"
+          className="object-cover"
+          priority={false}
+        />
+      </div>
+
+      {showCanvas && (
         <Canvas
-          dpr={[1, 1.35]}
+          dpr={isCompact ? [1, 1.5] : [1, 2]}
           frameloop="demand"
-          camera={{ position: [0, 0, isCompact ? 5.25 : 4.9], fov: 38 }}
+          camera={{ position: [0, 0, isCompact ? 5.3 : 4.95], fov: 38 }}
           gl={{
             alpha: true,
             antialias: true,
             powerPreference: "default",
             toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: 1.18,
+            toneMappingExposure: 1.12,
+          }}
+          onCreated={({ gl }) => {
+            const canvas = gl.domElement;
+            const onLost = (e: Event) => {
+              e.preventDefault();
+              setContextLost(true);
+              setReady(false);
+            };
+            const onRestored = () => {
+              setContextLost(false);
+            };
+            canvas.addEventListener("webglcontextlost", onLost, false);
+            canvas.addEventListener("webglcontextrestored", onRestored, false);
           }}
           style={{ width: "100%", height: "100%" }}
         >
           <StudioReflectionRig />
           <DemandLoopPacer active={activeLoop} />
 
-          <ambientLight intensity={0.48} />
-          <directionalLight
-            position={[4, 5, 5]}
-            intensity={2.4}
-            color="#FFF3E0"
-          />
-          <pointLight position={[-3.5, -2.5, 3]} intensity={1.9} color="#EA580C" />
-          <pointLight position={[3, -2, -3.5]} intensity={1.2} color="#60A5FA" />
+          <ambientLight intensity={0.36} />
+          <directionalLight position={[4.5, 5.5, 5]} intensity={2.6} color="#FFF4E4" />
+          <pointLight position={[-4, -2.5, 3]} intensity={1.8} color="#EA580C" />
+          <pointLight position={[3.5, -1.5, -4]} intensity={1.3} color="#93C5FD" />
 
           <KineticSkillEmblem
             pointerOffset={pointerOffset}
+            scrollProgress={scrollProgress}
             paused={!activeLoop}
-            compact={isCompact}
+            onFirstFrame={() => setReady(true)}
           />
         </Canvas>
-      ) : (
-        <div className="flex h-full w-full items-center justify-center px-4 text-center">
-          <div className="space-y-1.5">
-            <div className="mx-auto h-16 w-16 rounded-2xl border border-[#EA580C]/30 bg-[radial-gradient(circle_at_35%_35%,rgba(255,210,154,0.28),rgba(234,88,12,0.12)_65%,transparent)] shadow-[0_0_28px_rgba(234,88,12,0.16)]" />
-            <p className="font-mono text-[11px] text-ink-muted">
-              Skillwick 3D Core
-            </p>
-          </div>
-        </div>
       )}
     </div>
   );
