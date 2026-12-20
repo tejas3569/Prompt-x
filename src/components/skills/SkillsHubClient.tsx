@@ -41,6 +41,7 @@ import { SkillLogo } from "@/components/skills/SkillLogo";
 import { SkillToolsPanel } from "@/components/skills/SkillToolsPanel";
 import type { InitialCuratedHubData } from "@/lib/skills/skillwick-catalog";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
+import { SkillwickBotRoster } from "@/components/motion/SkillwickBotAvatar";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/FormControls";
@@ -952,6 +953,9 @@ export function SkillsHubClient({
                       startDelayMs={240}
                     />
                   </h1>
+                  <div className="pt-1">
+                    <SkillwickBotRoster busy={discoverLoading} size={26} />
+                  </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Button size="sm" onClick={() => selectSection("generator")}>

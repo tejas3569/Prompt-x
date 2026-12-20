@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion, type HTMLMotionProps } from "framer-motion";
-import { VolumetricGpuBeam } from "@/components/motion/SkillwickBorderBeam";
+import { SkillwickBeamOverlay } from "@/components/motion/SkillwickBorderBeam";
 import { cn } from "@/lib/utils/cn";
 
 export const EASE_SMOOTH: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -164,7 +164,7 @@ export function FloatingWindow({
 
   const innerContent = (
     <>
-      {showGlow && <VolumetricGpuBeam insetMode durationSec={4.2} />}
+      {showGlow && <SkillwickBeamOverlay borderRadius={16} />}
       {highlighted && (
         <div
           aria-hidden="true"

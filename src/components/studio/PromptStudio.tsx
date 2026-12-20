@@ -26,6 +26,7 @@ import { CopyMorph } from "@/components/motion/CopyMorph";
 import { GooeyPills } from "@/components/motion/GooeyPills";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
+import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
@@ -825,9 +826,19 @@ export function PromptStudio() {
                 Enhanced Prompt Workspace
               </span>
             </div>
-            <span className="text-[11px] font-mono text-[#FFC63E]">
-              {result ? "Ready" : loading ? "Processing..." : "Standby"}
-            </span>
+            <div className="inline-flex items-center gap-2">
+              <span className="text-[11px] font-mono text-[#FFC63E]">
+                {result ? "Ready" : loading ? "Processing..." : "Standby"}
+              </span>
+              <SkillwickBotAvatar
+                type="clover"
+                color="#EA580C"
+                size={26}
+                state={loading ? "working" : "default"}
+                glasses="round"
+                label={loading ? "Studio agent working" : "Studio agent ready"}
+              />
+            </div>
           </div>
 
           <div className="p-4 sm:p-5 space-y-4 flex-1 flex flex-col">

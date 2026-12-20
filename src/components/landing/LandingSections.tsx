@@ -27,6 +27,7 @@ import {
 } from "@/components/motion/Reveal";
 import { ScrollStorySection } from "@/components/motion/ScrollStorySection";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
+import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { TiltSurface } from "@/components/motion/TiltSurface";
 import {
@@ -144,9 +145,19 @@ export function HeroPromptLauncher() {
             </Badge>
           }
           rightSlot={
-            <span className="text-[11px] font-mono text-[#D97706]">
-              Style: {mode}
-            </span>
+            <div className="inline-flex items-center gap-2">
+              <span className="text-[11px] font-mono text-[#D97706]">
+                Style: {mode}
+              </span>
+              <SkillwickBotAvatar
+                type="clover"
+                color="#EA580C"
+                size={24}
+                state={loading ? "working" : "default"}
+                glasses="round"
+                label={loading ? "Prompt bot working" : "Prompt bot ready"}
+              />
+            </div>
           }
           highlighted
           animateIn={false}

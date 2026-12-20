@@ -83,78 +83,8 @@
   animation: hero-aura-drift 15s ease-in-out infinite;
 }
 
-@keyframes skillwick-spin-beam {
-  from {
-    transform: translate3d(-50%, -50%, 0) rotate(0deg);
-  }
-  to {
-    transform: translate3d(-50%, -50%, 0) rotate(360deg);
-  }
-}
-
-.skillwick-gpu-beam {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
-  overflow: hidden;
-  pointer-events: none;
-  container-type: size;
-  contain: strict;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-}
-
-.skillwick-gpu-beam-bloom-wrap {
-  position: absolute;
-  inset: -2.5px;
-  border-radius: calc(var(--beam-radius, 16px) + 2.5px);
-  filter: blur(4.5px);
-  pointer-events: none;
-  transform: translateZ(0);
+.skillwick-beam-layer {
   contain: layout style;
-}
-
-.skillwick-gpu-beam-bloom-wrap--inset {
-  inset: 0;
-  border-radius: inherit;
-  filter: blur(4px);
-}
-
-.skillwick-gpu-beam-bloom-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 3.5px;
-  overflow: hidden;
-  container-type: size;
-  contain: strict;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-}
-
-.skillwick-gpu-beam-spinner {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: max(148cqw, 148cqh, 240px);
-  aspect-ratio: 1 / 1;
-  will-change: transform;
-  animation: skillwick-spin-beam var(--beam-dur, 3.4s) linear infinite;
-}
-
-.skillwick-reduced-beam {
-  display: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skillwick-reduced-beam {
-    display: block;
-  }
 }
 
 @theme inline {

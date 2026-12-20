@@ -1,5 +1,5 @@
 import React from "react";
-import { VolumetricGpuBeam } from "@/components/motion/SkillwickBorderBeam";
+import { SkillwickBeamOverlay } from "@/components/motion/SkillwickBorderBeam";
 import { cn } from "@/lib/utils/cn";
 
 export function Card({
@@ -16,7 +16,7 @@ export function Card({
       )}
       {...props}
     >
-      {showGlow && <VolumetricGpuBeam insetMode durationSec={4.2} />}
+      {showGlow && <SkillwickBeamOverlay borderRadius={16} />}
       {children}
     </div>
   );

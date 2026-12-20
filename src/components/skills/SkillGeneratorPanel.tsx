@@ -30,6 +30,7 @@ import { Input, Select, Textarea } from "@/components/ui/FormControls";
 import { GooeyPills } from "@/components/motion/GooeyPills";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
+import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
 import {
@@ -443,6 +444,16 @@ export function SkillGeneratorPanel({
         <FloatingWindow
           animateIn={false}
           title="Generated / Custom SKILL.md Output"
+          rightSlot={
+            <SkillwickBotAvatar
+              type="droid"
+              color="#F59E0B"
+              size={26}
+              state={generating ? "working" : "default"}
+              headphones
+              label={generating ? "Skill builder agent working" : "Skill builder agent ready"}
+            />
+          }
           className="h-full w-full flex flex-col"
         >
         <div className="p-5 space-y-4 flex-1 flex flex-col justify-between">

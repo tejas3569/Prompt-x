@@ -15,6 +15,7 @@
     "@supabase/supabase-js": "^2.119.2",
     "@types/three": "^0.187.0",
     "border-beam": "^1.4.1",
+    "bot-avatars": "^0.2.2",
     "framer-motion": "^14.14.0",
     "gsap": "^3.15.1",
     "liquid-gooey": "^0.2.2",

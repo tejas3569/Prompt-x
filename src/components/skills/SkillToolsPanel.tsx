@@ -35,6 +35,7 @@ import { Input, Select, Textarea } from "@/components/ui/FormControls";
 import { GooeyPills } from "@/components/motion/GooeyPills";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
+import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
 import {
@@ -552,6 +553,15 @@ export function SkillToolsPanel({
           <FloatingWindow
             animateIn={false}
             title="Tool Diagnostics & Output"
+            rightSlot={
+              <SkillwickBotAvatar
+                type="mech"
+                color="#38BDF8"
+                size={26}
+                state={loading ? "working" : "default"}
+                label={loading ? "Diagnostics agent working" : "Diagnostics agent ready"}
+              />
+            }
             className="h-full w-full"
           >
           <div className="p-5 space-y-4">
