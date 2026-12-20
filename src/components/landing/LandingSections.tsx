@@ -223,6 +223,7 @@ export function HeroPromptLauncher() {
             <FloatingWindow
               title={result ? result.title : "Enhancement Status"}
               highlighted
+              showGlow
               badge={
                 result ? (
                   <Badge variant="success">
@@ -348,6 +349,7 @@ export function BeforeAfterShowcase() {
             <TiltSurface maxTiltDeg={3} className="h-full">
               <FloatingWindow
                 title="Original Input"
+                showGlow
                 rightSlot={
                   <span className="text-[11px] font-mono text-ink-muted">
                     {current.category}
@@ -399,7 +401,8 @@ export function BeforeAfterShowcase() {
             <TiltSurface maxTiltDeg={2.5} className="h-full">
               <FloatingWindow
                 title="Enhanced Output"
-              highlighted
+                highlighted
+                showGlow
               badge={
                 <Badge
                   variant="outline"
@@ -443,6 +446,7 @@ export function SkillsHubHomeSection() {
   return (
     <section className="mx-auto w-full max-w-7xl px-4 pt-10 pb-8 sm:px-6 lg:pt-12 lg:pb-10 lg:px-8">
       <Reveal duration={0.72} y={18}>
+        <SkillwickBorderBeam borderRadius={16}>
         <FloatingWindow
           highlighted
           animateIn={false}
@@ -554,6 +558,7 @@ export function SkillsHubHomeSection() {
             </RevealStagger>
           </div>
         </FloatingWindow>
+        </SkillwickBorderBeam>
       </Reveal>
     </section>
   );
@@ -654,6 +659,7 @@ export function FAQSection() {
 
         {/* Floating Bottom CTA Window */}
         <Reveal duration={0.76} y={20} className="mt-14">
+        <SkillwickBorderBeam borderRadius={16}>
         <FloatingWindow
           title="Get Started with Skillwick"
           highlighted
@@ -713,6 +719,7 @@ export function FAQSection() {
             </div>
           </div>
         </FloatingWindow>
+        </SkillwickBorderBeam>
       </Reveal>
       </div>
     </section>

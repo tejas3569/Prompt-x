@@ -39,7 +39,7 @@ export function CountUp({
 
       const tick = (now: number) => {
         const elapsed = now - startTime;
-        const progress = Math.min(1, elapsed / durationMs);
+        const progress = Math.min(1, Math.max(0, elapsed / durationMs));
         const eased = 1 - Math.pow(1 - progress, 3);
         const next = Math.round(from + (to - from) * eased);
         setValue(next);

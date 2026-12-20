@@ -354,11 +354,12 @@ export function SkillToolsPanel({
       </FloatingWindow>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <SkillwickBorderBeam borderRadius={16} className="lg:col-span-5">
         <FloatingWindow
           highlighted
           animateIn={false}
           title="Input Configuration"
-          className="lg:col-span-5"
+          className="h-full"
         >
           <div className="p-5 space-y-4">
             {activeTool === "suggest_names" ? (
@@ -541,6 +542,7 @@ export function SkillToolsPanel({
             </LiquidMetalButton>
           </div>
         </FloatingWindow>
+        </SkillwickBorderBeam>
 
         <SkillwickBorderBeam
           energized={loading}

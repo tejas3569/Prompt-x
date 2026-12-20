@@ -8,6 +8,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowFwdIcon, ShieldBadgeIcon } from "@/components/icons/SkillwickIcons";
 import { CountUp } from "@/components/motion/CountUp";
 import { Reveal } from "@/components/motion/Reveal";
+import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { TiltSurface } from "@/components/motion/TiltSurface";
 import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import { cn } from "@/lib/utils/cn";
@@ -162,6 +163,7 @@ export function ScrollStorySection() {
           {/* Left Sticky Asymmetric 3D + Live Spec Visual Column */}
           <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
             <TiltSurface maxTiltDeg={4}>
+              <SkillwickBorderBeam borderRadius={16}>
               <div className="relative rounded-2xl border border-[#CC5500]/45 bg-surface p-5 sm:p-6 shadow-xl shadow-black/40 space-y-5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs font-semibold text-ink">
@@ -173,8 +175,8 @@ export function ScrollStorySection() {
                   </span>
                 </div>
 
-                {/* Compact Three.js Interactive 3D Prism Stage */}
-                <div className="relative h-44 sm:h-52 w-full rounded-xl border border-border-subtle bg-[radial-gradient(circle_at_50%_45%,rgba(234,88,12,0.16),rgba(14,18,22,0.92)_72%)] overflow-hidden">
+                {/* Compact Three.js Interactive 3D Emblem Stage */}
+                <div className="relative h-52 sm:h-56 w-full rounded-xl border border-border-subtle bg-[radial-gradient(circle_at_50%_45%,rgba(234,88,12,0.16),rgba(14,18,22,0.92)_72%)] overflow-hidden">
                   <SkillwickPrismStage
                     size="story"
                     className="h-full w-full cursor-grab active:cursor-grabbing"
@@ -210,6 +212,7 @@ export function ScrollStorySection() {
                   Checks <code className="font-mono text-[#FFD29A]">useEffect</code> dependencies, cleanup teardowns, and context memoization cleanly before you ship.
                 </p>
               </div>
+              </SkillwickBorderBeam>
             </TiltSurface>
           </div>
 

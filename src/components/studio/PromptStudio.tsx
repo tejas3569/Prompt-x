@@ -498,12 +498,16 @@ export function PromptStudio() {
       {/* Main Split-Screen Workspace */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         {/* LEFT COLUMN: Original Idea & Controls */}
+        <SkillwickBorderBeam
+          borderRadius={16}
+          className="lg:col-span-5"
+        >
         <motion.section
           initial={{ opacity: 0, y: 18, scale: 0.988 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
           aria-label="Prompt configuration and input"
-          className="relative lg:col-span-5 rounded-2xl border border-[#636B7B]/50 bg-surface overflow-hidden shadow-xl shadow-black/12 dark:shadow-black/55 ring-1 ring-[#CC5500]/15 [contain:layout_style]"
+          className="relative rounded-2xl border border-[#636B7B]/50 bg-surface overflow-hidden shadow-xl shadow-black/12 dark:shadow-black/55 ring-1 ring-[#CC5500]/15 [contain:layout_style]"
         >
           <div className="h-[2px] w-full bg-[#CC5500]" aria-hidden="true" />
           <div className="flex items-center justify-between border-b border-[#1f2622] bg-[#020403] px-4 py-2.5 text-[#EFF1F0]">
@@ -798,6 +802,7 @@ export function PromptStudio() {
           </LiquidMetalButton>
           </div>
         </motion.section>
+        </SkillwickBorderBeam>
 
         {/* RIGHT COLUMN: Editable Enhanced Output & Analysis */}
         <SkillwickBorderBeam

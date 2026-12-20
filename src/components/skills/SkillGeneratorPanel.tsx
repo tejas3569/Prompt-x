@@ -211,6 +211,7 @@ export function SkillGeneratorPanel({
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <SkillwickBorderBeam borderRadius={16} className="lg:col-span-5">
       <FloatingWindow
         highlighted
         animateIn={false}
@@ -224,7 +225,7 @@ export function SkillGeneratorPanel({
             {mode === "generator" ? "Skillwick Enhanced Pipeline" : "Manual Spec"}
           </Badge>
         }
-        className="lg:col-span-5"
+        className="h-full"
       >
         <div className="p-5 space-y-4">
           <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3 text-xs text-ink-secondary leading-relaxed">
@@ -432,6 +433,7 @@ export function SkillGeneratorPanel({
           )}
         </div>
       </FloatingWindow>
+      </SkillwickBorderBeam>
 
       <SkillwickBorderBeam
         energized={generating}
