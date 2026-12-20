@@ -1,24 +1,37 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { type BorderBeamColorVariant } from "border-beam";
+import { BorderBeam, type BorderBeamColorVariant } from "border-beam";
 import {
   isPageVisible,
   isTypingComplete,
+  subscribeResize,
   subscribeScroll,
   subscribeTypingComplete,
   subscribeVisibility,
 } from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
 
+const BEAM_DESKTOP_CSS = `
+[data-beam="{id}"] {
+  contain: strict;
+  transform: translateZ(0);
+}
+[data-beam="{id}"] [data-beam-bloom] {
+  filter: blur(5px) brightness(1.35) saturate(1.25);
+}
+`;
+
 /**
- * Pure-GPU compositor Border Beam overlay using `transform: rotate()` inside an
- * isolated `border` cutout shell (zero per-frame `mask-composite` or `blur` repaints).
- * Keeps giant laptop panels (`AI Skill Generator`, `AI Skill Tools`, `Studio`, `/`)
- * locked at a silky 60 FPS with a razor-sharp rotating sunset arc.
+ * Isolated overlay rendering the genuine `border-beam` component from libraries.dev.
+ * Kept as a sibling `pointer-events-none` layer over an empty box so `@property --beam-angle`
+ * (`inherits: true`) never recalculates styles on descendant DOM nodes, and automatically
+ * pauses when scrolled offscreen or during active page scrolling for smooth UX.
  */
 export function SkillwickBeamOverlay({
   borderRadius = 16,
+  colorVariant = "sunset",
+  staticColors = true,
   energized = false,
   compact = false,
   active = true,
@@ -32,37 +45,44 @@ export function SkillwickBeamOverlay({
   active?: boolean;
   className?: string;
 }) {
-  const strokeWidth = energized ? 2 : compact ? 1.25 : 1.5;
+  const restStrength = compact ? 0.56 : 0.72;
+  const activeStrength = compact ? 0.9 : 0.98;
+  const durationSec = energized ? 2.2 : 3.2;
 
   return (
     <div
       aria-hidden="true"
       className={cn(
-        "skillwick-beam-layer pointer-events-none absolute inset-0 overflow-hidden",
+        "skillwick-beam-layer pointer-events-none absolute inset-0 z-20 [contain:layout_style]",
         className
       )}
       style={{ borderRadius }}
     >
-      <div
-        className="skillwick-beam-spinner"
-        data-energized={energized ? "true" : "false"}
-        data-active={active ? "true" : "false"}
-      />
-      <div
-        className="pointer-events-none absolute bg-[#0E1216]"
-        style={{
-          inset: strokeWidth,
-          borderRadius: Math.max(0, borderRadius - strokeWidth),
-        }}
-      />
+      <BorderBeam
+        size="md"
+        colorVariant={colorVariant}
+        staticColors={staticColors}
+        theme="dark"
+        active={active}
+        borderRadius={borderRadius}
+        strength={energized ? activeStrength : restStrength}
+        brightness={energized ? 1.6 : 1.38}
+        duration={durationSec}
+        glowSize={compact ? 0.88 : energized ? 1.05 : 0.92}
+        css={compact ? undefined : BEAM_DESKTOP_CSS}
+        className="h-full w-full"
+      >
+        <div className="h-full w-full" style={{ borderRadius }} />
+      </BorderBeam>
     </div>
   );
 }
 
 /**
- * Panel wrapper with a silky 60 FPS rotating border beam on both desktop/laptop
- * and mobile viewports. Uses IntersectionObserver + visibility gating and optional
- * `waitForTypingKey` so heading typing completes smoothly before the beam appears.
+ * Panel wrapper powered directly by libraries.dev's genuine `BorderBeam` on both
+ * desktop/laptop and mobile viewports (all layers, bloom, and transitions untouched).
+ * Laptop adds GPU layer isolation on panel content (`lg:[isolation:isolate] lg:[transform:translateZ(0)]`)
+ * so form inputs and markdown previews never re-composite unnecessarily under the beam.
  */
 export function SkillwickBorderBeam({
   children,
@@ -102,6 +122,12 @@ export function SkillwickBorderBeam({
     return () => window.clearTimeout(t);
   }, [waitForTypingKey, typingReady]);
 
+  const compact = useSyncExternalStore(
+    (cb) => subscribeResize(() => cb()),
+    () => window.innerWidth < 640,
+    () => false
+  );
+
   const pageVisible = useSyncExternalStore(
     (cb) => subscribeVisibility(() => cb()),
     () => isPageVisible(),
@@ -140,18 +166,19 @@ export function SkillwickBorderBeam({
       )}
       style={{ borderRadius }}
     >
-      {/* Keep the crisp rotating conic ring underneath the panel content (z-0 -> z-10) */}
+      <div className="relative z-10 h-full w-full lg:[isolation:isolate] lg:[transform:translateZ(0)]">
+        {children}
+      </div>
       {glowAllowed && (
         <SkillwickBeamOverlay
           borderRadius={borderRadius}
           colorVariant={colorVariant}
           staticColors={staticColors}
           energized={energized}
+          compact={compact}
           active={inView && pageVisible && !scrolling}
-          className="z-0"
         />
       )}
-      <div className="relative z-10 h-full w-full p-[1.5px]">{children}</div>
     </div>
   );
 }
