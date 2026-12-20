@@ -8,7 +8,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowFwdIcon, ShieldBadgeIcon } from "@/components/icons/SkillwickIcons";
 import { CountUp } from "@/components/motion/CountUp";
 import { Reveal } from "@/components/motion/Reveal";
-import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { TiltSurface } from "@/components/motion/TiltSurface";
 import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import {
@@ -167,8 +166,6 @@ export function ScrollStorySection() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
           {/* Left Sticky Asymmetric 3D + Live Spec Visual Column */}
           <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
-            <TiltSurface maxTiltDeg={4}>
-              <SkillwickBorderBeam borderRadius={16}>
               <div className="relative rounded-2xl border border-[#CC5500]/45 bg-surface p-5 sm:p-6 shadow-xl shadow-black/40 space-y-5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs font-semibold text-ink">
@@ -217,8 +214,6 @@ export function ScrollStorySection() {
                   Checks <code className="font-mono text-[#FFD29A]">useEffect</code> dependencies, cleanup teardowns, and context memoization cleanly before you ship.
                 </p>
               </div>
-              </SkillwickBorderBeam>
-            </TiltSurface>
           </div>
 
           {/* Right Scroll-Scrubbed 01 -> 02 -> 03 Timeline Progression */}

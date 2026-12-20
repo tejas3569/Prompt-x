@@ -169,3 +169,41 @@ export function subscribeRaf(cb: RafListener): () => void {
     }
   };
 }
+
+const completedTypingKeys = new Set<string>();
+const typingListeners = new Map<string, Set<() => void>>();
+
+/**
+ * Signals that a named heading typing animation has completed so deferred effects
+ * (like panel BorderBeam glows) start cleanly afterward without competing for frames.
+ */
+export function notifyTypingComplete(key: string) {
+  if (!key) return;
+  completedTypingKeys.add(key);
+  const subs = typingListeners.get(key);
+  if (!subs) return;
+  for (const cb of subs) cb();
+  typingListeners.delete(key);
+}
+
+export function isTypingComplete(key: string): boolean {
+  return completedTypingKeys.has(key);
+}
+
+export function subscribeTypingComplete(key: string, cb: () => void): () => void {
+  if (!key || completedTypingKeys.has(key)) {
+    return () => {};
+  }
+  let subs = typingListeners.get(key);
+  if (!subs) {
+    subs = new Set();
+    typingListeners.set(key, subs);
+  }
+  subs.add(cb);
+  return () => {
+    const current = typingListeners.get(key);
+    if (!current) return;
+    current.delete(cb);
+    if (current.size === 0) typingListeners.delete(key);
+  };
+}

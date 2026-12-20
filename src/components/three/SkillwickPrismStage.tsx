@@ -22,8 +22,8 @@ import {
  * (warm key softbox, amber rim light, cool fill strip) with zero external CDN fetch.
  */
 function createStudioEnvTexture(): THREE.DataTexture {
-  const w = 128;
-  const h = 64;
+  const w = 64;
+  const h = 32;
   const data = new Uint8Array(w * h * 4);
 
   for (let y = 0; y < h; y++) {
@@ -156,8 +156,8 @@ function createSkillwickEmblemGeometry(): THREE.ExtrudeGeometry {
     bevelEnabled: true,
     bevelThickness: 0.088,
     bevelSize: 0.048,
-    bevelSegments: 4,
-    curveSegments: 20,
+    bevelSegments: 2,
+    curveSegments: 14,
   });
   geometry.center();
   geometry.computeVertexNormals();
@@ -191,9 +191,9 @@ function KineticSkillEmblem({
     const brushedTex = createBrushedMetalTexture();
     const shadowTex = createContactShadowTexture();
 
-    const bezelGeo = new THREE.TorusGeometry(1.26, 0.042, 16, 64);
-    const goldRingGeo = new THREE.TorusGeometry(1.52, 0.025, 12, 64);
-    const chromeRingGeo = new THREE.TorusGeometry(1.78, 0.018, 12, 68);
+    const bezelGeo = new THREE.TorusGeometry(1.26, 0.042, 10, 44);
+    const goldRingGeo = new THREE.TorusGeometry(1.52, 0.025, 8, 44);
+    const chromeRingGeo = new THREE.TorusGeometry(1.78, 0.018, 8, 48);
     const nodeGeo = new THREE.OctahedronGeometry(1, 0);
     const shadowGeo = new THREE.PlaneGeometry(3.2, 0.9);
 
@@ -205,46 +205,38 @@ function KineticSkillEmblem({
       roughness: 0.24,
       roughnessMap: brushedTex,
       bumpMap: brushedTex,
-      bumpScale: 0.006,
-      clearcoat: 0.88,
-      clearcoatRoughness: 0.12,
+      bumpScale: 0.005,
+      clearcoat: 0.82,
+      clearcoatRoughness: 0.14,
       envMapIntensity: 1.45,
     });
 
-    const chamferMat = new THREE.MeshPhysicalMaterial({
+    const chamferMat = new THREE.MeshStandardMaterial({
       color: "#E8B968",
       metalness: 0.96,
-      roughness: 0.16,
-      clearcoat: 0.92,
-      clearcoatRoughness: 0.08,
+      roughness: 0.18,
       envMapIntensity: 1.75,
     });
 
-    const obsidianMat = new THREE.MeshPhysicalMaterial({
+    const obsidianMat = new THREE.MeshStandardMaterial({
       color: "#1B212A",
       metalness: 0.92,
       roughness: 0.28,
       roughnessMap: brushedTex,
-      clearcoat: 0.72,
-      clearcoatRoughness: 0.14,
       envMapIntensity: 1.55,
     });
 
-    const chromeMat = new THREE.MeshPhysicalMaterial({
+    const chromeMat = new THREE.MeshStandardMaterial({
       color: "#CBD5E1",
       metalness: 0.96,
-      roughness: 0.18,
-      clearcoat: 0.8,
-      clearcoatRoughness: 0.1,
+      roughness: 0.2,
       envMapIntensity: 1.7,
     });
 
-    const brassMat = new THREE.MeshPhysicalMaterial({
+    const brassMat = new THREE.MeshStandardMaterial({
       color: "#D8A44D",
       metalness: 0.95,
-      roughness: 0.2,
-      clearcoat: 0.75,
-      clearcoatRoughness: 0.12,
+      roughness: 0.22,
       envMapIntensity: 1.65,
     });
 
@@ -550,13 +542,15 @@ export function SkillwickPrismStage({
 
       {showCanvas && (
         <Canvas
-          dpr={isCompact ? [1, 1.5] : [1, 2]}
+          dpr={[1, 1.25]}
           frameloop="demand"
           camera={{ position: [0, 0, isCompact ? 5.3 : 4.95], fov: 38 }}
           gl={{
             alpha: true,
             antialias: true,
-            powerPreference: "default",
+            stencil: false,
+            preserveDrawingBuffer: false,
+            powerPreference: "high-performance",
             toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: 1.12,
           }}
@@ -578,10 +572,9 @@ export function SkillwickPrismStage({
           <StudioReflectionRig />
           <DemandLoopPacer active={activeLoop} />
 
-          <ambientLight intensity={0.36} />
-          <directionalLight position={[4.5, 5.5, 5]} intensity={2.6} color="#FFF4E4" />
-          <pointLight position={[-4, -2.5, 3]} intensity={1.8} color="#EA580C" />
-          <pointLight position={[3.5, -1.5, -4]} intensity={1.3} color="#93C5FD" />
+          <ambientLight intensity={0.42} />
+          <directionalLight position={[4.5, 5.5, 5]} intensity={2.7} color="#FFF4E4" />
+          <pointLight position={[-4, -2.5, 3]} intensity={1.9} color="#EA580C" />
 
           <KineticSkillEmblem
             pointerOffset={pointerOffset}

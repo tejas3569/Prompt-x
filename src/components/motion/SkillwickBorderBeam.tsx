@@ -4,8 +4,10 @@ import React, { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { BorderBeam, type BorderBeamColorVariant } from "border-beam";
 import {
   isPageVisible,
+  isTypingComplete,
   subscribeResize,
   subscribeScroll,
+  subscribeTypingComplete,
   subscribeVisibility,
 } from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
@@ -87,6 +89,7 @@ export function SkillwickBorderBeam({
   borderRadius = 16,
   colorVariant = "sunset",
   staticColors = true,
+  waitForTypingKey,
   className,
 }: {
   children: React.ReactNode;
@@ -95,11 +98,27 @@ export function SkillwickBorderBeam({
   borderRadius?: number;
   colorVariant?: BorderBeamColorVariant;
   staticColors?: boolean;
+  /** Defers BorderBeam activation until the matching `TypewriterSplitText` finishes typing. */
+  waitForTypingKey?: string;
   className?: string;
 }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [inView, setInView] = useState(true);
   const [scrolling, setScrolling] = useState(false);
+
+  const typingReady = useSyncExternalStore(
+    (cb) => (waitForTypingKey ? subscribeTypingComplete(waitForTypingKey, cb) : () => {}),
+    () => (waitForTypingKey ? isTypingComplete(waitForTypingKey) : true),
+    () => !waitForTypingKey
+  );
+
+  const [fallbackReady, setFallbackReady] = useState(!waitForTypingKey);
+
+  useEffect(() => {
+    if (!waitForTypingKey || typingReady) return;
+    const t = window.setTimeout(() => setFallbackReady(true), 3200);
+    return () => window.clearTimeout(t);
+  }, [waitForTypingKey, typingReady]);
 
   const compact = useSyncExternalStore(
     (cb) => subscribeResize(() => cb()),
@@ -133,6 +152,8 @@ export function SkillwickBorderBeam({
     return () => observer.disconnect();
   }, []);
 
+  const glowAllowed = typingReady || fallbackReady;
+
   return (
     <div
       ref={hostRef}
@@ -144,14 +165,16 @@ export function SkillwickBorderBeam({
       style={{ borderRadius }}
     >
       <div className="relative z-10 h-full w-full">{children}</div>
-      <SkillwickBeamOverlay
-        borderRadius={borderRadius}
-        colorVariant={colorVariant}
-        staticColors={staticColors}
-        energized={energized}
-        compact={compact}
-        active={inView && pageVisible && !scrolling}
-      />
+      {glowAllowed && (
+        <SkillwickBeamOverlay
+          borderRadius={borderRadius}
+          colorVariant={colorVariant}
+          staticColors={staticColors}
+          energized={energized}
+          compact={compact}
+          active={inView && pageVisible && !scrolling}
+        />
+      )}
     </div>
   );
 }

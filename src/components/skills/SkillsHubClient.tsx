@@ -804,13 +804,12 @@ export function SkillsHubClient({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3, ease: EASE_SMOOTH }}
           >
-            <SkillwickBorderBeam borderRadius={16}>
-              <FloatingWindow
-                highlighted
-                animateIn={false}
-                className="mx-auto w-full max-w-5xl"
-                title={`Skills Hub · ${activeSectionMeta?.label ?? "Workspace"}`}
-              >
+            <FloatingWindow
+              highlighted
+              animateIn={false}
+              className="mx-auto w-full max-w-5xl"
+              title={`Skills Hub · ${activeSectionMeta?.label ?? "Workspace"}`}
+            >
               <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <Button
@@ -833,7 +832,6 @@ export function SkillsHubClient({
                 </span>
               </div>
             </FloatingWindow>
-            </SkillwickBorderBeam>
           </motion.div>
         )}
       </AnimatePresence>
@@ -848,7 +846,7 @@ export function SkillsHubClient({
       >
         {section === "overview" && (
           <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-20">
-            <SkillwickBorderBeam borderRadius={16}>
+            <SkillwickBorderBeam borderRadius={16} waitForTypingKey="skills">
               <FloatingWindow
                 highlighted
                 animateIn={false}
@@ -894,18 +892,7 @@ export function SkillsHubClient({
                       </button>
                     );
 
-                    return active ? (
-                      <SkillwickBorderBeam
-                        key={item.id}
-                        borderRadius={12}
-                        energized
-                        className="w-full"
-                      >
-                        {tabBtn}
-                      </SkillwickBorderBeam>
-                    ) : (
-                      <React.Fragment key={item.id}>{tabBtn}</React.Fragment>
-                    );
+                    return <React.Fragment key={item.id}>{tabBtn}</React.Fragment>;
                   })}
                 </nav>
               </FloatingWindow>
@@ -970,6 +957,7 @@ export function SkillsHubClient({
                       showUnderline
                       charDelayMs={38}
                       startDelayMs={240}
+                      typingKey="skills"
                     />
                   </h1>
                   <div className="pt-1">

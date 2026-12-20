@@ -73,6 +73,7 @@ export default function HomePage() {
               showUnderline
               charDelayMs={38}
               startDelayMs={180}
+              typingKey="hero"
             />
           </h1>
 

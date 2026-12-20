@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef } from "react";
-import { subscribeRaf } from "@/lib/motion/runtime";
+import { notifyTypingComplete, subscribeRaf } from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
 
 interface TypewriterSplitTextProps {
@@ -15,6 +15,7 @@ interface TypewriterSplitTextProps {
   charDelayMs?: number;
   startDelayMs?: number;
   triggerOnView?: boolean;
+  typingKey?: string;
   className?: string;
 }
 
@@ -35,6 +36,7 @@ export function TypewriterSplitText({
   charDelayMs = 38,
   startDelayMs = 200,
   triggerOnView = false,
+  typingKey,
   className,
 }: TypewriterSplitTextProps) {
   const cleanPrefix = breakBeforeHighlight ? prefix.trimEnd() : prefix;
@@ -63,6 +65,7 @@ export function TypewriterSplitText({
 
     if (prefersReduced) {
       showAll();
+      if (typingKey) notifyTypingComplete(typingKey);
       return;
     }
 
@@ -123,6 +126,7 @@ export function TypewriterSplitText({
 
         if (count >= totalLen) {
           if (caretRef.current) caretRef.current.style.opacity = "0";
+          if (typingKey) notifyTypingComplete(typingKey);
           unsubRaf?.();
           unsubRaf = null;
         } else {
@@ -157,7 +161,7 @@ export function TypewriterSplitText({
       window.clearTimeout(fallbackTimer);
       observer?.disconnect();
     };
-  }, [charDelayMs, highlightChars.length, prefixChars.length, startDelayMs, totalLen, triggerOnView]);
+  }, [charDelayMs, highlightChars.length, prefixChars.length, startDelayMs, totalLen, triggerOnView, typingKey]);
 
   const wrapperLayoutClass = inline
     ? "inline-block whitespace-nowrap"
