@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { BEND_DEFAULTS, MetalFx, useMetalBend, type MetalFxPreset } from "metal-fx";
-import { subscribeScroll } from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
 
 const METAL_SURFACE_STYLE: React.CSSProperties = {
@@ -14,9 +13,12 @@ const METAL_SURFACE_STYLE: React.CSSProperties = {
 
 /**
  * Interactive Liquid Metal wrapper (`metal-fx`) for send / enhance / generate action buttons.
- * - Continuously animates its chromatic liquid metal ring, innerShadow rim, and glow while in view.
- * - Pauses only while offscreen or actively scrolling to stay smooth on laptop & mobile.
- * - Enables the interactive liquid cursor bend (`useMetalBend`) when hovered or focused.
+ * - Continuously animates its chromatic liquid metal ring, innerShadow rim, and glow on both
+ *   mobile and laptop viewports (`MetalFx` already manages offscreen & tab-hidden auto-pause
+ *   internally via its own `IntersectionObserver` + `visibilitychange` listener).
+ * - Avoids toggling `paused` during touch scrolling so mobile momentum scrolls never freeze
+ *   or leave the button stuck in `data-paused="true"`.
+ * - Enables the interactive liquid cursor bend (`useMetalBend`) when hovered or focused on fine pointers.
  */
 export function LiquidMetalButton({
   children,
@@ -34,15 +36,12 @@ export function LiquidMetalButton({
   className?: string;
 }) {
   const [mounted, setMounted] = useState(false);
-  const [inView, setInView] = useState(true);
-  const [scrolling, setScrolling] = useState(false);
   const [active, setActive] = useState(false);
   const [finePointer, setFinePointer] = useState(false);
-  const hostRef = useRef<HTMLDivElement | null>(null);
   const metalRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setMounted(true), 350);
+    const timer = window.setTimeout(() => setMounted(true), 220);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -54,37 +53,16 @@ export function LiquidMetalButton({
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  useEffect(() => {
-    const el = hostRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry) setInView(entry.isIntersecting);
-      },
-      { rootMargin: "120px", threshold: 0.01 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    return subscribeScroll(({ scrolling: isScrolling }) => {
-      setScrolling((prev) => (prev === isScrolling ? prev : isScrolling));
-    });
-  }, []);
-
   useMetalBend(metalRef, () => ({
     ...BEND_DEFAULTS,
     applyTo: "ring",
-    enabled: Boolean(finePointer && active && inView && !scrolling),
+    enabled: Boolean(finePointer && active),
   }));
 
   const layoutClass = cn(fullWidth ? "block w-full" : "inline-flex", className);
 
   return (
     <div
-      ref={hostRef}
       onPointerEnter={() => {
         setActive(true);
         if (!mounted) setMounted(true);
@@ -104,10 +82,10 @@ export function LiquidMetalButton({
           variant="button"
           theme="dark"
           strength={strength}
-          glowGain={1.3}
+          glowGain={1.35}
           ringCssPx={3}
           innerShadow
-          paused={!inView || scrolling}
+          paused={false}
           borderRadius={borderRadius}
           style={METAL_SURFACE_STYLE}
           className={cn(fullWidth ? "w-full" : "inline-flex")}
