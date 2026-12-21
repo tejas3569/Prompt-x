@@ -1,7 +1,14 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { BEND_DEFAULTS, MetalFx, useMetalBend, type MetalFxPreset } from "metal-fx";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  BEND_DEFAULTS,
+  MetalFx,
+  PRESETS,
+  setSharedPresetMode,
+  useMetalBend,
+  type MetalFxPreset,
+} from "metal-fx";
 import { cn } from "@/lib/utils/cn";
 
 const METAL_SURFACE_STYLE: React.CSSProperties = {
@@ -11,32 +18,23 @@ const METAL_SURFACE_STYLE: React.CSSProperties = {
     "0 6px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
 };
 
-const DESKTOP_MEDIA = "(min-width: 768px)";
 const FINE_POINTER_MEDIA = "(hover: hover) and (pointer: fine)";
-
-function subscribeDesktopInteractive(cb: () => void) {
-  const mq = window.matchMedia(DESKTOP_MEDIA);
-  mq.addEventListener("change", cb);
-  return () => mq.removeEventListener("change", cb);
-}
-
-function getDesktopInteractiveSnapshot(): boolean {
-  return window.matchMedia(DESKTOP_MEDIA).matches;
-}
+let sharedPresetTuned = false;
 
 /**
- * Interactive Liquid Metal wrapper for send / enhance / generate action buttons.
- * - Desktop (`>= 768px` with fine hover pointer): Runs `<MetalFx>` + `useMetalBend`
- *   unchanged for authentic real-time WebGL2 chromatic chrome + cursor liquid dent.
- * - Mobile / Touch (`< 768px` or coarse pointer): Renders a 60 FPS GPU-composited
- *   chromatic liquid metal ring + sweeping molten sheen (`mfx-mobile-ring`) so mobile
- *   browsers never stall or freeze on `OffscreenCanvas.transferToImageBitmap()`.
+ * Genuine `metal-fx` (`https://libraries.dev/metal`, React equivalent of SwiftUI `MetalFxKit`)
+ * wrapper for send / enhance / generate action buttons across both mobile and desktop.
+ * - Continuously runs the WebGL2 Paper `liquidMetal` shader (`paused={false}`, tuned speed &
+ *   repetition via `setSharedPresetMode` so molten chrome flows vividly even on touch devices
+ *   with no hover pointer).
+ * - Keeps `innerShadow`, `glowGain`, and `preset="chromatic"` active on both mobile & desktop,
+ *   plus cursor liquid dent (`useMetalBend`) when hovered on fine-pointer desktops.
  */
 export function LiquidMetalButton({
   children,
   fullWidth = false,
   preset = "chromatic",
-  strength = 1,
+  strength = 0.92,
   borderRadius = 12,
   className,
 }: {
@@ -52,11 +50,22 @@ export function LiquidMetalButton({
   const [finePointer, setFinePointer] = useState(false);
   const metalRef = useRef<HTMLDivElement | null>(null);
 
-  const isDesktopInteractive = useSyncExternalStore(
-    subscribeDesktopInteractive,
-    getDesktopInteractiveSnapshot,
-    () => true
-  );
+  useEffect(() => {
+    const rafId = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(rafId);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted || sharedPresetTuned) return;
+    sharedPresetTuned = true;
+    const base = PRESETS[preset]?.modes.dark ?? PRESETS.chromatic.modes.dark;
+    setSharedPresetMode({
+      ...base,
+      speed: 1.5,
+      repetition: 2.2,
+      contour: 0.6,
+    });
+  }, [mounted, preset]);
 
   useEffect(() => {
     const mq = window.matchMedia(FINE_POINTER_MEDIA);
@@ -66,66 +75,24 @@ export function LiquidMetalButton({
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  useEffect(() => {
-    const delay = getDesktopInteractiveSnapshot() ? 220 : 16;
-    const timer = window.setTimeout(() => setMounted(true), delay);
-    return () => window.clearTimeout(timer);
-  }, []);
-
   useMetalBend(metalRef, () => ({
     ...BEND_DEFAULTS,
     applyTo: "ring",
-    enabled: Boolean(isDesktopInteractive && finePointer && active),
+    enabled: Boolean(finePointer && active),
   }));
 
   const layoutClass = cn(fullWidth ? "block w-full" : "inline-flex", className);
 
-  // Mobile / touch layout (post-hydration): pure-GPU 60 FPS liquid metal border + sweeping sheen
-  if (mounted && !isDesktopInteractive) {
-    return (
-      <div
-        data-liquid-metal-mobile="true"
-        className={cn(
-          layoutClass,
-          "relative p-[2.5px] overflow-hidden active:scale-[0.98] transition-transform duration-150"
-        )}
-        style={{
-          borderRadius,
-          boxShadow:
-            "0 0 18px rgba(248, 250, 252, 0.16), 0 6px 20px rgba(0, 0, 0, 0.55)",
-        }}
-      >
-        <span aria-hidden="true" className="mfx-mobile-ring" />
-        <div
-          className="relative z-10 w-full overflow-hidden [&_button]:!bg-transparent [&_button]:!border-transparent [&_button]:!shadow-none [&_button]:hover:!bg-transparent [&_button]:active:!bg-transparent [&_button]:!text-[#F3F5F7]"
-          style={{
-            borderRadius: Math.max(2, borderRadius - 2.5),
-            background:
-              "linear-gradient(180deg, rgba(31, 38, 48, 0.98) 0%, rgba(15, 19, 25, 0.99) 100%)",
-            boxShadow:
-              "inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.5)",
-          }}
-        >
-          <span aria-hidden="true" className="mfx-mobile-sheen" />
-          <div className="relative z-10">{children}</div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div
-      onPointerEnter={() => {
-        setActive(true);
-        if (!mounted) setMounted(true);
-      }}
+      onPointerEnter={() => setActive(true)}
       onPointerLeave={() => setActive(false)}
-      onFocus={() => {
-        setActive(true);
-        if (!mounted) setMounted(true);
-      }}
+      onFocus={() => setActive(true)}
       onBlur={() => setActive(false)}
-      className={layoutClass}
+      className={cn(
+        layoutClass,
+        "active:scale-[0.98] transition-transform duration-150"
+      )}
     >
       {mounted ? (
         <MetalFx
@@ -134,7 +101,7 @@ export function LiquidMetalButton({
           variant="button"
           theme="dark"
           strength={strength}
-          glowGain={1.35}
+          glowGain={1.45}
           ringCssPx={3}
           innerShadow
           paused={false}
