@@ -9,9 +9,9 @@ export function Reveal({
   children,
   className,
   delay = 0,
-  duration = 0.55,
-  y = 14,
-  scale = 0.992,
+  duration = 0.85,
+  y = 24,
+  scale = 0.985,
   ...props
 }: Omit<HTMLMotionProps<"div">, "children"> & {
   children: React.ReactNode;
@@ -24,7 +24,7 @@ export function Reveal({
     <motion.div
       initial={{ opacity: 0, y, scale }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.01, margin: "0px 0px 80px 0px" }}
+      viewport={{ once: true, amount: 0.12 }}
       transition={{ duration, delay, ease: MOTION_EASE }}
       className={className}
       {...props}
@@ -37,7 +37,7 @@ export function Reveal({
 export function RevealStagger({
   children,
   className,
-  stagger = 0.04,
+  stagger = 0.08,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -47,7 +47,7 @@ export function RevealStagger({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.01, margin: "0px 0px 80px 0px" }}
+      viewport={{ once: true, amount: 0.1 }}
       variants={{
         hidden: {},
         visible: {
@@ -66,9 +66,9 @@ export function RevealStagger({
 export function RevealItem({
   children,
   className,
-  y = 14,
-  scale = 0.99,
-  duration = 0.52,
+  y = 20,
+  scale = 0.985,
+  duration = 0.78,
 }: {
   children: React.ReactNode;
   className?: string;

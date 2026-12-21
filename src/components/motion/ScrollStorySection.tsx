@@ -144,7 +144,7 @@ export function ScrollStorySection() {
       className="relative border-y border-border-subtle bg-[#0a0d0b]/75 overflow-x-clip"
     >
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20 lg:px-8">
-        <Reveal duration={0.34} y={12} className="max-w-2xl mb-10">
+        <Reveal duration={0.85} y={24} className="max-w-2xl mb-10">
           <p className="font-mono text-[11px] uppercase tracking-widest text-[#FFC63E] mb-2">
             Easy 3-Step Guide
           </p>

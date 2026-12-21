@@ -10,8 +10,8 @@ const FluxLines = dynamic(() => import("./FluxLines"), {
 
 /**
  * Hero animated WebGL2 background powered by crisp high-resolution FluxLines.
- * Shows an obsidian/amber CSS glow instantaneously on frame 0 and fades in the
- * sharp WebGL2 fluid strands right after initial paint so typography never stalls.
+ * Renders delicate, light warm ivory-gold fluid strands over deep obsidian so
+ * the background glows subtly and cleanly without darkening or crowding the hero.
  */
 export function HeroFluxBackground() {
   const [isDesktop, setIsDesktop] = useState(true);
@@ -30,7 +30,7 @@ export function HeroFluxBackground() {
       } else {
         setReadyToMount(true);
       }
-    }, 300);
+    }, 280);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -39,23 +39,23 @@ export function HeroFluxBackground() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
-      {/* Static CSS fallback gradient when WebGL2 is unavailable or before mount */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_18%,rgba(234,88,12,0.22),rgba(217,119,6,0.1)_42%,rgba(7,9,11,0)_76%)]" />
+      {/* Subtle warm CSS glow fallback when WebGL2 is unavailable or before mount */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_78%_56%_at_50%_22%,rgba(255,204,138,0.18),rgba(249,138,60,0.08)_44%,rgba(7,9,11,0)_78%)]" />
 
       {readyToMount && (
         <FluxLines
-          colors={["#ffd29a", "#f97316", "#d97706"]}
-          speed={0.38}
-          scale={1.7}
+          colors={["#fff6e5", "#ffd9a8", "#ffab6b"]}
+          speed={0.36}
+          scale={1.72}
           turbulence={0.95}
           fluidity={0.12}
-          rimWidth={0.22}
+          rimWidth={0.18}
           sharpness={2.4}
-          shimmer={1.1}
-          glow={1.85}
-          lineWidth={1.15}
+          shimmer={1.0}
+          glow={2.0}
+          lineWidth={1.0}
           flowDirection="down"
-          opacity={0.86}
+          opacity={0.78}
           mouseInteraction
           mouseStrength={0.95}
           mouseRadius={0.36}
@@ -67,8 +67,8 @@ export function HeroFluxBackground() {
         />
       )}
 
-      {/* Editorial obsidian edge & center contrast scrim keeping hero typography crisp */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_58%_at_50%_38%,rgba(7,9,11,0.44)_0%,rgba(7,9,11,0.18)_58%,rgba(7,9,11,0.92)_100%)]" />
+      {/* Refined obsidian vignette keeping hero text sharp and strands airy */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_72%_58%_at_50%_38%,rgba(7,9,11,0.32)_0%,rgba(7,9,11,0.12)_58%,rgba(7,9,11,0.72)_100%)]" />
       <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#07090B] to-transparent" />
     </div>
   );

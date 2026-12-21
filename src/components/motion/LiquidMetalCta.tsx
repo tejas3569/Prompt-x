@@ -14,10 +14,9 @@ const METAL_SURFACE_STYLE: React.CSSProperties = {
 
 /**
  * Interactive Liquid Metal wrapper (`metal-fx`) for send / enhance / generate action buttons.
- * - Defers shader initialization slightly past initial paint so page startup & typing are 60fps.
- * - Paints the full chromatic liquid metal silhouette + rim + glow once, then pauses the heavy
- *   background shader loop when idle so laptop CPUs/GPUs stay silky smooth (zero 65ms/frame stalls).
- * - Immediately resumes live animated shimmer + cursor liquid bend whenever hovered or focused.
+ * - Continuously animates its chromatic liquid metal ring, innerShadow rim, and glow while in view.
+ * - Pauses only while offscreen or actively scrolling to stay smooth on laptop & mobile.
+ * - Enables the interactive liquid cursor bend (`useMetalBend`) when hovered or focused.
  */
 export function LiquidMetalButton({
   children,
@@ -35,7 +34,6 @@ export function LiquidMetalButton({
   className?: string;
 }) {
   const [mounted, setMounted] = useState(false);
-  const [settled, setSettled] = useState(false);
   const [inView, setInView] = useState(true);
   const [scrolling, setScrolling] = useState(false);
   const [active, setActive] = useState(false);
@@ -44,16 +42,9 @@ export function LiquidMetalButton({
   const metalRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setMounted(true), 1200);
+    const timer = window.setTimeout(() => setMounted(true), 350);
     return () => window.clearTimeout(timer);
   }, []);
-
-  // Let MetalFx paint its crisp initial chromatic frame, then idle-pause until hovered/focused
-  useEffect(() => {
-    if (!mounted) return;
-    const t = window.setTimeout(() => setSettled(true), 240);
-    return () => window.clearTimeout(t);
-  }, [mounted]);
 
   useEffect(() => {
     const mq = window.matchMedia("(pointer: fine)");
@@ -90,7 +81,6 @@ export function LiquidMetalButton({
   }));
 
   const layoutClass = cn(fullWidth ? "block w-full" : "inline-flex", className);
-  const shouldPause = !inView || scrolling || (settled && !active);
 
   return (
     <div
@@ -114,10 +104,10 @@ export function LiquidMetalButton({
           variant="button"
           theme="dark"
           strength={strength}
-          glowGain={1.25}
+          glowGain={1.3}
           ringCssPx={3}
           innerShadow
-          paused={shouldPause}
+          paused={!inView || scrolling}
           borderRadius={borderRadius}
           style={METAL_SURFACE_STYLE}
           className={cn(fullWidth ? "w-full" : "inline-flex")}

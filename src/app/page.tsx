@@ -41,12 +41,12 @@ export default function HomePage() {
       {/* Hero */}
       <section
         aria-labelledby="hero-heading"
-        className="relative overflow-hidden border-b border-border-subtle bg-[#07090B]"
+        className="relative overflow-hidden border-b border-border-subtle bg-[#07090B] lg:min-h-[calc(100dvh-4rem)] lg:flex lg:flex-col lg:justify-center"
       >
-        {/* Interactive WebGL2 FluxLines backdrop + CSS obsidian/amber fallback */}
+        {/* Interactive WebGL2 FluxLines backdrop + luminous warm CSS glow fallback */}
         <HeroFluxBackground />
 
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:pt-6 lg:pb-12 lg:px-8 text-center">
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:py-10 lg:px-8 text-center">
           <div className="mb-3 sm:mb-4 inline-flex max-w-full items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap border border-border-subtle bg-[#0E1216]/95 px-3 sm:px-3.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-mono uppercase tracking-wider sm:tracking-widest text-ink-secondary">
             <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C] shrink-0" />
             <span className="shrink-0">Skillwick AI &middot;</span>
