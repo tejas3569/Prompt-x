@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BEND_DEFAULTS, MetalFx, useMetalBend, type MetalFxPreset } from "metal-fx";
 import { cn } from "@/lib/utils/cn";
 
@@ -11,14 +11,26 @@ const METAL_SURFACE_STYLE: React.CSSProperties = {
     "0 6px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
 };
 
+const DESKTOP_MEDIA = "(min-width: 768px)";
+const FINE_POINTER_MEDIA = "(hover: hover) and (pointer: fine)";
+
+function subscribeDesktopInteractive(cb: () => void) {
+  const mq = window.matchMedia(DESKTOP_MEDIA);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+
+function getDesktopInteractiveSnapshot(): boolean {
+  return window.matchMedia(DESKTOP_MEDIA).matches;
+}
+
 /**
- * Interactive Liquid Metal wrapper (`metal-fx`) for send / enhance / generate action buttons.
- * - Continuously animates its chromatic liquid metal ring, innerShadow rim, and glow on both
- *   mobile and laptop viewports (`MetalFx` already manages offscreen & tab-hidden auto-pause
- *   internally via its own `IntersectionObserver` + `visibilitychange` listener).
- * - Avoids toggling `paused` during touch scrolling so mobile momentum scrolls never freeze
- *   or leave the button stuck in `data-paused="true"`.
- * - Enables the interactive liquid cursor bend (`useMetalBend`) when hovered or focused on fine pointers.
+ * Interactive Liquid Metal wrapper for send / enhance / generate action buttons.
+ * - Desktop (`>= 768px` with fine hover pointer): Runs `<MetalFx>` + `useMetalBend`
+ *   unchanged for authentic real-time WebGL2 chromatic chrome + cursor liquid dent.
+ * - Mobile / Touch (`< 768px` or coarse pointer): Renders a 60 FPS GPU-composited
+ *   chromatic liquid metal ring + sweeping molten sheen (`mfx-mobile-ring`) so mobile
+ *   browsers never stall or freeze on `OffscreenCanvas.transferToImageBitmap()`.
  */
 export function LiquidMetalButton({
   children,
@@ -40,26 +52,66 @@ export function LiquidMetalButton({
   const [finePointer, setFinePointer] = useState(false);
   const metalRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => setMounted(true), 220);
-    return () => window.clearTimeout(timer);
-  }, []);
+  const isDesktopInteractive = useSyncExternalStore(
+    subscribeDesktopInteractive,
+    getDesktopInteractiveSnapshot,
+    () => true
+  );
 
   useEffect(() => {
-    const mq = window.matchMedia("(pointer: fine)");
+    const mq = window.matchMedia(FINE_POINTER_MEDIA);
     const sync = () => setFinePointer(mq.matches);
     sync();
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
 
+  useEffect(() => {
+    const delay = getDesktopInteractiveSnapshot() ? 220 : 16;
+    const timer = window.setTimeout(() => setMounted(true), delay);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   useMetalBend(metalRef, () => ({
     ...BEND_DEFAULTS,
     applyTo: "ring",
-    enabled: Boolean(finePointer && active),
+    enabled: Boolean(isDesktopInteractive && finePointer && active),
   }));
 
   const layoutClass = cn(fullWidth ? "block w-full" : "inline-flex", className);
+
+  // Mobile / touch layout (post-hydration): pure-GPU 60 FPS liquid metal border + sweeping sheen
+  if (mounted && !isDesktopInteractive) {
+    return (
+      <div
+        data-liquid-metal-mobile="true"
+        className={cn(
+          layoutClass,
+          "relative p-[2.5px] overflow-hidden active:scale-[0.98] transition-transform duration-150"
+        )}
+        style={{
+          borderRadius,
+          boxShadow:
+            "0 0 18px rgba(248, 250, 252, 0.16), 0 6px 20px rgba(0, 0, 0, 0.55)",
+        }}
+      >
+        <span aria-hidden="true" className="mfx-mobile-ring" />
+        <div
+          className="relative z-10 w-full overflow-hidden [&_button]:!bg-transparent [&_button]:!border-transparent [&_button]:!shadow-none [&_button]:hover:!bg-transparent [&_button]:active:!bg-transparent [&_button]:!text-[#F3F5F7]"
+          style={{
+            borderRadius: Math.max(2, borderRadius - 2.5),
+            background:
+              "linear-gradient(180deg, rgba(31, 38, 48, 0.98) 0%, rgba(15, 19, 25, 0.99) 100%)",
+            boxShadow:
+              "inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.5)",
+          }}
+        >
+          <span aria-hidden="true" className="mfx-mobile-sheen" />
+          <div className="relative z-10">{children}</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
