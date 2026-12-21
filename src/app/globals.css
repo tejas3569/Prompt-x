@@ -171,6 +171,43 @@
   }
 }
 
+/* Fallback GPU Liquid Metal ring for mobile devices where WebGL2 OffscreenCanvas is unavailable */
+@keyframes mfx-fallback-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.mfx-fallback-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 240%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    #cbd5e1 0deg,
+    #334155 32deg,
+    #f8fafc 64deg,
+    #7dd3fc 92deg,
+    #f97316 118deg,
+    #1e293b 148deg,
+    #ffffff 185deg,
+    #94a3b8 220deg,
+    #fb923c 254deg,
+    #38bdf8 278deg,
+    #0f172a 308deg,
+    #f1f5f9 338deg,
+    #cbd5e1 360deg
+  );
+  animation: mfx-fallback-spin 2.4s linear infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
 @theme inline {
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
