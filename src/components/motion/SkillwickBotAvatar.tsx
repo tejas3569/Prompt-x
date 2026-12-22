@@ -132,7 +132,11 @@ export function SkillwickBotAvatar({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let dpr = Math.min(2, window.devicePixelRatio || 1);
+    const isFinePointer =
+      typeof window !== "undefined" &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const maxDpr = isFinePointer ? 1.5 : 2;
+    let dpr = Math.min(maxDpr, window.devicePixelRatio || 1);
     const backing = Math.round(size * BOT_AVATAR_OVERSCAN * dpr);
     if (canvas.width !== backing || canvas.height !== backing) {
       canvas.width = backing;
@@ -141,7 +145,7 @@ export function SkillwickBotAvatar({
     drawCfg.dpr = dpr;
 
     const renderFrame = (stillNow: boolean) => {
-      const nextDpr = Math.min(2, window.devicePixelRatio || 1);
+      const nextDpr = Math.min(maxDpr, window.devicePixelRatio || 1);
       if (nextDpr !== dpr) {
         dpr = nextDpr;
         const nextBacking = Math.round(size * BOT_AVATAR_OVERSCAN * dpr);
@@ -161,9 +165,6 @@ export function SkillwickBotAvatar({
     let rectDirty = true;
     let scrolling = false;
     let pendingPointer: { x: number; y: number } | null = null;
-    const isFinePointer =
-      typeof window !== "undefined" &&
-      window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
     const markRectDirty = () => {
       rectDirty = true;
@@ -234,7 +235,7 @@ export function SkillwickBotAvatar({
       document.addEventListener("pointerleave", handlePointerLeave);
     }
 
-    let stepAccum = 0;
+    let stepAccum = isFinePointer ? -(seedFromKey(`${type}-${resolvedColor}`) * 0.046) : 0;
     const unsubRaf = subscribeRaf((_now, dt) => {
       if (paused || !inViewRef.current || !isPageVisible()) return;
       if (isFinePointer && scrolling) return;

@@ -602,8 +602,16 @@ export function SkillsHubClient({
     <ScrollReveal
       key={item.slug}
       className="min-w-0 flex"
-      onMouseEnter={() => void fetchSkillDetailCached(item.slug)}
-      onFocus={() => void fetchSkillDetailCached(item.slug)}
+      onMouseEnter={() => {
+        if (!detailCacheRef.current.has(item.slug)) {
+          void fetchSkillDetailCached(item.slug);
+        }
+      }}
+      onFocus={() => {
+        if (!detailCacheRef.current.has(item.slug)) {
+          void fetchSkillDetailCached(item.slug);
+        }
+      }}
     >
       <FloatingWindow
         interactive
@@ -867,6 +875,7 @@ export function SkillsHubClient({
               animateIn={false}
               title="Hub Workspace"
               badge={<Badge variant="outline">8 Panels</Badge>}
+              className="lg:shadow-md"
             >
               <div className="p-2.5">
                 <SkillwickBorderBeam borderRadius={12} waitForTypingKey="skills">
