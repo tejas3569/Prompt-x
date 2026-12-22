@@ -134,6 +134,9 @@ export function SkillsHubClient({
 
   const panelTopRef = useRef<HTMLElement | null>(null);
   const skillsGridTopRef = useRef<HTMLDivElement | null>(null);
+  const lastAppliedDiscoverKeyRef = useRef<string | null>(
+    initialCatalog ? "unified:all:popular:1:" : null
+  );
   const discoverCacheRef = useRef<
     Map<
       string,
@@ -373,16 +376,22 @@ export function SkillsHubClient({
     const cacheKey = `unified:${selectedCategory}:${sortBy}:${page}:${trimmedQ}`;
     if (discoverCacheRef.current.has(cacheKey)) {
       const hit = discoverCacheRef.current.get(cacheKey)!;
-      setDiscoverSkills(hit.skills);
-      setCategories(hit.categories);
-      setTotalPages(hit.totalPages);
-      setTotalAvailable(hit.totalAvailable);
-      setDiscoverLoading(false);
-      void prefetchMarketplaceDetailsBatch(hit.skills.map((s) => s.slug));
-      return;
+      if (lastAppliedDiscoverKeyRef.current !== cacheKey) {
+        lastAppliedDiscoverKeyRef.current = cacheKey;
+        setDiscoverSkills(hit.skills);
+        setCategories(hit.categories);
+        setTotalPages(hit.totalPages);
+        setTotalAvailable(hit.totalAvailable);
+        setDiscoverLoading(false);
+      }
+      const prefetchTimer = window.setTimeout(() => {
+        void prefetchMarketplaceDetailsBatch(hit.skills.map((s) => s.slug));
+      }, 650);
+      return () => window.clearTimeout(prefetchTimer);
     }
 
     let active = true;
+    let prefetchTimer = 0;
     async function syncDiscover() {
       setDiscoverLoading(true);
       try {
@@ -419,12 +428,17 @@ export function SkillsHubClient({
           totalPages: nextTotalPages,
           totalAvailable: nextTotalAvailable,
         });
+        lastAppliedDiscoverKeyRef.current = cacheKey;
 
         setDiscoverSkills(nextSkills);
         setCategories(nextCategories);
         setTotalPages(nextTotalPages);
         setTotalAvailable(nextTotalAvailable);
-        void prefetchMarketplaceDetailsBatch(nextSkills.map((s) => s.slug));
+        prefetchTimer = window.setTimeout(() => {
+          if (active) {
+            void prefetchMarketplaceDetailsBatch(nextSkills.map((s) => s.slug));
+          }
+        }, 650);
       } finally {
         if (active) setDiscoverLoading(false);
       }
@@ -432,6 +446,7 @@ export function SkillsHubClient({
     void syncDiscover();
     return () => {
       active = false;
+      window.clearTimeout(prefetchTimer);
     };
   }, [page, prefetchMarketplaceDetailsBatch, searchQuery, selectedCategory, sortBy]);
 
@@ -612,7 +627,7 @@ export function SkillsHubClient({
             {item.githubStars.toLocaleString()}
           </span>
         }
-        className="group w-full justify-between"
+        className="group w-full justify-between lg:shadow-md lg:hover:shadow-[0_10px_24px_rgba(234,88,12,0.14),0_12px_26px_rgba(0,0,0,0.5)]"
       >
         <div className="p-4 flex-1 flex flex-col justify-between gap-4 min-w-0">
           <div className="space-y-2.5 min-w-0">
@@ -694,7 +709,7 @@ export function SkillsHubClient({
             )}
           </div>
         }
-        className="w-full justify-between"
+        className="w-full justify-between lg:shadow-md lg:hover:shadow-[0_10px_24px_rgba(234,88,12,0.14),0_12px_26px_rgba(0,0,0,0.5)]"
       >
         <div className="p-4 flex-1 flex flex-col justify-between gap-3.5 min-w-0">
           <div className="space-y-2 min-w-0">
@@ -846,7 +861,7 @@ export function SkillsHubClient({
         }
       >
         {section === "overview" && (
-          <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-20">
+          <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-20 lg:[transform:translateZ(0)] lg:[contain:layout_style]">
             <FloatingWindow
               highlighted
               animateIn={false}
@@ -1027,7 +1042,7 @@ export function SkillsHubClient({
                     ))}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:[contain:layout_style]">
                     {discoverSkills.slice(0, 6).map(renderMarketplaceCard)}
                   </div>
                 )}
@@ -1055,7 +1070,7 @@ export function SkillsHubClient({
                       Explore Trending &rarr;
                     </button>
                   </div>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:[contain:layout_style]">
                     {trendingSkills.slice(0, 3).map(renderMarketplaceCard)}
                   </div>
                 </div>
@@ -1067,7 +1082,7 @@ export function SkillsHubClient({
                     <Sparkles className="h-4 w-4 text-[#FFC63E]" />
                     Recently Added
                   </h2>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:[contain:layout_style]">
                     {recentSkills.slice(0, 3).map(renderMarketplaceCard)}
                   </div>
                 </div>
@@ -1259,7 +1274,7 @@ export function SkillsHubClient({
                 </FloatingWindow>
               ) : (
                 <>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:[contain:layout_style]">
                     {discoverSkills.map(renderMarketplaceCard)}
                   </div>
 
@@ -1374,7 +1389,7 @@ export function SkillsHubClient({
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:[contain:layout_style]">
                 {categories.length === 0 ? (
                   <div className="sm:col-span-2 xl:col-span-3">
                     <FloatingWindow animateIn={false} title="Categories">
@@ -1405,7 +1420,7 @@ export function SkillsHubClient({
                               Open &rarr;
                             </span>
                           }
-                          className="w-full"
+                          className="w-full lg:shadow-md lg:hover:shadow-[0_10px_24px_rgba(234,88,12,0.14),0_12px_26px_rgba(0,0,0,0.5)]"
                         >
                           <div className="p-4">
                             <p className="text-xs text-ink-secondary leading-relaxed">
