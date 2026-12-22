@@ -42,6 +42,7 @@ import { SkillRewriterModal } from "@/components/skills/SkillRewriterModal";
 import { SkillLogo } from "@/components/skills/SkillLogo";
 import { SkillToolsPanel } from "@/components/skills/SkillToolsPanel";
 import type { InitialCuratedHubData } from "@/lib/skills/skillwick-catalog";
+import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { SkillwickBotRoster } from "@/components/motion/SkillwickBotAvatar";
 import { Badge } from "@/components/ui/Badge";
@@ -967,10 +968,12 @@ export function SkillsHubClient({
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <Button size="sm" onClick={() => selectSection("generator")}>
-                    <Wand2 className="h-3.5 w-3.5" />
-                    Generate Skill
-                  </Button>
+                  <LiquidMetalButton borderRadius={10}>
+                    <Button size="sm" onClick={() => selectSection("generator")}>
+                      <Wand2 className="h-3.5 w-3.5" />
+                      Generate Skill
+                    </Button>
+                  </LiquidMetalButton>
                   <Button
                     size="sm"
                     variant="outline"

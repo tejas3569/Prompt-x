@@ -134,77 +134,74 @@ export function HeroPromptLauncher() {
 
   return (
     <div className="mx-auto max-w-4xl w-full text-left">
-      <FloatingWindow
-        title="Quick Prompt Helper"
-        badge={
-          <Badge
-            variant="outline"
-            className="border-[#636B7B]/60 text-[#EFF1F0] bg-[#121714]"
-          >
-            Beginner Friendly
-          </Badge>
-        }
-        rightSlot={
-          <div className="inline-flex items-center gap-2">
-            <span className="text-[11px] font-mono text-[#D97706]">
-              Style: {mode}
-            </span>
-            <SkillwickBotAvatar
-              type="clover"
-              color="#EA580C"
-              size={24}
-              state={loading ? "working" : "default"}
-              glasses="round"
-              label={loading ? "Prompt bot working" : "Prompt bot ready"}
-            />
-          </div>
-        }
-        highlighted
-        animateIn={false}
-        showGlow={false}
-        className="[contain:layout_style]"
+      <SkillwickBorderBeam
+        energized={inputFocused || idea.trim().length > 0 || loading}
+        borderRadius={16}
+        waitForTypingKey="hero"
       >
-        <form onSubmit={handleQuickEnhance} className="p-3 sm:p-4">
-          <label htmlFor="hero-prompt-input" className="sr-only">
-            Describe what you want AI to help you with
-          </label>
-          <textarea
-            id="hero-prompt-input"
-            rows={2}
-            value={idea}
-            onFocus={() => setInputFocused(true)}
-            onBlur={() => setInputFocused(false)}
-            onChange={(e) => {
-              setIdea(e.target.value);
-              if (validationError && e.target.value.trim().length >= 3) {
-                setValidationError(null);
-              }
-            }}
-            aria-invalid={Boolean(validationError)}
-            aria-describedby={validationError ? "hero-prompt-error" : undefined}
-            placeholder='Describe what you need in plain words, e.g. "Build a portfolio website" or "Write a clear project plan"'
-            className="w-full resize-none bg-transparent px-2 py-1 text-sm sm:text-base text-ink placeholder:text-ink-muted focus:outline-none leading-relaxed"
-          />
-          <p
-            id="hero-prompt-error"
-            role="alert"
-            className={cn(
-              "min-h-[1.25rem] px-2 text-xs text-amber-300 transition-opacity duration-150",
-              validationError ? "opacity-100" : "opacity-0"
-            )}
-          >
-            {validationError ?? "\u00A0"}
-          </p>
-
-          <div className="mt-1.5 flex flex-col gap-2.5 border-t border-border-subtle pt-3 lg:flex-row lg:items-center lg:justify-between">
-            <SkillwickBorderBeam
-              energized={inputFocused || idea.trim().length > 0 || loading}
-              borderRadius={12}
-              waitForTypingKey="hero"
-              fullWidth={false}
-              className="max-w-full"
+        <FloatingWindow
+          title="Quick Prompt Helper"
+          badge={
+            <Badge
+              variant="outline"
+              className="border-[#636B7B]/60 text-[#EFF1F0] bg-[#121714]"
             >
-              <div className="max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-xl border border-border-subtle bg-elevated/45 p-1">
+              Beginner Friendly
+            </Badge>
+          }
+          rightSlot={
+            <div className="inline-flex items-center gap-2">
+              <span className="text-[11px] font-mono text-[#D97706]">
+                Style: {mode}
+              </span>
+              <SkillwickBotAvatar
+                type="clover"
+                color="#EA580C"
+                size={24}
+                state={loading ? "working" : "default"}
+                glasses="round"
+                label={loading ? "Prompt bot working" : "Prompt bot ready"}
+              />
+            </div>
+          }
+          highlighted
+          animateIn={false}
+          showGlow={false}
+          className="[contain:layout_style]"
+        >
+          <form onSubmit={handleQuickEnhance} className="p-3 sm:p-3.5">
+            <label htmlFor="hero-prompt-input" className="sr-only">
+              Describe what you want AI to help you with
+            </label>
+            <textarea
+              id="hero-prompt-input"
+              rows={2}
+              value={idea}
+              onFocus={() => setInputFocused(true)}
+              onBlur={() => setInputFocused(false)}
+              onChange={(e) => {
+                setIdea(e.target.value);
+                if (validationError && e.target.value.trim().length >= 3) {
+                  setValidationError(null);
+                }
+              }}
+              aria-invalid={Boolean(validationError)}
+              aria-describedby={validationError ? "hero-prompt-error" : undefined}
+              placeholder='Describe what you need in plain words, e.g. "Build a portfolio website" or "Write a clear project plan"'
+              className="w-full resize-none bg-transparent px-2 py-1 text-sm sm:text-base text-ink placeholder:text-ink-muted focus:outline-none leading-snug"
+            />
+            {validationError && (
+              <p
+                id="hero-prompt-error"
+                role="alert"
+                className="mt-1 px-2 text-xs text-amber-300"
+              >
+                {validationError}
+              </p>
+            )}
+
+            <div className="mt-2 flex flex-col gap-2.5 border-t border-border-subtle pt-2.5 lg:flex-row lg:items-center lg:justify-between">
+              <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <GooeyPills
                   items={ENHANCEMENT_MODES.map((m) => ({
                     id: m.id,
@@ -218,35 +215,35 @@ export function HeroPromptLauncher() {
                   buttonClassName="rounded-lg px-2.5 py-2 sm:py-1.5 min-h-[38px] text-xs font-medium whitespace-nowrap"
                 />
               </div>
-            </SkillwickBorderBeam>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <Link
-                href={studioHref}
-                className={buttonVariants({ variant: "outline", size: "sm" })}
-              >
-                Full Studio
-                <ArrowFwdIcon className="h-3.5 w-3.5" />
-              </Link>
-              <LiquidMetalButton borderRadius={12}>
-                <Button type="submit" size="md" disabled={loading}>
-                  {loading ? (
-                    <SkillwickOrb
-                      state="working"
-                      size={20}
-                      color="#F3F5F7"
-                      label="Enhancing prompt"
-                    />
-                  ) : (
-                    <WickSparkIcon className="h-4 w-4" />
-                  )}
-                  Improve My Prompt
-                </Button>
-              </LiquidMetalButton>
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <Link
+                  href={studioHref}
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                >
+                  Full Studio
+                  <ArrowFwdIcon className="h-3.5 w-3.5" />
+                </Link>
+                <LiquidMetalButton borderRadius={12}>
+                  <Button type="submit" size="md" disabled={loading}>
+                    {loading ? (
+                      <SkillwickOrb
+                        state="working"
+                        size={20}
+                        color="#F3F5F7"
+                        label="Enhancing prompt"
+                      />
+                    ) : (
+                      <WickSparkIcon className="h-4 w-4" />
+                    )}
+                    Improve My Prompt
+                  </Button>
+                </LiquidMetalButton>
+              </div>
             </div>
-          </div>
-        </form>
-      </FloatingWindow>
+          </form>
+        </FloatingWindow>
+      </SkillwickBorderBeam>
 
       {/* Floating Inline Output Window */}
       <AnimatePresence>
@@ -512,14 +509,16 @@ export function SkillsHubHomeSection() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2.5 shrink-0">
-                <Link
-                  href="/skills"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#CC5500] bg-[#CC5500] px-4 py-2.5 text-sm font-bold text-[#EFF1F0] shadow-sm transition-colors hover:bg-[#df620a] whitespace-nowrap"
-                >
-                  <SkillGridIcon className="h-4 w-4" />
-                  Open Skills Hub
-                  <ArrowFwdIcon className="h-4 w-4" />
-                </Link>
+                <LiquidMetalButton borderRadius={12}>
+                  <Link
+                    href="/skills"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#CC5500] bg-[#CC5500] px-4 py-2.5 text-sm font-bold text-[#EFF1F0] shadow-sm transition-colors hover:bg-[#df620a] whitespace-nowrap"
+                  >
+                    <SkillGridIcon className="h-4 w-4" />
+                    Open Skills Hub
+                    <ArrowFwdIcon className="h-4 w-4" />
+                  </Link>
+                </LiquidMetalButton>
               </div>
             </div>
 
@@ -728,16 +727,18 @@ export function FAQSection() {
               Start in Skills Hub right away or open Prompt Studio as a guest—no complex setup needed.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/skills"
-                className={buttonVariants({
-                  size: "lg",
-                  className: "border border-[#FFC63E]/70 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#df620a]",
-                })}
-              >
-                <SkillGridIcon className="h-4 w-4" />
-                Explore Skills Hub
-              </Link>
+              <LiquidMetalButton borderRadius={12}>
+                <Link
+                  href="/skills"
+                  className={buttonVariants({
+                    size: "lg",
+                    className: "border border-[#FFC63E]/70 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#df620a]",
+                  })}
+                >
+                  <SkillGridIcon className="h-4 w-4" />
+                  Explore Skills Hub
+                </Link>
+              </LiquidMetalButton>
               <Link
                 href="/studio"
                 className={buttonVariants({ variant: "outline", size: "lg" })}

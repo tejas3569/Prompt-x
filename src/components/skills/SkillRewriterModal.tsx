@@ -371,10 +371,12 @@ export function SkillRewriterModal({
                     Skillwick AI analyzes the reference architecture, invents a unique domain name, rewrites triggers, reorganizes workflows, writes fresh examples, and preserves original attribution.
                   </p>
                 </div>
-                <Button loading={isRewriting} onClick={handleRunRewrite}>
-                  <Wand2 className="h-4 w-4" />
-                  Transform with AI
-                </Button>
+                <LiquidMetalButton borderRadius={12}>
+                  <Button loading={isRewriting} onClick={handleRunRewrite}>
+                    <Wand2 className="h-4 w-4" />
+                    Transform with AI
+                  </Button>
+                </LiquidMetalButton>
               </div>
             ) : (
               <div className="space-y-4">

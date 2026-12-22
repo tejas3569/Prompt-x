@@ -10,6 +10,7 @@ import {
   HeroPromptLauncher,
   SkillsHubHomeSection,
 } from "@/components/landing/LandingSections";
+import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
@@ -46,8 +47,8 @@ export default function HomePage() {
         {/* Interactive WebGL2 FluxLines backdrop + luminous warm CSS glow fallback */}
         <HeroFluxBackground />
 
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-5 pb-8 sm:px-6 sm:pt-6 sm:pb-10 lg:py-10 lg:px-8 text-center">
-          <div className="mb-3 sm:mb-4 inline-flex max-w-full items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap border border-border-subtle bg-[#0E1216]/95 px-3 sm:px-3.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-mono uppercase tracking-wider sm:tracking-widest text-ink-secondary">
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-4 pb-6 sm:px-6 sm:pt-5 sm:pb-8 lg:py-4 xl:py-7 lg:px-8 text-center">
+          <div className="mb-2.5 sm:mb-3 inline-flex max-w-full items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap border border-border-subtle bg-[#0E1216]/95 px-3 sm:px-3.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-mono uppercase tracking-wider sm:tracking-widest text-ink-secondary">
             <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C] shrink-0" />
             <span className="shrink-0">Skillwick AI &middot;</span>
             <TypewriterCycle
@@ -63,7 +64,7 @@ export default function HomePage() {
 
           <h1
             id="hero-heading"
-            className="mx-auto max-w-4xl text-[1.7rem] sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-[-0.028em] text-ink leading-[1.2]"
+            className="mx-auto max-w-4xl text-[1.65rem] sm:text-4xl lg:text-[2.65rem] xl:text-[3.15rem] font-extrabold tracking-[-0.028em] text-ink leading-[1.16]"
           >
             <TypewriterSplitText
               prefix="Turn rough prompts into"
@@ -77,28 +78,30 @@ export default function HomePage() {
             />
           </h1>
 
-          <p className="mx-auto mt-3.5 max-w-[60ch] text-sm sm:text-base text-ink-secondary leading-relaxed">
+          <p className="mx-auto mt-2.5 xl:mt-3.5 max-w-[60ch] text-sm sm:text-[15px] xl:text-base text-ink-secondary leading-relaxed">
             Pick from {TOTAL_SKILLS_LABEL} audited AI agent skills, generate portable SKILL.md packs, and convert short notes into structured prompts for ChatGPT, Claude, Cursor, Gemini, and DeepSeek.
           </p>
 
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3 w-full">
-            <Link
-              href="/skills"
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#EA580C] bg-[#EA580C] px-5 py-2.5 text-sm font-semibold text-[#F3F5F7] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] hover:bg-[#F97316] active:translate-y-0 active:scale-[0.985] whitespace-nowrap"
-            >
-              <SkillGridIcon className="h-4 w-4 shrink-0" />
-              <span>Explore Skills Hub</span>
-            </Link>
+          <div className="mt-3.5 xl:mt-5 flex flex-wrap items-center justify-center gap-3 w-full">
+            <LiquidMetalButton borderRadius={12}>
+              <Link
+                href="/skills"
+                className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-[#EA580C] bg-[#EA580C] px-5 py-2 text-sm font-semibold text-[#F3F5F7] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] hover:bg-[#F97316] active:translate-y-0 active:scale-[0.985] whitespace-nowrap"
+              >
+                <SkillGridIcon className="h-4 w-4 shrink-0" />
+                <span>Explore Skills Hub</span>
+              </Link>
+            </LiquidMetalButton>
             <Link
               href="/studio"
-              className={buttonVariants({ variant: "outline", size: "md", className: "min-h-[44px]" })}
+              className={buttonVariants({ variant: "outline", size: "md", className: "min-h-[42px]" })}
             >
               <WickSparkIcon className="h-4 w-4 text-[#FFC63E]" />
               Open Skillwick Studio
             </Link>
           </div>
 
-          <div className="mt-5 w-full">
+          <div className="mt-3.5 xl:mt-5 w-full">
             <HeroPromptLauncher />
           </div>
         </div>

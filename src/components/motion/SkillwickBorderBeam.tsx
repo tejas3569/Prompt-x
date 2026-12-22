@@ -18,7 +18,8 @@ const BEAM_DESKTOP_CSS = `
   transform: translateZ(0);
 }
 [data-beam="{id}"] [data-beam-bloom] {
-  filter: blur(5px) brightness(1.35) saturate(1.25);
+  filter: blur(2px) brightness(1.35) saturate(1.25);
+  will-change: opacity;
 }
 `;
 

@@ -398,6 +398,7 @@ const FluxLines = ({
     };
 
     const onPointerMove = event => {
+      if (!visible) return;
       const wasInside = pointer.inside;
       locate(event);
       if (pointer.inside && !wasInside && magnet.active < 0.05) {
@@ -408,6 +409,7 @@ const FluxLines = ({
     };
 
     const onPointerDown = event => {
+      if (!visible) return;
       onPointerMove(event);
       if (!pointer.inside || !settingsRef.current.clickSwirl || reduce) return;
       swirl.x = pointer.x;

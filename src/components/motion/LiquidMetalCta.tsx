@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   BEND_DEFAULTS,
   GLOW_DEFAULTS,
@@ -14,7 +14,7 @@ import {
   type DeformFn,
   type MetalFxPreset,
 } from "metal-fx";
-import { isPageVisible, subscribeRaf } from "@/lib/motion/runtime";
+import { isPageVisible, subscribeRaf, subscribeVisibility } from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
 
 const METAL_SURFACE_STYLE: React.CSSProperties = {
@@ -99,7 +99,7 @@ export function LiquidMetalButton({
   children,
   fullWidth = false,
   preset = "chromatic",
-  strength = 0.95,
+  strength = 0.9,
   borderRadius = 12,
   className,
 }: {
@@ -112,6 +112,7 @@ export function LiquidMetalButton({
 }) {
   const [mounted, setMounted] = useState(false);
   const [active, setActive] = useState(false);
+  const [inView, setInView] = useState(true);
   const [finePointer, setFinePointer] = useState(true);
   const [webglReady, setWebglReady] = useState(true);
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -122,13 +123,44 @@ export function LiquidMetalButton({
     power: 0,
   });
   const tiltRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const pageVisible = useSyncExternalStore(
+    (cb) => subscribeVisibility(() => cb()),
+    () => isPageVisible(),
+    () => true
+  );
 
   useEffect(() => {
-    const rafId = requestAnimationFrame(() => {
+    let cancelled = false;
+    const mountMetal = () => {
+      if (cancelled) return;
       setWebglReady(canRunMetalFxWebGL());
       setMounted(true);
-    });
-    return () => cancelAnimationFrame(rafId);
+    };
+    const timer = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(mountMetal, { timeout: 550 });
+      } else {
+        mountMetal();
+      }
+    }, 240);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setInView(entry.isIntersecting);
+      },
+      { rootMargin: "140px", threshold: 0.01 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -290,7 +322,7 @@ export function LiquidMetalButton({
     >
       <span aria-hidden="true" className="mfx-fallback-ring" />
       <div
-        className="relative z-10 w-full overflow-hidden [&_button]:!bg-transparent [&_button]:!border-transparent [&_button]:!shadow-none [&_button]:hover:!bg-transparent [&_button]:!text-[#F3F5F7]"
+        className="relative z-10 w-full overflow-hidden [&_button]:!bg-transparent [&_button]:!border-transparent [&_button]:!shadow-none [&_button]:hover:!bg-transparent [&_button]:!text-[#F3F5F7] [&_a]:!bg-transparent [&_a]:!border-transparent [&_a]:!shadow-none [&_a]:hover:!bg-transparent [&_a]:!text-[#F3F5F7]"
         style={{
           borderRadius: Math.max(2, borderRadius - 2.5),
           background:
@@ -337,7 +369,7 @@ export function LiquidMetalButton({
             glowGain={1.45}
             ringCssPx={3}
             innerShadow
-            paused={false}
+            paused={!inView || !pageVisible}
             borderRadius={borderRadius}
             style={finePointer ? METAL_SURFACE_STYLE : METAL_DEFORM_STYLE}
             className={cn(fullWidth ? "w-full" : "inline-flex")}

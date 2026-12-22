@@ -17,7 +17,7 @@ import {
   type BotAvatarState,
   type BotAvatarType,
 } from "bot-avatars";
-import { isPageVisible, subscribeRaf } from "@/lib/motion/runtime";
+import { isPageVisible, subscribeRaf, subscribeScroll } from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
 
 const PATH_CACHE = new Map<string, Path2D>();
@@ -155,20 +155,39 @@ export function SkillwickBotAvatar({
     // Draw first frame immediately with `still: true` so the material bakes synchronously
     renderFrame(true);
 
+    let cachedRect: DOMRect | null = null;
+    let rectDirty = true;
+
+    const markRectDirty = () => {
+      rectDirty = true;
+    };
+
     const observer =
       typeof IntersectionObserver !== "undefined"
         ? new IntersectionObserver(
             (entries) => {
               inViewRef.current = entries.some((e) => e.isIntersecting);
+              rectDirty = true;
             },
             { rootMargin: "120px", threshold: 0.01 }
           )
         : null;
     observer?.observe(canvas);
 
+    const unsubScroll = subscribeScroll(markRectDirty);
+    const resizeObs =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(markRectDirty)
+        : null;
+    resizeObs?.observe(canvas);
+
     const handlePointerMove = (e: PointerEvent) => {
       if (!interactive || paused || !inViewRef.current) return;
-      const rect = canvas.getBoundingClientRect();
+      if (rectDirty || !cachedRect) {
+        cachedRect = canvas.getBoundingClientRect();
+        rectDirty = false;
+      }
+      const rect = cachedRect;
       const cx = rect.left + rect.width * 0.5;
       const cy = rect.top + rect.height * 0.5;
       const dx = e.clientX - cx;
@@ -208,6 +227,8 @@ export function SkillwickBotAvatar({
 
     return () => {
       unsubRaf();
+      unsubScroll();
+      resizeObs?.disconnect();
       observer?.disconnect();
       if (interactive) {
         window.removeEventListener("pointermove", handlePointerMove);
