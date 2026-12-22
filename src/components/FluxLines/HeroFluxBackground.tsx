@@ -26,11 +26,11 @@ export function HeroFluxBackground() {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       if (typeof window.requestIdleCallback === "function") {
-        window.requestIdleCallback(() => setReadyToMount(true), { timeout: 600 });
+        window.requestIdleCallback(() => setReadyToMount(true), { timeout: 850 });
       } else {
         setReadyToMount(true);
       }
-    }, 280);
+    }, 460);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -62,8 +62,8 @@ export function HeroFluxBackground() {
           clickSwirl
           intro
           transparent
-          maxFps={isDesktop ? 40 : 45}
-          dpr={isDesktop ? 0.75 : 0.9}
+          maxFps={isDesktop ? 32 : 45}
+          dpr={isDesktop ? 0.58 : 0.85}
         />
       )}
 

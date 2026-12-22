@@ -307,27 +307,34 @@ export function SkillToolsPanel({
 
   return (
     <div className="space-y-5">
-      <GooeyPills<ToolTab>
-        items={TOOL_TABS.map((t) => ({
-          id: t.id,
-          label: (
-            <span className="inline-flex items-center gap-2">
-              {t.icon}
-              {t.label}
-            </span>
-          ),
-        }))}
-        activeId={activeTool}
-        onSelect={(next) => {
-          setActiveTool(next);
-          setError(null);
-        }}
-        fill="#EA580C"
-        radius={10}
-        className="inline-block max-w-full rounded-2xl border border-border-subtle bg-surface p-1.5"
-        itemsClassName="flex flex-wrap items-center gap-1.5"
-        buttonClassName="rounded-[10px] px-3.5 py-2 text-xs font-medium"
-      />
+      <SkillwickBorderBeam
+        energized={loading}
+        borderRadius={16}
+        fullWidth={false}
+        className="max-w-full"
+      >
+        <GooeyPills<ToolTab>
+          items={TOOL_TABS.map((t) => ({
+            id: t.id,
+            label: (
+              <span className="inline-flex items-center gap-2">
+                {t.icon}
+                {t.label}
+              </span>
+            ),
+          }))}
+          activeId={activeTool}
+          onSelect={(next) => {
+            setActiveTool(next);
+            setError(null);
+          }}
+          fill="#EA580C"
+          radius={10}
+          className="block max-w-full rounded-2xl border border-border-subtle bg-surface p-1.5"
+          itemsClassName="flex flex-wrap items-center gap-1.5"
+          buttonClassName="rounded-[10px] px-3.5 py-2 text-xs font-medium"
+        />
+      </SkillwickBorderBeam>
 
       <FloatingWindow
         highlighted
@@ -543,25 +550,20 @@ export function SkillToolsPanel({
           </div>
         </FloatingWindow>
 
-        <SkillwickBorderBeam
-          energized={loading}
-          borderRadius={16}
-          className="lg:col-span-7"
+        <FloatingWindow
+          animateIn={false}
+          title="Tool Diagnostics & Output"
+          rightSlot={
+            <SkillwickBotAvatar
+              type="mech"
+              color="#38BDF8"
+              size={26}
+              state={loading ? "working" : "default"}
+              label={loading ? "Diagnostics agent working" : "Diagnostics agent ready"}
+            />
+          }
+          className="lg:col-span-7 h-full w-full"
         >
-          <FloatingWindow
-            animateIn={false}
-            title="Tool Diagnostics & Output"
-            rightSlot={
-              <SkillwickBotAvatar
-                type="mech"
-                color="#38BDF8"
-                size={26}
-                state={loading ? "working" : "default"}
-                label={loading ? "Diagnostics agent working" : "Diagnostics agent ready"}
-              />
-            }
-            className="h-full w-full"
-          >
           <div className="p-5 space-y-4">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -826,7 +828,6 @@ export function SkillToolsPanel({
             </AnimatePresence>
           </div>
         </FloatingWindow>
-        </SkillwickBorderBeam>
       </div>
     </div>
   );

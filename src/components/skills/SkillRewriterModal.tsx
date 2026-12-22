@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
 import { GooeyPills } from "@/components/motion/GooeyPills";
+import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import type { ImportedSourceDraft } from "@/components/skills/SkillImportModal";
 import {
@@ -325,33 +326,35 @@ export function SkillRewriterModal({
               </span>
 
               {result && (
-                <GooeyPills<"preview" | "edit">
-                  items={[
-                    {
-                      id: "preview",
-                      label: (
-                        <span className="inline-flex items-center gap-1">
-                          <Eye className="h-3.5 w-3.5" /> Preview
-                        </span>
-                      ),
-                    },
-                    {
-                      id: "edit",
-                      label: (
-                        <span className="inline-flex items-center gap-1">
-                          <Code2 className="h-3.5 w-3.5" /> Edit Markdown
-                        </span>
-                      ),
-                    },
-                  ]}
-                  activeId={viewMode}
-                  onSelect={setViewMode}
-                  fill="#EA580C"
-                  radius={8}
-                  className="rounded-xl border border-border-subtle bg-elevated/50 p-0.5"
-                  itemsClassName="flex items-center gap-1"
-                  buttonClassName="rounded-lg px-2.5 py-1 text-xs font-medium"
-                />
+                <SkillwickBorderBeam borderRadius={12} fullWidth={false}>
+                  <GooeyPills<"preview" | "edit">
+                    items={[
+                      {
+                        id: "preview",
+                        label: (
+                          <span className="inline-flex items-center gap-1">
+                            <Eye className="h-3.5 w-3.5" /> Preview
+                          </span>
+                        ),
+                      },
+                      {
+                        id: "edit",
+                        label: (
+                          <span className="inline-flex items-center gap-1">
+                            <Code2 className="h-3.5 w-3.5" /> Edit Markdown
+                          </span>
+                        ),
+                      },
+                    ]}
+                    activeId={viewMode}
+                    onSelect={setViewMode}
+                    fill="#EA580C"
+                    radius={8}
+                    className="rounded-xl border border-border-subtle bg-elevated/50 p-0.5"
+                    itemsClassName="flex items-center gap-1"
+                    buttonClassName="rounded-lg px-2.5 py-1 text-xs font-medium"
+                  />
+                </SkillwickBorderBeam>
               )}
             </div>
 

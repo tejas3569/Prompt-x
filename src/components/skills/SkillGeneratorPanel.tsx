@@ -446,67 +446,64 @@ export function SkillGeneratorPanel({
         </div>
       </FloatingWindow>
 
-      <SkillwickBorderBeam
-        energized={generating}
-        borderRadius={16}
-        className="lg:col-span-7 flex flex-col"
+      <FloatingWindow
+        animateIn={false}
+        title="Generated / Custom SKILL.md Output"
+        rightSlot={
+          <SkillwickBotAvatar
+            type="droid"
+            color="#F59E0B"
+            size={26}
+            state={generating ? "working" : "default"}
+            headphones
+            label={generating ? "Skill builder agent working" : "Skill builder agent ready"}
+          />
+        }
+        className="lg:col-span-7 h-full w-full flex flex-col"
       >
-        <FloatingWindow
-          animateIn={false}
-          title="Generated / Custom SKILL.md Output"
-          rightSlot={
-            <SkillwickBotAvatar
-              type="droid"
-              color="#F59E0B"
-              size={26}
-              state={generating ? "working" : "default"}
-              headphones
-              label={generating ? "Skill builder agent working" : "Skill builder agent ready"}
-            />
-          }
-          className="h-full w-full flex flex-col"
-        >
         <div className="p-5 space-y-4 flex-1 flex flex-col justify-between">
           {skillMd && !generating && (
             <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
               <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                 Output View
               </span>
-              <GooeyPills<"preview" | "raw" | "quality">
-                items={[
-                  {
-                    id: "preview",
-                    label: (
-                      <span className="inline-flex items-center gap-1">
-                        <Eye className="h-3.5 w-3.5" /> Preview
-                      </span>
-                    ),
-                  },
-                  {
-                    id: "raw",
-                    label: (
-                      <span className="inline-flex items-center gap-1">
-                        <Code2 className="h-3.5 w-3.5" /> Edit
-                      </span>
-                    ),
-                  },
-                  {
-                    id: "quality",
-                    label: (
-                      <span className="inline-flex items-center gap-1">
-                        <Gauge className="h-3.5 w-3.5" /> Score
-                      </span>
-                    ),
-                  },
-                ]}
-                activeId={viewMode}
-                onSelect={setViewMode}
-                fill="#EA580C"
-                radius={8}
-                className="rounded-xl border border-border-subtle bg-elevated/50 p-1"
-                itemsClassName="flex items-center gap-1"
-                buttonClassName="rounded-lg px-2.5 py-1.5 text-xs font-medium"
-              />
+              <SkillwickBorderBeam borderRadius={12} fullWidth={false}>
+                <GooeyPills<"preview" | "raw" | "quality">
+                  items={[
+                    {
+                      id: "preview",
+                      label: (
+                        <span className="inline-flex items-center gap-1">
+                          <Eye className="h-3.5 w-3.5" /> Preview
+                        </span>
+                      ),
+                    },
+                    {
+                      id: "raw",
+                      label: (
+                        <span className="inline-flex items-center gap-1">
+                          <Code2 className="h-3.5 w-3.5" /> Edit
+                        </span>
+                      ),
+                    },
+                    {
+                      id: "quality",
+                      label: (
+                        <span className="inline-flex items-center gap-1">
+                          <Gauge className="h-3.5 w-3.5" /> Score
+                        </span>
+                      ),
+                    },
+                  ]}
+                  activeId={viewMode}
+                  onSelect={setViewMode}
+                  fill="#EA580C"
+                  radius={8}
+                  className="rounded-xl border border-border-subtle bg-elevated/50 p-1"
+                  itemsClassName="flex items-center gap-1"
+                  buttonClassName="rounded-lg px-2.5 py-1.5 text-xs font-medium"
+                />
+              </SkillwickBorderBeam>
             </div>
           )}
           {generating ? (
@@ -718,7 +715,6 @@ export function SkillGeneratorPanel({
           )}
         </div>
       </FloatingWindow>
-      </SkillwickBorderBeam>
     </div>
   );
 }

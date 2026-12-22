@@ -160,13 +160,13 @@ export function SkillwickBorderBeam({
     <div
       ref={hostRef}
       className={cn(
-        "relative",
+        "relative min-w-0",
         fullWidth ? "w-full" : "inline-flex w-fit",
         className
       )}
       style={{ borderRadius }}
     >
-      <div className="relative z-10 h-full w-full lg:[isolation:isolate] lg:[transform:translateZ(0)]">
+      <div className="relative z-10 min-w-0 h-full w-full lg:[isolation:isolate] lg:[transform:translateZ(0)]">
         {children}
       </div>
       {glowAllowed && (
