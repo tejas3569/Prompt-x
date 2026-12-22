@@ -442,6 +442,8 @@ export function SkillwickPrismStage({
   const [urgentViewport, setUrgentViewport] = useState(false);
   const [prewarmReady, setPrewarmReady] = useState(false);
   const [inView, setInView] = useState(false);
+  const [scrolling, setScrolling] = useState(false);
+  const inViewRef = useRef(false);
   const [contextLost, setContextLost] = useState(false);
   const [ready, setReady] = useState(false);
 
@@ -493,7 +495,9 @@ export function SkillwickPrismStage({
     );
     const ioVisible = new IntersectionObserver(
       (entries) => {
-        setInView(entries.some((e) => e.isIntersecting));
+        const visibleNow = entries.some((e) => e.isIntersecting);
+        inViewRef.current = visibleNow;
+        setInView(visibleNow);
       },
       { rootMargin: "220px" }
     );
@@ -508,7 +512,11 @@ export function SkillwickPrismStage({
   }, []);
 
   useEffect(() => {
-    return subscribeScroll(({ scrollY }) => {
+    return subscribeScroll(({ scrollY, scrolling: activeScroll }) => {
+      if (!isCompact) {
+        setScrolling((prev) => (prev === activeScroll ? prev : activeScroll));
+      }
+      if (!inViewRef.current) return;
       const el = containerRef.current;
       if (el) {
         const rect = el.getBoundingClientRect();
@@ -518,7 +526,7 @@ export function SkillwickPrismStage({
         scrollProgress.current = Math.min(1, scrollY / 1400);
       }
     });
-  }, []);
+  }, [isCompact]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -535,7 +543,7 @@ export function SkillwickPrismStage({
     webglSupported &&
     !contextLost &&
     (urgentViewport || (nearViewport && prewarmReady));
-  const activeLoop = inView && pageVisible;
+  const activeLoop = inView && pageVisible && (isCompact || !scrolling);
 
   return (
     <div
@@ -561,7 +569,7 @@ export function SkillwickPrismStage({
 
       {showCanvas && (
         <Canvas
-          dpr={[1, 1.25]}
+          dpr={isCompact ? [1, 1.25] : 1}
           frameloop="demand"
           camera={{ position: [0, 0, isCompact ? 5.3 : 4.95], fov: 38 }}
           gl={{

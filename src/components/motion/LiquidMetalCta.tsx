@@ -14,7 +14,12 @@ import {
   type DeformFn,
   type MetalFxPreset,
 } from "metal-fx";
-import { isPageVisible, subscribeRaf, subscribeVisibility } from "@/lib/motion/runtime";
+import {
+  isPageVisible,
+  subscribeRaf,
+  subscribeScroll,
+  subscribeVisibility,
+} from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
 
 const METAL_SURFACE_STYLE: React.CSSProperties = {
@@ -113,6 +118,7 @@ export function LiquidMetalButton({
   const [mounted, setMounted] = useState(false);
   const [active, setActive] = useState(false);
   const [inView, setInView] = useState(true);
+  const [scrolling, setScrolling] = useState(false);
   const [finePointer, setFinePointer] = useState(true);
   const [webglReady, setWebglReady] = useState(true);
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -193,11 +199,18 @@ export function LiquidMetalButton({
     return () => mq.removeEventListener("change", sync);
   }, []);
 
+  useEffect(() => {
+    if (!finePointer) return;
+    return subscribeScroll(({ scrolling: activeScroll }) => {
+      setScrolling((prev) => (prev === activeScroll ? prev : activeScroll));
+    });
+  }, [finePointer]);
+
   // Desktop hover cursor bend
   useMetalBend(metalRef, () => ({
     ...BEND_DEFAULTS,
     applyTo: "ring",
-    enabled: Boolean(webglReady && finePointer && active),
+    enabled: Boolean(webglReady && finePointer && active && !scrolling),
   }));
 
   // Mobile continuous liquid-mercury wave + tilt/tap deformation via public setInstanceDeform
@@ -369,7 +382,7 @@ export function LiquidMetalButton({
             glowGain={1.45}
             ringCssPx={3}
             innerShadow
-            paused={!inView || !pageVisible}
+            paused={!inView || !pageVisible || (finePointer && scrolling)}
             borderRadius={borderRadius}
             style={finePointer ? METAL_SURFACE_STYLE : METAL_DEFORM_STYLE}
             className={cn(fullWidth ? "w-full" : "inline-flex")}

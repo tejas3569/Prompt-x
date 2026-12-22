@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { subscribeResize } from "@/lib/motion/runtime";
+import { subscribeResize, subscribeScroll } from "@/lib/motion/runtime";
 
 const FluxLines = dynamic(() => import("./FluxLines"), {
   ssr: false,
@@ -16,12 +16,20 @@ const FluxLines = dynamic(() => import("./FluxLines"), {
 export function HeroFluxBackground() {
   const [isDesktop, setIsDesktop] = useState(true);
   const [readyToMount, setReadyToMount] = useState(false);
+  const [scrolling, setScrolling] = useState(false);
 
   useEffect(() => {
     const sync = (w: number) => setIsDesktop(w >= 768);
     sync(window.innerWidth);
     return subscribeResize(({ width }) => sync(width));
   }, []);
+
+  useEffect(() => {
+    if (!isDesktop) return;
+    return subscribeScroll(({ scrolling: active }) => {
+      setScrolling((prev) => (prev === active ? prev : active));
+    });
+  }, [isDesktop]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -56,14 +64,15 @@ export function HeroFluxBackground() {
           lineWidth={1.1}
           flowDirection="down"
           opacity={0.65}
+          paused={isDesktop && scrolling}
           mouseInteraction
           mouseStrength={0.95}
           mouseRadius={0.36}
           clickSwirl
           intro
           transparent
-          maxFps={isDesktop ? 24 : 36}
-          dpr={isDesktop ? 0.45 : 0.78}
+          maxFps={isDesktop ? 22 : 36}
+          dpr={isDesktop ? 0.34 : 0.78}
         />
       )}
 
