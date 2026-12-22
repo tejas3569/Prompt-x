@@ -627,7 +627,7 @@ export function SkillsHubClient({
             {item.githubStars.toLocaleString()}
           </span>
         }
-        className="group w-full justify-between lg:shadow-sm lg:ring-0 lg:hover:shadow-[0_10px_22px_rgba(234,88,12,0.14),0_12px_24px_rgba(0,0,0,0.45)]"
+        className="group w-full justify-between lg:shadow-md lg:hover:shadow-[0_10px_24px_rgba(234,88,12,0.14),0_12px_26px_rgba(0,0,0,0.5)]"
       >
         <div className="p-4 flex-1 flex flex-col justify-between gap-4 min-w-0">
           <div className="space-y-2.5 min-w-0">
@@ -709,7 +709,7 @@ export function SkillsHubClient({
             )}
           </div>
         }
-        className="w-full justify-between lg:shadow-sm lg:ring-0 lg:hover:shadow-[0_10px_22px_rgba(234,88,12,0.14),0_12px_24px_rgba(0,0,0,0.45)]"
+        className="w-full justify-between lg:shadow-md lg:hover:shadow-[0_10px_24px_rgba(234,88,12,0.14),0_12px_26px_rgba(0,0,0,0.5)]"
       >
         <div className="p-4 flex-1 flex flex-col justify-between gap-3.5 min-w-0">
           <div className="space-y-2 min-w-0">
@@ -861,13 +861,12 @@ export function SkillsHubClient({
         }
       >
         {section === "overview" && (
-          <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-20 lg:[contain:layout_style]">
+          <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-20 lg:[transform:translateZ(0)] lg:[contain:layout_style]">
             <FloatingWindow
               highlighted
               animateIn={false}
               title="Hub Workspace"
               badge={<Badge variant="outline">8 Panels</Badge>}
-              className="lg:shadow-md"
             >
               <div className="p-2.5">
                 <SkillwickBorderBeam borderRadius={12} waitForTypingKey="skills">
@@ -917,7 +916,7 @@ export function SkillsHubClient({
               </div>
             </FloatingWindow>
 
-            <FloatingWindow showDots={false} title="Skillwick Native Library" className="hidden lg:flex lg:shadow-sm lg:ring-0">
+            <FloatingWindow showDots={false} title="Skillwick Native Library" className="hidden lg:flex">
               <div className="p-4 space-y-2">
                 <p className="text-xs text-ink-secondary leading-relaxed">
                   Every built-in skill is engineered directly for Skillwick with clear triggers, workflows, and ready-to-export SKILL.md packs.
@@ -1051,7 +1050,7 @@ export function SkillsHubClient({
 
               {/* Trending & Recently Added */}
               {trendingSkills.length > 0 && (
-                <div className="space-y-3 lg:[content-visibility:auto] lg:[contain-intrinsic-size:auto_320px]">
+                <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <h2 className="text-base font-semibold text-ink flex items-center gap-2">
                       <Flame className="h-4 w-4 text-[#CC5500]" />
@@ -1078,7 +1077,7 @@ export function SkillsHubClient({
               )}
 
               {recentSkills.length > 0 && (
-                <div className="space-y-3 lg:[content-visibility:auto] lg:[contain-intrinsic-size:auto_320px]">
+                <div className="space-y-3">
                   <h2 className="text-base font-semibold text-ink flex items-center gap-2">
                     <Sparkles className="h-4 w-4 text-[#FFC63E]" />
                     Recently Added
@@ -1090,8 +1089,8 @@ export function SkillsHubClient({
               )}
 
               {/* Bottom Summary Floating Cards: Catalog, Saved Library, Export Packs */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 pt-2 lg:[content-visibility:auto] lg:[contain-intrinsic-size:auto_150px]">
-                <FloatingWindow interactive showDots={false} title="Catalog" className="lg:shadow-sm lg:ring-0">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 pt-2">
+                <FloatingWindow interactive showDots={false} title="Catalog">
                   <div className="p-4">
                     <div className="text-2xl font-bold text-ink tabular-nums">
                       1,540 Skills
@@ -1101,7 +1100,7 @@ export function SkillsHubClient({
                     </div>
                   </div>
                 </FloatingWindow>
-                <FloatingWindow interactive showDots={false} title="Saved Library" className="lg:shadow-sm lg:ring-0">
+                <FloatingWindow interactive showDots={false} title="Saved Library">
                   <div className="p-4">
                     <div className="text-2xl font-bold text-[#CC5500]">
                       {mySkills.length}
@@ -1112,7 +1111,7 @@ export function SkillsHubClient({
                     </div>
                   </div>
                 </FloatingWindow>
-                <FloatingWindow interactive showDots={false} title="Export Packs" className="lg:shadow-sm lg:ring-0">
+                <FloatingWindow interactive showDots={false} title="Export Packs">
                   <div className="p-4">
                     <div className="text-2xl font-bold text-[#FFC63E]">
                       SKILL.md + ZIP

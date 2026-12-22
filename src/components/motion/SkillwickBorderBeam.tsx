@@ -17,11 +17,8 @@ const BEAM_DESKTOP_CSS = `
   contain: strict;
   transform: translateZ(0);
 }
-[data-beam="{id}"]::before {
-  display: none;
-}
 [data-beam="{id}"] [data-beam-bloom] {
-  filter: brightness(1.42) saturate(1.25);
+  filter: brightness(1.38) saturate(1.25);
   will-change: opacity;
 }
 `;
