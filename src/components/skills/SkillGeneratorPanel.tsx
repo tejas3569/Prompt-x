@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useDeferredValue, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BookmarkPlus,
@@ -46,6 +46,39 @@ import type {
   SkillTargetAgent,
 } from "@/types/skill";
 
+const COMPLEXITY_ITEMS = [
+  { id: "focused" as const, label: "Focused" },
+  { id: "standard" as const, label: "Standard" },
+  { id: "comprehensive" as const, label: "Comprehensive" },
+];
+
+const VIEW_MODE_ITEMS = [
+  {
+    id: "preview" as const,
+    label: (
+      <span className="inline-flex items-center gap-1">
+        <Eye className="h-3.5 w-3.5" /> Preview
+      </span>
+    ),
+  },
+  {
+    id: "raw" as const,
+    label: (
+      <span className="inline-flex items-center gap-1">
+        <Code2 className="h-3.5 w-3.5" /> Edit
+      </span>
+    ),
+  },
+  {
+    id: "quality" as const,
+    label: (
+      <span className="inline-flex items-center gap-1">
+        <Gauge className="h-3.5 w-3.5" /> Score
+      </span>
+    ),
+  },
+];
+
 export function SkillGeneratorPanel({
   mode,
   existingNames,
@@ -81,19 +114,22 @@ export function SkillGeneratorPanel({
   const [saving, setSaving] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
 
+  const deferredName = useDeferredValue(name);
+  const deferredSkillMd = useDeferredValue(skillMd);
+
   const liveQuality = useMemo(() => {
-    if (!skillMd.trim()) return null;
+    if (!deferredSkillMd.trim()) return null;
     return evaluateSkillQualityDeterministic(
-      name.trim() || "Skillwick Skill",
-      skillMd,
+      deferredName.trim() || "Skillwick Skill",
+      deferredSkillMd,
       targetAgent
     );
-  }, [name, skillMd, targetAgent]);
+  }, [deferredName, deferredSkillMd, targetAgent]);
 
   const liveSafetyWarnings = useMemo(() => {
-    if (!skillMd.trim()) return [];
-    return scanSkillSafety(skillMd);
-  }, [skillMd]);
+    if (!deferredSkillMd.trim()) return [];
+    return scanSkillSafety(deferredSkillMd);
+  }, [deferredSkillMd]);
 
   const handleGenerate = async () => {
     setGenError(null);
@@ -225,7 +261,7 @@ export function SkillGeneratorPanel({
             {mode === "generator" ? "Skillwick Enhanced Pipeline" : "Manual Spec"}
           </Badge>
         }
-        className="lg:col-span-5"
+        className="lg:col-span-5 lg:shadow-md lg:[contain:layout_style]"
       >
         <div className="p-5 space-y-4">
           <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3 text-xs text-ink-secondary leading-relaxed">
@@ -281,11 +317,7 @@ export function SkillGeneratorPanel({
               <div className="space-y-1.5">
                 <span className="text-xs font-medium text-ink-secondary">Complexity</span>
                 <GooeyPills<"focused" | "standard" | "comprehensive">
-                  items={[
-                    { id: "focused", label: "Focused" },
-                    { id: "standard", label: "Standard" },
-                    { id: "comprehensive", label: "Comprehensive" },
-                  ]}
+                  items={COMPLEXITY_ITEMS}
                   activeId={complexity}
                   onSelect={setComplexity}
                   fill="#EA580C"
@@ -459,7 +491,7 @@ export function SkillGeneratorPanel({
             label={generating ? "Skill builder agent working" : "Skill builder agent ready"}
           />
         }
-        className="lg:col-span-7 h-full w-full flex flex-col"
+        className="lg:col-span-7 h-full w-full flex flex-col lg:shadow-md lg:[contain:layout_style]"
       >
         <div className="p-5 space-y-4 flex-1 flex flex-col justify-between">
           {skillMd && !generating && (
@@ -469,32 +501,7 @@ export function SkillGeneratorPanel({
               </span>
               <SkillwickBorderBeam borderRadius={12} fullWidth={false}>
                 <GooeyPills<"preview" | "raw" | "quality">
-                  items={[
-                    {
-                      id: "preview",
-                      label: (
-                        <span className="inline-flex items-center gap-1">
-                          <Eye className="h-3.5 w-3.5" /> Preview
-                        </span>
-                      ),
-                    },
-                    {
-                      id: "raw",
-                      label: (
-                        <span className="inline-flex items-center gap-1">
-                          <Code2 className="h-3.5 w-3.5" /> Edit
-                        </span>
-                      ),
-                    },
-                    {
-                      id: "quality",
-                      label: (
-                        <span className="inline-flex items-center gap-1">
-                          <Gauge className="h-3.5 w-3.5" /> Score
-                        </span>
-                      ),
-                    },
-                  ]}
+                  items={VIEW_MODE_ITEMS}
                   activeId={viewMode}
                   onSelect={setViewMode}
                   fill="#EA580C"
@@ -617,7 +624,7 @@ export function SkillGeneratorPanel({
                   >
                     {viewMode === "preview" ? (
                       <div className="rounded-xl border border-border-subtle bg-elevated/35 p-4 sm:p-5 max-h-[460px] overflow-y-auto">
-                        <SafeSkillMarkdownPreview content={skillMd} />
+                        <SafeSkillMarkdownPreview content={deferredSkillMd} />
                       </div>
                     ) : viewMode === "raw" ? (
                       <Textarea
