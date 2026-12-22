@@ -23,6 +23,19 @@ const BEAM_DESKTOP_CSS = `
 }
 `;
 
+class BeamErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 /**
  * Isolated overlay rendering the genuine `border-beam` component from libraries.dev.
  * Kept as a sibling `pointer-events-none` layer over an empty box so `@property --beam-angle`
@@ -59,22 +72,24 @@ export function SkillwickBeamOverlay({
       )}
       style={{ borderRadius }}
     >
-      <BorderBeam
-        size="md"
-        colorVariant={colorVariant}
-        staticColors={staticColors}
-        theme="dark"
-        active={active}
-        borderRadius={borderRadius}
-        strength={energized ? activeStrength : restStrength}
-        brightness={energized ? 1.6 : 1.38}
-        duration={durationSec}
-        glowSize={compact ? 0.88 : energized ? 1.05 : 0.92}
-        css={compact ? undefined : BEAM_DESKTOP_CSS}
-        className="h-full w-full"
-      >
-        <div className="h-full w-full" style={{ borderRadius }} />
-      </BorderBeam>
+      <BeamErrorBoundary>
+        <BorderBeam
+          size="md"
+          colorVariant={colorVariant}
+          staticColors={staticColors}
+          theme="dark"
+          active={active}
+          borderRadius={borderRadius}
+          strength={energized ? activeStrength : restStrength}
+          brightness={energized ? 1.6 : 1.38}
+          duration={durationSec}
+          glowSize={compact ? 0.88 : energized ? 1.05 : 0.92}
+          css={compact ? undefined : BEAM_DESKTOP_CSS}
+          className="h-full w-full"
+        >
+          <div className="h-full w-full" style={{ borderRadius }} />
+        </BorderBeam>
+      </BeamErrorBoundary>
     </div>
   );
 }
