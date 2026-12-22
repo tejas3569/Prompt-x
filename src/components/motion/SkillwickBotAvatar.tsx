@@ -234,7 +234,7 @@ export function SkillwickBotAvatar({
       document.addEventListener("pointerleave", handlePointerLeave);
     }
 
-    let stepAccum = 0;
+    let stepAccum = isFinePointer ? -(seedFromKey(`${type}-${resolvedColor}`) * 0.046) : 0;
     const unsubRaf = subscribeRaf((_now, dt) => {
       if (paused || !inViewRef.current || !isPageVisible()) return;
       if (isFinePointer && scrolling) return;
