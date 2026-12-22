@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
 import { GooeyPills } from "@/components/motion/GooeyPills";
-import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import type { ImportedSourceDraft } from "@/components/skills/SkillImportModal";
 import {
@@ -326,35 +325,33 @@ export function SkillRewriterModal({
               </span>
 
               {result && (
-                <SkillwickBorderBeam borderRadius={12} fullWidth={false}>
-                  <GooeyPills<"preview" | "edit">
-                    items={[
-                      {
-                        id: "preview",
-                        label: (
-                          <span className="inline-flex items-center gap-1">
-                            <Eye className="h-3.5 w-3.5" /> Preview
-                          </span>
-                        ),
-                      },
-                      {
-                        id: "edit",
-                        label: (
-                          <span className="inline-flex items-center gap-1">
-                            <Code2 className="h-3.5 w-3.5" /> Edit Markdown
-                          </span>
-                        ),
-                      },
-                    ]}
-                    activeId={viewMode}
-                    onSelect={setViewMode}
-                    fill="#EA580C"
-                    radius={8}
-                    className="rounded-xl border border-border-subtle bg-elevated/50 p-0.5"
-                    itemsClassName="flex items-center gap-1"
-                    buttonClassName="rounded-lg px-2.5 py-1 text-xs font-medium"
-                  />
-                </SkillwickBorderBeam>
+                <GooeyPills<"preview" | "edit">
+                  items={[
+                    {
+                      id: "preview",
+                      label: (
+                        <span className="inline-flex items-center gap-1">
+                          <Eye className="h-3.5 w-3.5" /> Preview
+                        </span>
+                      ),
+                    },
+                    {
+                      id: "edit",
+                      label: (
+                        <span className="inline-flex items-center gap-1">
+                          <Code2 className="h-3.5 w-3.5" /> Edit Markdown
+                        </span>
+                      ),
+                    },
+                  ]}
+                  activeId={viewMode}
+                  onSelect={setViewMode}
+                  fill="#EA580C"
+                  radius={8}
+                  className="rounded-xl border border-border-subtle bg-elevated/50 p-0.5"
+                  itemsClassName="flex items-center gap-1"
+                  buttonClassName="rounded-lg px-2.5 py-1 text-xs font-medium"
+                />
               )}
             </div>
 
@@ -371,12 +368,10 @@ export function SkillRewriterModal({
                     Skillwick AI analyzes the reference architecture, invents a unique domain name, rewrites triggers, reorganizes workflows, writes fresh examples, and preserves original attribution.
                   </p>
                 </div>
-                <LiquidMetalButton borderRadius={12}>
-                  <Button loading={isRewriting} onClick={handleRunRewrite}>
-                    <Wand2 className="h-4 w-4" />
-                    Transform with AI
-                  </Button>
-                </LiquidMetalButton>
+                <Button loading={isRewriting} onClick={handleRunRewrite}>
+                  <Wand2 className="h-4 w-4" />
+                  Transform with AI
+                </Button>
               </div>
             ) : (
               <div className="space-y-4">

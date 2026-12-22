@@ -1,13 +1,12 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { subscribeRaf } from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
 
 /**
  * Zero-rerender sequential type-then-stream reveal for the Before/After showcase:
  * Keeps all `<AnimatePresence mode="wait">` transitions intact while updating DOM `textContent`
- * on the shared VSYNC `requestAnimationFrame` loop (0 React re-renders, zero timer beat).
+ * directly via refs (0 React re-renders during typing/streaming).
  */
 export function useBeforeAfterTypeStream({
   rawText,
@@ -34,7 +33,6 @@ export function useBeforeAfterTypeStream({
   useEffect(() => {
     let cancelled = false;
     let timerId = 0;
-    let unsubRaf: (() => void) | null = null;
     let observer: IntersectionObserver | null = null;
 
     const runSequence = () => {
@@ -46,65 +44,40 @@ export function useBeforeAfterTypeStream({
       if (rawCaretRef.current) rawCaretRef.current.style.display = "inline-block";
       if (streamCaretRef.current) streamCaretRef.current.style.display = "none";
 
-      let phase: "wait-raw" | "raw" | "wait-stream" | "stream" | "done" = "wait-raw";
-      let elapsedMs = 0;
       let rawPos = 0;
       let streamPos = 0;
 
-      unsubRaf = subscribeRaf((_now, dt) => {
+      const stepRaw = () => {
         if (cancelled) return;
-        elapsedMs += dt * 1000;
-
-        if (phase === "wait-raw") {
-          if (elapsedMs < 180) return;
-          elapsedMs = 0;
-          phase = "raw";
+        rawPos = Math.min(rawText.length, rawPos + 1);
+        if (rawTextRef.current) {
+          rawTextRef.current.textContent = rawText.slice(0, rawPos);
         }
-
-        if (phase === "raw") {
-          const steps = Math.floor(elapsedMs / rawSpeedMs);
-          if (steps <= 0) return;
-          elapsedMs -= steps * rawSpeedMs;
-          rawPos = Math.min(rawText.length, rawPos + steps);
-          if (rawTextRef.current) {
-            rawTextRef.current.textContent = rawText.slice(0, rawPos);
+        if (rawPos < rawText.length) {
+          timerId = window.setTimeout(stepRaw, rawSpeedMs);
+        } else {
+          if (rawCaretRef.current) rawCaretRef.current.style.display = "none";
+          if (streamCaretRef.current) {
+            streamCaretRef.current.style.display = "inline-block";
           }
-          if (rawPos >= rawText.length) {
-            if (rawCaretRef.current) rawCaretRef.current.style.display = "none";
-            if (streamCaretRef.current) {
-              streamCaretRef.current.style.display = "inline-block";
-            }
-            elapsedMs = 0;
-            phase = "wait-stream";
-          }
-          return;
+          timerId = window.setTimeout(stepStream, 140);
         }
+      };
 
-        if (phase === "wait-stream") {
-          if (elapsedMs < 140) return;
-          elapsedMs = 0;
-          phase = "stream";
+      const stepStream = () => {
+        if (cancelled) return;
+        streamPos = Math.min(streamedText.length, streamPos + streamChunkSize);
+        if (streamTextRef.current) {
+          streamTextRef.current.textContent = streamedText.slice(0, streamPos);
         }
+        if (streamPos < streamedText.length) {
+          timerId = window.setTimeout(stepStream, streamIntervalMs);
+        } else if (streamCaretRef.current) {
+          streamCaretRef.current.style.display = "none";
+        }
+      };
 
-        if (phase === "stream") {
-          const steps = Math.floor(elapsedMs / streamIntervalMs);
-          if (steps <= 0) return;
-          elapsedMs -= steps * streamIntervalMs;
-          streamPos = Math.min(
-            streamedText.length,
-            streamPos + steps * streamChunkSize
-          );
-          if (streamTextRef.current) {
-            streamTextRef.current.textContent = streamedText.slice(0, streamPos);
-          }
-          if (streamPos >= streamedText.length) {
-            if (streamCaretRef.current) streamCaretRef.current.style.display = "none";
-            phase = "done";
-            unsubRaf?.();
-            unsubRaf = null;
-          }
-        }
-      });
+      timerId = window.setTimeout(stepRaw, 180);
     };
 
     if (hasTriggeredRef.current) {
@@ -131,7 +104,6 @@ export function useBeforeAfterTypeStream({
     return () => {
       cancelled = true;
       window.clearTimeout(timerId);
-      unsubRaf?.();
       observer?.disconnect();
     };
   }, [

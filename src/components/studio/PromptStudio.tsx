@@ -521,37 +521,35 @@ export function PromptStudio() {
           </div>
           <div className="p-4 sm:p-5 space-y-5">
           {/* Workflow Toggle */}
-          <SkillwickBorderBeam borderRadius={12} waitForTypingKey="studio">
-            <GooeyPills<"create" | "improve">
-              items={[
-                {
-                  id: "create",
-                  label: (
-                    <span className="inline-flex items-center justify-center gap-1.5">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      Enhance Idea
-                    </span>
-                  ),
-                },
-                {
-                  id: "improve",
-                  label: (
-                    <span className="inline-flex items-center justify-center gap-1.5">
-                      <Wand2 className="h-3.5 w-3.5" />
-                      Improve Draft
-                    </span>
-                  ),
-                },
-              ]}
-              activeId={workflowType}
-              onSelect={setWorkflowType}
-              fill="#EA580C"
-              radius={8}
-              className="rounded-xl bg-elevated p-1 border border-border-subtle"
-              itemsClassName="grid grid-cols-2 gap-1"
-              buttonClassName="w-full rounded-lg py-2 px-3 text-xs sm:text-sm font-medium flex items-center justify-center"
-            />
-          </SkillwickBorderBeam>
+          <GooeyPills<"create" | "improve">
+            items={[
+              {
+                id: "create",
+                label: (
+                  <span className="inline-flex items-center justify-center gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Enhance Idea
+                  </span>
+                ),
+              },
+              {
+                id: "improve",
+                label: (
+                  <span className="inline-flex items-center justify-center gap-1.5">
+                    <Wand2 className="h-3.5 w-3.5" />
+                    Improve Draft
+                  </span>
+                ),
+              },
+            ]}
+            activeId={workflowType}
+            onSelect={setWorkflowType}
+            fill="#EA580C"
+            radius={8}
+            className="rounded-xl bg-elevated p-1 border border-border-subtle"
+            itemsClassName="grid grid-cols-2 gap-1"
+            buttonClassName="w-full rounded-lg py-2 px-3 text-xs sm:text-sm font-medium flex items-center justify-center"
+          />
 
           {/* Quick Example Chips */}
           <div className="space-y-1.5">
@@ -807,12 +805,18 @@ export function PromptStudio() {
         </motion.section>
 
         {/* RIGHT COLUMN: Editable Enhanced Output & Analysis */}
+        <SkillwickBorderBeam
+          energized={loading}
+          borderRadius={16}
+          waitForTypingKey="studio"
+          className="lg:col-span-7 flex flex-col"
+        >
         <motion.section
           initial={{ opacity: 0, y: 20, scale: 0.988 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.54, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
           aria-label="Enhanced prompt output"
-          className="relative lg:col-span-7 w-full rounded-2xl border border-[#636B7B]/55 bg-surface overflow-hidden shadow-xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/20 min-h-[540px] flex flex-col [contain:layout_style]"
+          className="relative h-full w-full rounded-2xl border border-[#636B7B]/55 bg-surface overflow-hidden shadow-xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/20 min-h-[540px] flex flex-col [contain:layout_style]"
         >
           <div className="h-[2px] w-full bg-[#CC5500]" aria-hidden="true" />
           <div className="flex items-center justify-between border-b border-[#1f2622] bg-[#020403] px-4 py-2.5 text-[#EFF1F0]">
@@ -840,38 +844,30 @@ export function PromptStudio() {
           <div className="p-4 sm:p-5 space-y-4 flex-1 flex flex-col">
           {/* Output Header & Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border-subtle">
-            <SkillwickBorderBeam
-              energized={loading}
-              borderRadius={12}
-              fullWidth={false}
-              waitForTypingKey="studio"
-              className="max-w-full"
-            >
-              <GooeyPills<"prompt" | "improvements" | "alternatives">
-                items={[
-                  { id: "prompt", label: "Enhanced Prompt" },
-                  {
-                    id: "improvements",
-                    label: `Why It Improved${result ? ` (${result.improvements.length})` : ""}`,
-                    disabled: !result,
-                  },
-                  ...(result && result.alternatives.length > 0
-                    ? [
-                        {
-                          id: "alternatives" as const,
-                          label: `Alternatives (${result.alternatives.length})`,
-                        },
-                      ]
-                    : []),
-                ]}
-                activeId={activeTab}
-                onSelect={setActiveTab}
-                fill="#EA580C"
-                radius={8}
-                className="rounded-xl border border-border-subtle bg-surface p-1"
-                buttonClassName="rounded-lg px-3 py-1.5 text-xs font-medium"
-              />
-            </SkillwickBorderBeam>
+            <GooeyPills<"prompt" | "improvements" | "alternatives">
+              items={[
+                { id: "prompt", label: "Enhanced Prompt" },
+                {
+                  id: "improvements",
+                  label: `Why It Improved${result ? ` (${result.improvements.length})` : ""}`,
+                  disabled: !result,
+                },
+                ...(result && result.alternatives.length > 0
+                  ? [
+                      {
+                        id: "alternatives" as const,
+                        label: `Alternatives (${result.alternatives.length})`,
+                      },
+                    ]
+                  : []),
+              ]}
+              activeId={activeTab}
+              onSelect={setActiveTab}
+              fill="#EA580C"
+              radius={8}
+              className="rounded-xl border border-border-subtle bg-surface p-1"
+              buttonClassName="rounded-lg px-3 py-1.5 text-xs font-medium"
+            />
 
             {result && !loading && (
               <div className="flex flex-wrap items-center gap-1.5">
@@ -1190,6 +1186,7 @@ export function PromptStudio() {
           </AnimatePresence>
           </div>
         </motion.section>
+        </SkillwickBorderBeam>
       </div>
     </div>
   );

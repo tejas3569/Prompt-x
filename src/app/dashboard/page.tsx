@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
 import { GooeyPills } from "@/components/motion/GooeyPills";
-import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -292,21 +291,19 @@ export default function DashboardPage() {
       {/* Filters */}
       <FadeIn delay={0.08}>
         <div className="flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface p-4 md:flex-row md:items-center md:justify-between shadow-md shadow-black/5 dark:shadow-black/25">
-        <SkillwickBorderBeam borderRadius={12} fullWidth={false} className="max-w-full">
-          <GooeyPills<"all" | "saved" | "favorites">
-            items={[
-              { id: "all", label: `Recent (${stats.total})` },
-              { id: "saved", label: `Saved (${stats.saved})` },
-              { id: "favorites", label: `Favorites (${stats.favorites})` },
-            ]}
-            activeId={filter}
-            onSelect={setFilter}
-            fill="#EA580C"
-            radius={10}
-            className="block max-w-full rounded-xl border border-border-subtle bg-elevated/50 p-1"
-            buttonClassName="rounded-[10px] px-3.5 py-2 text-xs sm:text-sm font-medium"
-          />
-        </SkillwickBorderBeam>
+        <GooeyPills<"all" | "saved" | "favorites">
+          items={[
+            { id: "all", label: `Recent (${stats.total})` },
+            { id: "saved", label: `Saved (${stats.saved})` },
+            { id: "favorites", label: `Favorites (${stats.favorites})` },
+          ]}
+          activeId={filter}
+          onSelect={setFilter}
+          fill="#EA580C"
+          radius={10}
+          className="inline-block max-w-full rounded-xl border border-border-subtle bg-elevated/50 p-1"
+          buttonClassName="rounded-[10px] px-3.5 py-2 text-xs sm:text-sm font-medium"
+        />
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative">

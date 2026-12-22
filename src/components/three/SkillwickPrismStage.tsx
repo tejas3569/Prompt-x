@@ -414,26 +414,13 @@ function hasWebglSupport(): boolean {
   if (cachedWebglSupport !== null) return cachedWebglSupport;
   try {
     const probe = document.createElement("canvas");
-    const gl = probe.getContext("webgl2") || probe.getContext("webgl");
-    cachedWebglSupport = !!gl;
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    cachedWebglSupport = !!(
+      probe.getContext("webgl2") || probe.getContext("webgl")
+    );
   } catch {
     cachedWebglSupport = false;
   }
   return cachedWebglSupport;
-}
-
-class PrismErrorBoundary extends React.Component<
-  { fallback: React.ReactNode; children: React.ReactNode },
-  { failed: boolean }
-> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
 }
 
 /**
@@ -455,8 +442,6 @@ export function SkillwickPrismStage({
   const [urgentViewport, setUrgentViewport] = useState(false);
   const [prewarmReady, setPrewarmReady] = useState(false);
   const [inView, setInView] = useState(false);
-  const [scrolling, setScrolling] = useState(false);
-  const inViewRef = useRef(false);
   const [contextLost, setContextLost] = useState(false);
   const [ready, setReady] = useState(false);
 
@@ -508,9 +493,7 @@ export function SkillwickPrismStage({
     );
     const ioVisible = new IntersectionObserver(
       (entries) => {
-        const visibleNow = entries.some((e) => e.isIntersecting);
-        inViewRef.current = visibleNow;
-        setInView(visibleNow);
+        setInView(entries.some((e) => e.isIntersecting));
       },
       { rootMargin: "220px" }
     );
@@ -525,11 +508,7 @@ export function SkillwickPrismStage({
   }, []);
 
   useEffect(() => {
-    return subscribeScroll(({ scrollY, scrolling: activeScroll }) => {
-      if (!isCompact) {
-        setScrolling((prev) => (prev === activeScroll ? prev : activeScroll));
-      }
-      if (!inViewRef.current) return;
+    return subscribeScroll(({ scrollY }) => {
       const el = containerRef.current;
       if (el) {
         const rect = el.getBoundingClientRect();
@@ -539,7 +518,7 @@ export function SkillwickPrismStage({
         scrollProgress.current = Math.min(1, scrollY / 1400);
       }
     });
-  }, [isCompact]);
+  }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -556,7 +535,7 @@ export function SkillwickPrismStage({
     webglSupported &&
     !contextLost &&
     (urgentViewport || (nearViewport && prewarmReady));
-  const activeLoop = inView && pageVisible && (isCompact || !scrolling);
+  const activeLoop = inView && pageVisible;
 
   return (
     <div
@@ -581,63 +560,48 @@ export function SkillwickPrismStage({
       )}
 
       {showCanvas && (
-        <PrismErrorBoundary
-          fallback={
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <Image
-                src="/images/skillwick-3d-poster.webp"
-                alt=""
-                fill
-                sizes="(max-width: 640px) 100vw, 440px"
-                className="object-cover"
-                priority={false}
-              />
-            </div>
-          }
+        <Canvas
+          dpr={[1, 1.25]}
+          frameloop="demand"
+          camera={{ position: [0, 0, isCompact ? 5.3 : 4.95], fov: 38 }}
+          gl={{
+            alpha: true,
+            antialias: true,
+            stencil: false,
+            preserveDrawingBuffer: false,
+            powerPreference: "high-performance",
+            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMappingExposure: 1.12,
+          }}
+          onCreated={({ gl }) => {
+            const canvas = gl.domElement;
+            const onLost = (e: Event) => {
+              e.preventDefault();
+              setContextLost(true);
+              setReady(false);
+            };
+            const onRestored = () => {
+              setContextLost(false);
+            };
+            canvas.addEventListener("webglcontextlost", onLost, false);
+            canvas.addEventListener("webglcontextrestored", onRestored, false);
+          }}
+          style={{ width: "100%", height: "100%" }}
         >
-          <Canvas
-            dpr={isCompact ? [1, 1.25] : 1}
-            frameloop="demand"
-            camera={{ position: [0, 0, isCompact ? 5.3 : 4.95], fov: 38 }}
-            gl={{
-              alpha: true,
-              antialias: true,
-              stencil: false,
-              preserveDrawingBuffer: false,
-              powerPreference: "high-performance",
-              toneMapping: THREE.ACESFilmicToneMapping,
-              toneMappingExposure: 1.12,
-            }}
-            onCreated={({ gl }) => {
-              const canvas = gl.domElement;
-              const onLost = (e: Event) => {
-                e.preventDefault();
-                setContextLost(true);
-                setReady(false);
-              };
-              const onRestored = () => {
-                setContextLost(false);
-              };
-              canvas.addEventListener("webglcontextlost", onLost, false);
-              canvas.addEventListener("webglcontextrestored", onRestored, false);
-            }}
-            style={{ width: "100%", height: "100%" }}
-          >
-            <StudioReflectionRig />
-            <DemandLoopPacer active={activeLoop} />
+          <StudioReflectionRig />
+          <DemandLoopPacer active={activeLoop} />
 
-            <ambientLight intensity={0.42} />
-            <directionalLight position={[4.5, 5.5, 5]} intensity={2.7} color="#FFF4E4" />
-            <pointLight position={[-4, -2.5, 3]} intensity={1.9} color="#EA580C" />
+          <ambientLight intensity={0.42} />
+          <directionalLight position={[4.5, 5.5, 5]} intensity={2.7} color="#FFF4E4" />
+          <pointLight position={[-4, -2.5, 3]} intensity={1.9} color="#EA580C" />
 
-            <KineticSkillEmblem
-              pointerOffset={pointerOffset}
-              scrollProgress={scrollProgress}
-              paused={!activeLoop}
-              onFirstFrame={() => setReady(true)}
-            />
-          </Canvas>
-        </PrismErrorBoundary>
+          <KineticSkillEmblem
+            pointerOffset={pointerOffset}
+            scrollProgress={scrollProgress}
+            paused={!activeLoop}
+            onFirstFrame={() => setReady(true)}
+          />
+        </Canvas>
       )}
     </div>
   );

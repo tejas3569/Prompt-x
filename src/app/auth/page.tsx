@@ -15,7 +15,6 @@ import { PasswordInputWithToggle } from "@/components/auth/PasswordStrengthCheck
 import { SignOutConfirmModal } from "@/components/auth/SignOutConfirmModal";
 import { useApp } from "@/components/providers/AppProviders";
 import { GooeyPills } from "@/components/motion/GooeyPills";
-import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/FormControls";
@@ -246,24 +245,22 @@ export default function AuthPage() {
       >
         <div className="p-6 space-y-5">
           {!forgotMode && (
-            <SkillwickBorderBeam borderRadius={12}>
-              <GooeyPills<"login" | "signup">
-                items={[
-                  { id: "login", label: "Login" },
-                  { id: "signup", label: "Sign Up" },
-                ]}
-                activeId={tab}
-                onSelect={(next) => {
-                  setTab(next);
-                  setStatusMessage(null);
-                }}
-                fill="#EA580C"
-                radius={8}
-                className="rounded-xl bg-elevated p-1 border border-border-subtle"
-                itemsClassName="grid grid-cols-2 gap-1"
-                buttonClassName="w-full rounded-lg py-2 text-sm font-medium text-center"
-              />
-            </SkillwickBorderBeam>
+            <GooeyPills<"login" | "signup">
+              items={[
+                { id: "login", label: "Login" },
+                { id: "signup", label: "Sign Up" },
+              ]}
+              activeId={tab}
+              onSelect={(next) => {
+                setTab(next);
+                setStatusMessage(null);
+              }}
+              fill="#EA580C"
+              radius={8}
+              className="rounded-xl bg-elevated p-1 border border-border-subtle"
+              itemsClassName="grid grid-cols-2 gap-1"
+              buttonClassName="w-full rounded-lg py-2 text-sm font-medium text-center"
+            />
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">

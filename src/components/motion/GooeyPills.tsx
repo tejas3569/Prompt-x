@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { Liquid } from "liquid-gooey";
 import { cn } from "@/lib/utils/cn";
 
@@ -17,24 +17,11 @@ interface PillRect {
   h: number;
 }
 
-const LIQUID_MOVE_CONFIG = {
-  springiness: 0.38,
-  wobble: 0.68,
-  stretch: 0.56,
-  trail: 0.68,
-} as const;
-
-const LIQUID_ITEM_STYLE: React.CSSProperties = {
-  position: "absolute",
-  top: 0,
-  left: 0,
-};
-
 /**
  * Gooey pill / tab selector powered by `libraries.dev`'s `liquid-gooey`.
- * Keeps `<Liquid>` mounted and strictly memoized on `rect` so parent re-renders
- * (such as typing in sibling textareas) never wake its MutationObserver or SVG
- * filter loop, while still gliding smoothly on every tab/pill selection.
+ * Keeps `<Liquid>` mounted so its built-in MutationObserver + spring droplet engine
+ * stretches and glides smoothly from the previous pill on every click/keyboard change,
+ * and sleeps automatically after 30 idle frames (~0.5s) with zero idle CPU usage.
  */
 export function GooeyPills<T extends string>({
   items,
@@ -110,50 +97,50 @@ export function GooeyPills<T extends string>({
   }, [activeId, itemsKey]);
 
   const hasRect = rect !== null && rect.w > 0;
-  const rx = rect?.x ?? 0;
-  const ry = rect?.y ?? 0;
-  const rw = rect?.w ?? 0;
-  const rh = rect?.h ?? 0;
-
-  const liquidLayer = useMemo(() => {
-    if (!hasRect) return null;
-    return (
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-visible"
-      >
-        <Liquid
-          blur={6}
-          contrast={18}
-          fill={fill}
-          shadow="0 2px 14px rgba(234, 88, 12, 0.38)"
-          filterPadding={14}
-          className="relative h-full w-full"
-        >
-          <Liquid.Item
-            effect="move"
-            radius={radius}
-            move={LIQUID_MOVE_CONFIG}
-            style={LIQUID_ITEM_STYLE}
-          >
-            <div
-              style={{
-                width: rw,
-                height: rh,
-                borderRadius: radius,
-                transform: `translate3d(${rx}px, ${ry}px, 0)`,
-              }}
-            />
-          </Liquid.Item>
-        </Liquid>
-      </div>
-    );
-  }, [fill, hasRect, radius, rh, rw, rx, ry]);
 
   return (
     <div className={className}>
       <div ref={trackRef} className={cn("relative", itemsClassName)}>
-        {liquidLayer}
+        {hasRect ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 overflow-visible"
+          >
+            <Liquid
+              blur={6}
+              contrast={18}
+              fill={fill}
+              shadow="0 2px 14px rgba(234, 88, 12, 0.38)"
+              filterPadding={14}
+              className="relative h-full w-full"
+            >
+              <Liquid.Item
+                effect="move"
+                radius={radius}
+                move={{
+                  springiness: 0.38,
+                  wobble: 0.68,
+                  stretch: 0.56,
+                  trail: 0.68,
+                }}
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                }}
+              >
+                <div
+                  style={{
+                    width: rect.w,
+                    height: rect.h,
+                    borderRadius: radius,
+                    transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`,
+                  }}
+                />
+              </Liquid.Item>
+            </Liquid>
+          </div>
+        ) : null}
 
         {items.map((item) => {
           const active = item.id === activeId;

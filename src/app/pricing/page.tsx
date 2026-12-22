@@ -8,6 +8,7 @@ import {
   WickSparkIcon,
 } from "@/components/icons/SkillwickIcons";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { Badge } from "@/components/ui/Badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
@@ -200,7 +201,13 @@ export default function PricingPage() {
           );
           return (
             <StaggerCard key={tier.name} className="h-full">
-              {tierCard}
+              {tier.highlighted ? (
+                <SkillwickBorderBeam borderRadius={16} className="h-full">
+                  {tierCard}
+                </SkillwickBorderBeam>
+              ) : (
+                tierCard
+              )}
             </StaggerCard>
           );
         })}
