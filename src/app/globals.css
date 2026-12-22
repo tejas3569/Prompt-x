@@ -142,7 +142,6 @@
 
 .sw-char-play {
   animation: sw-char-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: opacity, transform;
 }
 
 .sw-underline-wait {

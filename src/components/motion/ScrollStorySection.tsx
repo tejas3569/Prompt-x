@@ -134,7 +134,11 @@ export function ScrollStorySection() {
     );
 
     return () => {
-      mm.revert();
+      try {
+        mm.revert();
+      } catch {
+        // Ignore GSAP revert errors if DOM nodes already detached during navigation
+      }
     };
   }, []);
 

@@ -18,9 +18,23 @@ const BEAM_DESKTOP_CSS = `
   transform: translateZ(0);
 }
 [data-beam="{id}"] [data-beam-bloom] {
-  filter: blur(5px) brightness(1.35) saturate(1.25);
+  filter: brightness(1.38) saturate(1.25);
+  will-change: opacity;
 }
 `;
+
+class BeamErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 /**
  * Isolated overlay rendering the genuine `border-beam` component from libraries.dev.
@@ -58,22 +72,24 @@ export function SkillwickBeamOverlay({
       )}
       style={{ borderRadius }}
     >
-      <BorderBeam
-        size="md"
-        colorVariant={colorVariant}
-        staticColors={staticColors}
-        theme="dark"
-        active={active}
-        borderRadius={borderRadius}
-        strength={energized ? activeStrength : restStrength}
-        brightness={energized ? 1.6 : 1.38}
-        duration={durationSec}
-        glowSize={compact ? 0.88 : energized ? 1.05 : 0.92}
-        css={compact ? undefined : BEAM_DESKTOP_CSS}
-        className="h-full w-full"
-      >
-        <div className="h-full w-full" style={{ borderRadius }} />
-      </BorderBeam>
+      <BeamErrorBoundary>
+        <BorderBeam
+          size="md"
+          colorVariant={colorVariant}
+          staticColors={staticColors}
+          theme="dark"
+          active={active}
+          borderRadius={borderRadius}
+          strength={energized ? activeStrength : restStrength}
+          brightness={energized ? 1.6 : 1.38}
+          duration={durationSec}
+          glowSize={compact ? 0.88 : energized ? 1.05 : 0.92}
+          css={compact ? undefined : BEAM_DESKTOP_CSS}
+          className="h-full w-full"
+        >
+          <div className="h-full w-full" style={{ borderRadius }} />
+        </BorderBeam>
+      </BeamErrorBoundary>
     </div>
   );
 }
@@ -160,13 +176,13 @@ export function SkillwickBorderBeam({
     <div
       ref={hostRef}
       className={cn(
-        "relative",
+        "relative min-w-0",
         fullWidth ? "w-full" : "inline-flex w-fit",
         className
       )}
       style={{ borderRadius }}
     >
-      <div className="relative z-10 h-full w-full lg:[isolation:isolate] lg:[transform:translateZ(0)]">
+      <div className="relative z-10 min-w-0 h-full w-full lg:[isolation:isolate] lg:[transform:translateZ(0)]">
         {children}
       </div>
       {glowAllowed && (

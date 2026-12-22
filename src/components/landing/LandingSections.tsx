@@ -169,7 +169,7 @@ export function HeroPromptLauncher() {
           showGlow={false}
           className="[contain:layout_style]"
         >
-          <form onSubmit={handleQuickEnhance} className="p-3 sm:p-4">
+          <form onSubmit={handleQuickEnhance} className="p-3 sm:p-3.5">
             <label htmlFor="hero-prompt-input" className="sr-only">
               Describe what you want AI to help you with
             </label>
@@ -188,20 +188,19 @@ export function HeroPromptLauncher() {
               aria-invalid={Boolean(validationError)}
               aria-describedby={validationError ? "hero-prompt-error" : undefined}
               placeholder='Describe what you need in plain words, e.g. "Build a portfolio website" or "Write a clear project plan"'
-              className="w-full resize-none bg-transparent px-2 py-1 text-sm sm:text-base text-ink placeholder:text-ink-muted focus:outline-none leading-relaxed"
+              className="w-full resize-none bg-transparent px-2 py-1 text-sm sm:text-base text-ink placeholder:text-ink-muted focus:outline-none leading-snug"
             />
-            <p
-              id="hero-prompt-error"
-              role="alert"
-              className={cn(
-                "min-h-[1.25rem] px-2 text-xs text-amber-300 transition-opacity duration-150",
-                validationError ? "opacity-100" : "opacity-0"
-              )}
-            >
-              {validationError ?? "\u00A0"}
-            </p>
+            {validationError && (
+              <p
+                id="hero-prompt-error"
+                role="alert"
+                className="mt-1 px-2 text-xs text-amber-300"
+              >
+                {validationError}
+              </p>
+            )}
 
-            <div className="mt-1.5 flex flex-col gap-2.5 border-t border-border-subtle pt-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="mt-2 flex flex-col gap-2.5 border-t border-border-subtle pt-2.5 lg:flex-row lg:items-center lg:justify-between">
               <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <GooeyPills
                   items={ENHANCEMENT_MODES.map((m) => ({
@@ -355,18 +354,20 @@ export function BeforeAfterShowcase() {
             </p>
           </div>
 
-          <GooeyPills
-            items={SHOWCASE_EXAMPLES.map((ex) => ({
-              id: ex.id,
-              label: ex.label,
-            }))}
-            activeId={selectedId}
-            onSelect={setSelectedId}
-            fill="#EA580C"
-            radius={8}
-            className="rounded-xl border border-border-subtle bg-surface p-1"
-            buttonClassName="rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium"
-          />
+          <SkillwickBorderBeam borderRadius={12} fullWidth={false} className="max-w-full">
+            <GooeyPills
+              items={SHOWCASE_EXAMPLES.map((ex) => ({
+                id: ex.id,
+                label: ex.label,
+              }))}
+              activeId={selectedId}
+              onSelect={setSelectedId}
+              fill="#EA580C"
+              radius={8}
+              className="rounded-xl border border-border-subtle bg-surface p-1"
+              buttonClassName="rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium"
+            />
+          </SkillwickBorderBeam>
         </div>
       </Reveal>
 
@@ -508,14 +509,16 @@ export function SkillsHubHomeSection() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2.5 shrink-0">
-                <Link
-                  href="/skills"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#CC5500] bg-[#CC5500] px-4 py-2.5 text-sm font-bold text-[#EFF1F0] shadow-sm transition-colors hover:bg-[#df620a] whitespace-nowrap"
-                >
-                  <SkillGridIcon className="h-4 w-4" />
-                  Open Skills Hub
-                  <ArrowFwdIcon className="h-4 w-4" />
-                </Link>
+                <LiquidMetalButton borderRadius={12}>
+                  <Link
+                    href="/skills"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#CC5500] bg-[#CC5500] px-4 py-2.5 text-sm font-bold text-[#EFF1F0] shadow-sm transition-colors hover:bg-[#df620a] whitespace-nowrap"
+                  >
+                    <SkillGridIcon className="h-4 w-4" />
+                    Open Skills Hub
+                    <ArrowFwdIcon className="h-4 w-4" />
+                  </Link>
+                </LiquidMetalButton>
               </div>
             </div>
 
@@ -724,16 +727,18 @@ export function FAQSection() {
               Start in Skills Hub right away or open Prompt Studio as a guest—no complex setup needed.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/skills"
-                className={buttonVariants({
-                  size: "lg",
-                  className: "border border-[#FFC63E]/70 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#df620a]",
-                })}
-              >
-                <SkillGridIcon className="h-4 w-4" />
-                Explore Skills Hub
-              </Link>
+              <LiquidMetalButton borderRadius={12}>
+                <Link
+                  href="/skills"
+                  className={buttonVariants({
+                    size: "lg",
+                    className: "border border-[#FFC63E]/70 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#df620a]",
+                  })}
+                >
+                  <SkillGridIcon className="h-4 w-4" />
+                  Explore Skills Hub
+                </Link>
+              </LiquidMetalButton>
               <Link
                 href="/studio"
                 className={buttonVariants({ variant: "outline", size: "lg" })}

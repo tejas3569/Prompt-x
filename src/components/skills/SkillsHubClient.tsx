@@ -42,6 +42,7 @@ import { SkillRewriterModal } from "@/components/skills/SkillRewriterModal";
 import { SkillLogo } from "@/components/skills/SkillLogo";
 import { SkillToolsPanel } from "@/components/skills/SkillToolsPanel";
 import type { InitialCuratedHubData } from "@/lib/skills/skillwick-catalog";
+import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { SkillwickBotRoster } from "@/components/motion/SkillwickBotAvatar";
 import { Badge } from "@/components/ui/Badge";
@@ -133,6 +134,9 @@ export function SkillsHubClient({
 
   const panelTopRef = useRef<HTMLElement | null>(null);
   const skillsGridTopRef = useRef<HTMLDivElement | null>(null);
+  const lastAppliedDiscoverKeyRef = useRef<string | null>(
+    initialCatalog ? "unified:all:popular:1:" : null
+  );
   const discoverCacheRef = useRef<
     Map<
       string,
@@ -372,16 +376,22 @@ export function SkillsHubClient({
     const cacheKey = `unified:${selectedCategory}:${sortBy}:${page}:${trimmedQ}`;
     if (discoverCacheRef.current.has(cacheKey)) {
       const hit = discoverCacheRef.current.get(cacheKey)!;
-      setDiscoverSkills(hit.skills);
-      setCategories(hit.categories);
-      setTotalPages(hit.totalPages);
-      setTotalAvailable(hit.totalAvailable);
-      setDiscoverLoading(false);
-      void prefetchMarketplaceDetailsBatch(hit.skills.map((s) => s.slug));
-      return;
+      if (lastAppliedDiscoverKeyRef.current !== cacheKey) {
+        lastAppliedDiscoverKeyRef.current = cacheKey;
+        setDiscoverSkills(hit.skills);
+        setCategories(hit.categories);
+        setTotalPages(hit.totalPages);
+        setTotalAvailable(hit.totalAvailable);
+        setDiscoverLoading(false);
+      }
+      const prefetchTimer = window.setTimeout(() => {
+        void prefetchMarketplaceDetailsBatch(hit.skills.map((s) => s.slug));
+      }, 650);
+      return () => window.clearTimeout(prefetchTimer);
     }
 
     let active = true;
+    let prefetchTimer = 0;
     async function syncDiscover() {
       setDiscoverLoading(true);
       try {
@@ -418,12 +428,17 @@ export function SkillsHubClient({
           totalPages: nextTotalPages,
           totalAvailable: nextTotalAvailable,
         });
+        lastAppliedDiscoverKeyRef.current = cacheKey;
 
         setDiscoverSkills(nextSkills);
         setCategories(nextCategories);
         setTotalPages(nextTotalPages);
         setTotalAvailable(nextTotalAvailable);
-        void prefetchMarketplaceDetailsBatch(nextSkills.map((s) => s.slug));
+        prefetchTimer = window.setTimeout(() => {
+          if (active) {
+            void prefetchMarketplaceDetailsBatch(nextSkills.map((s) => s.slug));
+          }
+        }, 650);
       } finally {
         if (active) setDiscoverLoading(false);
       }
@@ -431,6 +446,7 @@ export function SkillsHubClient({
     void syncDiscover();
     return () => {
       active = false;
+      window.clearTimeout(prefetchTimer);
     };
   }, [page, prefetchMarketplaceDetailsBatch, searchQuery, selectedCategory, sortBy]);
 
@@ -611,7 +627,7 @@ export function SkillsHubClient({
             {item.githubStars.toLocaleString()}
           </span>
         }
-        className="group w-full justify-between"
+        className="group w-full justify-between lg:shadow-md lg:hover:shadow-[0_10px_24px_rgba(234,88,12,0.14),0_12px_26px_rgba(0,0,0,0.5)]"
       >
         <div className="p-4 flex-1 flex flex-col justify-between gap-4 min-w-0">
           <div className="space-y-2.5 min-w-0">
@@ -693,7 +709,7 @@ export function SkillsHubClient({
             )}
           </div>
         }
-        className="w-full justify-between"
+        className="w-full justify-between lg:shadow-md lg:hover:shadow-[0_10px_24px_rgba(234,88,12,0.14),0_12px_26px_rgba(0,0,0,0.5)]"
       >
         <div className="p-4 flex-1 flex flex-col justify-between gap-3.5 min-w-0">
           <div className="space-y-2 min-w-0">
@@ -845,58 +861,60 @@ export function SkillsHubClient({
         }
       >
         {section === "overview" && (
-          <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-20">
-            <SkillwickBorderBeam borderRadius={16} waitForTypingKey="skills">
-              <FloatingWindow
-                highlighted
-                animateIn={false}
-                title="Hub Workspace"
-                badge={<Badge variant="outline">8 Panels</Badge>}
-              >
-                <nav aria-label="Skills Hub Navigation" className="p-2.5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5">
-                  {SIDEBAR_ITEMS.map((item) => {
-                    const active = section === item.id;
-                    const isAiHighlight =
-                      (item.id === "generator" || item.id === "tools") && !active;
-                    const tabBtn = (
-                      <button
-                        type="button"
-                        onClick={() => selectSection(item.id)}
-                        className={`relative w-full min-w-0 flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-2 text-[11px] sm:text-xs font-medium transition-colors text-left ${
-                          active
-                            ? "bg-[#CC5500]/15 text-[#CC5500] border border-[#CC5500]/30"
-                            : isAiHighlight
-                              ? "border border-[#FFC63E]/55 bg-[#FFC63E]/12 text-[#FFC63E] hover:bg-[#FFC63E]/20 font-semibold shadow-sm shadow-[#FFC63E]/10"
-                              : "text-ink-secondary hover:bg-elevated/60 hover:text-ink border border-transparent"
-                        }`}
-                      >
-                        <span className="flex items-center gap-1.5 min-w-0">
-                          <span className="shrink-0">{item.icon}</span>
-                          <span className="truncate">{item.label}</span>
-                        </span>
-                        {item.id === "generator" && (
-                          <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#FFC63E]">
-                            AI
+          <aside className="lg:col-span-3 space-y-4 lg:sticky lg:top-20 lg:[transform:translateZ(0)] lg:[contain:layout_style]">
+            <FloatingWindow
+              highlighted
+              animateIn={false}
+              title="Hub Workspace"
+              badge={<Badge variant="outline">8 Panels</Badge>}
+            >
+              <div className="p-2.5">
+                <SkillwickBorderBeam borderRadius={12} waitForTypingKey="skills">
+                  <nav aria-label="Skills Hub Navigation" className="rounded-xl border border-border-subtle bg-elevated/35 p-1.5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5">
+                    {SIDEBAR_ITEMS.map((item) => {
+                      const active = section === item.id;
+                      const isAiHighlight =
+                        (item.id === "generator" || item.id === "tools") && !active;
+                      const tabBtn = (
+                        <button
+                          type="button"
+                          onClick={() => selectSection(item.id)}
+                          className={`relative w-full min-w-0 flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-2 text-[11px] sm:text-xs font-medium transition-colors text-left ${
+                            active
+                              ? "bg-[#CC5500]/15 text-[#CC5500] border border-[#CC5500]/30"
+                              : isAiHighlight
+                                ? "border border-[#FFC63E]/55 bg-[#FFC63E]/12 text-[#FFC63E] hover:bg-[#FFC63E]/20 font-semibold shadow-sm shadow-[#FFC63E]/10"
+                                : "text-ink-secondary hover:bg-elevated/60 hover:text-ink border border-transparent"
+                          }`}
+                        >
+                          <span className="flex items-center gap-1.5 min-w-0">
+                            <span className="shrink-0">{item.icon}</span>
+                            <span className="truncate">{item.label}</span>
                           </span>
-                        )}
-                        {item.id === "tools" && (
-                          <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#FFC63E]">
-                            5 Tools
-                          </span>
-                        )}
-                        {item.id === "my-skills" && mySkills.length > 0 && (
-                          <span className="shrink-0 whitespace-nowrap rounded-full bg-elevated px-1.5 py-0.5 text-[10px] leading-none text-ink-muted">
-                            {mySkills.length}
-                          </span>
-                        )}
-                      </button>
-                    );
+                          {item.id === "generator" && (
+                            <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#FFC63E]">
+                              AI
+                            </span>
+                          )}
+                          {item.id === "tools" && (
+                            <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#FFC63E]">
+                              5 Tools
+                            </span>
+                          )}
+                          {item.id === "my-skills" && mySkills.length > 0 && (
+                            <span className="shrink-0 whitespace-nowrap rounded-full bg-elevated px-1.5 py-0.5 text-[10px] leading-none text-ink-muted">
+                              {mySkills.length}
+                            </span>
+                          )}
+                        </button>
+                      );
 
-                    return <React.Fragment key={item.id}>{tabBtn}</React.Fragment>;
-                  })}
-                </nav>
-              </FloatingWindow>
-            </SkillwickBorderBeam>
+                      return <React.Fragment key={item.id}>{tabBtn}</React.Fragment>;
+                    })}
+                  </nav>
+                </SkillwickBorderBeam>
+              </div>
+            </FloatingWindow>
 
             <FloatingWindow showDots={false} title="Skillwick Native Library" className="hidden lg:flex">
               <div className="p-4 space-y-2">
@@ -965,10 +983,12 @@ export function SkillsHubClient({
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <Button size="sm" onClick={() => selectSection("generator")}>
-                    <Wand2 className="h-3.5 w-3.5" />
-                    Generate Skill
-                  </Button>
+                  <LiquidMetalButton borderRadius={10}>
+                    <Button size="sm" onClick={() => selectSection("generator")}>
+                      <Wand2 className="h-3.5 w-3.5" />
+                      Generate Skill
+                    </Button>
+                  </LiquidMetalButton>
                   <Button
                     size="sm"
                     variant="outline"
@@ -1022,7 +1042,7 @@ export function SkillsHubClient({
                     ))}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:[contain:layout_style]">
                     {discoverSkills.slice(0, 6).map(renderMarketplaceCard)}
                   </div>
                 )}
@@ -1050,7 +1070,7 @@ export function SkillsHubClient({
                       Explore Trending &rarr;
                     </button>
                   </div>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:[contain:layout_style]">
                     {trendingSkills.slice(0, 3).map(renderMarketplaceCard)}
                   </div>
                 </div>
@@ -1062,7 +1082,7 @@ export function SkillsHubClient({
                     <Sparkles className="h-4 w-4 text-[#FFC63E]" />
                     Recently Added
                   </h2>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:[contain:layout_style]">
                     {recentSkills.slice(0, 3).map(renderMarketplaceCard)}
                   </div>
                 </div>
@@ -1254,7 +1274,7 @@ export function SkillsHubClient({
                 </FloatingWindow>
               ) : (
                 <>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:[contain:layout_style]">
                     {discoverSkills.map(renderMarketplaceCard)}
                   </div>
 
@@ -1369,7 +1389,7 @@ export function SkillsHubClient({
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:[contain:layout_style]">
                 {categories.length === 0 ? (
                   <div className="sm:col-span-2 xl:col-span-3">
                     <FloatingWindow animateIn={false} title="Categories">
@@ -1400,7 +1420,7 @@ export function SkillsHubClient({
                               Open &rarr;
                             </span>
                           }
-                          className="w-full"
+                          className="w-full lg:shadow-md lg:hover:shadow-[0_10px_24px_rgba(234,88,12,0.14),0_12px_26px_rgba(0,0,0,0.5)]"
                         >
                           <div className="p-4">
                             <p className="text-xs text-ink-secondary leading-relaxed">

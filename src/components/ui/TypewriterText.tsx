@@ -46,6 +46,7 @@ export function TypewriterSplitText({
 
   const containerRef = useRef<HTMLSpanElement | null>(null);
   const [playing, setPlaying] = useState(!triggerOnView);
+  const [settled, setSettled] = useState(false);
 
   useEffect(() => {
     if (!triggerOnView || playing) return;
@@ -68,10 +69,11 @@ export function TypewriterSplitText({
   }, [playing, triggerOnView]);
 
   useEffect(() => {
-    if (!playing || !typingKey) return;
-    const totalMs = startDelayMs + totalLen * charDelayMs + 280;
+    if (!playing) return;
+    const totalMs = startDelayMs + totalLen * charDelayMs + 450;
     const t = window.setTimeout(() => {
-      notifyTypingComplete(typingKey);
+      setSettled(true);
+      if (typingKey) notifyTypingComplete(typingKey);
     }, totalMs);
     return () => window.clearTimeout(t);
   }, [charDelayMs, playing, startDelayMs, totalLen, typingKey]);
@@ -101,13 +103,26 @@ export function TypewriterSplitText({
   const underlineDelayMs = startDelayMs + prefixChars.length * charDelayMs;
 
   return (
-    <span ref={containerRef} className={cn("relative", wrapperLayoutClass, className)}>
+    <span
+      ref={containerRef}
+      className={cn(
+        "relative [contain:layout_style]",
+        wrapperLayoutClass,
+        className
+      )}
+    >
       {breakBeforeHighlight ? (
         <span className="block">
-          {prefixChars.map((ch, idx) => renderChar(ch, idx, `p-${idx}`))}{" "}
+          {settled
+            ? cleanPrefix
+            : prefixChars.map((ch, idx) => renderChar(ch, idx, `p-${idx}`))}{" "}
         </span>
       ) : (
-        <>{prefixChars.map((ch, idx) => renderChar(ch, idx, `p-${idx}`))}</>
+        <>
+          {settled
+            ? cleanPrefix
+            : prefixChars.map((ch, idx) => renderChar(ch, idx, `p-${idx}`))}
+        </>
       )}
 
       <span
@@ -116,19 +131,25 @@ export function TypewriterSplitText({
           showUnderline && "relative inline-block pb-1"
         )}
       >
-        {highlightChars.map((ch, idx) =>
-          renderChar(ch, prefixChars.length + idx, `h-${idx}`)
-        )}
+        {settled
+          ? highlight
+          : highlightChars.map((ch, idx) =>
+              renderChar(ch, prefixChars.length + idx, `h-${idx}`)
+            )}
         {showUnderline && (
           <span
             aria-hidden="true"
             className={cn(
               "mt-1 block h-[2.5px] sm:h-[3px] w-full rounded-full origin-left",
               underlineColorClass,
-              playing ? "sw-underline-play" : "sw-underline-wait"
+              settled
+                ? "scale-x-100"
+                : playing
+                  ? "sw-underline-play"
+                  : "sw-underline-wait"
             )}
             style={
-              playing
+              !settled && playing
                 ? { animationDelay: `${underlineDelayMs}ms` }
                 : undefined
             }
@@ -148,7 +169,8 @@ interface TypewriterCycleProps {
 }
 
 /**
- * Single-DOM rotating typewriter pill that reserves slot width via `ch`
+ * Single-DOM rotating typewriter pill that reserves exact slot width via an
+ * invisible CSS grid sizer (zero hero reflow regardless of tracking/kerning)
  * and pauses cleanly when offscreen or when the browser tab is hidden.
  */
 export function TypewriterCycle({
@@ -161,9 +183,9 @@ export function TypewriterCycle({
   const hostRef = useRef<HTMLSpanElement | null>(null);
   const textRef = useRef<HTMLSpanElement | null>(null);
 
-  const longestLen = phrases.reduce(
-    (max, cur) => (cur.length > max ? cur.length : max),
-    phrases[0]?.length ?? 12
+  const longestPhrase = phrases.reduce(
+    (best, cur) => (cur.length > best.length ? cur : best),
+    phrases[0] ?? ""
   );
 
   useEffect(() => {
@@ -226,14 +248,24 @@ export function TypewriterCycle({
   return (
     <span
       ref={hostRef}
-      style={{ minWidth: `${longestLen}ch` }}
-      className={cn("inline-flex items-center whitespace-nowrap text-left", className)}
+      className={cn(
+        "relative inline-grid items-center whitespace-nowrap text-left [contain:layout_style]",
+        className
+      )}
     >
-      <span ref={textRef}>{phrases[0] ?? ""}</span>
       <span
         aria-hidden="true"
-        className="ml-0.5 inline-block h-[0.95em] w-[1.5px] bg-[#EA580C] shrink-0 motion-caret-blink"
-      />
+        className="invisible pointer-events-none select-none col-start-1 row-start-1 pr-2"
+      >
+        {longestPhrase}
+      </span>
+      <span className="col-start-1 row-start-1 inline-flex items-center">
+        <span ref={textRef}>{phrases[0] ?? ""}</span>
+        <span
+          aria-hidden="true"
+          className="ml-0.5 inline-block h-[0.95em] w-[1.5px] bg-[#EA580C] shrink-0 motion-caret-blink"
+        />
+      </span>
     </span>
   );
 }

@@ -303,8 +303,24 @@ const FluxLines = ({
     let last = 0;
     let lastDraw = 0;
     let visible = true;
+    let contextLost = false;
+
+    const onContextLost = event => {
+      event.preventDefault();
+      contextLost = true;
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+    const onContextRestored = () => {
+      contextLost = false;
+      last = 0;
+      wake();
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost, false);
+    canvas.addEventListener('webglcontextrestored', onContextRestored, false);
 
     const render = () => {
+      if (contextLost || gl.isContextLost()) return;
       const s = settingsRef.current;
       const ratio = canvas.width / Math.max(1, container.clientWidth);
       s.colors.forEach((value, index) => palette.set(parse(value, [1, 1, 1]), index * 3));
@@ -398,6 +414,7 @@ const FluxLines = ({
     };
 
     const onPointerMove = event => {
+      if (!visible) return;
       const wasInside = pointer.inside;
       locate(event);
       if (pointer.inside && !wasInside && magnet.active < 0.05) {
@@ -408,6 +425,7 @@ const FluxLines = ({
     };
 
     const onPointerDown = event => {
+      if (!visible) return;
       onPointerMove(event);
       if (!pointer.inside || !settingsRef.current.clickSwirl || reduce) return;
       swirl.x = pointer.x;
@@ -470,10 +488,16 @@ const FluxLines = ({
       window.removeEventListener('pointercancel', onPointerUp);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibility);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       gl.deleteProgram(program.program);
       gl.deleteBuffer(buffer);
       gl.deleteVertexArray(vao);
-      if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
+      try {
+        if (!gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext();
+      } catch {
+        // Ignore cleanup errors on lost WebGL contexts
+      }
     };
   }, []);
 

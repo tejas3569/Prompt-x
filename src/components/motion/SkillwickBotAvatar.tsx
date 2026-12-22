@@ -17,7 +17,7 @@ import {
   type BotAvatarState,
   type BotAvatarType,
 } from "bot-avatars";
-import { isPageVisible, subscribeRaf } from "@/lib/motion/runtime";
+import { isPageVisible, subscribeRaf, subscribeScroll } from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
 
 const PATH_CACHE = new Map<string, Path2D>();
@@ -79,9 +79,11 @@ export function SkillwickBotAvatar({
   const simRef = useRef<BotAvatarSim | null>(null);
   const inViewRef = useRef(true);
   const initialStateRef = useRef(state);
+  const stateRef = useRef(state);
 
   // Sync live state changes (default <-> working <-> sleeping) without resetting simulation
   useEffect(() => {
+    stateRef.current = state;
     simRef.current?.setState(state);
   }, [state]);
 
@@ -155,24 +157,60 @@ export function SkillwickBotAvatar({
     // Draw first frame immediately with `still: true` so the material bakes synchronously
     renderFrame(true);
 
+    let cachedRect: DOMRect | null = null;
+    let rectDirty = true;
+    let scrolling = false;
+    let pendingPointer: { x: number; y: number } | null = null;
+    const isFinePointer =
+      typeof window !== "undefined" &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+    const markRectDirty = () => {
+      rectDirty = true;
+    };
+
     const observer =
       typeof IntersectionObserver !== "undefined"
         ? new IntersectionObserver(
             (entries) => {
               inViewRef.current = entries.some((e) => e.isIntersecting);
+              rectDirty = true;
             },
             { rootMargin: "120px", threshold: 0.01 }
           )
         : null;
     observer?.observe(canvas);
 
+    const unsubScroll = subscribeScroll(({ scrolling: activeScroll }) => {
+      markRectDirty();
+      if (isFinePointer) {
+        scrolling = activeScroll;
+      }
+    });
+    const resizeObs =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(markRectDirty)
+        : null;
+    resizeObs?.observe(canvas);
+
     const handlePointerMove = (e: PointerEvent) => {
-      if (!interactive || paused || !inViewRef.current) return;
-      const rect = canvas.getBoundingClientRect();
+      if (!interactive || paused || !inViewRef.current || scrolling) return;
+      pendingPointer = { x: e.clientX, y: e.clientY };
+    };
+
+    const flushPointer = () => {
+      if (!pendingPointer) return;
+      const pt = pendingPointer;
+      pendingPointer = null;
+      if (rectDirty || !cachedRect) {
+        cachedRect = canvas.getBoundingClientRect();
+        rectDirty = false;
+      }
+      const rect = cachedRect;
       const cx = rect.left + rect.width * 0.5;
       const cy = rect.top + rect.height * 0.5;
-      const dx = e.clientX - cx;
-      const dy = e.clientY - cy;
+      const dx = pt.x - cx;
+      const dy = pt.y - cy;
       const dist = Math.hypot(dx, dy);
       const reach = 260;
       if (dist > reach) {
@@ -187,10 +225,11 @@ export function SkillwickBotAvatar({
     };
 
     const handlePointerLeave = () => {
+      pendingPointer = null;
       sim.setPointer(0, 0, 0);
     };
 
-    if (interactive) {
+    if (interactive && isFinePointer) {
       window.addEventListener("pointermove", handlePointerMove, { passive: true });
       document.addEventListener("pointerleave", handlePointerLeave);
     }
@@ -198,8 +237,12 @@ export function SkillwickBotAvatar({
     let stepAccum = 0;
     const unsubRaf = subscribeRaf((_now, dt) => {
       if (paused || !inViewRef.current || !isPageVisible()) return;
+      if (isFinePointer && scrolling) return;
+      flushPointer();
       stepAccum += dt;
-      if (stepAccum < 0.032) return;
+      const minStep =
+        isFinePointer && stateRef.current === "default" ? 0.046 : 0.032;
+      if (stepAccum < minStep) return;
       const elapsed = Math.min(0.05, stepAccum);
       stepAccum = 0;
       sim.update(elapsed);
@@ -208,8 +251,10 @@ export function SkillwickBotAvatar({
 
     return () => {
       unsubRaf();
+      unsubScroll();
+      resizeObs?.disconnect();
       observer?.disconnect();
-      if (interactive) {
+      if (interactive && isFinePointer) {
         window.removeEventListener("pointermove", handlePointerMove);
         document.removeEventListener("pointerleave", handlePointerLeave);
       }

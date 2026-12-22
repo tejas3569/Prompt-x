@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useDeferredValue, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CheckCircle2,
@@ -81,6 +81,60 @@ Verify every new or modified route validates incoming payloads safely and protec
 3. Confirm negative error paths return safe JSON errors.
 `;
 
+const TOOL_TABS: Array<{
+  id: ToolTab;
+  label: string;
+  icon: React.ReactNode;
+  purpose: string;
+  howToUse: string;
+}> = [
+  {
+    id: "analyze",
+    label: "Quality Analyzer",
+    icon: <Gauge className="h-3.5 w-3.5" />,
+    purpose: "Checks how complete, clear, and safe a SKILL.md is and gives a score out of 100.",
+    howToUse: "1. Pick a saved skill (or paste SKILL.md). 2. Choose your target AI agent. 3. Click Run Quality Analyzer to view scores and recommended fixes.",
+  },
+  {
+    id: "improve",
+    label: "Skill Improver",
+    icon: <Wand2 className="h-3.5 w-3.5" />,
+    purpose: "Upgrades weak triggers, unclear rules, and missing examples in an existing skill.",
+    howToUse: "1. Load a saved skill or paste Markdown. 2. Optionally type what to improve (e.g. strict edge cases). 3. Click Run Skill Improver to get an upgraded SKILL.md.",
+  },
+  {
+    id: "compatibility",
+    label: "Agent Compatibility",
+    icon: <Cpu className="h-3.5 w-3.5" />,
+    purpose: "Tests how well one skill will work across Claude Code, Cursor, Codex, ChatGPT, Gemini, Windsurf, and Copilot.",
+    howToUse: "1. Load or paste your SKILL.md. 2. Click Run Agent Compatibility to see per-agent readiness scores and tips.",
+  },
+  {
+    id: "suggest_names",
+    label: "Name Generator",
+    icon: <Tag className="h-3.5 w-3.5" />,
+    purpose: "Generates 6 unique, memorable names and short taglines without clashing with your existing library.",
+    howToUse: "1. Describe what your skill does and pick a category. 2. Click Run Name Generator to copy a creative name and slug.",
+  },
+  {
+    id: "translate",
+    label: "AI Translator",
+    icon: <Languages className="h-3.5 w-3.5" />,
+    purpose: "Translates a SKILL.md document into another language while keeping frontmatter keys and code blocks intact.",
+    howToUse: "1. Load or paste SKILL.md. 2. Enter the target language (e.g. Hindi, Spanish, French). 3. Click Run AI Translator.",
+  },
+];
+
+const TOOL_PILL_ITEMS = TOOL_TABS.map((t) => ({
+  id: t.id,
+  label: (
+    <span className="inline-flex items-center gap-2">
+      {t.icon}
+      {t.label}
+    </span>
+  ),
+}));
+
 export function SkillToolsPanel({
   savedSkills,
   existingNames,
@@ -114,19 +168,22 @@ export function SkillToolsPanel({
   const [translatedMd, setTranslatedMd] = useState<string | null>(null);
   const [zipSubSkills, setZipSubSkills] = useState<ExtractedZipSkill[]>([]);
 
+  const deferredSkillName = useDeferredValue(skillName);
+  const deferredSkillMd = useDeferredValue(skillMd);
+
   const liveDraftQuality = useMemo(() => {
-    if (!skillMd.trim() || skillMd.trim().length < 10) return null;
+    if (!deferredSkillMd.trim() || deferredSkillMd.trim().length < 10) return null;
     return evaluateSkillQualityDeterministic(
-      skillName.trim() || "Workspace Skill",
-      skillMd,
+      deferredSkillName.trim() || "Workspace Skill",
+      deferredSkillMd,
       targetAgent
     );
-  }, [skillName, skillMd, targetAgent]);
+  }, [deferredSkillName, deferredSkillMd, targetAgent]);
 
   const liveDraftSafety = useMemo(() => {
-    if (!skillMd.trim()) return [];
-    return scanSkillSafety(skillMd);
-  }, [skillMd]);
+    if (!deferredSkillMd.trim()) return [];
+    return scanSkillSafety(deferredSkillMd);
+  }, [deferredSkillMd]);
 
   const handlePickSavedSkill = (id: string) => {
     setSelectedSkillId(id);
@@ -258,82 +315,38 @@ export function SkillToolsPanel({
     }
   };
 
-  const TOOL_TABS: Array<{
-    id: ToolTab;
-    label: string;
-    icon: React.ReactNode;
-    purpose: string;
-    howToUse: string;
-  }> = [
-    {
-      id: "analyze",
-      label: "Quality Analyzer",
-      icon: <Gauge className="h-3.5 w-3.5" />,
-      purpose: "Checks how complete, clear, and safe a SKILL.md is and gives a score out of 100.",
-      howToUse: "1. Pick a saved skill (or paste SKILL.md). 2. Choose your target AI agent. 3. Click Run Quality Analyzer to view scores and recommended fixes.",
-    },
-    {
-      id: "improve",
-      label: "Skill Improver",
-      icon: <Wand2 className="h-3.5 w-3.5" />,
-      purpose: "Upgrades weak triggers, unclear rules, and missing examples in an existing skill.",
-      howToUse: "1. Load a saved skill or paste Markdown. 2. Optionally type what to improve (e.g. strict edge cases). 3. Click Run Skill Improver to get an upgraded SKILL.md.",
-    },
-    {
-      id: "compatibility",
-      label: "Agent Compatibility",
-      icon: <Cpu className="h-3.5 w-3.5" />,
-      purpose: "Tests how well one skill will work across Claude Code, Cursor, Codex, ChatGPT, Gemini, Windsurf, and Copilot.",
-      howToUse: "1. Load or paste your SKILL.md. 2. Click Run Agent Compatibility to see per-agent readiness scores and tips.",
-    },
-    {
-      id: "suggest_names",
-      label: "Name Generator",
-      icon: <Tag className="h-3.5 w-3.5" />,
-      purpose: "Generates 6 unique, memorable names and short taglines without clashing with your existing library.",
-      howToUse: "1. Describe what your skill does and pick a category. 2. Click Run Name Generator to copy a creative name and slug.",
-    },
-    {
-      id: "translate",
-      label: "AI Translator",
-      icon: <Languages className="h-3.5 w-3.5" />,
-      purpose: "Translates a SKILL.md document into another language while keeping frontmatter keys and code blocks intact.",
-      howToUse: "1. Load or paste SKILL.md. 2. Enter the target language (e.g. Hindi, Spanish, French). 3. Click Run AI Translator.",
-    },
-  ];
-
   const activeToolMeta =
     TOOL_TABS.find((t) => t.id === activeTool) ?? TOOL_TABS[0];
 
   return (
     <div className="space-y-5">
-      <GooeyPills<ToolTab>
-        items={TOOL_TABS.map((t) => ({
-          id: t.id,
-          label: (
-            <span className="inline-flex items-center gap-2">
-              {t.icon}
-              {t.label}
-            </span>
-          ),
-        }))}
-        activeId={activeTool}
-        onSelect={(next) => {
-          setActiveTool(next);
-          setError(null);
-        }}
-        fill="#EA580C"
-        radius={10}
-        className="inline-block max-w-full rounded-2xl border border-border-subtle bg-surface p-1.5"
-        itemsClassName="flex flex-wrap items-center gap-1.5"
-        buttonClassName="rounded-[10px] px-3.5 py-2 text-xs font-medium"
-      />
+      <SkillwickBorderBeam
+        energized={loading}
+        borderRadius={16}
+        fullWidth={false}
+        className="max-w-full"
+      >
+        <GooeyPills<ToolTab>
+          items={TOOL_PILL_ITEMS}
+          activeId={activeTool}
+          onSelect={(next) => {
+            setActiveTool(next);
+            setError(null);
+          }}
+          fill="#EA580C"
+          radius={10}
+          className="block max-w-full rounded-2xl border border-border-subtle bg-surface p-1.5"
+          itemsClassName="flex flex-wrap items-center gap-1.5"
+          buttonClassName="rounded-[10px] px-3.5 py-2 text-xs font-medium"
+        />
+      </SkillwickBorderBeam>
 
       <FloatingWindow
         highlighted
         showDots={false}
         animateIn={false}
         title={`${activeToolMeta.label} — Guide`}
+        className="lg:shadow-md lg:[contain:layout_style]"
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -359,7 +372,7 @@ export function SkillToolsPanel({
           highlighted
           animateIn={false}
           title="Input Configuration"
-          className="lg:col-span-5"
+          className="lg:col-span-5 lg:shadow-md lg:[contain:layout_style]"
         >
           <div className="p-5 space-y-4">
             {activeTool === "suggest_names" ? (
@@ -543,25 +556,20 @@ export function SkillToolsPanel({
           </div>
         </FloatingWindow>
 
-        <SkillwickBorderBeam
-          energized={loading}
-          borderRadius={16}
-          className="lg:col-span-7"
+        <FloatingWindow
+          animateIn={false}
+          title="Tool Diagnostics & Output"
+          rightSlot={
+            <SkillwickBotAvatar
+              type="mech"
+              color="#38BDF8"
+              size={26}
+              state={loading ? "working" : "default"}
+              label={loading ? "Diagnostics agent working" : "Diagnostics agent ready"}
+            />
+          }
+          className="lg:col-span-7 h-full w-full lg:shadow-md lg:[contain:layout_style]"
         >
-          <FloatingWindow
-            animateIn={false}
-            title="Tool Diagnostics & Output"
-            rightSlot={
-              <SkillwickBotAvatar
-                type="mech"
-                color="#38BDF8"
-                size={26}
-                state={loading ? "working" : "default"}
-                label={loading ? "Diagnostics agent working" : "Diagnostics agent ready"}
-              />
-            }
-            className="h-full w-full"
-          >
           <div className="p-5 space-y-4">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -826,7 +834,6 @@ export function SkillToolsPanel({
             </AnimatePresence>
           </div>
         </FloatingWindow>
-        </SkillwickBorderBeam>
       </div>
     </div>
   );
