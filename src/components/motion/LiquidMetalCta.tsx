@@ -4,13 +4,16 @@ import React, { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import {
   GLOW_DEFAULTS,
   MetalFx,
+  pauseShared,
   PRESETS,
+  resumeShared,
   setGlowConfig,
   setSharedPresetMode,
   type MetalFxPreset,
 } from "metal-fx";
 import {
   isPageVisible,
+  subscribeScroll,
   subscribeVisibility,
 } from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
@@ -24,7 +27,18 @@ const METAL_SURFACE_STYLE: React.CSSProperties = {
 
 const FINE_POINTER_MEDIA = "(hover: hover) and (pointer: fine)";
 let sharedPresetTuned = false;
+let sharedScrollHookBound = false;
 let cachedMetalSupport: boolean | null = null;
+
+function ensureDesktopScrollPacer() {
+  if (sharedScrollHookBound || typeof window === "undefined") return;
+  sharedScrollHookBound = true;
+  subscribeScroll(({ scrolling }) => {
+    if (window.innerWidth < 1024) return;
+    if (scrolling) pauseShared();
+    else resumeShared();
+  });
+}
 
 /**
  * Probes runtime WebGL2 + OffscreenCanvas support cleanly without leaking contexts.
@@ -155,6 +169,7 @@ export function LiquidMetalButton({
   useEffect(() => {
     if (!mounted || !webglReady || sharedPresetTuned) return;
     sharedPresetTuned = true;
+    ensureDesktopScrollPacer();
     const base = PRESETS[preset]?.modes.dark ?? PRESETS.chromatic.modes.dark;
     setSharedPresetMode({
       ...base,

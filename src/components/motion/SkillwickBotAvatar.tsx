@@ -184,7 +184,7 @@ export function SkillwickBotAvatar({
 
     const unsubScroll = subscribeScroll(({ scrolling: activeScroll }) => {
       markRectDirty();
-      if (isFinePointer) {
+      if (isFinePointer && window.innerWidth >= 1024) {
         scrolling = activeScroll;
       }
     });
@@ -235,12 +235,13 @@ export function SkillwickBotAvatar({
       document.addEventListener("pointerleave", handlePointerLeave);
     }
 
-    let stepAccum = isFinePointer ? -(seedFromKey(`${type}-${resolvedColor}`) * 0.016) : 0;
+    let stepAccum = isFinePointer ? -(seedFromKey(`${type}-${resolvedColor}`) * 0.032) : 0;
     const unsubRaf = subscribeRaf((_now, dt) => {
       if (paused || !inViewRef.current || !isPageVisible()) return;
+      if (isFinePointer && scrolling) return;
       flushPointer();
       stepAccum += dt;
-      const minStep = isFinePointer ? 0.025 : 0.032;
+      const minStep = isFinePointer && stateRef.current === "default" ? 0.033 : 0.025;
       if (stepAccum < minStep) return;
       const elapsed = Math.min(0.05, stepAccum);
       stepAccum = 0;
@@ -409,6 +410,8 @@ function DesktopBotAvatarStage({
 
     let cachedRect: DOMRect | null = null;
     let rectDirty = true;
+    let scrolling = false;
+    let lastActiveMs = 0;
     let pendingPointer: { x: number; y: number } | null = null;
     const markDirty = () => {
       rectDirty = true;
@@ -426,14 +429,18 @@ function DesktopBotAvatarStage({
         : null;
     observer?.observe(canvas);
 
-    const unsubScroll = subscribeScroll(markDirty);
+    const unsubScroll = subscribeScroll(({ scrolling: activeScroll }) => {
+      markDirty();
+      scrolling = activeScroll;
+    });
     const resizeObs =
       typeof ResizeObserver !== "undefined" ? new ResizeObserver(markDirty) : null;
     resizeObs?.observe(canvas);
 
     const onPointerMove = (e: PointerEvent) => {
-      if (!inViewRef.current) return;
+      if (!inViewRef.current || scrolling) return;
       pendingPointer = { x: e.clientX, y: e.clientY };
+      lastActiveMs = performance.now();
     };
     const onPointerLeave = () => {
       pendingPointer = null;
@@ -444,8 +451,8 @@ function DesktopBotAvatarStage({
     document.addEventListener("pointerleave", onPointerLeave);
 
     let accum = 0;
-    const unsubRaf = subscribeRaf((_now, dt) => {
-      if (!inViewRef.current || !isPageVisible()) return;
+    const unsubRaf = subscribeRaf((now, dt) => {
+      if (!inViewRef.current || !isPageVisible() || scrolling) return;
       if (pendingPointer) {
         const pt = pendingPointer;
         pendingPointer = null;
@@ -472,7 +479,8 @@ function DesktopBotAvatarStage({
         }
       }
       accum += dt;
-      if (accum < 0.025) return;
+      const isActive = busyRef.current || now - lastActiveMs < 700;
+      if (accum < (isActive ? 0.025 : 0.036)) return;
       const elapsed = Math.min(0.05, accum);
       accum = 0;
       for (const item of entries) item.sim.update(elapsed);
