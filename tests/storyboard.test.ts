@@ -1,139 +1,113 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  buildSceneTimeRanges,
   buildStoryboardAIPrompts,
   buildTemplateStoryboard,
-  getRecommendedTools,
   IMAGE_AI_TOOLS,
+  IMAGE_STYLES,
   parseStoryboardAIOutput,
   StoryboardRequestSchema,
   VIDEO_AI_TOOLS,
+  VIDEO_STYLES,
 } from "../src/lib/prompts/storyboard.ts";
 
-test("StoryboardRequestSchema only allows dedicated image or video mode", () => {
-  const okVideo = StoryboardRequestSchema.safeParse({
-    story: "A tiny glowing paper boat drifts through a quiet lantern canal at dusk.",
-    outputType: "video",
-    targetTool: "veo",
-  });
-  assert.equal(okVideo.success, true);
+test("image and video styles and AI apps are cleanly separated (ChatGPT, Gemini, Claude, AGY)", () => {
+  const imageIds = new Set(IMAGE_STYLES.map((s) => s.id));
+  const videoIds = new Set(VIDEO_STYLES.map((s) => s.id));
+  for (const id of imageIds) {
+    assert.ok(!videoIds.has(id as never), `Style ${id} should not be duplicated`);
+  }
 
-  const okImage = StoryboardRequestSchema.safeParse({
-    story: "A matte-black ceramic kettle on warm stone in morning sunlight.",
-    outputType: "image",
-    targetTool: "midjourney",
-  });
-  assert.equal(okImage.success, true);
-
-  const rejectedBoth = StoryboardRequestSchema.safeParse({
-    story: "A matte-black ceramic kettle on warm stone in morning sunlight.",
-    outputType: "both",
-  });
-  assert.equal(rejectedBoth.success, false);
+  const imgApps = IMAGE_AI_TOOLS.map((t) => t.shortLabel);
+  const vidApps = VIDEO_AI_TOOLS.map((t) => t.shortLabel);
+  for (const expected of ["ChatGPT", "Gemini", "Claude", "AGY"]) {
+    assert.ok(imgApps.includes(expected), `Missing ${expected} in Image AI apps`);
+    assert.ok(vidApps.includes(expected), `Missing ${expected} in Video AI apps`);
+  }
 });
 
-test("buildTemplateStoryboard applies separate image and video options with paste guides", () => {
-  const imgSb = buildTemplateStoryboard(
+test("buildSceneTimeRanges splits minute-based videos evenly", () => {
+  assert.deepEqual(buildSceneTimeRanges("2min", 4), [
+    "0:00–0:30",
+    "0:30–1:00",
+    "1:00–1:30",
+    "1:30–2:00",
+  ]);
+  assert.deepEqual(buildSceneTimeRanges("5min", 5), [
+    "0:00–1:00",
+    "1:00–2:00",
+    "2:00–3:00",
+    "3:00–4:00",
+    "4:00–5:00",
+  ]);
+});
+
+test("buildTemplateStoryboard formats Claude SVG, ChatGPT Image, Gemini Video & AGY cleanly", () => {
+  const claudeImg = buildTemplateStoryboard(
     StoryboardRequestSchema.parse({
-      story: "An old watchmaker inspects a golden pocket watch in the rain.",
+      story: "A clean geometric obsidian prism glowing softly with amber light.",
       outputType: "image",
-      targetTool: "midjourney",
-      style: "cinematic",
-      aspectRatio: "4:5",
-      mood: "moody-night",
+      targetTool: "claude-image",
+      style: "minimalist-brand",
+      aspectRatio: "1:1",
+      mood: "dramatic",
       sceneCount: 2,
-      imageFraming: "portrait-85mm",
       includeAudio: false,
       includeNegative: true,
     })
   );
+  assert.ok(claudeImg.scenes[0].prompt.includes("SVG/HTML"));
+  assert.equal(claudeImg.scenes[0].pasteIntoLabel, "Claude");
+  assert.equal(claudeImg.scenes[0].audioCue, undefined);
 
-  assert.equal(imgSb.outputType, "image");
-  assert.equal(imgSb.scenes.length, 2);
-  assert.ok(imgSb.scenes[0].prompt.includes("--ar 4:5 --v 7"));
-  assert.equal(imgSb.scenes[0].audioCue, undefined);
-  assert.equal(imgSb.scenes[0].pasteIntoLabel, "Midjourney v7");
-  assert.ok(imgSb.scenes[0].pasteStep.length > 10);
-
-  const vidSb = buildTemplateStoryboard(
+  const agyVid = buildTemplateStoryboard(
     StoryboardRequestSchema.parse({
-      story: "A tiny glowing paper boat drifts down a futuristic canal at sunset.",
+      story: "An explainer video on how AI prompt structure improves results.",
       outputType: "video",
-      targetTool: "veo",
-      style: "3d-animated",
-      aspectRatio: "9:16",
-      mood: "golden-hour",
+      targetTool: "agy-video",
+      style: "motion-graphics",
+      aspectRatio: "16:9",
+      mood: "soft-studio",
+      videoDuration: "3min",
       sceneCount: 3,
-      cameraMotion: "push-in",
-      clipDuration: "8s",
       includeAudio: true,
       includeNegative: true,
     })
   );
-
-  assert.equal(vidSb.outputType, "video");
-  assert.equal(vidSb.scenes.length, 3);
-  assert.equal(vidSb.scenes[0].duration, "8s");
-  assert.ok(vidSb.scenes[0].prompt.includes("push-in"));
-  assert.ok(vidSb.scenes[0].audioCue);
-  assert.equal(vidSb.scenes[0].pasteIntoLabel, "Veo 3");
+  assert.equal(agyVid.totalDuration, "3 minutes (Short Film)");
+  assert.equal(agyVid.scenes[0].duration, "0:00–1:00");
+  assert.equal(agyVid.scenes[2].duration, "2:00–3:00");
+  assert.equal(agyVid.scenes[0].pasteIntoLabel, "AGY");
 });
 
-test("buildStoryboardAIPrompts and parseStoryboardAIOutput parse fenced JSON cleanly", () => {
+test("buildStoryboardAIPrompts and parseStoryboardAIOutput preserve video timecodes", () => {
   const req = StoryboardRequestSchema.parse({
-    story: "A peaceful Kyoto coffee cart opens in soft morning mist.",
+    story: "A peaceful morning walk through misty pine mountains.",
     outputType: "video",
-    targetTool: "runway",
+    targetTool: "gemini-video",
+    style: "documentary",
+    videoDuration: "2min",
     sceneCount: 2,
-    clipDuration: "5s",
   });
 
   const built = buildStoryboardAIPrompts(req);
-  assert.ok(built.systemPrompt.includes("Runway Gen-4"));
-  assert.ok(built.userPrompt.includes("<STORY_OR_CONCEPT>"));
+  assert.ok(built.systemPrompt.includes("0:00–1:00, 1:00–2:00"));
 
   const parsed = parseStoryboardAIOutput(
     `\`\`\`json
     {
-      "title": "Morning Coffee in Kyoto",
-      "styleAnchor": "Soft misty dawn, warm ceramic tones, 35mm lens.",
+      "title": "Misty Pine Walk",
+      "styleAnchor": "Cool dawn mist, handheld 35mm documentary feel.",
       "scenes": [
-        {
-          "sceneNumber": 1,
-          "label": "Mist Rising",
-          "duration": "5s",
-          "summary": "Steam lifts as the cart opens.",
-          "prompt": "Slow dolly-in toward the wooden coffee cart as warm steam rises.",
-          "audioCue": "Gentle kettle hiss and quiet morning birds."
-        }
+        { "sceneNumber": 1, "label": "Trailhead", "summary": "Walk begins.", "prompt": "Slow tracking shot along wet pine trail.", "audioCue": "Soft wind." },
+        { "sceneNumber": 2, "label": "Summit", "summary": "View opens.", "prompt": "Gentle pull-back revealing valley.", "audioCue": "Quiet birds." }
       ]
     }
     \`\`\``,
     req
   );
-
-  assert.equal(parsed.title, "Morning Coffee in Kyoto");
-  assert.equal(parsed.scenes.length, 1);
-  assert.equal(parsed.scenes[0].pasteIntoLabel, "Runway Gen-4");
-  assert.ok(parsed.scenes[0].prompt.includes("dolly-in"));
-  assert.ok(parsed.scenes[0].audioCue?.includes("kettle"));
-});
-
-test("dedicated image and video app lists are separate and recommendations stay scoped", () => {
-  assert.ok(IMAGE_AI_TOOLS.every((t) => t.kind === "image"));
-  assert.ok(VIDEO_AI_TOOLS.every((t) => t.kind === "video"));
-
-  const imgRecs = getRecommendedTools({
-    outputType: "image",
-    targetTool: "midjourney",
-  });
-  assert.equal(imgRecs[0].toolId, "midjourney");
-  assert.ok(imgRecs.every((r) => IMAGE_AI_TOOLS.some((t) => t.id === r.toolId)));
-
-  const vidRecs = getRecommendedTools({
-    outputType: "video",
-    targetTool: "veo",
-  });
-  assert.equal(vidRecs[0].toolId, "veo");
-  assert.ok(vidRecs.every((r) => VIDEO_AI_TOOLS.some((t) => t.id === r.toolId)));
+  assert.equal(parsed.scenes[0].duration, "0:00–1:00");
+  assert.equal(parsed.scenes[1].duration, "1:00–2:00");
+  assert.equal(parsed.scenes[0].pasteIntoLabel, "Gemini");
 });

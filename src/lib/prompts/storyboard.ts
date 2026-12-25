@@ -1,12 +1,14 @@
 import { z } from "zod";
 import type {
   ImageFramingId,
+  ImageStyleId,
   StoryboardRecommendation,
   StoryboardRequest,
   StoryboardResponse,
   StoryboardScene,
   VideoCameraMotionId,
-  VideoClipDurationId,
+  VideoDurationId,
+  VideoStyleId,
   VisualAIToolId,
   VisualAspectRatio,
   VisualMoodId,
@@ -18,61 +20,61 @@ export const MAX_STORY_LENGTH = 2000;
 
 export const IMAGE_AI_TOOLS: VisualToolMeta[] = [
   {
-    id: "midjourney",
-    label: "Midjourney v7",
-    shortLabel: "Midjourney v7",
-    kind: "image",
-    hint: "Rich cinematic art, photography, and stylized frames.",
-    bestFor: "Artistic stills & film-grade frames",
-    pasteStep: "Open Midjourney → paste directly into the prompt bar (size & version flags are already attached).",
-    url: "https://www.midjourney.com",
-    formattingRule:
-      "Write vivid visual phrasing (subject, medium, lighting, lens, palette) and append `--ar <ratio> --v 7` at the end.",
-  },
-  {
     id: "chatgpt-image",
-    label: "ChatGPT Image (GPT Image)",
-    shortLabel: "ChatGPT Image",
+    label: "ChatGPT (GPT Image)",
+    shortLabel: "ChatGPT",
     kind: "image",
-    hint: "Best for beginners, clean everyday edits, and product shots.",
-    bestFor: "Simple instructions & product photos",
-    pasteStep: "Open ChatGPT → start a new chat → paste this prompt directly and press send.",
+    hint: "Generate photoreal images, product shots, posters & edits easily.",
+    bestFor: "All-round image generation & editing",
+    pasteStep: "Open ChatGPT → start a new chat → paste this prompt directly and send.",
     url: "https://chatgpt.com",
     formattingRule:
-      "Write clear natural English instructions specifying subject, materials, lighting, background, composition, and exact aspect ratio.",
+      "Write clear, natural English specifying subject, materials, framing, lighting, background, mood, and exact aspect ratio.",
   },
   {
-    id: "flux",
-    label: "FLUX / Ideogram",
-    shortLabel: "FLUX / Ideogram",
+    id: "gemini-image",
+    label: "Gemini (Imagen)",
+    shortLabel: "Gemini",
     kind: "image",
-    hint: "Sharp photorealism, clean posters, logos, and readable text.",
-    bestFor: "Posters, logos & photoreal renders",
-    pasteStep: "Open Ideogram or a FLUX app → select the matching aspect ratio → paste the prompt.",
-    url: "https://ideogram.ai",
-    formattingRule:
-      "Use clean descriptive sentences detailing layout, textures, lighting, and negative space with zero flag syntax.",
-  },
-  {
-    id: "gemini-imagen",
-    label: "Google Gemini Imagen",
-    shortLabel: "Gemini Imagen",
-    kind: "image",
-    hint: "Clean photorealistic imagery with natural lighting and balance.",
-    bestFor: "Natural photos & story keyframes",
-    pasteStep: "Open Gemini → ask it to create an image → paste this prompt directly.",
+    hint: "Clean photorealistic imagery, natural lighting & balanced scenes.",
+    bestFor: "Clean photos & story keyframes",
+    pasteStep: "Open Gemini → ask it to generate an image → paste this prompt directly.",
     url: "https://gemini.google.com",
     formattingRule:
-      "Describe the scene, lighting, time of day, lens perspective, and calm composition in crisp natural English.",
+      "Describe the scene, lighting, time of day, lens perspective, and clean composition in crisp descriptive English.",
+  },
+  {
+    id: "claude-image",
+    label: "Claude (SVG / Visual Spec)",
+    shortLabel: "Claude",
+    kind: "image",
+    hint: "Builds crisp SVG artwork, HTML/Canvas visuals, diagrams & art briefs.",
+    bestFor: "Vector graphics, diagrams & UI visuals",
+    pasteStep: "Open Claude → paste this prompt → Claude renders an interactive SVG/HTML visual artifact.",
+    url: "https://claude.ai",
+    formattingRule:
+      "Frame the prompt as a clean creative/SVG artifact brief specifying geometry, layered depth, color palette, composition, and exact aspect ratio.",
+  },
+  {
+    id: "agy-image",
+    label: "AGY (Antigravity)",
+    shortLabel: "AGY",
+    kind: "image",
+    hint: "Generates image assets directly inside your project workspace.",
+    bestFor: "Project assets, hero art & mockups",
+    pasteStep: "Open AGY (Antigravity) → paste this prompt and ask it to generate & save the image asset.",
+    url: "",
+    formattingRule:
+      "Write a crisp, complete image-generation brief specifying subject, style, framing, exact palette, lighting, and clean negative constraints.",
   },
   {
     id: "universal-image",
-    label: "Any Image AI (Works Everywhere)",
-    shortLabel: "Any Image AI",
+    label: "Any AI Tool",
+    shortLabel: "Any AI",
     kind: "image",
-    hint: "Clean plain-English prompts compatible with every image generator.",
-    bestFor: "Trying across multiple image apps",
-    pasteStep: "Paste directly into any image generator (Midjourney, ChatGPT, Gemini, FLUX, Leonardo).",
+    hint: "Plain-English prompt that works in ChatGPT, Gemini, Claude, or AGY.",
+    bestFor: "Trying the same prompt across apps",
+    pasteStep: "Paste directly into ChatGPT, Gemini, Claude, AGY, or any other image AI.",
     url: "",
     formattingRule:
       "Write clear, tool-agnostic natural English describing subject, setting, framing, lighting, texture, and mood.",
@@ -81,76 +83,64 @@ export const IMAGE_AI_TOOLS: VisualToolMeta[] = [
 
 export const VIDEO_AI_TOOLS: VisualToolMeta[] = [
   {
-    id: "veo",
-    label: "Google Veo 3 (Video + Audio)",
-    shortLabel: "Veo 3",
+    id: "gemini-video",
+    label: "Gemini (Veo)",
+    shortLabel: "Gemini",
     kind: "video",
-    hint: "Realistic cinematic video clips with built-in ambient sound & dialogue.",
-    bestFor: "Realistic clips with audio",
-    pasteStep: "Open Google Flow / Gemini (Veo 3) → paste this prompt directly (sound cues are included).",
-    url: "https://deepmind.google/models/veo/",
+    hint: "Realistic video scenes with lighting, motion & built-in audio cues.",
+    bestFor: "Realistic video clips with sound",
+    pasteStep: "Open Gemini (Veo) → paste each scene prompt in order to build your full video.",
+    url: "https://gemini.google.com",
     formattingRule:
-      "Write film-director prose covering framing, subject motion, setting, ONE smooth camera move, lighting, and ambient sound/dialogue cues.",
+      "Write clear film-director prose per scene: framing, subject action, ONE smooth camera move, lighting, continuity, and ambient sound/voiceover cues.",
   },
   {
-    id: "sora",
-    label: "OpenAI Sora",
-    shortLabel: "Sora",
+    id: "chatgpt-video",
+    label: "ChatGPT (Sora)",
+    shortLabel: "ChatGPT",
     kind: "video",
-    hint: "Imaginative storytelling, rich environments, and natural motion physics.",
-    bestFor: "Rich storytelling & wide scenes",
-    pasteStep: "Open Sora → pick the matching aspect ratio & duration → paste the prompt.",
-    url: "https://sora.com",
+    hint: "Creative storytelling scenes, smooth physics & rich environments.",
+    bestFor: "Creative video storytelling & scenes",
+    pasteStep: "Open ChatGPT / Sora → choose matching aspect ratio → paste each scene prompt.",
+    url: "https://chatgpt.com",
     formattingRule:
-      "Lead with camera framing and continuous motion, describing atmosphere, textures, and lighting smoothly without keyword stuffing.",
+      "Lead with shot framing and continuous natural motion, describing atmosphere, textures, and lighting smoothly without keyword stuffing.",
   },
   {
-    id: "runway",
-    label: "Runway Gen-4",
-    shortLabel: "Runway Gen-4",
+    id: "claude-video",
+    label: "Claude (Video Script / Motion)",
+    shortLabel: "Claude",
     kind: "video",
-    hint: "Smooth, predictable camera control and image-to-video animation.",
-    bestFor: "Controlled motion & image-to-video",
-    pasteStep: "Open Runway → choose Text-to-Video (or upload a still frame first) → paste the motion prompt.",
-    url: "https://runwayml.com",
+    hint: "Produces complete scripts, shotlists, voiceover & coded animation scenes.",
+    bestFor: "Full video scripts, storyboards & coded motion",
+    pasteStep: "Open Claude → paste this prompt to generate the full scene breakdown, script, or motion code.",
+    url: "https://claude.ai",
     formattingRule:
-      "Keep motion physically clear and concise: camera move first, main subject action second, subtle background motion third.",
+      "Include exact timecode range, spoken narration/dialogue, visual action, camera move, on-screen text, and pacing notes clearly.",
   },
   {
-    id: "kling",
-    label: "Kling AI",
-    shortLabel: "Kling AI",
+    id: "agy-video",
+    label: "AGY (Antigravity)",
+    shortLabel: "AGY",
     kind: "video",
-    hint: "Strong human movement, expressive faces, and vertical Reels/Shorts.",
-    bestFor: "Human motion & vertical Shorts",
-    pasteStep: "Open Kling AI → select matching aspect ratio & length → paste the prompt.",
-    url: "https://klingai.com",
+    hint: "Builds full narrated Shorts, 3D explainer scenes & motion videos in code.",
+    bestFor: "Automated videos, Shorts & coded explainers",
+    pasteStep: "Open AGY (Antigravity) → paste this prompt so it builds and renders your video scenes.",
+    url: "",
     formattingRule:
-      "Use vivid action verbs, clear facial expression/gesture cues, camera framing, and stable lighting anchors.",
-  },
-  {
-    id: "pika",
-    label: "Pika / Luma Dream Machine",
-    shortLabel: "Pika / Luma",
-    kind: "video",
-    hint: "Fast creative shots, atmospheric loops, and social media clips.",
-    bestFor: "Fast creative & stylized clips",
-    pasteStep: "Open Pika or Luma → pick aspect ratio → paste the prompt.",
-    url: "https://pika.art",
-    formattingRule:
-      "Focus tightly on one clear visual beat, smooth motion, atmospheric lighting, and crisp subject clarity.",
+      "Structure with exact scene timecodes, visual staging, camera trajectory, lighting, captions/narration cues, and smooth transitions.",
   },
   {
     id: "universal-video",
-    label: "Any Video AI (Works Everywhere)",
-    shortLabel: "Any Video AI",
+    label: "Any AI Tool",
+    shortLabel: "Any AI",
     kind: "video",
-    hint: "Plain-English video direction that works across every video generator.",
-    bestFor: "Testing across multiple video apps",
-    pasteStep: "Paste directly into Veo, Sora, Runway, Kling, Pika, or Luma.",
+    hint: "Clean plain-English video prompts for Gemini, ChatGPT, Claude, or AGY.",
+    bestFor: "Using across multiple AI apps",
+    pasteStep: "Paste directly into Gemini, ChatGPT, Claude, AGY, or any video AI.",
     url: "",
     formattingRule:
-      "Write clear natural English covering shot type, single smooth camera movement, subject action, lighting, and consistency.",
+      "Write clear natural English covering scene timecode, framing, smooth camera motion, subject action, lighting, and consistency.",
   },
 ];
 
@@ -165,40 +155,89 @@ export const VISUAL_TOOL_BY_ID: Record<VisualAIToolId, VisualToolMeta> =
     VisualToolMeta
   >;
 
-export const VISUAL_STYLES: Array<{
-  id: VisualStyleId;
+// Dedicated IMAGE styles (photography, art & design — NO movie/animation video styles!)
+export const IMAGE_STYLES: Array<{
+  id: ImageStyleId;
   label: string;
   descriptor: string;
 }> = [
   {
-    id: "cinematic",
-    label: "Cinematic Movie",
-    descriptor: "35mm anamorphic cinema look, natural film grain, grounded color grading",
+    id: "realistic-photo",
+    label: "Realistic Photo",
+    descriptor: "true-to-life high-resolution photography, natural textures, authentic camera optics",
   },
   {
-    id: "photorealistic",
-    label: "Real Photo",
-    descriptor: "true-to-life documentary photography, natural textures, authentic optics",
+    id: "product-studio",
+    label: "Product / Studio Shot",
+    descriptor: "clean commercial studio photography, crisp softbox lighting, minimal uncluttered backdrop",
   },
   {
-    id: "3d-animated",
-    label: "3D Animated Film",
-    descriptor: "expressive stylized 3D animation look, soft global illumination, tactile shaders",
+    id: "3d-render",
+    label: "3D Render / Isometric",
+    descriptor: "polished 3D matte clay and frosted glass render, soft global illumination, subtle ambient occlusion",
   },
   {
-    id: "anime",
-    label: "Anime / Illustrated",
-    descriptor: "hand-crafted painterly anime film frames, expressive light shafts, rich linework",
+    id: "digital-illustration",
+    label: "Digital Illustration",
+    descriptor: "refined editorial digital illustration, crisp shapes, cohesive harmonious color palette",
   },
   {
-    id: "editorial-studio",
-    label: "Clean Product Studio",
-    descriptor: "minimalist commercial studio photography, crisp softbox lighting, clean backdrop",
+    id: "minimalist-brand",
+    label: "Minimalist / Brand Design",
+    descriptor: "clean graphic art direction, balanced negative space, disciplined modern palette",
   },
   {
-    id: "dark-tech",
+    id: "dark-modern-tech",
     label: "Dark Modern Tech",
-    descriptor: "obsidian matte surfaces, subtle rim lighting, sleek glass and brushed aluminum",
+    descriptor: "deep obsidian surfaces, subtle warm rim highlights, brushed aluminum and glass textures",
+  },
+  {
+    id: "film-photo-35mm",
+    label: "35mm Film Photography",
+    descriptor: "analog 35mm film photograph look, soft organic grain, natural rich dynamic range",
+  },
+  {
+    id: "painting-art",
+    label: "Painting / Fine Art",
+    descriptor: "expressive painterly fine art illustration, visible soft brushwork, gallery-grade lighting",
+  },
+];
+
+// Dedicated VIDEO styles (filmmaking, animation & motion!)
+export const VIDEO_STYLES: Array<{
+  id: VideoStyleId;
+  label: string;
+  descriptor: string;
+}> = [
+  {
+    id: "cinematic-live",
+    label: "Cinematic Live-Action",
+    descriptor: "anamorphic cinema filmmaking look, natural film grain, grounded color grading, realistic motion",
+  },
+  {
+    id: "documentary",
+    label: "Realistic Documentary",
+    descriptor: "authentic handheld documentary cinematography, natural available light, real-world pacing",
+  },
+  {
+    id: "3d-animation",
+    label: "3D Animation",
+    descriptor: "smooth stylized 3D animated film look, expressive lighting, fluid character motion",
+  },
+  {
+    id: "2d-anime",
+    label: "2D Anime / Illustrated",
+    descriptor: "hand-crafted painterly anime filmmaking, expressive light shafts, crisp dynamic cuts",
+  },
+  {
+    id: "motion-graphics",
+    label: "Motion Graphics / Explainer",
+    descriptor: "clean modern kinetic typography, crisp UI transitions, smooth 60fps explanatory visuals",
+  },
+  {
+    id: "commercial-ad",
+    label: "Commercial / Product Ad",
+    descriptor: "sleek high-polish product launch film, slow hero reveals, crisp studio rim lighting",
   },
 ];
 
@@ -209,7 +248,7 @@ export const VISUAL_ASPECT_RATIOS: Array<{
 }> = [
   { id: "16:9", label: "16:9 Wide", useCase: "YouTube, websites, film" },
   { id: "9:16", label: "9:16 Vertical", useCase: "Reels, Shorts, TikTok" },
-  { id: "1:1", label: "1:1 Square", useCase: "Posts, icons, covers" },
+  { id: "1:1", label: "1:1 Square", useCase: "Posts, covers, icons" },
   { id: "4:5", label: "4:5 Portrait", useCase: "Instagram feed, posters" },
 ];
 
@@ -226,7 +265,7 @@ export const VISUAL_MOODS: Array<{
   {
     id: "moody-night",
     label: "Moody Night",
-    descriptor: "deep charcoal shadows, warm practical lamps, subtle rain reflections",
+    descriptor: "deep charcoal shadows, warm practical lamps, subtle night reflections",
   },
   {
     id: "soft-studio",
@@ -241,12 +280,12 @@ export const VISUAL_MOODS: Array<{
   {
     id: "dramatic",
     label: "Dramatic Contrast",
-    descriptor: "strong chiaroscuro side lighting, sculpted highlights, deep atmospheric depth",
+    descriptor: "strong directional side lighting, sculpted highlights, deep atmospheric depth",
   },
   {
     id: "misty-morning",
     label: "Misty Morning",
-    descriptor: "cool soft dawn haze, pale pastel sky, quiet ethereal morning stillness",
+    descriptor: "cool soft dawn haze, pale sky glow, quiet morning stillness",
   },
 ];
 
@@ -255,12 +294,12 @@ export const IMAGE_FRAMING_OPTIONS: Array<{
   label: string;
   descriptor: string;
 }> = [
-  { id: "auto", label: "Auto (Best per scene)", descriptor: "varied balanced framing" },
-  { id: "portrait-85mm", label: "Close-Up Portrait (85mm)", descriptor: "85mm prime portrait framing, creamy shallow depth of field" },
-  { id: "wide-24mm", label: "Wide Scene (24mm)", descriptor: "24mm wide establishing composition with rich environment context" },
-  { id: "macro", label: "Macro Detail", descriptor: "ultra-sharp macro close-up highlighting material micro-textures" },
+  { id: "auto", label: "Auto (Best per image)", descriptor: "balanced varied framing" },
+  { id: "portrait-85mm", label: "Close-Up Portrait (85mm)", descriptor: "85mm portrait lens, shallow depth of field" },
+  { id: "wide-24mm", label: "Wide Scene (24mm)", descriptor: "24mm wide establishing frame with rich environment" },
+  { id: "macro", label: "Macro Detail", descriptor: "ultra-sharp macro close-up showing surface textures" },
   { id: "flat-lay", label: "Top-Down Flat Lay", descriptor: "clean overhead 90-degree flat-lay composition" },
-  { id: "medium-editorial", label: "Editorial Medium Shot", descriptor: "50mm balanced editorial medium framing with clean negative space" },
+  { id: "medium-editorial", label: "Editorial Medium Shot", descriptor: "50mm balanced medium shot with clean negative space" },
 ];
 
 export const VIDEO_CAMERA_MOTIONS: Array<{
@@ -269,27 +308,54 @@ export const VIDEO_CAMERA_MOTIONS: Array<{
   descriptor: string;
 }> = [
   { id: "auto", label: "Auto (Best per scene)", descriptor: "smooth motivated single camera move per shot" },
-  { id: "push-in", label: "Slow Push-In", descriptor: "slow stabilized push-in dolly shot toward the subject" },
+  { id: "push-in", label: "Slow Push-In", descriptor: "slow stabilized push-in dolly toward the subject" },
   { id: "tracking", label: "Smooth Tracking / Pan", descriptor: "smooth lateral tracking gimbal shot following the action" },
-  { id: "orbit", label: "Orbit Around Subject", descriptor: "gentle slow arc orbit camera circling the focal subject" },
-  { id: "static", label: "Locked Tripod (Static)", descriptor: "steady locked-off tripod frame letting subject and light move naturally" },
-  { id: "drone-pullback", label: "Drone Pull-Back Reveal", descriptor: "smooth elevated aerial pull-back revealing the wider scene" },
+  { id: "orbit", label: "Orbit Around Subject", descriptor: "gentle slow orbit camera circling the subject" },
+  { id: "static", label: "Locked Tripod (Static)", descriptor: "steady locked-off frame with natural subject movement" },
+  { id: "drone-pullback", label: "Drone Pull-Back Reveal", descriptor: "smooth aerial pull-back revealing the wider scene" },
 ];
 
-export const VIDEO_CLIP_DURATIONS: Array<{
-  id: VideoClipDurationId;
+// Full video durations in minutes (and 30s Reel/Short)
+export const VIDEO_DURATIONS: Array<{
+  id: VideoDurationId;
   label: string;
+  totalSeconds: number;
 }> = [
-  { id: "4s", label: "4s (Snappy)" },
-  { id: "5s", label: "5s (Standard)" },
-  { id: "8s", label: "8s (Cinematic)" },
-  { id: "10s", label: "10s (Extended)" },
+  { id: "30s", label: "30 sec (Reel / Short)", totalSeconds: 30 },
+  { id: "1min", label: "1 minute (Short / Ad)", totalSeconds: 60 },
+  { id: "2min", label: "2 minutes (Explainer / Story)", totalSeconds: 120 },
+  { id: "3min", label: "3 minutes (Short Film)", totalSeconds: 180 },
+  { id: "5min", label: "5 minutes (Full Video)", totalSeconds: 300 },
+  { id: "10min", label: "10 minutes (YouTube Deep Dive)", totalSeconds: 600 },
 ];
+
+export function formatSecondsAsTimestamp(totalSeconds: number): string {
+  const safe = Math.max(0, Math.round(totalSeconds));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+
+export function buildSceneTimeRanges(
+  durationId: VideoDurationId,
+  sceneCount: number
+): string[] {
+  const meta =
+    VIDEO_DURATIONS.find((d) => d.id === durationId) ?? VIDEO_DURATIONS[2];
+  const total = meta.totalSeconds;
+  const count = Math.max(1, sceneCount);
+  const step = total / count;
+  return Array.from({ length: count }, (_, idx) => {
+    const start = Math.round(idx * step);
+    const end = idx === count - 1 ? total : Math.round((idx + 1) * step);
+    return `${formatSecondsAsTimestamp(start)}–${formatSecondsAsTimestamp(end)}`;
+  });
+}
 
 export const IMAGE_STORY_EXAMPLES: Array<{
   label: string;
   story: string;
-  style: VisualStyleId;
+  style: ImageStyleId;
   mood: VisualMoodId;
   aspectRatio: VisualAspectRatio;
 }> = [
@@ -297,7 +363,7 @@ export const IMAGE_STORY_EXAMPLES: Array<{
     label: "Watchmaker portrait",
     story:
       "An elderly watchmaker inspecting a glowing golden mechanical watch inside a quiet wooden workshop as soft rain beads on the window.",
-    style: "cinematic",
+    style: "film-photo-35mm",
     mood: "moody-night",
     aspectRatio: "4:5",
   },
@@ -305,7 +371,7 @@ export const IMAGE_STORY_EXAMPLES: Array<{
     label: "Headphone product shot",
     story:
       "Sleek matte-black wireless headphones resting on dark honed basalt stone with a crisp warm amber rim light.",
-    style: "editorial-studio",
+    style: "product-studio",
     mood: "dramatic",
     aspectRatio: "16:9",
   },
@@ -313,7 +379,7 @@ export const IMAGE_STORY_EXAMPLES: Array<{
     label: "Cozy Kyoto cafe",
     story:
       "A tiny minimalist wooden coffee shop glowing softly on a misty Kyoto street at sunrise, ceramic mug steaming on the counter.",
-    style: "photorealistic",
+    style: "realistic-photo",
     mood: "misty-morning",
     aspectRatio: "1:1",
   },
@@ -322,35 +388,56 @@ export const IMAGE_STORY_EXAMPLES: Array<{
 export const VIDEO_STORY_EXAMPLES: Array<{
   label: string;
   story: string;
-  style: VisualStyleId;
+  style: VideoStyleId;
   mood: VisualMoodId;
   aspectRatio: VisualAspectRatio;
+  videoDuration: VideoDurationId;
 }> = [
   {
-    label: "Paper boat journey",
+    label: "Paper boat story",
     story:
       "A tiny origami paper boat softly glowing amber drifts along a calm futuristic canal lined with warm lanterns and glass bridges.",
-    style: "3d-animated",
+    style: "3d-animation",
     mood: "golden-hour",
     aspectRatio: "9:16",
+    videoDuration: "1min",
   },
   {
-    label: "Morning espresso pour",
+    label: "How AI works explainer",
     story:
-      "Rich golden espresso pours slowly into a clear glass mug on a warm oak counter while morning dust motes drift through a sunlit window.",
-    style: "photorealistic",
-    mood: "cozy-warm",
-    aspectRatio: "9:16",
+      "A clear visual explainer video showing how a simple rough question becomes a structured AI prompt that gives far better answers.",
+    style: "motion-graphics",
+    mood: "soft-studio",
+    aspectRatio: "16:9",
+    videoDuration: "2min",
   },
   {
-    label: "Product launch reveal",
+    label: "Product launch film",
     story:
       "A sleek matte-black laptop opens slowly in a dark studio as soft amber light sweeps across the brushed aluminum edge.",
-    style: "dark-tech",
+    style: "commercial-ad",
     mood: "dramatic",
     aspectRatio: "16:9",
+    videoDuration: "1min",
   },
 ];
+
+const ALL_STYLE_IDS = [
+  "realistic-photo",
+  "product-studio",
+  "3d-render",
+  "digital-illustration",
+  "minimalist-brand",
+  "dark-modern-tech",
+  "film-photo-35mm",
+  "painting-art",
+  "cinematic-live",
+  "documentary",
+  "3d-animation",
+  "2d-anime",
+  "motion-graphics",
+  "commercial-ad",
+] as const;
 
 export const StoryboardRequestSchema = z.object({
   story: z
@@ -361,29 +448,19 @@ export const StoryboardRequestSchema = z.object({
   outputType: z.enum(["image", "video"]).default("video"),
   targetTool: z
     .enum([
-      "universal-image",
-      "midjourney",
-      "flux",
       "chatgpt-image",
-      "gemini-imagen",
+      "gemini-image",
+      "claude-image",
+      "agy-image",
+      "universal-image",
+      "gemini-video",
+      "chatgpt-video",
+      "claude-video",
+      "agy-video",
       "universal-video",
-      "veo",
-      "sora",
-      "runway",
-      "kling",
-      "pika",
     ])
-    .default("veo"),
-  style: z
-    .enum([
-      "cinematic",
-      "photorealistic",
-      "3d-animated",
-      "anime",
-      "editorial-studio",
-      "dark-tech",
-    ])
-    .default("cinematic"),
+    .default("gemini-video"),
+  style: z.enum(ALL_STYLE_IDS).default("cinematic-live"),
   aspectRatio: z.enum(["16:9", "9:16", "1:1", "4:5"]).default("16:9"),
   mood: z
     .enum([
@@ -395,18 +472,29 @@ export const StoryboardRequestSchema = z.object({
       "misty-morning",
     ])
     .default("moody-night"),
-  sceneCount: z.number().int().min(1).max(6).default(3),
+  sceneCount: z.number().int().min(1).max(6).default(4),
   imageFraming: z
     .enum(["auto", "portrait-85mm", "wide-24mm", "macro", "flat-lay", "medium-editorial"])
     .optional(),
   cameraMotion: z
     .enum(["auto", "push-in", "tracking", "orbit", "static", "drone-pullback"])
     .optional(),
-  clipDuration: z.enum(["4s", "5s", "8s", "10s"]).optional(),
+  videoDuration: z.enum(["30s", "1min", "2min", "3min", "5min", "10min"]).optional(),
   characterNotes: z.string().trim().max(400).optional(),
   includeAudio: z.boolean().default(true),
   includeNegative: z.boolean().default(true),
 });
+
+function lookupStyle(styleId: VisualStyleId, outputType: "image" | "video") {
+  if (outputType === "image") {
+    return (
+      IMAGE_STYLES.find((s) => s.id === styleId) ?? IMAGE_STYLES[0]
+    );
+  }
+  return (
+    VIDEO_STYLES.find((s) => s.id === styleId) ?? VIDEO_STYLES[0]
+  );
+}
 
 export function getRecommendedTools(
   req: Pick<StoryboardRequest, "outputType" | "targetTool">
@@ -425,13 +513,13 @@ export function getRecommendedTools(
     ) {
       ordered.push(candidate);
     }
-    if (ordered.length >= 3) break;
+    if (ordered.length >= 4) break;
   }
 
   return ordered.map((meta, idx) => ({
     toolId: meta.id,
     label: meta.shortLabel,
-    role: idx === 0 ? "Primary pick" : "Also works great",
+    role: idx === 0 ? "Selected app" : "Also works",
     reason: meta.bestFor,
     pasteStep: meta.pasteStep,
     url: meta.url,
@@ -439,20 +527,12 @@ export function getRecommendedTools(
 }
 
 const DEFAULT_IMAGE_NEGATIVE =
-  "blurry subject, distorted hands, extra fingers, plastic over-processed skin, harsh neon glow, watermarks, logos, garbled text";
+  "blurry subject, distorted hands, extra fingers, plastic over-processed textures, harsh neon glow, watermarks, logos, garbled text";
 const DEFAULT_VIDEO_NEGATIVE =
   "flickering geometry, morphing faces, unnatural motion jumps, extra limbs, camera jitter, watermarks, logos, garbled on-screen text";
 
-function formatImageForTool(
-  basePrompt: string,
-  targetTool: VisualAIToolId,
-  aspectRatio: VisualAspectRatio
-): string {
-  const clean = basePrompt.trim();
-  if (targetTool === "midjourney") {
-    if (clean.includes("--ar")) return clean;
-    return `${clean} --ar ${aspectRatio} --v 7`;
-  }
+function ensureAspectRatio(prompt: string, aspectRatio: VisualAspectRatio): string {
+  const clean = prompt.trim();
   if (!clean.toLowerCase().includes(aspectRatio)) {
     return `${clean} Aspect ratio ${aspectRatio}.`;
   }
@@ -465,7 +545,7 @@ export function buildStoryboardAIPrompts(req: StoryboardRequest): {
   maxTokens: number;
 } {
   const toolMeta = VISUAL_TOOL_BY_ID[req.targetTool];
-  const styleMeta = VISUAL_STYLES.find((s) => s.id === req.style) ?? VISUAL_STYLES[0];
+  const styleMeta = lookupStyle(req.style, req.outputType);
   const moodMeta = VISUAL_MOODS.find((m) => m.id === req.mood) ?? VISUAL_MOODS[0];
   const framingMeta = IMAGE_FRAMING_OPTIONS.find(
     (f) => f.id === (req.imageFraming ?? "auto")
@@ -474,38 +554,41 @@ export function buildStoryboardAIPrompts(req: StoryboardRequest): {
     (m) => m.id === (req.cameraMotion ?? "auto")
   );
   const isImage = req.outputType === "image";
+  const durId = req.videoDuration ?? "2min";
+  const durMeta = VIDEO_DURATIONS.find((d) => d.id === durId) ?? VIDEO_DURATIONS[2];
+  const timeRanges = !isImage ? buildSceneTimeRanges(durId, req.sceneCount) : [];
 
   const systemPrompt = [
     isImage
       ? "You are a senior creative director and AI image prompt engineer."
-      : "You are an expert film director, storyboard artist, and AI video prompt engineer.",
+      : "You are an expert film director, scriptwriter, and AI video prompt engineer.",
     `Transform the user's story or concept into ${req.sceneCount} cohesive, ready-to-paste ${isImage ? "IMAGE" : "VIDEO"} prompts specifically formatted for ${toolMeta.label}.`,
     "",
     "Strict Output Contract:",
-    "- Respond ONLY with valid JSON matching the exact schema below (zero Markdown outside JSON).",
+    "- Respond ONLY with valid JSON matching the exact schema below (no Markdown outside JSON).",
     "- Keep subject identity, wardrobe, lighting mood, and color palette consistent across EVERY prompt via a shared `styleAnchor`.",
     `- Formatting rule for ${toolMeta.label}: ${toolMeta.formattingRule}`,
     isImage
-      ? "- Focus strictly on crisp still-image photography/illustration details (no camera motion or audio cues)."
-      : "- Every video prompt must use ONE smooth motivated camera movement per scene (avoid stacking conflicting moves).",
+      ? "- Focus strictly on crisp still-image photography/art/design details (NO video motion, NO audio cues)."
+      : `- Full video length is ${durMeta.label}. Use these exact scene timecodes in order: ${timeRanges.join(", ")}.`,
     "",
     "JSON Schema:",
     `{`,
     `  "title": "Short project title (3-6 words)",`,
-    `  "styleAnchor": "1-2 reusable sentences locking subject look, clothing, color palette, and lighting across every shot",`,
+    `  "styleAnchor": "1-2 reusable sentences locking look, clothing, color palette, and lighting across every prompt",`,
     `  "scenes": [`,
     `    {`,
     `      "sceneNumber": 1,`,
-    `      "label": "Short label (e.g., Opening Shot)",`,
-    `      "duration": "${isImage ? "Still" : req.clipDuration ?? "5s"}",`,
-    `      "summary": "1 simple plain-English sentence explaining what this frame/clip shows",`,
+    `      "label": "Short label (e.g., Opening Hook / Hero Frame)",`,
+    `      "duration": "${isImage ? req.aspectRatio : timeRanges[0] ?? "0:00–0:30"}",`,
+    `      "summary": "1 simple plain-English sentence explaining what this frame/scene shows",`,
     `      "prompt": "Complete ready-to-paste ${isImage ? "image" : "video"} prompt formatted for ${toolMeta.shortLabel}",`,
-    `      "cameraNote": "Short framing or lens tip",`,
+    `      "cameraNote": "Short framing or movement tip",`,
     !isImage && req.includeAudio
-      ? `      "audioCue": "Ambient sound / subtle music cue",`
+      ? `      "audioCue": "Voiceover / music / ambient sound idea",`
       : "",
     req.includeNegative
-      ? `      "negativePrompt": "Short list of flaws to avoid"`
+      ? `      "negativePrompt": "Short list of visual flaws to avoid"`
       : "",
     `    }`,
     `  ]`,
@@ -520,22 +603,25 @@ export function buildStoryboardAIPrompts(req: StoryboardRequest): {
     `</STORY_OR_CONCEPT>`,
     "",
     `Settings:`,
-    `- Mode: ${isImage ? "Still Image Prompts ONLY" : "Video Generation Prompts ONLY"}`,
+    `- Mode: ${isImage ? "Still Image Prompts ONLY" : "Video Prompts ONLY"}`,
     `- Count: ${req.sceneCount} ${isImage ? "images" : "video scenes"}`,
     `- Target AI App: ${toolMeta.label}`,
     `- Visual Style: ${styleMeta.label} (${styleMeta.descriptor})`,
     `- Lighting & Mood: ${moodMeta.label} (${moodMeta.descriptor})`,
     `- Aspect Ratio: ${req.aspectRatio}`,
     isImage && framingMeta
-      ? `- Framing / Lens Preference: ${framingMeta.label} (${framingMeta.descriptor})`
+      ? `- Framing / Lens: ${framingMeta.label} (${framingMeta.descriptor})`
+      : null,
+    !isImage ? `- Total Video Length: ${durMeta.label}` : null,
+    !isImage && timeRanges.length > 0
+      ? `- Scene Timecodes: ${timeRanges.join(", ")}`
       : null,
     !isImage && motionMeta
-      ? `- Camera Movement Preference: ${motionMeta.label} (${motionMeta.descriptor})`
+      ? `- Camera Movement: ${motionMeta.label} (${motionMeta.descriptor})`
       : null,
-    !isImage ? `- Clip Length: ${req.clipDuration ?? "5s"}` : null,
     req.characterNotes ? `- Subject Consistency Notes: ${req.characterNotes}` : null,
-    !isImage ? `- Include Sound / Audio Cues: ${req.includeAudio ? "Yes" : "No"}` : null,
-    `- Include Avoid / Negative Prompt: ${req.includeNegative ? "Yes" : "No"}`,
+    !isImage ? `- Include Sound / Voiceover Cues: ${req.includeAudio ? "Yes" : "No"}` : null,
+    `- Include Avoid / Negative List: ${req.includeNegative ? "Yes" : "No"}`,
   ]
     .filter((line): line is string => line !== null)
     .join("\n");
@@ -543,7 +629,7 @@ export function buildStoryboardAIPrompts(req: StoryboardRequest): {
   return {
     systemPrompt,
     userPrompt,
-    maxTokens: Math.min(3400, 1000 + req.sceneCount * 380),
+    maxTokens: Math.min(3600, 1100 + req.sceneCount * 400),
   };
 }
 
@@ -574,21 +660,18 @@ export function parseStoryboardAIOutput(
   const toolMeta = VISUAL_TOOL_BY_ID[req.targetTool];
   const isImage = req.outputType === "image";
   const defaultNeg = isImage ? DEFAULT_IMAGE_NEGATIVE : DEFAULT_VIDEO_NEGATIVE;
+  const durId = req.videoDuration ?? "2min";
+  const durMeta = VIDEO_DURATIONS.find((d) => d.id === durId) ?? VIDEO_DURATIONS[2];
+  const timeRanges = !isImage
+    ? buildSceneTimeRanges(durId, Math.min(parsed.scenes.length, 6))
+    : [];
 
   const scenes: StoryboardScene[] = parsed.scenes.slice(0, 6).map((item, idx) => {
     const obj = (item ?? {}) as Record<string, unknown>;
     const rawPrompt =
       typeof obj.prompt === "string" && obj.prompt.trim()
         ? obj.prompt.trim()
-        : typeof obj.imagePrompt === "string" && obj.imagePrompt.trim()
-          ? obj.imagePrompt.trim()
-          : typeof obj.videoPrompt === "string" && obj.videoPrompt.trim()
-            ? obj.videoPrompt.trim()
-            : "";
-
-    const finalPrompt = isImage
-      ? formatImageForTool(rawPrompt, req.targetTool, req.aspectRatio)
-      : rawPrompt;
+        : "";
 
     return {
       sceneNumber: idx + 1,
@@ -596,16 +679,14 @@ export function parseStoryboardAIOutput(
         typeof obj.label === "string" && obj.label.trim()
           ? obj.label.trim().slice(0, 64)
           : `${isImage ? "Image" : "Scene"} ${idx + 1}`,
-      duration: isImage
-        ? req.aspectRatio
-        : typeof obj.duration === "string" && obj.duration.trim()
-          ? obj.duration.trim().slice(0, 12)
-          : req.clipDuration ?? "5s",
+      duration: isImage ? req.aspectRatio : timeRanges[idx] ?? "0:00–0:30",
       summary:
         typeof obj.summary === "string" && obj.summary.trim()
           ? obj.summary.trim().slice(0, 220)
           : "Visual moment from your concept.",
-      prompt: finalPrompt,
+      prompt: isImage
+        ? ensureAspectRatio(rawPrompt, req.aspectRatio)
+        : rawPrompt,
       pasteIntoLabel: toolMeta.shortLabel,
       pasteStep: toolMeta.pasteStep,
       cameraNote:
@@ -636,6 +717,7 @@ export function parseStoryboardAIOutput(
           : "Video Storyboard",
     outputType: req.outputType,
     targetTool: req.targetTool,
+    totalDuration: !isImage ? durMeta.label : undefined,
     styleAnchor:
       typeof parsed.styleAnchor === "string" && parsed.styleAnchor.trim()
         ? parsed.styleAnchor.trim().slice(0, 320)
@@ -647,57 +729,63 @@ export function parseStoryboardAIOutput(
 
 const IMAGE_SHOT_BEATS = [
   {
-    label: "Hero Frame",
-    framing: "Balanced hero composition highlighting the main subject clearly",
-    summary: "Main standout image capturing your core concept.",
+    label: "Hero Composition",
+    framing: "Balanced hero frame highlighting the main subject clearly",
+    summary: "Main standout image capturing your core idea.",
   },
   {
     label: "Wide Environment",
     framing: "Wide establishing shot showing the full setting and atmosphere",
-    summary: "Pulls back to reveal the world and mood around your subject.",
+    summary: "Pulls back to show the full world around your subject.",
   },
   {
     label: "Close-Up Detail",
-    framing: "Intimate macro close-up focusing on texture, materials, and fine detail",
-    summary: "Focuses tightly on the richest details and textures.",
+    framing: "Crisp macro close-up focusing on texture, materials, and fine detail",
+    summary: "Highlights the richest surfaces and close details.",
   },
   {
-    label: "Alternate Angle",
-    framing: "Low editorial three-quarter angle with strong depth and clean negative space",
-    summary: "Fresh dramatic angle with space for headlines or overlays.",
+    label: "Alternate Editorial Angle",
+    framing: "Three-quarter editorial angle with strong depth and clean negative space",
+    summary: "Fresh layout with space for headlines or branding.",
   },
 ];
 
 const VIDEO_SHOT_BEATS = [
   {
-    label: "Opening Shot",
-    framing: "Wide establishing shot introducing the world and atmosphere",
-    camera: "Slow stabilized push-in dolly shot, 28mm wide lens",
-    audio: "Gentle room ambiance and soft atmospheric rise",
+    label: "Opening Hook",
+    framing: "Attention-grabbing opening wide shot introducing the story world",
+    camera: "Slow stabilized push-in dolly, 28mm wide lens",
+    audio: "Opening hook narration with rising ambient tone",
   },
   {
-    label: "Main Action",
-    framing: "Medium shot centered on the primary subject in smooth motion",
+    label: "Build & Story Development",
+    framing: "Medium sequence showing the main subject and core action unfolding",
     camera: "Smooth lateral gimbal tracking shot, 50mm lens",
-    audio: "Natural realistic foley matching the movement",
+    audio: "Clear narration paced evenly with soft background bed",
   },
   {
-    label: "Detail Close-Up",
-    framing: "Macro close-up capturing subtle texture, hands, or key focal detail",
+    label: "Key Moment / Close-Up",
+    framing: "Intimate close-up highlighting the turning point or key detail",
     camera: "Subtle locked drift with gentle focus rack, 85mm lens",
-    audio: "Crisp foreground detail sound with quiet undertone",
+    audio: "Focused foreground sound effect and warm underscore",
   },
   {
-    label: "Emotional Reveal",
-    framing: "Atmospheric medium close-up showing a light shift or expression",
+    label: "Climax / Payoff",
+    framing: "Dynamic reveal bringing the core message or visual payoff together",
     camera: "Gentle slow orbit arc around the subject, 35mm lens",
-    audio: "Warm subtle musical swell resolving calmly",
+    audio: "Confident musical lift underscoring the main takeaway",
   },
   {
-    label: "Closing Hero Shot",
-    framing: "Balanced closing wide frame leaving clean breathing room",
-    camera: "Smooth aerial/crane pull-back holding steady on the final frame",
-    audio: "Quiet ambient fade-out",
+    label: "Closing / Call to Action",
+    framing: "Clean wide ending shot holding calm visual breathing room",
+    camera: "Smooth aerial/crane pull-back settling smoothly on the final frame",
+    audio: "Warm resolving music fade-out",
+  },
+  {
+    label: "Bonus B-Roll Beat",
+    framing: "Atmospheric cut-away shot connecting transitions smoothly",
+    camera: "Gentle floating pan across supporting visual details",
+    audio: "Subtle transitional ambience",
   },
 ];
 
@@ -707,7 +795,7 @@ const VIDEO_SHOT_BEATS = [
  */
 export function buildTemplateStoryboard(req: StoryboardRequest): StoryboardResponse {
   const toolMeta = VISUAL_TOOL_BY_ID[req.targetTool];
-  const styleMeta = VISUAL_STYLES.find((s) => s.id === req.style) ?? VISUAL_STYLES[0];
+  const styleMeta = lookupStyle(req.style, req.outputType);
   const moodMeta = VISUAL_MOODS.find((m) => m.id === req.mood) ?? VISUAL_MOODS[0];
   const framingMeta = IMAGE_FRAMING_OPTIONS.find(
     (f) => f.id === (req.imageFraming ?? "auto")
@@ -716,6 +804,9 @@ export function buildTemplateStoryboard(req: StoryboardRequest): StoryboardRespo
     (m) => m.id === (req.cameraMotion ?? "auto")
   );
   const isImage = req.outputType === "image";
+  const durId = req.videoDuration ?? "2min";
+  const durMeta = VIDEO_DURATIONS.find((d) => d.id === durId) ?? VIDEO_DURATIONS[2];
+  const timeRanges = !isImage ? buildSceneTimeRanges(durId, req.sceneCount) : [];
 
   const cleanStory = req.story.replace(/\s+/g, " ").trim();
   const shortTitle =
@@ -726,7 +817,7 @@ export function buildTemplateStoryboard(req: StoryboardRequest): StoryboardRespo
     ? ` Subject consistency: ${req.characterNotes.trim()}.`
     : "";
 
-  const styleAnchor = `${styleMeta.descriptor}, ${moodMeta.descriptor}.${characterBit} Keep consistent subject identity, materials, and color grading across every shot.`;
+  const styleAnchor = `${styleMeta.descriptor}, ${moodMeta.descriptor}.${characterBit} Keep consistent subject appearance, materials, and color palette across every shot.`;
 
   const scenes: StoryboardScene[] = Array.from({ length: req.sceneCount }, (_, idx) => {
     if (isImage) {
@@ -735,35 +826,43 @@ export function buildTemplateStoryboard(req: StoryboardRequest): StoryboardRespo
         req.imageFraming && req.imageFraming !== "auto" && framingMeta
           ? framingMeta.descriptor
           : beat.framing;
-      const body = `${framingClause} depicting: ${cleanStory}. ${styleAnchor}`;
+
+      const body =
+        req.targetTool === "claude-image"
+          ? `Create a polished, crisp SVG/HTML visual artwork (${req.aspectRatio}) of: ${cleanStory}. Composition: ${framingClause}. Art direction: ${styleAnchor}`
+          : ensureAspectRatio(
+              `${framingClause} depicting: ${cleanStory}. Style: ${styleAnchor}`,
+              req.aspectRatio
+            );
 
       return {
         sceneNumber: idx + 1,
         label: beat.label,
         duration: req.aspectRatio,
         summary: beat.summary,
-        prompt: formatImageForTool(body, req.targetTool, req.aspectRatio),
+        prompt: body,
         pasteIntoLabel: toolMeta.shortLabel,
         pasteStep: toolMeta.pasteStep,
-        cameraNote: framingMeta && req.imageFraming !== "auto" ? framingMeta.label : beat.label,
+        cameraNote:
+          framingMeta && req.imageFraming !== "auto" ? framingMeta.label : beat.label,
         negativePrompt: req.includeNegative ? DEFAULT_IMAGE_NEGATIVE : undefined,
       };
     }
 
     const beat = VIDEO_SHOT_BEATS[idx % VIDEO_SHOT_BEATS.length];
-    const clipLen = req.clipDuration ?? "5s";
+    const timecode = timeRanges[idx] ?? "0:00–0:30";
     const cameraClause =
       req.cameraMotion && req.cameraMotion !== "auto" && motionMeta
         ? motionMeta.descriptor
         : beat.camera;
 
     const body = [
-      `${clipLen} single-take shot (4K, 24fps, ${req.aspectRatio}).`,
-      `${beat.framing} showing: ${cleanStory}.`,
+      `[${timecode} of ${durMeta.label} video, ${req.aspectRatio}]`,
+      `${beat.framing} depicting: ${cleanStory}.`,
       `Camera: ${cameraClause}.`,
       `Look & Lighting: ${styleAnchor}`,
-      `Smooth realistic motion physics with zero sudden jumps.`,
-      req.includeAudio ? `Audio: ${beat.audio}.` : "",
+      `Keep pacing smooth and subject look consistent with the previous scene.`,
+      req.includeAudio ? `Audio / Voiceover: ${beat.audio}.` : "",
     ]
       .filter(Boolean)
       .join(" ");
@@ -771,8 +870,8 @@ export function buildTemplateStoryboard(req: StoryboardRequest): StoryboardRespo
     return {
       sceneNumber: idx + 1,
       label: beat.label,
-      duration: clipLen,
-      summary: `${beat.framing} for your video.`,
+      duration: timecode,
+      summary: `${beat.framing} (${timecode}).`,
       prompt: body,
       pasteIntoLabel: toolMeta.shortLabel,
       pasteStep: toolMeta.pasteStep,
@@ -786,6 +885,7 @@ export function buildTemplateStoryboard(req: StoryboardRequest): StoryboardRespo
     title: shortTitle,
     outputType: req.outputType,
     targetTool: req.targetTool,
+    totalDuration: !isImage ? durMeta.label : undefined,
     styleAnchor,
     recommendations: getRecommendedTools(req),
     scenes,

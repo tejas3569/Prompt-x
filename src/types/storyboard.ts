@@ -3,29 +3,40 @@ import type { AIProviderName } from "./prompt.ts";
 export type StoryboardOutputType = "image" | "video";
 
 export type ImageAIToolId =
-  | "universal-image"
-  | "midjourney"
-  | "flux"
   | "chatgpt-image"
-  | "gemini-imagen";
+  | "gemini-image"
+  | "claude-image"
+  | "agy-image"
+  | "universal-image";
 
 export type VideoAIToolId =
-  | "universal-video"
-  | "veo"
-  | "sora"
-  | "runway"
-  | "kling"
-  | "pika";
+  | "gemini-video"
+  | "chatgpt-video"
+  | "claude-video"
+  | "agy-video"
+  | "universal-video";
 
 export type VisualAIToolId = ImageAIToolId | VideoAIToolId;
 
-export type VisualStyleId =
-  | "cinematic"
-  | "photorealistic"
-  | "3d-animated"
-  | "anime"
-  | "editorial-studio"
-  | "dark-tech";
+export type ImageStyleId =
+  | "realistic-photo"
+  | "product-studio"
+  | "3d-render"
+  | "digital-illustration"
+  | "minimalist-brand"
+  | "dark-modern-tech"
+  | "film-photo-35mm"
+  | "painting-art";
+
+export type VideoStyleId =
+  | "cinematic-live"
+  | "documentary"
+  | "3d-animation"
+  | "2d-anime"
+  | "motion-graphics"
+  | "commercial-ad";
+
+export type VisualStyleId = ImageStyleId | VideoStyleId;
 
 export type VisualAspectRatio = "16:9" | "9:16" | "1:1" | "4:5";
 
@@ -53,7 +64,13 @@ export type VideoCameraMotionId =
   | "static"
   | "drone-pullback";
 
-export type VideoClipDurationId = "4s" | "5s" | "8s" | "10s";
+export type VideoDurationId =
+  | "30s"
+  | "1min"
+  | "2min"
+  | "3min"
+  | "5min"
+  | "10min";
 
 export interface VisualToolMeta {
   id: VisualAIToolId;
@@ -75,13 +92,13 @@ export interface StoryboardRequest {
   aspectRatio: VisualAspectRatio;
   mood: VisualMoodId;
   sceneCount: number;
-  // Image-only option
+  // Image-only
   imageFraming?: ImageFramingId;
-  // Video-only options
+  // Video-only
   cameraMotion?: VideoCameraMotionId;
-  clipDuration?: VideoClipDurationId;
+  videoDuration?: VideoDurationId;
   includeAudio: boolean;
-  // Shared optional controls
+  // Shared optional
   characterNotes?: string;
   includeNegative: boolean;
 }
@@ -112,6 +129,7 @@ export interface StoryboardResponse {
   title: string;
   outputType: StoryboardOutputType;
   targetTool: VisualAIToolId;
+  totalDuration?: string;
   styleAnchor: string;
   recommendations: StoryboardRecommendation[];
   scenes: StoryboardScene[];
