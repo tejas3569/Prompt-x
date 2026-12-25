@@ -11,7 +11,6 @@ import {
 } from "metal-fx";
 import {
   isPageVisible,
-  subscribeScroll,
   subscribeVisibility,
 } from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
@@ -115,7 +114,6 @@ export function LiquidMetalButton({
   const [mounted, setMounted] = useState(false);
   const [inView, setInView] = useState(false);
   const [hasEnteredView, setHasEnteredView] = useState(false);
-  const [scrolling, setScrolling] = useState(false);
   const [finePointer, setFinePointer] = useState(true);
   const [webglReady, setWebglReady] = useState(true);
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -193,13 +191,6 @@ export function LiquidMetalButton({
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (!finePointer) return;
-    return subscribeScroll(({ scrolling: activeScroll }) => {
-      setScrolling((prev) => (prev === activeScroll ? prev : activeScroll));
-    });
-  }, [finePointer]);
-
   const layoutClass = cn(fullWidth ? "block w-full" : "inline-flex", className);
 
   const fallbackButton = (
@@ -253,7 +244,7 @@ export function LiquidMetalButton({
             glowGain={1.45}
             ringCssPx={3}
             innerShadow
-            paused={!inView || !pageVisible || (finePointer && scrolling)}
+            paused={!inView || !pageVisible}
             borderRadius={borderRadius}
             style={METAL_SURFACE_STYLE}
             className={cn(fullWidth ? "w-full" : "inline-flex")}

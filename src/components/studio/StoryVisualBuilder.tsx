@@ -251,12 +251,12 @@ export function StoryVisualBuilder({
   const previewCount = isImage ? imageCount : videoCount;
   const framePreviewClass =
     aspectRatio === "9:16"
-      ? "lg:w-28 lg:h-48"
+      ? "w-28 h-44 lg:h-48"
       : aspectRatio === "4:5"
-        ? "lg:w-36 lg:h-44"
+        ? "w-32 h-40 lg:w-36 lg:h-44"
         : aspectRatio === "1:1"
-          ? "lg:w-44 lg:h-44"
-          : "lg:w-full lg:max-w-[300px] lg:h-40";
+          ? "w-36 h-36 lg:w-44 lg:h-44"
+          : "w-full max-w-[270px] h-36 lg:max-w-[300px] lg:h-40";
 
   const switchMode = (next: StoryboardOutputType) => {
     setOutputType(next);
@@ -343,31 +343,31 @@ export function StoryVisualBuilder({
 
   return (
     <div className="space-y-6">
-      {/* Dedicated Image vs Video Mode Switcher with Liquid Bubble Animation */}
-      <section className="rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6 lg:px-6 lg:py-4 lg:bg-[linear-gradient(120deg,rgba(234,88,12,0.07)_0%,rgba(14,18,22,1)_38%,rgba(14,18,22,1)_100%)]">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
-          <div className="flex items-start gap-3.5 max-w-xl lg:items-center">
-            <div className="hidden sm:flex h-12 w-12 lg:h-11 lg:w-11 shrink-0 items-center justify-center rounded-2xl lg:rounded-xl border border-border-subtle bg-[#07090B]">
+      {/* Dedicated Image vs Video Mode Switcher with Liquid Bubble Animation (Unified mobile & laptop) */}
+      <section className="rounded-2xl border border-border-subtle bg-[linear-gradient(120deg,rgba(234,88,12,0.07)_0%,rgba(14,18,22,1)_40%,rgba(14,18,22,1)_100%)] p-4 sm:p-5 lg:px-6 lg:py-4">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+          <div className="flex items-center gap-3 max-w-xl">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-[#07090B]">
               <SkillwickBotAvatar
                 type={isImage ? "star" : "droid"}
                 color={isImage ? "#F97316" : "#F43F5E"}
-                size={34}
+                size={32}
                 state={loading ? "working" : "default"}
                 headphones={!isImage}
                 glasses={isImage ? "round" : "none"}
                 label={isImage ? "Image AI agent" : "Video AI agent"}
               />
             </div>
-            <div className="space-y-1.5 lg:space-y-1">
-              <div className="flex items-center gap-2.5">
-                <h2 className="text-xl sm:text-2xl lg:text-lg font-bold tracking-tight text-ink">
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg sm:text-xl lg:text-lg font-bold tracking-tight text-ink">
                   {isImage ? "Story to Image Prompts" : "Story to Video Prompts"}
                 </h2>
-                <span className="hidden lg:inline-flex items-center rounded-full border border-[#EA580C]/30 bg-[#EA580C]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#FB923C]">
+                <span className="inline-flex items-center rounded-full border border-[#EA580C]/30 bg-[#EA580C]/10 px-2 py-0.5 font-mono text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#FB923C]">
                   {isImage ? "Image Studio" : "Storyboard Studio"}
                 </span>
               </div>
-              <p className="text-sm lg:text-[13px] text-ink-secondary leading-relaxed">
+              <p className="text-xs sm:text-sm lg:text-[13px] text-ink-secondary leading-relaxed">
                 {isImage
                   ? "Describe your concept and get tailored image prompts for ChatGPT, Gemini, Claude, or AGY."
                   : "Describe your story and get full timed video scenes tailored for Gemini, ChatGPT, Claude, or AGY."}
@@ -504,7 +504,7 @@ export function StoryVisualBuilder({
               Which AI app will you paste into?
             </h3>
 
-            <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
+            <div className="grid grid-cols-2 gap-2">
               {toolOptions.map((tool, idx) => {
                 const active = activeToolId === tool.id;
                 const isLastOdd = toolOptions.length % 2 === 1 && idx === toolOptions.length - 1;
@@ -516,24 +516,24 @@ export function StoryVisualBuilder({
                       isImage ? setImageTool(tool.id) : setVideoTool(tool.id)
                     }
                     className={cn(
-                      "flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 lg:px-3 lg:py-2 text-left transition-colors cursor-pointer",
-                      isLastOdd && "lg:col-span-2",
+                      "flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition-colors cursor-pointer",
+                      isLastOdd && "col-span-2",
                       active
                         ? "border-[#EA580C] bg-[#EA580C]/14"
                         : "border-border-subtle bg-[#07090B] hover:border-border-strong"
                     )}
                   >
                     <div className="min-w-0">
-                      <div className="text-sm lg:text-xs font-semibold text-ink truncate">
+                      <div className="text-xs font-semibold text-ink truncate">
                         {tool.label}
                       </div>
-                      <div className="text-xs lg:text-[11px] text-ink-secondary line-clamp-1">
+                      <div className="text-[11px] text-ink-secondary line-clamp-1">
                         {tool.hint}
                       </div>
                     </div>
                     <span
                       className={cn(
-                        "h-4 w-4 lg:h-3.5 lg:w-3.5 shrink-0 rounded-full border-2",
+                        "h-3.5 w-3.5 shrink-0 rounded-full border-2",
                         active
                           ? "border-[#EA580C] bg-[#EA580C]"
                           : "border-border-strong"
@@ -868,43 +868,43 @@ export function StoryVisualBuilder({
                 exit={{ opacity: 0 }}
                 className="rounded-2xl border border-border-subtle bg-surface overflow-hidden"
               >
-                {/* Desktop Live Blueprint Header */}
-                <div className="hidden lg:flex items-center justify-between gap-3 border-b border-border-subtle bg-[#07090B]/90 px-5 py-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="h-2 w-2 rounded-full bg-[#EA580C]" />
-                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                {/* Unified Live Blueprint Header (Mobile & Laptop) */}
+                <div className="flex items-center justify-between gap-2 border-b border-border-subtle bg-[#07090B]/90 px-4 py-3 sm:px-5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="h-2 w-2 rounded-full bg-[#EA580C] shrink-0" />
+                    <span className="font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-ink-secondary truncate">
                       Live Blueprint Preview
                     </span>
-                    <span className="rounded-md border border-border-subtle bg-surface px-2 py-0.5 text-[11px] font-medium text-ink">
+                    <span className="hidden sm:inline-flex rounded-md border border-border-subtle bg-surface px-2 py-0.5 text-[11px] font-medium text-ink">
                       {isImage
                         ? `${previewCount} Image${previewCount === 1 ? "" : "s"}`
                         : `${previewCount} Scenes · ${activeDurationLabel}`}
                     </span>
                   </div>
-                  <span className="rounded-full border border-[#EA580C]/30 bg-[#EA580C]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#FB923C] truncate">
+                  <span className="rounded-full border border-[#EA580C]/30 bg-[#EA580C]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#FB923C] truncate shrink-0">
                     {activeToolMeta.shortLabel}
                   </span>
                 </div>
 
-                {/* Single shared empty preview body (simple centered card on mobile; rich blueprint on desktop) */}
-                <div className="p-10 sm:p-14 lg:p-6 lg:space-y-5 flex flex-col items-center justify-center lg:items-stretch lg:justify-start">
-                  <div className="flex flex-col items-center justify-center text-center gap-4 lg:rounded-xl lg:border lg:border-dashed lg:border-border-strong lg:bg-[radial-gradient(circle_at_50%_40%,rgba(234,88,12,0.12),rgba(7,9,11,0.92)_70%)] lg:p-6 lg:min-h-[225px]">
+                {/* Unified Live Blueprint Body (Mobile & Laptop) */}
+                <div className="p-4 sm:p-6 space-y-4 sm:space-y-5">
+                  <div className="flex flex-col items-center justify-center text-center gap-3.5 rounded-xl border border-dashed border-border-strong bg-[radial-gradient(circle_at_50%_40%,rgba(234,88,12,0.12),rgba(7,9,11,0.92)_70%)] p-5 sm:p-6 min-h-[205px] sm:min-h-[225px]">
                     <div
                       className={cn(
-                        "flex h-16 w-16 items-center justify-center rounded-2xl border border-border-subtle bg-[#07090B] lg:flex-col lg:gap-2.5 lg:p-4 lg:border-[#EA580C]/40 lg:bg-[#0E1216]/90 lg:shadow-[0_12px_32px_rgba(0,0,0,0.45)] lg:transition-all lg:duration-300",
+                        "flex flex-col items-center justify-center gap-2 rounded-2xl border border-[#EA580C]/40 bg-[#0E1216]/90 p-3.5 sm:p-4 shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-all duration-300",
                         framePreviewClass
                       )}
                     >
                       <SkillwickBotAvatar
                         type={isImage ? "clover" : "mech"}
                         color={isImage ? "#EA580C" : "#F43F5E"}
-                        size={40}
+                        size={38}
                         state="default"
                         glasses="round"
                         label={isImage ? "Image studio agent ready" : "Video studio agent ready"}
                       />
-                      <div className="hidden lg:block text-center space-y-0.5">
-                        <div className="font-mono text-xs font-semibold text-ink">
+                      <div className="text-center space-y-0.5">
+                        <div className="font-mono text-[11px] sm:text-xs font-semibold text-ink">
                           {activeAspectMeta.label} · {activeAspectMeta.useCase}
                         </div>
                         <div className="text-[11px] text-ink-secondary line-clamp-1">
@@ -913,80 +913,80 @@ export function StoryVisualBuilder({
                       </div>
                     </div>
 
-                    <div className="space-y-1.5 max-w-md">
-                      <h3 className="text-lg lg:text-base font-semibold text-ink">
+                    <div className="space-y-1 max-w-md">
+                      <h3 className="text-base font-semibold text-ink">
                         {isImage
                           ? "Your image prompts will appear here"
                           : "Your video scenes will appear here"}
                       </h3>
-                      <p className="text-sm lg:text-xs text-ink-secondary leading-relaxed">
+                      <p className="text-xs text-ink-secondary leading-relaxed">
                         {story.trim().length >= 10
-                          ? `Click "${isImage ? "Create Image Prompts" : "Create Video Prompts"}" to generate prompts formatted for ${activeToolMeta.label}.`
+                          ? `Tap "${isImage ? "Create Image Prompts" : "Create Video Prompts"}" to generate prompts formatted for ${activeToolMeta.label}.`
                           : `Every prompt will be formatted for ${activeToolMeta.label}${!isImage ? " with full timecodes across your chosen length" : ""}.`}
                       </p>
                     </div>
                   </div>
 
-                  {/* Desktop Live Config Summary */}
-                  <div className="hidden lg:grid grid-cols-3 gap-3">
-                    <div className="rounded-xl border border-border-subtle bg-[#07090B] px-3.5 py-2.5 space-y-0.5">
-                      <div className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                  {/* Live Config Summary Pills */}
+                  <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                    <div className="rounded-xl border border-border-subtle bg-[#07090B] px-2.5 sm:px-3.5 py-2 sm:py-2.5 space-y-0.5 min-w-0">
+                      <div className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-ink-muted">
                         Style
                       </div>
-                      <div className="text-xs font-semibold text-ink truncate">
+                      <div className="text-[11px] sm:text-xs font-semibold text-ink truncate">
                         {activeStyleLabel}
                       </div>
                     </div>
-                    <div className="rounded-xl border border-border-subtle bg-[#07090B] px-3.5 py-2.5 space-y-0.5">
-                      <div className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-                        Lighting Mood
+                    <div className="rounded-xl border border-border-subtle bg-[#07090B] px-2.5 sm:px-3.5 py-2 sm:py-2.5 space-y-0.5 min-w-0">
+                      <div className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-ink-muted">
+                        Mood
                       </div>
-                      <div className="text-xs font-semibold text-ink truncate">
+                      <div className="text-[11px] sm:text-xs font-semibold text-ink truncate">
                         {activeMoodLabel}
                       </div>
                     </div>
-                    <div className="rounded-xl border border-border-subtle bg-[#07090B] px-3.5 py-2.5 space-y-0.5">
-                      <div className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-                        {isImage ? "Target Set" : "Length"}
+                    <div className="rounded-xl border border-border-subtle bg-[#07090B] px-2.5 sm:px-3.5 py-2 sm:py-2.5 space-y-0.5 min-w-0">
+                      <div className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-ink-muted">
+                        {isImage ? "Set" : "Length"}
                       </div>
-                      <div className="text-xs font-semibold text-ink truncate">
+                      <div className="text-[11px] sm:text-xs font-semibold text-ink truncate">
                         {isImage ? `${imageCount} image${imageCount === 1 ? "" : "s"}` : activeDurationLabel}
                       </div>
                     </div>
                   </div>
 
-                  {/* Desktop Output Structure Preview */}
-                  <div className="hidden lg:block space-y-2.5">
+                  {/* Output Structure Preview */}
+                  <div className="space-y-2">
                     <div className="flex items-center justify-between text-[11px]">
                       <span className="font-mono uppercase tracking-wider text-ink-muted">
                         Output Structure
                       </span>
-                      <span className="text-ink-secondary">
+                      <span className="hidden sm:inline text-ink-secondary">
                         Consistency guide + copy-ready blocks
                       </span>
                     </div>
-                    <div className="grid grid-cols-3 gap-2.5">
+                    <div className="grid grid-cols-3 gap-2">
                       {Array.from({ length: Math.min(3, previewCount) }).map((_, i) => (
                         <div
                           key={i}
-                          className="rounded-xl border border-border-subtle bg-[#07090B]/70 p-3 space-y-1.5"
+                          className="rounded-xl border border-border-subtle bg-[#07090B]/70 p-2.5 sm:p-3 space-y-1.5"
                         >
-                          <div className="flex items-center justify-between">
-                            <span className="rounded-full bg-[#EA580C]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FB923C]">
-                              {isImage ? `Image ${i + 1}` : `Scene ${i + 1}`}
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="rounded-full bg-[#EA580C]/15 px-1.5 sm:px-2 py-0.5 text-[10px] font-semibold text-[#FB923C] whitespace-nowrap">
+                              {isImage ? `Img ${i + 1}` : `Scn ${i + 1}`}
                             </span>
-                            <span className="h-1.5 w-8 rounded-full bg-border-strong" />
+                            <span className="hidden sm:block h-1.5 w-8 rounded-full bg-border-strong" />
                           </div>
                           <div className="h-2 w-4/5 rounded bg-elevated" />
                           <div className="h-2 w-full rounded bg-elevated/70" />
-                          <div className="h-2 w-2/3 rounded bg-elevated/50" />
+                          <div className="hidden sm:block h-2 w-2/3 rounded bg-elevated/50" />
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  {/* Desktop Paste Guide Footer */}
-                  <div className="hidden lg:block rounded-xl border border-[#EA580C]/25 bg-[#EA580C]/8 px-4 py-3 text-xs text-ink-secondary leading-relaxed">
+                  {/* Paste Guide Footer */}
+                  <div className="rounded-xl border border-[#EA580C]/25 bg-[#EA580C]/8 px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs text-ink-secondary leading-relaxed">
                     <strong className="text-ink">Paste guide for {activeToolMeta.shortLabel}:</strong>{" "}
                     {activeToolMeta.pasteStep}
                   </div>

@@ -235,14 +235,12 @@ export function SkillwickBotAvatar({
       document.addEventListener("pointerleave", handlePointerLeave);
     }
 
-    let stepAccum = isFinePointer ? -(seedFromKey(`${type}-${resolvedColor}`) * 0.058) : 0;
+    let stepAccum = isFinePointer ? -(seedFromKey(`${type}-${resolvedColor}`) * 0.016) : 0;
     const unsubRaf = subscribeRaf((_now, dt) => {
       if (paused || !inViewRef.current || !isPageVisible()) return;
-      if (isFinePointer && scrolling) return;
       flushPointer();
       stepAccum += dt;
-      const minStep =
-        isFinePointer && stateRef.current === "default" ? 0.058 : 0.032;
+      const minStep = isFinePointer ? 0.016 : 0.032;
       if (stepAccum < minStep) return;
       const elapsed = Math.min(0.05, stepAccum);
       stepAccum = 0;

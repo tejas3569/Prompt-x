@@ -112,7 +112,7 @@ function StudioReflectionRig() {
   return <primitive object={envTex} attach="environment" />;
 }
 
-function DemandLoopPacer({ active }: { active: boolean }) {
+function DemandLoopPacer({ active, minIntervalMs = 16 }: { active: boolean; minIntervalMs?: number }) {
   const invalidate = useThree((s) => s.invalidate);
 
   useEffect(() => {
@@ -121,7 +121,7 @@ function DemandLoopPacer({ active }: { active: boolean }) {
     let rafId = 0;
     let last = performance.now();
     const tick = (now: number) => {
-      if (now - last >= 33) {
+      if (now - last >= minIntervalMs) {
         last = now;
         invalidate();
       }
@@ -129,7 +129,7 @@ function DemandLoopPacer({ active }: { active: boolean }) {
     };
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [active, invalidate]);
+  }, [active, invalidate, minIntervalMs]);
 
   return null;
 }
@@ -455,7 +455,6 @@ export function SkillwickPrismStage({
   const [urgentViewport, setUrgentViewport] = useState(false);
   const [prewarmReady, setPrewarmReady] = useState(false);
   const [inView, setInView] = useState(false);
-  const [scrolling, setScrolling] = useState(false);
   const inViewRef = useRef(false);
   const [contextLost, setContextLost] = useState(false);
   const [ready, setReady] = useState(false);
@@ -525,10 +524,7 @@ export function SkillwickPrismStage({
   }, []);
 
   useEffect(() => {
-    return subscribeScroll(({ scrollY, scrolling: activeScroll }) => {
-      if (!isCompact) {
-        setScrolling((prev) => (prev === activeScroll ? prev : activeScroll));
-      }
+    return subscribeScroll(({ scrollY }) => {
       if (!inViewRef.current) return;
       const el = containerRef.current;
       if (el) {
@@ -539,7 +535,7 @@ export function SkillwickPrismStage({
         scrollProgress.current = Math.min(1, scrollY / 1400);
       }
     });
-  }, [isCompact]);
+  }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -556,7 +552,7 @@ export function SkillwickPrismStage({
     webglSupported &&
     !contextLost &&
     (urgentViewport || (nearViewport && prewarmReady));
-  const activeLoop = inView && pageVisible && (isCompact || !scrolling);
+  const activeLoop = inView && pageVisible;
 
   return (
     <div
@@ -624,7 +620,7 @@ export function SkillwickPrismStage({
             style={{ width: "100%", height: "100%" }}
           >
             <StudioReflectionRig />
-            <DemandLoopPacer active={activeLoop} />
+            <DemandLoopPacer active={activeLoop} minIntervalMs={isCompact ? 33 : 16} />
 
             <ambientLight intensity={0.42} />
             <directionalLight position={[4.5, 5.5, 5]} intensity={2.7} color="#FFF4E4" />
