@@ -5,21 +5,17 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   Bookmark,
   Check,
+  ChevronDown,
   Copy,
   FileCode2,
   FileText,
   Lightbulb,
   RotateCcw,
-  SlidersHorizontal,
-  Sparkles,
   Wand2,
   X,
 } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { WindowDots } from "@/components/ui/MotionPrimitives";
 import {
-  estimatePromptTokens,
   formatPromptForCopy,
   getRelatedPrompts,
   interpolatePromptVariables,
@@ -31,7 +27,6 @@ import {
   LLM_META_BY_ID,
   PROMPT_LIBRARY_LLMS,
   PROMPT_MODIFIERS,
-  TOOL_META_BY_ID,
 } from "@/lib/prompts/config";
 import { cn } from "@/lib/utils/cn";
 import { copyTextToClipboard, downloadPromptFile } from "@/lib/utils/export";
@@ -53,23 +48,6 @@ interface PromptDetailModalProps {
   ) => void;
   onSelectRelated: (prompt: LibraryPrompt) => void;
   onToast: (message: string, type?: "success" | "error" | "info") => void;
-}
-
-function renderHighlightedPrompt(text: string): React.ReactNode {
-  const parts = text.split(/(\{\{\s*[a-zA-Z0-9_-]+\s*\}\})/g);
-  return parts.map((part, idx) => {
-    if (/^\{\{\s*[a-zA-Z0-9_-]+\s*\}\}$/.test(part)) {
-      return (
-        <span
-          key={idx}
-          className="inline-block rounded-md border border-[#EA580C]/45 bg-[#EA580C]/15 px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#FB923C]"
-        >
-          {part}
-        </span>
-      );
-    }
-    return <React.Fragment key={idx}>{part}</React.Fragment>;
-  });
 }
 
 export function PromptDetailModal(props: PromptDetailModalProps) {
@@ -110,6 +88,7 @@ function PromptDetailModalBody({
   const [targetLlm, setTargetLlm] = useState<PromptLibraryLLM | "original">("original");
   const [modifiers, setModifiers] = useState<PromptModifierId[]>([]);
   const [copyFormat, setCopyFormat] = useState<"plain" | "markdown" | "json">("plain");
+  const [showMoreOptions, setShowMoreOptions] = useState(false);
   const [varValues, setVarValues] = useState<Record<string, string>>(() => {
     const defaults: Record<string, string> = {};
     for (const v of prompt.variables) {
@@ -118,15 +97,6 @@ function PromptDetailModalBody({
     return defaults;
   });
   const [copied, setCopied] = useState(false);
-
-  const textLlms = useMemo(
-    () => PROMPT_LIBRARY_LLMS.filter((l) => l.kind === "text"),
-    []
-  );
-  const mediaLlms = useMemo(
-    () => PROMPT_LIBRARY_LLMS.filter((l) => l.kind === "media"),
-    []
-  );
 
   const fallbackDefaults = useMemo(() => {
     const out: Record<string, string> = {};
@@ -157,20 +127,9 @@ function PromptDetailModalBody({
 
   const related = useMemo(() => getRelatedPrompts(prompt, 3), [prompt]);
 
-  const tokenEstimate = useMemo(
-    () => estimatePromptTokens(rawResolvedPrompt),
-    [rawResolvedPrompt]
-  );
-
-  const wordCount = useMemo(
-    () => (rawResolvedPrompt.trim() ? rawResolvedPrompt.trim().split(/\s+/).length : 0),
-    [rawResolvedPrompt]
-  );
-
-  const unfilledCount = useMemo(() => {
-    const matches = rawResolvedPrompt.match(/\{\{\s*[a-zA-Z0-9_-]+\s*\}\}/g);
-    return matches ? new Set(matches).size : 0;
-  }, [rawResolvedPrompt]);
+  const hasBlanks = prompt.variables.length > 0;
+  const stepAppNumber = hasBlanks ? 2 : 1;
+  const stepCopyNumber = hasBlanks ? 3 : 2;
 
   const toggleModifier = (id: PromptModifierId) => {
     setModifiers((prev) =>
@@ -182,21 +141,10 @@ function PromptDetailModalBody({
     const ok = await copyTextToClipboard(formattedOutput);
     if (ok) {
       setCopied(true);
-      const label =
-        copyFormat === "json"
-          ? "JSON payload"
-          : copyFormat === "markdown"
-            ? "Markdown prompt"
-            : "Prompt";
-      onToast(
-        targetLlm === "original"
-          ? `${label} copied to clipboard.`
-          : `${label} copied (${LLM_META_BY_ID[targetLlm].shortLabel}-adapted).`,
-        "success"
-      );
+      onToast("Copied! Paste it into your AI app.", "success");
       window.setTimeout(() => setCopied(false), 1800);
     } else {
-      onToast("Could not copy automatically. Please select and copy.", "error");
+      onToast("Could not copy automatically. Please select the text and copy.", "error");
     }
   };
 
@@ -208,21 +156,13 @@ function PromptDetailModalBody({
     setVarValues(defaults);
   };
 
-  const handleClearVars = () => {
-    const empty: Record<string, string> = {};
-    for (const v of prompt.variables) {
-      empty[v.key] = "";
-    }
-    setVarValues(empty);
-  };
-
   return (
     <motion.div
       key="prompt-detail-backdrop"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.18 }}
+      transition={{ duration: 0.16 }}
       onClick={onClose}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-6 backdrop-blur-sm"
       role="dialog"
@@ -231,344 +171,302 @@ function PromptDetailModalBody({
     >
       <motion.div
         key={prompt.id}
-        initial={{ opacity: 0, y: 18, scale: 0.985 }}
+        initial={{ opacity: 0, y: 14, scale: 0.99 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 12, scale: 0.985 }}
-        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        exit={{ opacity: 0, y: 10, scale: 0.99 }}
+        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
         onClick={(e) => e.stopPropagation()}
-        className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-border-strong bg-surface shadow-2xl shadow-black/75 ring-1 ring-[#EA580C]/15"
+        className="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-border-strong bg-surface shadow-2xl shadow-black/75"
       >
-        <div className="h-[2px] w-full bg-[#EA580C] shrink-0" aria-hidden="true" />
-
-        {/* Chrome Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-border-subtle bg-[#07090B] px-5 py-3.5 shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <WindowDots />
-            <span className="truncate text-xs font-mono text-ink-secondary">
-              prompts / {CATEGORY_META_BY_ID[prompt.category].shortLabel.toLowerCase()} /{" "}
-              {prompt.slug}
-            </span>
+        {/* Clean Header */}
+        <div className="flex items-start justify-between gap-4 border-b border-border-subtle px-5 py-4 sm:px-7 sm:py-5 shrink-0">
+          <div className="space-y-1 min-w-0">
+            <div className="text-xs font-medium text-[#FB923C]">
+              {CATEGORY_META_BY_ID[prompt.category].label}
+            </div>
+            <h2
+              id="prompt-modal-title"
+              className="text-lg sm:text-xl font-bold tracking-tight text-ink"
+            >
+              {prompt.title}
+            </h2>
+            <p className="text-sm text-ink-secondary leading-relaxed">
+              {prompt.summary}
+            </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => onToggleSave(prompt.id)}
+              aria-label={isSaved ? "Remove from Saved" : "Save prompt"}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer",
+                "flex h-9 w-9 items-center justify-center rounded-xl border transition-colors cursor-pointer",
                 isSaved
                   ? "border-[#EA580C]/50 bg-[#EA580C]/15 text-[#FB923C]"
-                  : "border-border-subtle bg-elevated/60 text-ink-secondary hover:text-ink hover:border-border-strong"
+                  : "border-border-subtle bg-[#07090B] text-ink-secondary hover:text-ink"
               )}
-              aria-label={isSaved ? "Remove bookmark" : "Bookmark prompt"}
             >
-              <Bookmark className={cn("h-3.5 w-3.5", isSaved && "fill-current")} />
-              <span className="hidden sm:inline">{isSaved ? "Saved" : "Save"}</span>
+              <Bookmark className={cn("h-4 w-4", isSaved && "fill-current")} />
             </button>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close prompt preview"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-elevated/60 text-ink-secondary hover:text-ink hover:border-border-strong transition-colors cursor-pointer"
+              aria-label="Close"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-[#07090B] text-ink-secondary hover:text-ink transition-colors cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        {/* Scrollable Content */}
+        {/* Simple Numbered Steps */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6">
-          {/* Title & Metadata */}
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant={prompt.source === "skillwick" ? "accent" : "outline"}>
-                {prompt.sourceLabel}
-              </Badge>
-              <Badge variant="default">
-                {CATEGORY_META_BY_ID[prompt.category].label}
-              </Badge>
-              <Badge variant="outline">{prompt.difficulty}</Badge>
-              {prompt.tools.map((toolId) => (
-                <span
-                  key={toolId}
-                  className="rounded-md border border-border-subtle bg-elevated/60 px-2 py-0.5 text-[11px] font-medium text-ink-secondary"
-                >
-                  {TOOL_META_BY_ID[toolId].shortLabel}
-                </span>
-              ))}
-            </div>
-            <h2
-              id="prompt-modal-title"
-              className="text-xl sm:text-2xl font-bold tracking-tight text-ink"
-            >
-              {prompt.title}
-            </h2>
-            <p className="text-sm text-ink-secondary leading-relaxed max-w-3xl">
-              {prompt.summary}
-            </p>
-          </div>
-
-          {/* Model Adapter & Remix Controls — Cleanly separated! */}
-          <div className="rounded-2xl border border-border-subtle bg-[#07090B]/90 p-4 sm:p-5 space-y-5">
-            {/* Target Model Row */}
-            <div className="space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                  <Sparkles className="h-3.5 w-3.5 text-[#EA580C]" />
-                  Adapt for AI Model
-                </span>
-                <span className="text-[11px] text-ink-muted">
-                  {targetLlm === "original"
-                    ? "Original template structure"
-                    : LLM_META_BY_ID[targetLlm].tagline}
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
+          {/* Step 1: Fill in the blanks (only if prompt has them) */}
+          {hasBlanks && (
+            <div className="space-y-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="flex items-center gap-2.5 text-sm font-semibold text-ink">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EA580C] text-xs font-bold text-white">
+                    1
+                  </span>
+                  Fill in the blanks
+                </h3>
                 <button
                   type="button"
-                  onClick={() => setTargetLlm("original")}
-                  className={cn(
-                    "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
-                    targetLlm === "original"
-                      ? "border-[#EA580C] bg-[#EA580C] text-white"
-                      : "border-border-subtle bg-elevated/60 text-ink-secondary hover:text-ink hover:border-border-strong"
-                  )}
+                  onClick={handleResetVars}
+                  className="inline-flex items-center gap-1 text-xs text-ink-muted hover:text-ink transition-colors cursor-pointer"
                 >
-                  Original
+                  <RotateCcw className="h-3 w-3" />
+                  Reset examples
                 </button>
-                {textLlms.map((llm) => {
-                  const active = targetLlm === llm.id;
-                  const recommended = prompt.llms.includes(llm.id);
-                  return (
-                    <button
-                      key={llm.id}
-                      type="button"
-                      onClick={() => setTargetLlm(llm.id)}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer",
-                        active
-                          ? "border-[#EA580C] bg-[#EA580C]/20 text-ink"
-                          : recommended
-                            ? "border-border-subtle bg-elevated/60 text-ink-secondary hover:text-ink hover:border-border-strong"
-                            : "border-border-subtle/50 bg-surface text-ink-muted hover:text-ink-secondary"
-                      )}
-                    >
-                      <span
-                        className="h-2 w-2 rounded-full shrink-0"
-                        style={{ backgroundColor: llm.accentHex }}
-                      />
-                      {llm.shortLabel}
-                    </button>
-                  );
-                })}
-                <span className="hidden sm:inline-block h-4 w-px bg-border-strong mx-0.5" aria-hidden="true" />
-                {mediaLlms.map((llm) => {
-                  const active = targetLlm === llm.id;
-                  return (
-                    <button
-                      key={llm.id}
-                      type="button"
-                      onClick={() => setTargetLlm(llm.id)}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer",
-                        active
-                          ? "border-[#EA580C] bg-[#EA580C]/20 text-ink"
-                          : "border-border-subtle bg-elevated/45 text-ink-secondary hover:text-ink hover:border-border-strong"
-                      )}
-                    >
-                      <span
-                        className="h-2 w-2 rounded-full shrink-0"
-                        style={{ backgroundColor: llm.accentHex }}
-                      />
-                      {llm.shortLabel}
-                    </button>
-                  );
-                })}
               </div>
-            </div>
 
-            {/* Prompt Remix Modifiers Row */}
-            <div className="border-t border-border-subtle/80 pt-4 space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                  Quick Remix Tweaks
-                </span>
-                {modifiers.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setModifiers([])}
-                    className="text-[11px] text-[#FB923C] hover:underline cursor-pointer"
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 rounded-2xl border border-border-subtle bg-[#07090B] p-4">
+                {prompt.variables.map((v) => (
+                  <label
+                    key={v.key}
+                    className={cn("space-y-1.5", v.multiline && "sm:col-span-2")}
                   >
-                    Reset tweaks
-                  </button>
-                )}
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {PROMPT_MODIFIERS.map((mod) => {
-                  const active = modifiers.includes(mod.id);
-                  return (
-                    <button
-                      key={mod.id}
-                      type="button"
-                      onClick={() => toggleModifier(mod.id)}
-                      className={cn(
-                        "rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer",
-                        active
-                          ? "border-[#D97706] bg-[#D97706]/20 text-[#FDE68A]"
-                          : "border-border-subtle bg-surface text-ink-secondary hover:text-ink hover:border-border-strong"
-                      )}
-                    >
-                      {active ? "✓ " : "+ "}
-                      {mod.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Variables + Live Preview */}
-          <div
-            className={cn(
-              "grid grid-cols-1 gap-5",
-              prompt.variables.length > 0 && "lg:grid-cols-12"
-            )}
-          >
-            {prompt.variables.length > 0 && (
-              <div className="lg:col-span-5 rounded-2xl border border-border-subtle bg-elevated/35 p-4 sm:p-5 space-y-4 h-fit">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink">
-                    <SlidersHorizontal className="h-3.5 w-3.5 text-[#D97706]" />
-                    Variables ({prompt.variables.length})
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleClearVars}
-                      className="text-[11px] text-ink-muted hover:text-ink transition-colors cursor-pointer"
-                    >
-                      Clear
-                    </button>
-                    <span className="text-border-strong">·</span>
-                    <button
-                      type="button"
-                      onClick={handleResetVars}
-                      className="inline-flex items-center gap-1 text-[11px] text-ink-secondary hover:text-ink transition-colors cursor-pointer"
-                    >
-                      <RotateCcw className="h-3 w-3" />
-                      Defaults
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-3.5">
-                  {prompt.variables.map((v) => (
-                    <div key={v.key} className="space-y-1.5">
-                      <label
-                        htmlFor={`var-${v.key}`}
-                        className="flex items-center justify-between gap-2 text-xs font-medium text-ink-secondary"
-                      >
-                        <span className="truncate">{v.label}</span>
-                        <code className="font-mono text-[10px] text-[#FB923C] shrink-0">
-                          {`{{${v.key}}}`}
-                        </code>
-                      </label>
-                      {v.multiline ? (
-                        <textarea
-                          id={`var-${v.key}`}
-                          rows={3}
-                          value={varValues[v.key] ?? ""}
-                          onChange={(e) =>
-                            setVarValues((prev) => ({
-                              ...prev,
-                              [v.key]: e.target.value,
-                            }))
-                          }
-                          placeholder={v.placeholder}
-                          className="w-full rounded-xl border border-border-subtle bg-[#07090B] px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:border-[#EA580C]/70 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 resize-y"
-                        />
-                      ) : (
-                        <input
-                          id={`var-${v.key}`}
-                          type="text"
-                          value={varValues[v.key] ?? ""}
-                          onChange={(e) =>
-                            setVarValues((prev) => ({
-                              ...prev,
-                              [v.key]: e.target.value,
-                            }))
-                          }
-                          placeholder={v.placeholder}
-                          className="w-full rounded-xl border border-border-subtle bg-[#07090B] px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:border-[#EA580C]/70 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20"
-                        />
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div
-              className={cn(
-                "flex flex-col rounded-2xl border border-border-subtle bg-[#07090B] overflow-hidden",
-                prompt.variables.length > 0 && "lg:col-span-7"
-              )}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-elevated/45 px-4 py-2.5 text-[11px] font-mono text-ink-muted">
-                <div className="flex items-center gap-1 rounded-lg border border-border-subtle bg-[#07090B] p-0.5">
-                  {(["plain", "markdown", "json"] as const).map((fmt) => (
-                    <button
-                      key={fmt}
-                      type="button"
-                      onClick={() => setCopyFormat(fmt)}
-                      className={cn(
-                        "rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide transition-colors cursor-pointer",
-                        copyFormat === fmt
-                          ? "bg-elevated text-ink"
-                          : "text-ink-muted hover:text-ink-secondary"
-                      )}
-                    >
-                      {fmt}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {unfilledCount > 0 && (
-                    <span className="rounded bg-[#EA580C]/15 px-1.5 py-0.5 text-[#FB923C]">
-                      {unfilledCount} unfilled
+                    <span className="block text-xs font-medium text-ink-secondary">
+                      {v.label}
                     </span>
-                  )}
-                  <span>{wordCount} words</span>
-                  <span>·</span>
-                  <span>~{tokenEstimate} tokens</span>
-                </div>
-              </div>
-
-              <pre className="flex-1 max-h-[430px] overflow-y-auto whitespace-pre-wrap break-words p-5 font-mono text-xs sm:text-[13px] text-ink leading-relaxed">
-                {copyFormat === "plain"
-                  ? renderHighlightedPrompt(formattedOutput)
-                  : formattedOutput}
-              </pre>
-            </div>
-          </div>
-
-          {/* Pro Tip */}
-          {prompt.proTip && (
-            <div className="rounded-xl border border-[#D97706]/30 bg-[#D97706]/10 p-4 flex items-start gap-3">
-              <Lightbulb className="h-4 w-4 text-[#FBBF24] shrink-0 mt-0.5" />
-              <div className="text-xs text-ink-secondary leading-relaxed">
-                <span className="font-semibold text-[#FDE68A]">Pro Tip: </span>
-                {prompt.proTip}
+                    {v.multiline ? (
+                      <textarea
+                        rows={3}
+                        value={varValues[v.key] ?? ""}
+                        onChange={(e) =>
+                          setVarValues((prev) => ({
+                            ...prev,
+                            [v.key]: e.target.value,
+                          }))
+                        }
+                        placeholder={v.placeholder}
+                        className="w-full rounded-xl border border-border-subtle bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-[#EA580C]/70 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 resize-y"
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        value={varValues[v.key] ?? ""}
+                        onChange={(e) =>
+                          setVarValues((prev) => ({
+                            ...prev,
+                            [v.key]: e.target.value,
+                          }))
+                        }
+                        placeholder={v.placeholder}
+                        className="w-full rounded-xl border border-border-subtle bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-[#EA580C]/70 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20"
+                      />
+                    )}
+                  </label>
+                ))}
               </div>
             </div>
           )}
 
-          {/* Related Prompts */}
+          {/* Step 2: Choose your AI app (simple dropdown!) */}
+          <div className="space-y-2.5">
+            <h3 className="flex items-center gap-2.5 text-sm font-semibold text-ink">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EA580C] text-xs font-bold text-white">
+                {stepAppNumber}
+              </span>
+              Which AI app are you using?
+            </h3>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <select
+                aria-label="Choose your AI app"
+                value={targetLlm}
+                onChange={(e) => setTargetLlm(e.target.value as PromptLibraryLLM | "original")}
+                className="h-11 sm:w-72 rounded-xl border border-border-subtle bg-[#07090B] px-3.5 text-sm text-ink focus:border-[#EA580C]/70 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 cursor-pointer"
+              >
+                <option value="original">Default (works everywhere)</option>
+                {PROMPT_LIBRARY_LLMS.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    Optimize for {item.label}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-ink-muted">
+                {targetLlm === "original"
+                  ? "Ready to paste into any AI chat or generator."
+                  : LLM_META_BY_ID[targetLlm].tagline}
+              </p>
+            </div>
+          </div>
+
+          {/* Step 3: Ready-to-copy prompt */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="flex items-center gap-2.5 text-sm font-semibold text-ink">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EA580C] text-xs font-bold text-white">
+                  {stepCopyNumber}
+                </span>
+                Your ready prompt
+              </h3>
+              <button
+                type="button"
+                onClick={() => void handleCopy()}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#EA580C] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#DC4F08] transition-colors cursor-pointer"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    Copied!
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    Copy Prompt
+                  </>
+                )}
+              </button>
+            </div>
+
+            <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-2xl border border-border-subtle bg-[#07090B] p-4 sm:p-5 text-sm text-ink leading-relaxed font-sans">
+              {formattedOutput}
+            </pre>
+          </div>
+
+          {/* Helpful Tip */}
+          {prompt.proTip && (
+            <div className="rounded-xl border border-[#D97706]/30 bg-[#D97706]/10 p-4 flex items-start gap-3">
+              <Lightbulb className="h-4 w-4 text-[#FBBF24] shrink-0 mt-0.5" />
+              <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                <strong className="text-[#FDE68A]">Tip: </strong>
+                {prompt.proTip}
+              </p>
+            </div>
+          )}
+
+          {/* Optional Advanced Options (Hidden Until Clicked) */}
+          <div className="rounded-2xl border border-border-subtle bg-[#07090B]/60 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowMoreOptions((prev) => !prev)}
+              className="flex w-full items-center justify-between px-4 py-3 text-xs sm:text-sm font-medium text-ink-secondary hover:text-ink transition-colors cursor-pointer"
+            >
+              <span>More options (quick tweaks, download &amp; export)</span>
+              <ChevronDown
+                className={cn(
+                  "h-4 w-4 transition-transform duration-150",
+                  showMoreOptions && "rotate-180"
+                )}
+              />
+            </button>
+
+            {showMoreOptions && (
+              <div className="border-t border-border-subtle p-4 space-y-4">
+                <div className="space-y-2">
+                  <span className="block text-xs font-medium text-ink">
+                    Quickly tweak the answer style
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {PROMPT_MODIFIERS.map((mod) => {
+                      const active = modifiers.includes(mod.id);
+                      return (
+                        <button
+                          key={mod.id}
+                          type="button"
+                          onClick={() => toggleModifier(mod.id)}
+                          className={cn(
+                            "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
+                            active
+                              ? "border-[#EA580C] bg-[#EA580C]/20 text-ink"
+                              : "border-border-subtle bg-surface text-ink-secondary hover:text-ink"
+                          )}
+                        >
+                          {active ? "✓ " : "+ "}
+                          {mod.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border-subtle/70">
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="text-ink-muted">Copy format:</span>
+                    {(["plain", "markdown", "json"] as const).map((fmt) => (
+                      <button
+                        key={fmt}
+                        type="button"
+                        onClick={() => setCopyFormat(fmt)}
+                        className={cn(
+                          "rounded-md border px-2.5 py-1 text-xs font-medium capitalize cursor-pointer",
+                          copyFormat === fmt
+                            ? "border-[#EA580C] bg-[#EA580C]/15 text-ink"
+                            : "border-border-subtle text-ink-secondary hover:text-ink"
+                        )}
+                      >
+                        {fmt}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        downloadPromptFile({
+                          title: prompt.title,
+                          enhancedPrompt: rawResolvedPrompt,
+                          mode: prompt.category,
+                          platform: targetLlm === "original" ? prompt.primaryLlm : targetLlm,
+                          format: "md",
+                        })
+                      }
+                    >
+                      <FileCode2 className="h-3.5 w-3.5" />
+                      Download .md
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        downloadPromptFile({
+                          title: prompt.title,
+                          enhancedPrompt: rawResolvedPrompt,
+                          mode: prompt.category,
+                          platform: targetLlm === "original" ? prompt.primaryLlm : targetLlm,
+                          format: "txt",
+                        })
+                      }
+                    >
+                      <FileText className="h-3.5 w-3.5" />
+                      Download .txt
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Similar Prompts */}
           {related.length > 0 && (
-            <div className="pt-4 space-y-3 border-t border-border-subtle">
+            <div className="space-y-3 pt-2 border-t border-border-subtle">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                Related Prompts
+                You might also like
               </h3>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {related.map((item) => (
@@ -576,15 +474,12 @@ function PromptDetailModalBody({
                     key={item.id}
                     type="button"
                     onClick={() => onSelectRelated(item)}
-                    className="group rounded-xl border border-border-subtle bg-elevated/40 p-3.5 text-left transition-colors hover:border-border-strong hover:bg-elevated/80 cursor-pointer space-y-1.5"
+                    className="rounded-xl border border-border-subtle bg-[#07090B] p-3.5 text-left transition-colors hover:border-border-strong cursor-pointer space-y-1"
                   >
-                    <div className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
-                      {CATEGORY_META_BY_ID[item.category].shortLabel}
-                    </div>
-                    <div className="text-xs font-semibold text-ink group-hover:text-[#FB923C] transition-colors line-clamp-1">
+                    <div className="text-xs font-semibold text-ink line-clamp-1">
                       {item.title}
                     </div>
-                    <div className="text-[11px] text-ink-secondary line-clamp-2 leading-snug">
+                    <div className="text-xs text-ink-secondary line-clamp-2">
                       {item.summary}
                     </div>
                   </button>
@@ -594,73 +489,30 @@ function PromptDetailModalBody({
           )}
         </div>
 
-        {/* Sticky Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle bg-[#07090B] px-5 py-3.5 shrink-0">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] text-ink-muted">
-            <span>By {prompt.author}</span>
-            <span>·</span>
-            <span>
-              {prompt.source === "community-cc0"
-                ? "CC0-1.0 Public Domain"
-                : "Original Skillwick Template"}
-            </span>
-          </div>
+        {/* Simple Sticky Bottom Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle bg-[#07090B] px-5 py-3.5 sm:px-7 shrink-0">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => onOpenInEnhancer(prompt, rawResolvedPrompt, targetLlm)}
+          >
+            <Wand2 className="h-4 w-4 text-[#EA580C]" />
+            Improve with AI
+          </Button>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() =>
-                downloadPromptFile({
-                  title: prompt.title,
-                  enhancedPrompt: rawResolvedPrompt,
-                  mode: prompt.category,
-                  platform: targetLlm === "original" ? prompt.primaryLlm : targetLlm,
-                  format: "md",
-                })
-              }
-            >
-              <FileCode2 className="h-3.5 w-3.5" />
-              .md
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() =>
-                downloadPromptFile({
-                  title: prompt.title,
-                  enhancedPrompt: rawResolvedPrompt,
-                  mode: prompt.category,
-                  platform: targetLlm === "original" ? prompt.primaryLlm : targetLlm,
-                  format: "txt",
-                })
-              }
-            >
-              <FileText className="h-3.5 w-3.5" />
-              .txt
-            </Button>
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => onOpenInEnhancer(prompt, rawResolvedPrompt, targetLlm)}
-            >
-              <Wand2 className="h-3.5 w-3.5 text-[#EA580C]" />
-              Open in Enhancer
-            </Button>
-            <Button size="sm" variant="primary" onClick={() => void handleCopy()}>
-              {copied ? (
-                <>
-                  <Check className="h-3.5 w-3.5" />
-                  Copied
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" />
-                  Copy {copyFormat === "json" ? "JSON" : copyFormat === "markdown" ? "MD" : "Prompt"}
-                </>
-              )}
-            </Button>
-          </div>
+          <Button size="md" variant="primary" onClick={() => void handleCopy()}>
+            {copied ? (
+              <>
+                <Check className="h-4 w-4" />
+                Copied!
+              </>
+            ) : (
+              <>
+                <Copy className="h-4 w-4" />
+                Copy Prompt
+              </>
+            )}
+          </Button>
         </div>
       </motion.div>
     </motion.div>

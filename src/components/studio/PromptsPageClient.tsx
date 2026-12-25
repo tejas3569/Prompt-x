@@ -44,8 +44,8 @@ export function PromptsPageClient() {
               typingKey="prompts-hub"
             />
           </h1>
-          <p className="text-xs sm:text-sm text-ink-secondary">
-            Curated templates for code, web dev, UI design, image &amp; video generation across 10 AI engines.
+          <p className="text-sm text-ink-secondary">
+            Simple, ready-to-use prompts for images, videos, websites, writing, coding &amp; more.
           </p>
         </div>
 
@@ -54,7 +54,7 @@ export function PromptsPageClient() {
           className={buttonVariants({ variant: "outline", size: "sm" })}
         >
           <Sparkles className="h-3.5 w-3.5 text-[#EA580C]" />
-          Open Prompt Enhancer
+          Improve My Own Prompt
         </Link>
       </div>
 

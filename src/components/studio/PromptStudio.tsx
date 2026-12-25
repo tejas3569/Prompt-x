@@ -554,7 +554,7 @@ export function PromptStudio() {
               label: (
                 <span className="inline-flex items-center gap-1.5">
                   <Sparkles className="h-3.5 w-3.5" />
-                  Prompt Enhancer
+                  AI Prompt Improver
                 </span>
               ),
             },
@@ -563,7 +563,7 @@ export function PromptStudio() {
               label: (
                 <span className="inline-flex items-center gap-1.5">
                   <BookOpen className="h-3.5 w-3.5" />
-                  Prompt Library
+                  Ready Prompts
                   <span className="ml-0.5 rounded-md bg-black/25 px-1.5 py-0.5 font-mono text-[10px]">
                     {PROMPT_LIBRARY_COUNT}
                   </span>
@@ -594,8 +594,8 @@ export function PromptStudio() {
 
         <span className="hidden sm:inline-flex items-center gap-2 text-xs text-ink-muted">
           {studioView === "prompts"
-            ? "Pick any prompt → fill variables → copy or adapt for any LLM."
-            : `Need inspiration? Browse ${PROMPT_LIBRARY_COUNT} ready-to-use multi-LLM prompts.`}
+            ? "Pick a ready prompt, fill the blanks, and copy it."
+            : "Write a rough idea and let AI turn it into a great prompt."}
         </span>
       </div>
 
