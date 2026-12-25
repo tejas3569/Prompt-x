@@ -168,6 +168,12 @@ test("queryPromptCatalog filters collections, templated-only, media models, and 
   });
   assert.equal(savedOnly.totalMatched, 1);
   assert.equal(savedOnly.items[0].id, "sw-veo-sora-cinematic-shot");
+
+  const trending = queryPromptCatalog({ sort: "trending", pageSize: 12 });
+  assert.ok(trending.items[0].isTrending);
+
+  const popular = queryPromptCatalog({ sort: "popular", pageSize: 12 });
+  assert.ok(popular.items[0].popularity >= popular.items[11].popularity);
 });
 
 test("community catalog contains zero banned jailbreak phrases", () => {

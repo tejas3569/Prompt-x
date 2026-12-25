@@ -515,6 +515,7 @@ export function PromptLibraryPanel({
                 className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:border-border-strong focus:outline-none cursor-pointer"
               >
                 <option value="featured">Recommended first</option>
+                <option value="trending">Trending now</option>
                 <option value="popular">Most popular</option>
                 <option value="templated">Customizable (with blanks)</option>
                 <option value="title">A to Z</option>
@@ -606,40 +607,61 @@ export function PromptLibraryPanel({
         </div>
       </section>
 
-      {/* 3. Clear Status Line */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-        <p className="text-xs sm:text-sm text-ink-secondary">
-          Showing <strong className="text-ink">{catalogResult.totalMatched}</strong>{" "}
-          {catalogResult.totalMatched === 1 ? "prompt" : "prompts"}
-          {category !== "all" && (
-            <>
-              {" "}
-              for <strong className="text-ink">{FRIENDLY_CATEGORY_LABEL[category]}</strong>
-            </>
-          )}
-          {llm !== "all" && (
-            <>
-              {" "}
-              on <strong className="text-ink">{LLM_META_BY_ID[llm].shortLabel}</strong>
-            </>
-          )}
-          {onlySaved && (
-            <>
-              {" "}
-              in <strong className="text-ink">Saved</strong>
-            </>
-          )}
-        </p>
+      {/* 3. Clear Status Line + Visible Sort Control */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-0.5">
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-xs sm:text-sm text-ink-secondary">
+            Showing <strong className="text-ink">{catalogResult.totalMatched}</strong>{" "}
+            {catalogResult.totalMatched === 1 ? "prompt" : "prompts"}
+            {category !== "all" && (
+              <>
+                {" "}
+                for <strong className="text-ink">{FRIENDLY_CATEGORY_LABEL[category]}</strong>
+              </>
+            )}
+            {llm !== "all" && (
+              <>
+                {" "}
+                on <strong className="text-ink">{LLM_META_BY_ID[llm].shortLabel}</strong>
+              </>
+            )}
+            {onlySaved && (
+              <>
+                {" "}
+                in <strong className="text-ink">Saved</strong>
+              </>
+            )}
+          </p>
 
-        {hasAnyFilter && (
-          <button
-            type="button"
-            onClick={resetAll}
-            className="text-xs sm:text-sm font-medium text-[#FB923C] hover:underline cursor-pointer"
+          {hasAnyFilter && (
+            <button
+              type="button"
+              onClick={resetAll}
+              className="text-xs sm:text-sm font-medium text-[#FB923C] hover:underline cursor-pointer"
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
+
+        <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-ink-muted shrink-0">
+          <span>Sort:</span>
+          <select
+            aria-label="Sort prompts"
+            value={sort}
+            onChange={(e) => {
+              setSort(e.target.value as PromptLibrarySort);
+              setPage(1);
+            }}
+            className="h-9 rounded-lg border border-border-subtle bg-surface px-2.5 text-xs sm:text-sm font-medium text-ink focus:border-[#EA580C]/70 focus:outline-none cursor-pointer"
           >
-            Clear filters
-          </button>
-        )}
+            <option value="featured">Recommended</option>
+            <option value="trending">Trending</option>
+            <option value="popular">Popular</option>
+            <option value="templated">With Blanks</option>
+            <option value="title">A to Z</option>
+          </select>
+        </label>
       </div>
 
       {/* 4. Spacious, Easy-to-Read Prompt Cards (3 per row on desktop) */}

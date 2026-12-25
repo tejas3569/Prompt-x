@@ -224,6 +224,13 @@ export function queryPromptCatalog(
       if (a.isTrending !== b.isTrending) return a.isTrending ? -1 : 1;
       return b.popularity - a.popularity || a.title.localeCompare(b.title);
     });
+  } else if (sort === "trending") {
+    matches = matches.slice().sort((a, b) => {
+      if (a.isTrending !== b.isTrending) return a.isTrending ? -1 : 1;
+      if (a.isFeatured !== b.isFeatured) return a.isFeatured ? -1 : 1;
+      if (a.popularity !== b.popularity) return b.popularity - a.popularity;
+      return a.title.localeCompare(b.title);
+    });
   } else if (sort === "popular") {
     matches = matches
       .slice()

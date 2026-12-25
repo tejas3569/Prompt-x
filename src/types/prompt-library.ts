@@ -51,7 +51,7 @@ export type PromptDifficulty = "Starter" | "Pro" | "Expert";
 
 export type PromptSourceType = "skillwick" | "community-cc0";
 
-export type PromptLibrarySort = "featured" | "popular" | "templated" | "title";
+export type PromptLibrarySort = "featured" | "trending" | "popular" | "templated" | "title";
 
 export interface PromptVariable {
   key: string;
