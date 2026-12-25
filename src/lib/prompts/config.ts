@@ -11,7 +11,8 @@ import type {
 } from "../../types/prompt-library.ts";
 
 /** Kept in sync with ALL_LIBRARY_PROMPTS.length by tests/prompt-library.test.ts */
-export const PROMPT_LIBRARY_COUNT = 493;
+export const PROMPT_LIBRARY_COUNT = 503;
+export const PROMPT_LIBRARY_LABEL = "500+";
 
 export const PROMPT_LIBRARY_CATEGORIES: PromptCategoryMeta[] = [
   // Build & Create

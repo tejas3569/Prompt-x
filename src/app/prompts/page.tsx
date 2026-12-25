@@ -4,9 +4,9 @@ import { PromptsPageClient } from "@/components/studio/PromptsPageClient";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 export const metadata: Metadata = {
-  title: "Prompt Library — 493+ Curated Prompts for Code, Design, Image, Video & Every LLM",
+  title: "Prompt Library — 500+ Ready Prompts for Images, Videos, Websites & Every AI",
   description:
-    "Browse 493+ copy-ready AI prompts across 16 categories (Web Dev, UI Design, Image Gen, Video, Coding, AI Agents, Marketing, Career & more) with live variables, remix tweaks, and formatting for 10 AI engines.",
+    "Browse 500+ simple, copy-ready AI prompts across 16 topics (Images, Videos, Websites, UI Design, Coding, Writing, Marketing, Jobs & more) for ChatGPT, Gemini, Claude & AGY.",
   alternates: {
     canonical: "/prompts",
   },

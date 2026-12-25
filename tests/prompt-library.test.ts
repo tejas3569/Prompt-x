@@ -27,7 +27,8 @@ import { COMMUNITY_PROMPTS } from "../src/lib/prompts/community-prompts.ts";
 test("prompt catalog count matches UI constant and has no duplicate ids or slugs", () => {
   assert.equal(TOTAL_LIBRARY_PROMPTS_COUNT, ALL_LIBRARY_PROMPTS.length);
   assert.equal(TOTAL_LIBRARY_PROMPTS_COUNT, PROMPT_LIBRARY_COUNT);
-  assert.ok(ALL_FLAGSHIP_PROMPTS.length >= 56);
+  assert.ok(TOTAL_LIBRARY_PROMPTS_COUNT >= 500);
+  assert.ok(ALL_FLAGSHIP_PROMPTS.length >= 66);
   assert.ok(COMMUNITY_PROMPTS.length >= 430);
   assert.equal(PROMPT_LIBRARY_CATEGORIES.length, 16);
   assert.equal(PROMPT_LIBRARY_LLMS.length, 10);

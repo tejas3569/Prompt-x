@@ -944,4 +944,443 @@ Also include **3 adversarial test prompts** to verify the agent obeys its bounda
 - **Results & What I'd Improve Next**
 - **3 Short Bullet Takeaways** ready for a resume or card preview.`,
   },
+
+  // =========================================================================
+  // +10 NEW HIGH-DEMAND FLAGSHIP PROMPTS (BRINGING TOTAL TO 503 / 500+)
+  // =========================================================================
+  {
+    id: "sw-ghosted-lead-revival",
+    slug: "ghosted-lead-revival",
+    title: "Polite Follow-Up for Ghosted Leads",
+    summary:
+      "Writes a short, zero-pressure follow-up email that gets stalled clients or prospects replying again.",
+    category: "email",
+    llms: ["chatgpt", "claude", "copilot", "gemini"],
+    primaryLlm: "chatgpt",
+    tools: ["writing-voice"],
+    tags: ["email", "follow-up", "sales", "outreach"],
+    difficulty: "Starter",
+    source: "skillwick",
+    sourceLabel: "Skillwick Flagship",
+    author: "Skillwick Editorial",
+    isFeatured: false,
+    isTrending: true,
+    popularity: 92,
+    estimatedTokens: 115,
+    studioPlatform: "chatgpt",
+    studioCategory: "Content & Writing",
+    proTip: "Short 2-to-3 sentence follow-ups consistently outperform long reminders.",
+    variables: [
+      {
+        key: "context",
+        label: "What you previously discussed",
+        placeholder: "e.g., Proposal for redesigning their SaaS landing page",
+        defaultValue: "Sent a proposal for a responsive website redesign 10 days ago",
+      },
+      {
+        key: "next_step",
+        label: "Simple next step",
+        placeholder: "e.g., Quick 10-min chat or pausing for next quarter",
+        defaultValue: "Confirm whether to keep this slot open or revisit next month",
+      },
+    ],
+    prompt: `Write 2 short, warm, zero-pressure follow-up emails for a prospect who stopped replying.
+
+## Context
+- Previous thread: {{context}}
+- Desired next step: {{next_step}}
+
+## Rules
+- Never guilt-trip ("just checking in", "bumping this up").
+- Keep each email under 55 words.
+- Provide **Option A (Helpful & Warm)** and **Option B (Ultra-Short 2-Line Check)**.`,
+  },
+  {
+    id: "sw-onboarding-welcome-sequence",
+    slug: "onboarding-welcome-sequence",
+    title: "3-Email New User Welcome Sequence",
+    summary:
+      "Turns fresh signups into active users with a clear Day 0, Day 2, and Day 5 onboarding email drip.",
+    category: "email",
+    llms: ["claude", "chatgpt", "copilot", "gemini"],
+    primaryLlm: "claude",
+    tools: ["writing-voice", "workflow"],
+    tags: ["email", "onboarding", "saas", "activation"],
+    difficulty: "Pro",
+    source: "skillwick",
+    sourceLabel: "Skillwick Flagship",
+    author: "Skillwick Editorial",
+    isFeatured: false,
+    isTrending: false,
+    popularity: 90,
+    estimatedTokens: 140,
+    studioPlatform: "claude",
+    studioCategory: "Marketing & Growth",
+    proTip: "Focus each email on ONE clear first win instead of dumping every feature.",
+    variables: [
+      {
+        key: "product",
+        label: "Product name & main benefit",
+        placeholder: "e.g., Skillwick — better AI prompts in seconds",
+        defaultValue: "Skillwick AI — ready prompts and Story-to-Visuals studio",
+      },
+      {
+        key: "first_win",
+        label: "First action users should take",
+        placeholder: "e.g., Copy their first ready prompt or generate a storyboard",
+        defaultValue: "Pick one Ready Prompt, fill the blanks, and paste it into AI",
+      },
+    ],
+    prompt: `Write a friendly, human 3-email onboarding sequence for **{{product}}** aimed at getting new users to their first win: **{{first_win}}**.
+
+## Deliver
+1. **Day 0 (Welcome)**: Warm greeting + 1 single link/action (≤ 90 words).
+2. **Day 2 (Quick Tip)**: One surprising trick that gets better results (≤ 100 words).
+3. **Day 5 (Personal Check-In)**: Honest reply-worthy question asking what they're stuck on (≤ 70 words).
+
+Include clean subject lines and preview text for each email.`,
+  },
+  {
+    id: "sw-ai-acceptable-use-policy",
+    slug: "ai-acceptable-use-policy",
+    title: "SaaS AI & Privacy Policy Starter Draft",
+    summary:
+      "Drafts a clear, plain-English Acceptable Use & AI Data Handling section for web apps and startups.",
+    category: "legal",
+    llms: ["claude", "chatgpt", "gemini", "copilot"],
+    primaryLlm: "claude",
+    tools: ["writing-voice", "workflow"],
+    tags: ["legal", "privacy", "policy", "ai"],
+    difficulty: "Pro",
+    source: "skillwick",
+    sourceLabel: "Skillwick Flagship",
+    author: "Skillwick Editorial",
+    isFeatured: false,
+    isTrending: false,
+    popularity: 88,
+    estimatedTokens: 135,
+    studioPlatform: "claude",
+    studioCategory: "Business & Strategy",
+    proTip: "Have a qualified lawyer review before publishing for regulated or enterprise markets.",
+    variables: [
+      {
+        key: "app_name",
+        label: "App / Website Name",
+        placeholder: "e.g., Skillwick AI",
+        defaultValue: "Skillwick AI",
+      },
+      {
+        key: "data_note",
+        label: "How prompts & data are handled",
+        placeholder: "e.g., Saved only if logged in; sent via API to AI provider",
+        defaultValue: "Guest prompts are not stored; logged-in saves are private to the user",
+      },
+    ],
+    prompt: `Draft a clear, plain-English **AI Usage & Privacy Notice** for **{{app_name}}**. Include a short note recommending legal review before commercial launch.
+
+## Data Handling Facts
+{{data_note}}
+
+## Sections to Include
+1. What data we collect and why (bulleted, scannable).
+2. How third-party AI APIs process requests.
+3. User responsibilities & prohibited uses (no illegal, harmful, or abusive content).
+4. How users can export or delete their saved data.`,
+  },
+  {
+    id: "sw-mom-test-discovery-script",
+    slug: "mom-test-discovery-script",
+    title: "Customer Discovery Interview Script (Mom Test)",
+    summary:
+      "Asks unbiased past-behavior questions so founders uncover real pain points instead of polite compliments.",
+    category: "startups",
+    llms: ["claude", "chatgpt", "gemini", "perplexity"],
+    primaryLlm: "claude",
+    tools: ["extended-thinking", "workflow"],
+    tags: ["startups", "interviews", "validation", "product"],
+    difficulty: "Starter",
+    source: "skillwick",
+    sourceLabel: "Skillwick Flagship",
+    author: "Skillwick Editorial",
+    isFeatured: false,
+    isTrending: true,
+    popularity: 93,
+    estimatedTokens: 135,
+    studioPlatform: "claude",
+    studioCategory: "Business & Strategy",
+    proTip: "Never pitch your idea until the last 3 minutes — listen for what they already tried and paid for.",
+    variables: [
+      {
+        key: "problem_space",
+        label: "Problem area you are exploring",
+        placeholder: "e.g., Freelancers struggling to write client proposals quickly",
+        defaultValue: "Creators wasting time rewriting AI image and video prompts",
+      },
+    ],
+    prompt: `Create a **20-minute customer discovery interview script** following The Mom Test rules for exploring: **{{problem_space}}**.
+
+## Deliver
+1. **3 Warm-Up Context Questions** (no pitching).
+2. **6 Past-Behavior Questions** asking about the last time they faced this problem, what workarounds they tried, and what it cost them.
+3. **3 Bad Leading Questions to Avoid** (and why they lie to you).
+4. **Simple Closing Question** to ask for referrals or beta testing honestly.`,
+  },
+  {
+    id: "sw-plain-english-to-sql",
+    slug: "plain-english-to-sql",
+    title: "Plain-English to Clean SQL Query Writer",
+    summary:
+      "Converts everyday business questions into safe, readable PostgreSQL/MySQL queries with clear comments.",
+    category: "data",
+    llms: ["deepseek", "claude", "chatgpt", "gemini", "copilot"],
+    primaryLlm: "deepseek",
+    tools: ["code-agent", "structured-json"],
+    tags: ["data", "sql", "postgres", "analytics"],
+    difficulty: "Starter",
+    source: "skillwick",
+    sourceLabel: "Skillwick Flagship",
+    author: "Skillwick Editorial",
+    isFeatured: false,
+    isTrending: true,
+    popularity: 94,
+    estimatedTokens: 120,
+    studioPlatform: "deepseek",
+    studioCategory: "Data & Analysis",
+    proTip: "Paste your table column names so the query matches your exact schema on the first try.",
+    variables: [
+      {
+        key: "question",
+        label: "Question you want answered",
+        placeholder: "e.g., Top 10 active users who saved more than 5 prompts this month",
+        defaultValue: "Monthly count of new signups and percentage who saved at least 1 prompt",
+      },
+      {
+        key: "tables",
+        label: "Table names & columns",
+        placeholder: "e.g., users(id, created_at), prompts(id, user_id, created_at)",
+        defaultValue: "users(id, created_at), prompts(id, user_id, is_saved, created_at)",
+      },
+    ],
+    prompt: `Write a clean, safe **PostgreSQL** query to answer this question: **{{question}}**.
+
+## Tables
+{{tables}}
+
+## Requirements
+- Use readable CTEs (\`WITH\`), safe NULL handling, and explicit column aliases.
+- Do NOT invent tables or columns that weren't listed.
+- Add a 2-line plain-English explanation below the query so a non-engineer can double-check the math.`,
+  },
+  {
+    id: "sw-carousel-slide-background",
+    slug: "carousel-slide-background",
+    title: "Clean Social Carousel Background Art",
+    summary:
+      "Generates cohesive, uncluttered dark or light backgrounds designed specifically for readable carousel text overlays.",
+    category: "image",
+    llms: ["image-models", "chatgpt", "gemini"],
+    primaryLlm: "image-models",
+    tools: ["image-gen"],
+    tags: ["image", "carousel", "social", "background"],
+    difficulty: "Starter",
+    source: "skillwick",
+    sourceLabel: "Skillwick Flagship",
+    author: "Skillwick Editorial",
+    isFeatured: false,
+    isTrending: true,
+    popularity: 91,
+    estimatedTokens: 110,
+    studioPlatform: "chatgpt",
+    studioCategory: "Product & Design",
+    proTip: "Keep the center 70% calm and dark/clean so your text stays sharp on phone screens.",
+    variables: [
+      {
+        key: "brand_colors",
+        label: "Colors & Mood",
+        placeholder: "e.g., Deep obsidian charcoal with subtle warm orange edge glow",
+        defaultValue: "Matte obsidian charcoal #07090B with faint soft amber light along the bottom corner",
+      },
+      {
+        key: "texture",
+        label: "Subtle Surface Texture",
+        placeholder: "e.g., Fine matte paper grain, brushed metal, soft frosted glass",
+        defaultValue: "Ultra-subtle fine matte architectural grain with gentle minimal grid lines",
+      },
+    ],
+    prompt: `Minimalist clean social media carousel slide background (4:5 vertical portrait). Palette: {{brand_colors}}. Surface: {{texture}}. Leave the entire center 70% calm, even, and completely uncluttered for crisp bold typography overlays. Zero objects, zero people, zero text, zero watermarks, ultra-refined editorial lighting.`,
+  },
+  {
+    id: "sw-youtube-full-video-script",
+    slug: "youtube-full-video-script",
+    title: "5–10 Minute YouTube Video Script & Hook Builder",
+    summary:
+      "Plans an engaging full-length YouTube script with retention hooks, chapter timestamps, B-roll cues, and natural pacing.",
+    category: "video",
+    llms: ["video-models", "claude", "chatgpt", "gemini"],
+    primaryLlm: "claude",
+    tools: ["video-script", "writing-voice"],
+    tags: ["video", "youtube", "script", "longform"],
+    difficulty: "Pro",
+    source: "skillwick",
+    sourceLabel: "Skillwick Flagship",
+    author: "Skillwick Editorial",
+    isFeatured: true,
+    isTrending: true,
+    popularity: 95,
+    estimatedTokens: 165,
+    studioPlatform: "claude",
+    studioCategory: "Content & Writing",
+    proTip: "Spend half your editing effort on the first 30 seconds — a sharp hook doubles average view duration.",
+    variables: [
+      {
+        key: "video_topic",
+        label: "Video Topic & Promise",
+        placeholder: "e.g., Complete beginner guide to AI prompts in 8 minutes",
+        defaultValue: "How to turn any rough story into crisp AI image and video prompts",
+      },
+      {
+        key: "length",
+        label: "Target Video Length",
+        placeholder: "e.g., 5 minutes, 8 minutes, 10 minutes",
+        defaultValue: "6 minutes",
+      },
+    ],
+    prompt: `Write a complete, engaging **{{length}}** YouTube video script for: **{{video_topic}}**.
+
+## Structure Rules
+- **0:00–0:30 Hook**: Promise the clear payoff immediately and show why viewers should stay. No rambling intro.
+- **Natural spoken tone**: Short punchy sentences easy to read aloud.
+- Add **chapter timestamps**, **on-screen visual/B-roll cues**, and **pattern interrupts** every ~60 seconds.
+- Close with a quick summary and ONE natural call to action.`,
+  },
+  {
+    id: "sw-agy-explainer-short-blueprint",
+    slug: "agy-explainer-short-blueprint",
+    title: "AGY / Faceless Explainer Short Blueprint",
+    summary:
+      "Structures a crisp 45–60s narrated short with timed scenes, caption highlights, visual prompts, and sound cues.",
+    category: "video",
+    llms: ["video-models", "gemini", "claude", "chatgpt"],
+    primaryLlm: "video-models",
+    tools: ["video-script", "workflow"],
+    tags: ["video", "shorts", "explainer", "agy"],
+    difficulty: "Pro",
+    source: "skillwick",
+    sourceLabel: "Skillwick Flagship",
+    author: "Skillwick Editorial",
+    isFeatured: false,
+    isTrending: true,
+    popularity: 94,
+    estimatedTokens: 145,
+    studioPlatform: "gemini",
+    studioCategory: "Content & Writing",
+    proTip: "Paste directly into AGY or Gemini to turn the script straight into timed scenes and captions.",
+    variables: [
+      {
+        key: "topic",
+        label: "Explainer Topic",
+        placeholder: "e.g., Why airplanes fly at 35,000 feet",
+        defaultValue: "How structured prompts make AI give 5x clearer answers",
+      },
+      {
+        key: "visual_style",
+        label: "Visual Look",
+        placeholder: "e.g., Clean dark 3D animation, minimal motion graphics",
+        defaultValue: "Sleek dark-mode motion graphics with bold amber highlight captions",
+      },
+    ],
+    prompt: `Create a ready-to-build **55-second vertical explainer video blueprint** (9:16) on: **{{topic}}**.
+
+## Visual Style
+{{visual_style}}
+
+## Output Table
+Time Range | Narration (exact spoken words) | Key Caption Words | Scene Visual / Animation Prompt | Sound FX.
+
+End the final 3 seconds with a smooth loop sentence leading naturally back into the opening hook.`,
+  },
+  {
+    id: "sw-mobile-bottom-sheet-spec",
+    slug: "mobile-bottom-sheet-spec",
+    title: "Mobile Bottom-Sheet & Touch Ergonomics Spec",
+    summary:
+      "Designs thumb-friendly mobile modals, safe-area padding, 44px tap targets, and crisp dismissal gestures.",
+    category: "ui-design",
+    llms: ["claude", "chatgpt", "gemini"],
+    primaryLlm: "claude",
+    tools: ["ui-motion", "artifacts"],
+    tags: ["ui-design", "mobile", "ux", "bottom-sheet"],
+    difficulty: "Pro",
+    source: "skillwick",
+    sourceLabel: "Skillwick Flagship",
+    author: "Skillwick Editorial",
+    isFeatured: false,
+    isTrending: false,
+    popularity: 89,
+    estimatedTokens: 125,
+    studioPlatform: "claude",
+    studioCategory: "Product & Design",
+    proTip: "Always reserve bottom safe-area inset padding so primary buttons never collide with the phone home bar.",
+    variables: [
+      {
+        key: "flow",
+        label: "Mobile Feature / Sheet Purpose",
+        placeholder: "e.g., Filter menu & quick copy sheet on mobile phones",
+        defaultValue: "Prompt filter & AI model picker bottom sheet on mobile",
+      },
+    ],
+    prompt: `Write a clean, implementation-ready **mobile UX & Tailwind spec** for a thumb-friendly bottom sheet handling: **{{flow}}**.
+
+## Include
+1. Sheet sizing (peek / max-height / scrollable inner body) with \`env(safe-area-inset-bottom)\`.
+2. Minimum 44×44px touch targets and generous spacing between actions.
+3. Backdrop, drag handle, Escape/backdrop dismiss, and focus-trap behavior.
+4. Smooth GPU-only open/close CSS or Framer Motion settings.`,
+  },
+  {
+    id: "sw-api-security-hardener",
+    slug: "api-security-hardener",
+    title: "Next.js / REST API Security Hardening Checklist",
+    summary:
+      "Audits an API route for missing auth, Zod validation, rate limits, SSRF risks, and accidental error leaks.",
+    category: "web-dev",
+    llms: ["claude", "deepseek", "chatgpt", "copilot"],
+    primaryLlm: "claude",
+    tools: ["code-agent", "extended-thinking"],
+    tags: ["web-dev", "api", "security", "nextjs"],
+    difficulty: "Expert",
+    source: "skillwick",
+    sourceLabel: "Skillwick Flagship",
+    author: "Skillwick Editorial",
+    isFeatured: false,
+    isTrending: true,
+    popularity: 93,
+    estimatedTokens: 145,
+    studioPlatform: "claude",
+    studioCategory: "Software Engineering",
+    proTip: "Paste any new POST route before shipping to catch silent trust gaps fast.",
+    variables: [
+      {
+        key: "route_code",
+        label: "API Route Handler Code",
+        placeholder: "Paste your route.ts or Express handler...",
+        multiline: true,
+      },
+    ],
+    prompt: `Act as an application security engineer auditing this API route handler before production launch.
+
+## Route Code
+\`\`\`ts
+{{route_code}}
+\`\`\`
+
+## Check & Fix
+1. Safe JSON parsing + strict Zod schema bounds (max lengths, enums, allowed fields).
+2. Auth & ownership verification before any read/write.
+3. Rate limiting & payload size protection.
+4. Safe error responses (never leak stack traces, DB internals, or secret env values).
+5. SSRF / URL allowlisting if fetching external links.
+
+Return a prioritized findings list plus the cleaned, hardened handler code.`,
+  },
 ];

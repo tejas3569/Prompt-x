@@ -336,7 +336,7 @@ export function PromptLibraryPanel({
         <div className="space-y-4">
           <div className="space-y-1.5 max-w-2xl">
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-              Ready-to-use AI prompts
+              500+ ready-to-use AI prompts
             </h2>
             <p className="text-sm text-ink-secondary leading-relaxed">
               Pick a topic, open a prompt, fill in any blanks, and copy it straight into{" "}

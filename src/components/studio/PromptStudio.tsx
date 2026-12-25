@@ -53,7 +53,7 @@ import {
 import {
   CATEGORY_META_BY_ID,
   LLM_META_BY_ID,
-  PROMPT_LIBRARY_COUNT,
+  PROMPT_LIBRARY_LABEL,
 } from "@/lib/prompts/config";
 import { MAX_INPUT_LENGTH } from "@/lib/security/validation";
 import { cn } from "@/lib/utils/cn";
@@ -523,8 +523,8 @@ export function PromptStudio() {
             <TypewriterCycle
               phrases={[
                 "7 Prompt Modes",
-                `${PROMPT_LIBRARY_COUNT} Curated Prompts`,
-                "10 AI Engines",
+                `${PROMPT_LIBRARY_LABEL} Ready Prompts`,
+                "Story → Visuals",
                 "1-Click .md Export",
               ]}
               className="text-[#EFF1F0]"
@@ -600,7 +600,7 @@ export function PromptStudio() {
                     <BookOpen className="h-3.5 w-3.5" />
                     Ready Prompts
                     <span className="ml-0.5 rounded-md bg-black/25 px-1.5 py-0.5 font-mono text-[10px]">
-                      {PROMPT_LIBRARY_COUNT}
+                      {PROMPT_LIBRARY_LABEL}
                     </span>
                   </span>
                 ),
