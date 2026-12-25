@@ -11,7 +11,6 @@ import {
   FileText,
   Film,
   Image as ImageIcon,
-  Layers,
   Sparkles,
   Volume2,
   Wand2,
@@ -21,9 +20,14 @@ import { Button } from "@/components/ui/Button";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import {
   buildTemplateStoryboard,
+  IMAGE_AI_TOOLS,
+  IMAGE_FRAMING_OPTIONS,
+  IMAGE_STORY_EXAMPLES,
   MAX_STORY_LENGTH,
-  STORY_EXAMPLES,
-  VISUAL_AI_TOOLS,
+  VIDEO_AI_TOOLS,
+  VIDEO_CAMERA_MOTIONS,
+  VIDEO_CLIP_DURATIONS,
+  VIDEO_STORY_EXAMPLES,
   VISUAL_ASPECT_RATIOS,
   VISUAL_MOODS,
   VISUAL_STYLES,
@@ -33,8 +37,11 @@ import { cn } from "@/lib/utils/cn";
 import { copyTextToClipboard, downloadPromptFile } from "@/lib/utils/export";
 import { parseSafeJsonResponse } from "@/lib/utils/safe-fetch";
 import type {
+  ImageFramingId,
   StoryboardOutputType,
   StoryboardResponse,
+  VideoCameraMotionId,
+  VideoClipDurationId,
   VisualAIToolId,
   VisualAspectRatio,
   VisualMoodId,
@@ -47,30 +54,29 @@ interface StoryVisualBuilderProps {
 }
 
 function formatStoryboardAsText(data: StoryboardResponse): string {
+  const isImage = data.outputType === "image";
+  const toolMeta = VISUAL_TOOL_BY_ID[data.targetTool];
   const lines: string[] = [
     data.title,
     "=".repeat(Math.min(data.title.length, 60)),
+    `Type: ${isImage ? "Image Prompts" : "Video Prompts"}`,
+    `Paste into: ${toolMeta.label}`,
+    `How to paste: ${toolMeta.pasteStep}`,
     "",
-    "Style Consistency Guide (paste into every shot if helpful):",
+    "Consistency Guide:",
     data.styleAnchor,
     "",
   ];
 
   for (const scene of data.scenes) {
-    lines.push(`--- Scene ${scene.sceneNumber}: ${scene.label} (${scene.duration}) ---`);
+    lines.push(
+      `--- ${isImage ? "Image" : "Scene"} ${scene.sceneNumber}: ${scene.label} (${scene.duration}) ---`
+    );
     lines.push(scene.summary);
-    if (scene.imagePrompt) {
-      lines.push("", "IMAGE PROMPT:", scene.imagePrompt);
-    }
-    if (scene.videoPrompt) {
-      lines.push("", "VIDEO PROMPT:", scene.videoPrompt);
-    }
-    if (scene.audioCue) {
-      lines.push("", `AUDIO: ${scene.audioCue}`);
-    }
-    if (scene.negativePrompt) {
-      lines.push("", `AVOID: ${scene.negativePrompt}`);
-    }
+    lines.push(`PASTE INTO: ${scene.pasteIntoLabel}`);
+    lines.push("", scene.prompt);
+    if (scene.audioCue) lines.push("", `AUDIO: ${scene.audioCue}`);
+    if (scene.negativePrompt) lines.push("", `AVOID: ${scene.negativePrompt}`);
     lines.push("");
   }
 
@@ -81,18 +87,27 @@ export function StoryVisualBuilder({
   onSendToImprover,
   onToast,
 }: StoryVisualBuilderProps) {
-  const [outputType, setOutputType] = useState<StoryboardOutputType>("both");
+  const [outputType, setOutputType] = useState<StoryboardOutputType>("image");
   const [story, setStory] = useState("");
-  const [targetTool, setTargetTool] = useState<VisualAIToolId>("universal");
+  const [imageTool, setImageTool] = useState<VisualAIToolId>("chatgpt-image");
+  const [videoTool, setVideoTool] = useState<VisualAIToolId>("veo");
   const [style, setStyle] = useState<VisualStyleId>("cinematic");
   const [aspectRatio, setAspectRatio] = useState<VisualAspectRatio>("16:9");
   const [mood, setMood] = useState<VisualMoodId>("moody-night");
-  const [sceneCount, setSceneCount] = useState(4);
 
-  // Optional settings (kept hidden by default for beginners)
+  // Image-only options
+  const [imageCount, setImageCount] = useState(3);
+  const [imageFraming, setImageFraming] = useState<ImageFramingId>("auto");
+
+  // Video-only options
+  const [videoCount, setVideoCount] = useState(3);
+  const [cameraMotion, setCameraMotion] = useState<VideoCameraMotionId>("auto");
+  const [clipDuration, setClipDuration] = useState<VideoClipDurationId>("5s");
+  const [includeAudio, setIncludeAudio] = useState(true);
+
+  // Shared optional controls
   const [showMore, setShowMore] = useState(false);
   const [characterNotes, setCharacterNotes] = useState("");
-  const [includeAudio, setIncludeAudio] = useState(true);
   const [includeNegative, setIncludeNegative] = useState(true);
 
   const [loading, setLoading] = useState(false);
@@ -100,16 +115,17 @@ export function StoryVisualBuilder({
   const [result, setResult] = useState<StoryboardResponse | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  const selectedToolMeta = VISUAL_TOOL_BY_ID[targetTool];
+  const isImage = outputType === "image";
+  const activeToolId = isImage ? imageTool : videoTool;
+  const activeToolMeta = VISUAL_TOOL_BY_ID[activeToolId];
+  const toolOptions = isImage ? IMAGE_AI_TOOLS : VIDEO_AI_TOOLS;
+  const examples = isImage ? IMAGE_STORY_EXAMPLES : VIDEO_STORY_EXAMPLES;
 
-  const videoTools = useMemo(
-    () => VISUAL_AI_TOOLS.filter((t) => t.kind === "video"),
-    []
-  );
-  const imageTools = useMemo(
-    () => VISUAL_AI_TOOLS.filter((t) => t.kind === "image"),
-    []
-  );
+  const switchMode = (next: StoryboardOutputType) => {
+    setOutputType(next);
+    setErrorMsg(null);
+    setResult(null);
+  };
 
   const handleCopy = async (key: string, text: string, label: string) => {
     const ok = await copyTextToClipboard(text);
@@ -124,33 +140,38 @@ export function StoryVisualBuilder({
     }
   };
 
-  const currentRequestPayload = () => ({
+  const buildPayload = () => ({
     story: story.trim(),
     outputType,
-    targetTool,
+    targetTool: activeToolId,
     style,
     aspectRatio,
     mood,
-    sceneCount,
+    sceneCount: isImage ? imageCount : videoCount,
+    imageFraming: isImage ? imageFraming : undefined,
+    cameraMotion: !isImage ? cameraMotion : undefined,
+    clipDuration: !isImage ? clipDuration : undefined,
     characterNotes: characterNotes.trim() || undefined,
-    includeAudio,
+    includeAudio: !isImage ? includeAudio : false,
     includeNegative,
   });
 
   const handleUseTemplate = () => {
     if (story.trim().length < 10) {
-      onToast("Please write at least a short sentence about your story or idea.", "error");
+      onToast("Please describe your idea in at least a short sentence.", "error");
       return;
     }
     setErrorMsg(null);
-    const built = buildTemplateStoryboard(currentRequestPayload());
-    setResult(built);
-    onToast("Instant template prompts created!", "success");
+    setResult(buildTemplateStoryboard(buildPayload()));
+    onToast(
+      `Ready! Paste these into ${activeToolMeta.shortLabel}.`,
+      "success"
+    );
   };
 
   const handleGenerate = async () => {
     if (story.trim().length < 10) {
-      onToast("Please describe your story or idea in at least 10 characters.", "error");
+      onToast("Please describe your idea in at least 10 characters.", "error");
       return;
     }
 
@@ -161,7 +182,7 @@ export function StoryVisualBuilder({
       const res = await fetch("/api/storyboard", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(currentRequestPayload()),
+        body: JSON.stringify(buildPayload()),
       });
 
       const parsed = await parseSafeJsonResponse<StoryboardResponse>(res);
@@ -174,7 +195,7 @@ export function StoryVisualBuilder({
       }
 
       setResult(parsed.data);
-      onToast("Visual prompts created!", "success");
+      onToast(`Prompts ready for ${activeToolMeta.shortLabel}!`, "success");
     } catch {
       setErrorMsg(
         "Could not connect right now. Try again or use Instant Template below."
@@ -188,74 +209,66 @@ export function StoryVisualBuilder({
 
   return (
     <div className="space-y-6">
-      {/* Calm Intro Header */}
+      {/* Dedicated Image vs Video Mode Switcher Header */}
       <section className="rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6">
-        <div className="space-y-1.5 max-w-2xl">
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-            Turn your story into image &amp; video prompts
-          </h2>
-          <p className="text-sm text-ink-secondary leading-relaxed">
-            Write a simple story or idea below. We&apos;ll break it into ready-to-paste
-            scenes and tell you <strong className="text-ink">which AI app to paste them into</strong>.
-          </p>
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="space-y-1.5 max-w-xl">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
+              {isImage ? "Story to Image Prompts" : "Story to Video Prompts"}
+            </h2>
+            <p className="text-sm text-ink-secondary leading-relaxed">
+              {isImage
+                ? "Describe a scene or concept and get ready-to-paste prompts tailored for your favorite Image AI app."
+                : "Describe a story or concept and get scene-by-scene video prompts with camera motion tailored for your Video AI app."}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 rounded-2xl border border-border-subtle bg-[#07090B] p-1.5 shrink-0 sm:w-[320px]">
+            <button
+              type="button"
+              onClick={() => switchMode("image")}
+              className={cn(
+                "flex items-center justify-center gap-2 rounded-xl py-3 px-4 text-sm font-semibold transition-colors cursor-pointer",
+                isImage
+                  ? "bg-[#EA580C] text-white"
+                  : "text-ink-secondary hover:text-ink"
+              )}
+            >
+              <ImageIcon className="h-4 w-4" />
+              Images
+            </button>
+            <button
+              type="button"
+              onClick={() => switchMode("video")}
+              className={cn(
+                "flex items-center justify-center gap-2 rounded-xl py-3 px-4 text-sm font-semibold transition-colors cursor-pointer",
+                !isImage
+                  ? "bg-[#EA580C] text-white"
+                  : "text-ink-secondary hover:text-ink"
+              )}
+            >
+              <Film className="h-4 w-4" />
+              Video
+            </button>
+          </div>
         </div>
       </section>
 
-      {/* Main Split Builder */}
+      {/* Main Split Workspace */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-        {/* LEFT: Simple Inputs */}
+        {/* LEFT PANEL: Mode-Specific Controls */}
         <section
-          aria-label="Story settings"
-          className="lg:col-span-5 rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6 space-y-5"
+          aria-label={isImage ? "Image prompt settings" : "Video prompt settings"}
+          className="lg:col-span-5 rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6 space-y-6"
         >
-          {/* Step 1: Output type */}
-          <div className="space-y-2.5">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EA580C] text-xs font-bold text-white">
-                1
-              </span>
-              What do you want to make?
-            </h3>
-
-            <div className="grid grid-cols-3 gap-2">
-              {(
-                [
-                  { id: "both", label: "Both", icon: <Layers className="h-4 w-4" /> },
-                  { id: "video", label: "Video", icon: <Film className="h-4 w-4" /> },
-                  { id: "image", label: "Images", icon: <ImageIcon className="h-4 w-4" /> },
-                ] as const
-              ).map((opt) => {
-                const active = outputType === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setOutputType(opt.id)}
-                    className={cn(
-                      "flex flex-col items-center justify-center gap-1.5 rounded-xl border py-3 px-2 text-xs font-medium transition-colors cursor-pointer",
-                      active
-                        ? "border-[#EA580C] bg-[#EA580C]/15 text-ink"
-                        : "border-border-subtle bg-[#07090B] text-ink-secondary hover:border-border-strong hover:text-ink"
-                    )}
-                  >
-                    <span className={active ? "text-[#FB923C]" : "text-ink-muted"}>
-                      {opt.icon}
-                    </span>
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Step 2: Tell your story */}
+          {/* Step 1: Story / Idea */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <h3 className="flex items-center gap-2.5 text-sm font-semibold text-ink">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EA580C] text-xs font-bold text-white">
-                  2
+                  1
                 </span>
-                Tell your story or idea
+                {isImage ? "Describe your image idea" : "Tell your video story"}
               </h3>
               <span className="text-[11px] font-mono text-ink-muted">
                 {story.length}/{MAX_STORY_LENGTH}
@@ -263,13 +276,12 @@ export function StoryVisualBuilder({
             </div>
 
             <div className="flex flex-wrap gap-1.5">
-              {STORY_EXAMPLES.map((ex) => (
+              {examples.map((ex) => (
                 <button
                   key={ex.label}
                   type="button"
                   onClick={() => {
                     setStory(ex.story);
-                    setOutputType(ex.outputType);
                     setStyle(ex.style);
                     setMood(ex.mood);
                     setAspectRatio(ex.aspectRatio);
@@ -282,119 +294,231 @@ export function StoryVisualBuilder({
             </div>
 
             <textarea
-              rows={5}
+              rows={4}
               maxLength={MAX_STORY_LENGTH}
               value={story}
               onChange={(e) => setStory(e.target.value)}
-              placeholder="Example: A small wooden coffee cart opening on a misty street at sunrise, warm steam curling out of a ceramic cup..."
+              placeholder={
+                isImage
+                  ? "Example: Minimalist matte-black headphones resting on dark stone with soft amber rim light..."
+                  : "Example: A glowing paper boat floating gently down a quiet futuristic canal at dusk..."
+              }
               className="w-full rounded-xl border border-border-subtle bg-[#07090B] p-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-[#EA580C]/70 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 leading-relaxed resize-y"
             />
           </div>
 
-          {/* Step 3: Where will you paste it? */}
-          <div className="space-y-2">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
+          {/* Step 2: Dedicated App / LLM Selector */}
+          <div className="space-y-3">
+            <h3 className="flex items-center gap-2.5 text-sm font-semibold text-ink">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EA580C] text-xs font-bold text-white">
+                2
+              </span>
+              {isImage
+                ? "Which Image AI app will you paste into?"
+                : "Which Video AI app will you paste into?"}
+            </h3>
+
+            <div className="grid grid-cols-1 gap-2">
+              {toolOptions.map((tool) => {
+                const active = activeToolId === tool.id;
+                return (
+                  <button
+                    key={tool.id}
+                    type="button"
+                    onClick={() =>
+                      isImage ? setImageTool(tool.id) : setVideoTool(tool.id)
+                    }
+                    className={cn(
+                      "flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors cursor-pointer",
+                      active
+                        ? "border-[#EA580C] bg-[#EA580C]/14"
+                        : "border-border-subtle bg-[#07090B] hover:border-border-strong"
+                    )}
+                  >
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-ink">
+                        {tool.label}
+                      </div>
+                      <div className="text-xs text-ink-secondary truncate">
+                        {tool.hint}
+                      </div>
+                    </div>
+                    <span
+                      className={cn(
+                        "h-4 w-4 shrink-0 rounded-full border-2",
+                        active
+                          ? "border-[#EA580C] bg-[#EA580C]"
+                          : "border-border-strong"
+                      )}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Step 3: Dedicated Options (Different for Image vs Video!) */}
+          <div className="space-y-3">
+            <h3 className="flex items-center gap-2.5 text-sm font-semibold text-ink">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EA580C] text-xs font-bold text-white">
                 3
               </span>
-              Which AI app will you paste into?
+              {isImage ? "Image settings" : "Video settings"}
             </h3>
 
-            <select
-              aria-label="Target AI app"
-              value={targetTool}
-              onChange={(e) => setTargetTool(e.target.value as VisualAIToolId)}
-              className="h-11 w-full rounded-xl border border-border-subtle bg-[#07090B] px-3.5 text-sm text-ink focus:border-[#EA580C]/70 focus:outline-none cursor-pointer"
-            >
-              <option value="universal">Any AI Tool (Works Everywhere)</option>
-              <optgroup label="Video AI Apps">
-                {videoTools.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.label}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="Image AI Apps">
-                {imageTools.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.label}
-                  </option>
-                ))}
-              </optgroup>
-            </select>
-            <p className="text-xs text-ink-muted">{selectedToolMeta.hint}</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="space-y-1.5 text-xs">
+                <span className="block font-medium text-ink-secondary">Visual style</span>
+                <select
+                  value={style}
+                  onChange={(e) => setStyle(e.target.value as VisualStyleId)}
+                  className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
+                >
+                  {VISUAL_STYLES.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="space-y-1.5 text-xs">
+                <span className="block font-medium text-ink-secondary">Lighting mood</span>
+                <select
+                  value={mood}
+                  onChange={(e) => setMood(e.target.value as VisualMoodId)}
+                  className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
+                >
+                  {VISUAL_MOODS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="space-y-1.5 text-xs">
+                <span className="block font-medium text-ink-secondary">Shape / size</span>
+                <select
+                  value={aspectRatio}
+                  onChange={(e) => setAspectRatio(e.target.value as VisualAspectRatio)}
+                  className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
+                >
+                  {VISUAL_ASPECT_RATIOS.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.label} ({a.useCase})
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {isImage ? (
+                <>
+                  <label className="space-y-1.5 text-xs">
+                    <span className="block font-medium text-ink-secondary">
+                      Camera framing
+                    </span>
+                    <select
+                      value={imageFraming}
+                      onChange={(e) => setImageFraming(e.target.value as ImageFramingId)}
+                      className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
+                    >
+                      {IMAGE_FRAMING_OPTIONS.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {f.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="space-y-1.5 text-xs sm:col-span-2">
+                    <span className="block font-medium text-ink-secondary">
+                      How many image prompts?
+                    </span>
+                    <select
+                      value={imageCount}
+                      onChange={(e) => setImageCount(Number(e.target.value))}
+                      className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
+                    >
+                      <option value={1}>1 single image</option>
+                      <option value={2}>2 different angles</option>
+                      <option value={3}>3 image set (Recommended)</option>
+                      <option value={4}>4 full variation set</option>
+                    </select>
+                  </label>
+                </>
+              ) : (
+                <>
+                  <label className="space-y-1.5 text-xs">
+                    <span className="block font-medium text-ink-secondary">
+                      Clip length
+                    </span>
+                    <select
+                      value={clipDuration}
+                      onChange={(e) =>
+                        setClipDuration(e.target.value as VideoClipDurationId)
+                      }
+                      className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
+                    >
+                      {VIDEO_CLIP_DURATIONS.map((d) => (
+                        <option key={d.id} value={d.id}>
+                          {d.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="space-y-1.5 text-xs">
+                    <span className="block font-medium text-ink-secondary">
+                      Camera movement
+                    </span>
+                    <select
+                      value={cameraMotion}
+                      onChange={(e) =>
+                        setCameraMotion(e.target.value as VideoCameraMotionId)
+                      }
+                      className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
+                    >
+                      {VIDEO_CAMERA_MOTIONS.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="space-y-1.5 text-xs">
+                    <span className="block font-medium text-ink-secondary">
+                      Number of scenes
+                    </span>
+                    <select
+                      value={videoCount}
+                      onChange={(e) => setVideoCount(Number(e.target.value))}
+                      className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
+                    >
+                      <option value={2}>2 scenes (Quick)</option>
+                      <option value={3}>3 scenes (Recommended)</option>
+                      <option value={4}>4 scenes (Story)</option>
+                      <option value={5}>5 scenes (Mini-film)</option>
+                    </select>
+                  </label>
+                </>
+              )}
+            </div>
           </div>
 
-          {/* Simple Style Controls */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-1">
-            <label className="space-y-1.5 text-xs">
-              <span className="block font-medium text-ink-secondary">Visual style</span>
-              <select
-                value={style}
-                onChange={(e) => setStyle(e.target.value as VisualStyleId)}
-                className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
-              >
-                {VISUAL_STYLES.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="space-y-1.5 text-xs">
-              <span className="block font-medium text-ink-secondary">Lighting mood</span>
-              <select
-                value={mood}
-                onChange={(e) => setMood(e.target.value as VisualMoodId)}
-                className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
-              >
-                {VISUAL_MOODS.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="space-y-1.5 text-xs">
-              <span className="block font-medium text-ink-secondary">Shape / size</span>
-              <select
-                value={aspectRatio}
-                onChange={(e) => setAspectRatio(e.target.value as VisualAspectRatio)}
-                className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
-              >
-                {VISUAL_ASPECT_RATIOS.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.label} ({a.useCase})
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="space-y-1.5 text-xs">
-              <span className="block font-medium text-ink-secondary">How many scenes?</span>
-              <select
-                value={sceneCount}
-                onChange={(e) => setSceneCount(Number(e.target.value))}
-                className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
-              >
-                <option value={2}>2 scenes (Quick)</option>
-                <option value={3}>3 scenes (Short)</option>
-                <option value={4}>4 scenes (Story)</option>
-                <option value={5}>5 scenes (Mini-film)</option>
-              </select>
-            </label>
-          </div>
-
-          {/* Optional Details Accordion */}
+          {/* Optional Extra Details */}
           <div className="rounded-xl border border-border-subtle bg-[#07090B]/60 overflow-hidden">
             <button
               type="button"
               onClick={() => setShowMore((prev) => !prev)}
               className="flex w-full items-center justify-between px-4 py-3 text-xs font-medium text-ink-secondary hover:text-ink cursor-pointer"
             >
-              <span>More options (character look, sound &amp; avoid list)</span>
+              <span>
+                {isImage
+                  ? "More options (subject consistency & avoid list)"
+                  : "More options (character look, sound & avoid list)"}
+              </span>
               <ChevronDown
                 className={cn(
                   "h-4 w-4 transition-transform duration-150",
@@ -407,27 +531,29 @@ export function StoryVisualBuilder({
               <div className="border-t border-border-subtle p-4 space-y-3.5">
                 <label className="block space-y-1.5 text-xs">
                   <span className="font-medium text-ink-secondary">
-                    Keep your main character / product consistent
+                    Keep your character / product looking the same
                   </span>
                   <input
                     type="text"
                     maxLength={400}
                     value={characterNotes}
                     onChange={(e) => setCharacterNotes(e.target.value)}
-                    placeholder="e.g., Elderly man in wool vest, round glasses, warm smile"
+                    placeholder="e.g., Dark knit sweater, round glasses, matte aluminum finish"
                     className="h-10 w-full rounded-lg border border-border-subtle bg-surface px-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none"
                   />
                 </label>
 
-                <label className="flex items-center gap-2.5 text-xs text-ink-secondary cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={includeAudio}
-                    onChange={(e) => setIncludeAudio(e.target.checked)}
-                    className="h-4 w-4 rounded accent-[#EA580C]"
-                  />
-                  Include sound &amp; music ideas (for video)
-                </label>
+                {!isImage && (
+                  <label className="flex items-center gap-2.5 text-xs text-ink-secondary cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={includeAudio}
+                      onChange={(e) => setIncludeAudio(e.target.checked)}
+                      className="h-4 w-4 rounded accent-[#EA580C]"
+                    />
+                    Include sound &amp; music cues
+                  </label>
+                )}
 
                 <label className="flex items-center gap-2.5 text-xs text-ink-secondary cursor-pointer select-none">
                   <input
@@ -442,8 +568,8 @@ export function StoryVisualBuilder({
             )}
           </div>
 
-          {/* Primary Actions */}
-          <div className="space-y-2.5 pt-1">
+          {/* Action Buttons */}
+          <div className="space-y-2.5">
             <Button
               size="lg"
               className="w-full"
@@ -455,7 +581,7 @@ export function StoryVisualBuilder({
               ) : (
                 <Sparkles className="h-4 w-4" />
               )}
-              Create Visual Prompts
+              {isImage ? "Create Image Prompts" : "Create Video Prompts"}
             </Button>
 
             <button
@@ -469,9 +595,9 @@ export function StoryVisualBuilder({
           </div>
         </section>
 
-        {/* RIGHT: Clean Storyboard Results */}
+        {/* RIGHT PANEL: Crisp Results with Exact "Where to Paste" Guide */}
         <section
-          aria-label="Generated visual prompts"
+          aria-label="Generated prompts"
           className="lg:col-span-7 space-y-4 min-h-[460px]"
         >
           {errorMsg && !loading && (
@@ -495,10 +621,10 @@ export function StoryVisualBuilder({
                 <SkillwickOrb state="composing" size={64} color="#EA580C" />
                 <div className="space-y-1">
                   <p className="text-base font-semibold text-ink">
-                    Building your scenes...
+                    Writing {isImage ? "image" : "video"} prompts...
                   </p>
                   <p className="text-sm text-ink-secondary">
-                    Writing consistent image &amp; video prompts for {selectedToolMeta.shortLabel}.
+                    Formatting specifically for {activeToolMeta.label}.
                   </p>
                 </div>
               </motion.div>
@@ -506,22 +632,28 @@ export function StoryVisualBuilder({
 
             {!loading && !result && (
               <motion.div
-                key="sb-empty"
+                key={`sb-empty-${outputType}`}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 className="rounded-2xl border border-border-subtle bg-surface p-10 sm:p-14 flex flex-col items-center justify-center text-center gap-3"
               >
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-border-subtle bg-[#07090B] text-[#FB923C]">
-                  <Film className="h-7 w-7" />
+                  {isImage ? (
+                    <ImageIcon className="h-7 w-7" />
+                  ) : (
+                    <Film className="h-7 w-7" />
+                  )}
                 </div>
                 <h3 className="text-lg font-semibold text-ink">
-                  Your scene prompts will appear here
+                  {isImage
+                    ? "Your image prompts will appear here"
+                    : "Your video prompts will appear here"}
                 </h3>
                 <p className="max-w-md text-sm text-ink-secondary leading-relaxed">
-                  Type a story on the left (or tap one of the example stories), choose
-                  your AI app, and click <strong>Create Visual Prompts</strong>. You&apos;ll
-                  get ready-to-copy prompts for every scene plus where to paste them.
+                  Every prompt will be formatted for{" "}
+                  <strong className="text-ink">{activeToolMeta.shortLabel}</strong> with
+                  clear step-by-step paste instructions.
                 </p>
               </motion.div>
             )}
@@ -534,8 +666,8 @@ export function StoryVisualBuilder({
                 exit={{ opacity: 0 }}
                 className="space-y-4"
               >
-                {/* Result Header */}
-                <div className="rounded-2xl border border-border-subtle bg-surface p-5 space-y-4">
+                {/* Result Header + Where to Paste Guide */}
+                <div className="rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6 space-y-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -543,7 +675,9 @@ export function StoryVisualBuilder({
                           {result.sourceMode === "ai" ? "AI Generated" : "Instant Template"}
                         </Badge>
                         <span className="text-xs text-ink-muted">
-                          {result.scenes.length} scenes &middot; {aspectRatio}
+                          {result.scenes.length}{" "}
+                          {result.outputType === "image" ? "images" : "scenes"} &middot;{" "}
+                          {aspectRatio}
                         </span>
                       </div>
                       <h3 className="text-lg sm:text-xl font-bold text-ink">
@@ -559,8 +693,8 @@ export function StoryVisualBuilder({
                           downloadPromptFile({
                             title: result.title,
                             enhancedPrompt: allText,
-                            mode: "storyboard",
-                            platform: targetTool,
+                            mode: result.outputType,
+                            platform: result.targetTool,
                             format: "md",
                           })
                         }
@@ -575,8 +709,8 @@ export function StoryVisualBuilder({
                           downloadPromptFile({
                             title: result.title,
                             enhancedPrompt: allText,
-                            mode: "storyboard",
-                            platform: targetTool,
+                            mode: result.outputType,
+                            platform: result.targetTool,
                             format: "txt",
                           })
                         }
@@ -587,7 +721,7 @@ export function StoryVisualBuilder({
                       <Button
                         size="sm"
                         variant="primary"
-                        onClick={() => void handleCopy("all", allText, "All scenes")}
+                        onClick={() => void handleCopy("all", allText, "All prompts")}
                       >
                         {copiedKey === "all" ? (
                           <Check className="h-3.5 w-3.5" />
@@ -599,56 +733,44 @@ export function StoryVisualBuilder({
                     </div>
                   </div>
 
-                  {/* Where to paste recommendation cards */}
-                  <div className="space-y-2 pt-2 border-t border-border-subtle/70">
-                    <div className="text-xs font-semibold text-ink">
-                      Best AI apps to paste these into:
-                    </div>
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                      {result.recommendations.map((rec) => (
-                        <div
-                          key={`${rec.toolId}-${rec.role}`}
-                          className="rounded-xl border border-border-subtle bg-[#07090B] p-3 space-y-1"
+                  {/* Crystal-Clear Paste Guide Banner */}
+                  <div className="rounded-xl border border-[#EA580C]/35 bg-[#EA580C]/10 p-4 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-sm font-semibold text-ink">
+                        Paste into:{" "}
+                        <span className="text-[#FB923C]">
+                          {VISUAL_TOOL_BY_ID[result.targetTool].label}
+                        </span>
+                      </div>
+                      {VISUAL_TOOL_BY_ID[result.targetTool].url && (
+                        <a
+                          href={VISUAL_TOOL_BY_ID[result.targetTool].url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#EA580C]/40 bg-[#07090B] px-3 py-1.5 text-xs font-medium text-ink hover:border-[#EA580C] transition-colors"
                         >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-medium text-[#FB923C]">
-                              {rec.role}
-                            </span>
-                            {rec.url && (
-                              <a
-                                href={rec.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={`Open ${rec.label}`}
-                                className="text-ink-muted hover:text-ink"
-                              >
-                                <ExternalLink className="h-3 w-3" />
-                              </a>
-                            )}
-                          </div>
-                          <div className="text-sm font-semibold text-ink">
-                            {rec.label}
-                          </div>
-                          <p className="text-xs text-ink-secondary leading-snug">
-                            {rec.reason}
-                          </p>
-                        </div>
-                      ))}
+                          Open {VISUAL_TOOL_BY_ID[result.targetTool].shortLabel}
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      )}
                     </div>
+                    <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                      {VISUAL_TOOL_BY_ID[result.targetTool].pasteStep}
+                    </p>
                   </div>
 
-                  {/* Style Consistency Anchor */}
-                  <div className="rounded-xl border border-border-subtle bg-[#07090B] p-3.5 space-y-2">
+                  {/* Consistency Guide */}
+                  <div className="rounded-xl border border-border-subtle bg-[#07090B] p-4 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-ink">
-                        Consistency guide (keeps every scene matching)
+                        Consistency guide (keeps every shot matching)
                       </span>
                       <button
                         type="button"
                         onClick={() =>
                           void handleCopy("anchor", result.styleAnchor, "Consistency guide")
                         }
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#FB923C] hover:underline cursor-pointer"
+                        className="text-xs font-medium text-[#FB923C] hover:underline cursor-pointer"
                       >
                         {copiedKey === "anchor" ? "Copied!" : "Copy"}
                       </button>
@@ -659,138 +781,97 @@ export function StoryVisualBuilder({
                   </div>
                 </div>
 
-                {/* Scene Cards */}
+                {/* Individual Prompt Cards */}
                 <div className="space-y-4">
                   {result.scenes.map((scene) => (
                     <article
                       key={scene.sceneNumber}
-                      className="rounded-2xl border border-border-subtle bg-surface p-5 space-y-4"
+                      className="rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6 space-y-4"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="space-y-0.5">
-                          <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className="rounded-full bg-[#EA580C]/18 px-2.5 py-0.5 text-xs font-semibold text-[#FB923C]">
-                              Scene {scene.sceneNumber}
+                              {result.outputType === "image" ? "Image" : "Scene"}{" "}
+                              {scene.sceneNumber}
                             </span>
                             <h4 className="text-base font-semibold text-ink">
                               {scene.label}
                             </h4>
+                            <span className="rounded-md border border-border-subtle bg-[#07090B] px-2 py-0.5 text-[11px] font-mono text-ink-secondary">
+                              {scene.duration}
+                            </span>
                           </div>
                           <p className="text-xs sm:text-sm text-ink-secondary">
                             {scene.summary}
                           </p>
                         </div>
-                        <span className="rounded-lg border border-border-subtle bg-[#07090B] px-2.5 py-1 text-xs font-mono text-ink-secondary">
-                          {scene.duration}
+
+                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-[#07090B] px-2.5 py-1 text-[11px] font-medium text-ink-secondary shrink-0">
+                          Paste into{" "}
+                          <strong className="text-ink">{scene.pasteIntoLabel}</strong>
                         </span>
                       </div>
 
-                      {scene.imagePrompt && (
-                        <div className="rounded-xl border border-border-subtle bg-[#07090B] p-4 space-y-2.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
-                              <ImageIcon className="h-3.5 w-3.5 text-[#F97316]" />
-                              Image Prompt
-                            </span>
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  onSendToImprover(
-                                    scene.imagePrompt ?? "",
-                                    `Scene ${scene.sceneNumber} Image Prompt`
-                                  )
-                                }
-                                className="inline-flex items-center gap-1 text-xs text-ink-muted hover:text-[#FB923C] cursor-pointer"
-                              >
-                                <Wand2 className="h-3 w-3" />
-                                Improve
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  void handleCopy(
-                                    `img-${scene.sceneNumber}`,
-                                    scene.imagePrompt ?? "",
-                                    `Scene ${scene.sceneNumber} image prompt`
-                                  )
-                                }
-                                className="inline-flex items-center gap-1 rounded-lg bg-elevated px-2.5 py-1 text-xs font-medium text-ink hover:bg-[#EA580C] hover:text-white transition-colors cursor-pointer"
-                              >
-                                {copiedKey === `img-${scene.sceneNumber}` ? (
-                                  <Check className="h-3 w-3" />
-                                ) : (
-                                  <Copy className="h-3 w-3" />
-                                )}
-                                {copiedKey === `img-${scene.sceneNumber}` ? "Copied" : "Copy"}
-                              </button>
-                            </div>
-                          </div>
-                          <p className="text-xs sm:text-sm text-ink leading-relaxed">
-                            {scene.imagePrompt}
-                          </p>
-                        </div>
-                      )}
-
-                      {scene.videoPrompt && (
-                        <div className="rounded-xl border border-border-subtle bg-[#07090B] p-4 space-y-2.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
-                              <Film className="h-3.5 w-3.5 text-[#F43F5E]" />
-                              Video Prompt
-                            </span>
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  onSendToImprover(
-                                    scene.videoPrompt ?? "",
-                                    `Scene ${scene.sceneNumber} Video Prompt`
-                                  )
-                                }
-                                className="inline-flex items-center gap-1 text-xs text-ink-muted hover:text-[#FB923C] cursor-pointer"
-                              >
-                                <Wand2 className="h-3 w-3" />
-                                Improve
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  void handleCopy(
-                                    `vid-${scene.sceneNumber}`,
-                                    scene.videoPrompt ?? "",
-                                    `Scene ${scene.sceneNumber} video prompt`
-                                  )
-                                }
-                                className="inline-flex items-center gap-1 rounded-lg bg-elevated px-2.5 py-1 text-xs font-medium text-ink hover:bg-[#EA580C] hover:text-white transition-colors cursor-pointer"
-                              >
-                                {copiedKey === `vid-${scene.sceneNumber}` ? (
-                                  <Check className="h-3 w-3" />
-                                ) : (
-                                  <Copy className="h-3 w-3" />
-                                )}
-                                {copiedKey === `vid-${scene.sceneNumber}` ? "Copied" : "Copy"}
-                              </button>
-                            </div>
-                          </div>
-                          <p className="text-xs sm:text-sm text-ink leading-relaxed">
-                            {scene.videoPrompt}
-                          </p>
-                          {scene.audioCue && (
-                            <p className="inline-flex items-center gap-1.5 text-xs text-ink-secondary pt-1">
-                              <Volume2 className="h-3.5 w-3.5 text-ink-muted shrink-0" />
-                              Sound idea: {scene.audioCue}
-                            </p>
-                          )}
-                        </div>
-                      )}
-
-                      {scene.negativePrompt && (
-                        <p className="text-xs text-ink-muted">
-                          <strong className="text-ink-secondary">Avoid:</strong>{" "}
-                          {scene.negativePrompt}
+                      <div className="rounded-xl border border-border-subtle bg-[#07090B] p-4 space-y-3">
+                        <p className="text-sm text-ink leading-relaxed">
+                          {scene.prompt}
                         </p>
-                      )}
+
+                        {scene.audioCue && (
+                          <p className="inline-flex items-center gap-1.5 text-xs text-ink-secondary pt-1 border-t border-border-subtle/70 w-full">
+                            <Volume2 className="h-3.5 w-3.5 text-ink-muted shrink-0" />
+                            <span>
+                              <strong className="text-ink">Audio idea:</strong>{" "}
+                              {scene.audioCue}
+                            </span>
+                          </p>
+                        )}
+
+                        {scene.negativePrompt && (
+                          <p className="text-xs text-ink-muted">
+                            <strong className="text-ink-secondary">Avoid:</strong>{" "}
+                            {scene.negativePrompt}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onSendToImprover(
+                              scene.prompt,
+                              `${result.outputType === "image" ? "Image" : "Scene"} ${scene.sceneNumber}`
+                            )
+                          }
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary hover:text-[#FB923C] transition-colors cursor-pointer"
+                        >
+                          <Wand2 className="h-3.5 w-3.5" />
+                          Improve with AI
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void handleCopy(
+                              `scene-${scene.sceneNumber}`,
+                              scene.prompt,
+                              `${result.outputType === "image" ? "Image" : "Scene"} ${scene.sceneNumber} prompt`
+                            )
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#EA580C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#DC4F08] transition-colors cursor-pointer"
+                        >
+                          {copiedKey === `scene-${scene.sceneNumber}` ? (
+                            <Check className="h-3.5 w-3.5" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                          {copiedKey === `scene-${scene.sceneNumber}`
+                            ? "Copied!"
+                            : `Copy for ${scene.pasteIntoLabel}`}
+                        </button>
+                      </div>
                     </article>
                   ))}
                 </div>
