@@ -240,7 +240,7 @@ export function SkillwickBotAvatar({
       if (paused || !inViewRef.current || !isPageVisible()) return;
       flushPointer();
       stepAccum += dt;
-      const minStep = isFinePointer ? 0.016 : 0.032;
+      const minStep = isFinePointer ? 0.025 : 0.032;
       if (stepAccum < minStep) return;
       const elapsed = Math.min(0.05, stepAccum);
       stepAccum = 0;

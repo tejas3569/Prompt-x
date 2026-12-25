@@ -798,8 +798,10 @@ export function PromptLibraryPanel({
                   </div>
 
                   {/* Subtle Prompt Snippet Preview (Both Mobile & Laptop) */}
-                  <div className="rounded-lg border border-border-subtle/80 bg-[#07090B]/75 px-3 py-2 font-mono text-[11px] leading-relaxed text-ink-muted line-clamp-2">
-                    {desktopSnippet}…
+                  <div className="rounded-lg border border-border-subtle/80 bg-[#07090B]/75 px-3 py-2">
+                    <p className="font-mono text-[11px] leading-relaxed text-ink-muted line-clamp-2">
+                      {desktopSnippet}…
+                    </p>
                   </div>
 
                   {/* Simple Human-Readable Info */}
