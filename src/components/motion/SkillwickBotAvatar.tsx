@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   autoInk,
   BOT_AVATAR_OVERSCAN,
@@ -310,8 +310,221 @@ const ROSTER_BOTS: Array<{
 ];
 
 /**
+ * Desktop-only single-canvas stage (`BotAvatarStage` equivalent for web) that renders
+ * the full 4-bot roster onto ONE `<canvas>` with independent pointer tracking and
+ * click-to-poke hops/spins — cutting 4 separate canvases down to 1 on laptop/desktop.
+ */
+function DesktopBotAvatarStage({
+  busy = false,
+  size = 26,
+}: {
+  busy?: boolean;
+  size?: number;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const simsRef = useRef<BotAvatarSim[]>([]);
+  const inViewRef = useRef(true);
+  const busyRef = useRef(busy);
+  const stepGap = 2;
+  const slot = size + stepGap;
+  const stageW = ROSTER_BOTS.length * size + (ROSTER_BOTS.length - 1) * stepGap;
+  const pad = Math.ceil((size * (BOT_AVATAR_OVERSCAN - 1)) / 2);
+  const canvasW = stageW + pad * 2;
+  const canvasH = size + pad * 2;
+
+  useEffect(() => {
+    busyRef.current = busy;
+    const nextState: BotAvatarState = busy ? "working" : "default";
+    for (const sim of simsRef.current) sim.setState(nextState);
+  }, [busy]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || typeof Path2D === "undefined") return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    canvas.width = Math.round(canvasW * dpr);
+    canvas.height = Math.round(canvasH * dpr);
+
+    const entries = ROSTER_BOTS.map((bot, idx) => {
+      const preset = botAvatarPresets[bot.type] ?? botAvatarPresets.clover;
+      const shapeStr = botAvatarShapes[bot.type] ?? botAvatarShapes.clover;
+      const partStr = botAvatarParts[bot.type];
+      const sim = new BotAvatarSim(
+        seedFromKey(`stage-${bot.type}-${bot.color}-${idx}`),
+        busyRef.current ? "working" : "default"
+      );
+      const drawCfg: BotAvatarDrawConfig = {
+        path: getCachedPath(shapeStr),
+        parts: partStr ? getCachedPath(partStr) : undefined,
+        face: preset.face,
+        faceX: preset.faceX,
+        faceY: preset.faceY,
+        faceScale: preset.faceScale,
+        color: bot.color,
+        ink: autoInk(bot.color),
+        shading: "plastic",
+        depth: 0.65,
+        roundness: 1,
+        typeKey: bot.type,
+        theme: "dark",
+        dpr,
+        still: true,
+        wear: {
+          hat: bot.hat ?? "none",
+          glasses: bot.glasses ?? "none",
+          headphones: Boolean(bot.headphones),
+          bowTie: false,
+          color: "#1e2024",
+          fabric: false,
+        },
+      };
+      return { sim, drawCfg, offsetX: pad + idx * slot };
+    });
+    simsRef.current = entries.map((e) => e.sim);
+
+    const botCss = Math.round(size * BOT_AVATAR_OVERSCAN);
+    const botBacking = Math.round(botCss * dpr);
+    const scratch = document.createElement("canvas");
+    scratch.width = botBacking;
+    scratch.height = botBacking;
+    const scratchCtx = scratch.getContext("2d");
+    if (!scratchCtx) return;
+
+    const drawAll = (stillNow: boolean) => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, canvasW, canvasH);
+      for (const e of entries) {
+        scratchCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        scratchCtx.clearRect(0, 0, botCss, botCss);
+        e.drawCfg.still = stillNow;
+        drawBotAvatarFrame(scratchCtx, size, e.sim.pose, e.drawCfg);
+        ctx.drawImage(scratch, e.offsetX - pad, 0, botCss, botCss);
+      }
+    };
+
+    drawAll(true);
+
+    let cachedRect: DOMRect | null = null;
+    let rectDirty = true;
+    let pendingPointer: { x: number; y: number } | null = null;
+    const markDirty = () => {
+      rectDirty = true;
+    };
+
+    const observer =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (es) => {
+              inViewRef.current = es.some((x) => x.isIntersecting);
+              rectDirty = true;
+            },
+            { rootMargin: "120px", threshold: 0.01 }
+          )
+        : null;
+    observer?.observe(canvas);
+
+    const unsubScroll = subscribeScroll(markDirty);
+    const resizeObs =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(markDirty) : null;
+    resizeObs?.observe(canvas);
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!inViewRef.current) return;
+      pendingPointer = { x: e.clientX, y: e.clientY };
+    };
+    const onPointerLeave = () => {
+      pendingPointer = null;
+      for (const item of entries) item.sim.setPointer(0, 0, 0);
+    };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("pointerleave", onPointerLeave);
+
+    let accum = 0;
+    const unsubRaf = subscribeRaf((_now, dt) => {
+      if (!inViewRef.current || !isPageVisible()) return;
+      if (pendingPointer) {
+        const pt = pendingPointer;
+        pendingPointer = null;
+        if (rectDirty || !cachedRect) {
+          cachedRect = canvas.getBoundingClientRect();
+          rectDirty = false;
+        }
+        for (const item of entries) {
+          const cx = cachedRect.left + item.offsetX + size * 0.5;
+          const cy = cachedRect.top + pad + size * 0.5;
+          const dx = pt.x - cx;
+          const dy = pt.y - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 260) {
+            item.sim.setPointer(0, 0, 0);
+          } else {
+            const norm = Math.max(24, size * 1.4);
+            item.sim.setPointer(
+              Math.max(-1, Math.min(1, dx / norm)),
+              Math.max(-1, Math.min(1, dy / norm)),
+              1 - dist / 260
+            );
+          }
+        }
+      }
+      accum += dt;
+      if (accum < 0.025) return;
+      const elapsed = Math.min(0.05, accum);
+      accum = 0;
+      for (const item of entries) item.sim.update(elapsed);
+      drawAll(false);
+    });
+
+    return () => {
+      unsubRaf();
+      unsubScroll();
+      resizeObs?.disconnect();
+      observer?.disconnect();
+      window.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointerleave", onPointerLeave);
+      simsRef.current = [];
+    };
+  }, [canvasH, canvasW, pad, size, slot]);
+
+  const handleClick = (e: React.MouseEvent<HTMLSpanElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const idx = Math.max(0, Math.min(ROSTER_BOTS.length - 1, Math.floor(x / slot)));
+    simsRef.current[idx]?.poke();
+  };
+
+  return (
+    <span
+      data-bot-stage="true"
+      onClick={handleClick}
+      className="relative inline-flex shrink-0 items-center cursor-pointer select-none"
+      style={{ width: stageW, height: size }}
+    >
+      <canvas
+        ref={canvasRef}
+        role="img"
+        aria-label="4 live Skillwick AI agent bots"
+        className="pointer-events-none block"
+        style={{
+          width: canvasW,
+          height: canvasH,
+          position: "absolute",
+          left: -pad,
+          top: -pad,
+        }}
+      />
+    </span>
+  );
+}
+
+/**
  * Interactive 4-bot AI agent roster built on `bot-avatars`.
- * Click any avatar to make it hop and spin; all share one RAF loop.
+ * Uses a single shared `<canvas>` stage on desktop/laptop (`>= 1024px`) —
+ * equivalent to SwiftUI's `BotAvatarStage` — and keeps mobile unchanged.
  */
 export function SkillwickBotRoster({
   busy = false,
@@ -322,6 +535,16 @@ export function SkillwickBotRoster({
   size?: number;
   className?: string;
 }) {
+  const [useStage, setUseStage] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setUseStage(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
   return (
     <div
       className={cn(
@@ -330,22 +553,26 @@ export function SkillwickBotRoster({
       )}
       title="Click any AI agent bot to play"
     >
-      <div className="flex items-center -space-x-0.5">
-        {ROSTER_BOTS.map((bot) => (
-          <SkillwickBotAvatar
-            key={bot.type}
-            type={bot.type}
-            color={bot.color}
-            size={size}
-            state={busy ? "working" : "default"}
-            hat={bot.hat}
-            headphones={bot.headphones}
-            glasses={bot.glasses}
-            label={`${bot.name} AI agent`}
-            className="transition-transform hover:scale-110 hover:z-10"
-          />
-        ))}
-      </div>
+      {useStage ? (
+        <DesktopBotAvatarStage busy={busy} size={size} />
+      ) : (
+        <div className="flex items-center -space-x-0.5">
+          {ROSTER_BOTS.map((bot) => (
+            <SkillwickBotAvatar
+              key={bot.type}
+              type={bot.type}
+              color={bot.color}
+              size={size}
+              state={busy ? "working" : "default"}
+              hat={bot.hat}
+              headphones={bot.headphones}
+              glasses={bot.glasses}
+              label={`${bot.name} AI agent`}
+              className="transition-transform hover:scale-110 hover:z-10"
+            />
+          ))}
+        </div>
+      )}
       <span className="text-[11px] font-mono text-ink-muted whitespace-nowrap pr-0.5">
         4 Live Agents
       </span>

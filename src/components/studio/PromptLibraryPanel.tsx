@@ -40,6 +40,7 @@ import {
   Zap,
 } from "lucide-react";
 import { PromptDetailModal } from "@/components/studio/PromptDetailModal";
+import { DesktopMetalBadge } from "@/components/motion/DesktopMetalAccents";
 import { GooeyPills } from "@/components/motion/GooeyPills";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { SkillwickBotRoster } from "@/components/motion/SkillwickBotAvatar";
@@ -400,9 +401,10 @@ export function PromptLibraryPanel({
                 <h3 className="text-sm sm:text-[15px] font-bold tracking-tight text-ink">
                   Story → Visuals Studio
                 </h3>
-                <span className="inline-flex items-center rounded-full bg-[#EA580C] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-white">
+                <span className="inline-flex items-center rounded-full bg-[#EA580C] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-white lg:hidden">
                   Popular
                 </span>
+                <DesktopMetalBadge label="New" scale={0.78} />
                 <span className="hidden md:inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#07090B]/70 px-2 py-0.5 text-[10px] font-medium text-ink-secondary">
                   Images &amp; Video
                 </span>

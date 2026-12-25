@@ -4,6 +4,7 @@ import React, { useCallback } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Film, Sparkles } from "lucide-react";
+import { DesktopMetalText } from "@/components/motion/DesktopMetalAccents";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { useApp } from "@/components/providers/AppProviders";
@@ -46,17 +47,24 @@ export function PromptsPageClient() {
             />
           </div>
           <div className="space-y-1">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-              <TypewriterSplitText
-                prefix="Prompt "
-                highlight="Library"
-                inline
-                showUnderline
-                charDelayMs={52}
-                startDelayMs={140}
-                typingKey="prompts-hub"
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
+                <TypewriterSplitText
+                  prefix="Prompt "
+                  highlight="Library"
+                  inline
+                  showUnderline
+                  charDelayMs={52}
+                  startDelayMs={140}
+                  typingKey="prompts-hub"
+                />
+              </h1>
+              <DesktopMetalText
+                label="Pro"
+                font="700 13px/1 Inter, ui-sans-serif, system-ui, sans-serif"
+                className="rounded-md border border-white/10 bg-[#0E1216] px-2 py-1"
               />
-            </h1>
+            </div>
             <p className="text-sm text-ink-secondary">
               Simple, ready-to-use prompts for images, videos, websites, writing, coding &amp; more.
             </p>
