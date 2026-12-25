@@ -14,6 +14,7 @@ import {
   Wand2,
   X,
 } from "lucide-react";
+import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { Button } from "@/components/ui/Button";
 import {
   formatPromptForCopy,
@@ -180,19 +181,31 @@ function PromptDetailModalBody({
       >
         {/* Clean Header */}
         <div className="flex items-start justify-between gap-4 border-b border-border-subtle px-5 py-4 sm:px-7 sm:py-5 shrink-0">
-          <div className="space-y-1 min-w-0">
-            <div className="text-xs font-medium text-[#FB923C]">
-              {CATEGORY_META_BY_ID[prompt.category].label}
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-[#07090B]">
+              <SkillwickBotAvatar
+                type="clover"
+                color="#EA580C"
+                size={28}
+                state="default"
+                glasses="round"
+                label="Prompt helper bot"
+              />
             </div>
-            <h2
-              id="prompt-modal-title"
-              className="text-lg sm:text-xl font-bold tracking-tight text-ink"
-            >
-              {prompt.title}
-            </h2>
-            <p className="text-sm text-ink-secondary leading-relaxed">
-              {prompt.summary}
-            </p>
+            <div className="space-y-1 min-w-0">
+              <div className="text-xs font-medium text-[#FB923C]">
+                {CATEGORY_META_BY_ID[prompt.category].label}
+              </div>
+              <h2
+                id="prompt-modal-title"
+                className="text-lg sm:text-xl font-bold tracking-tight text-ink"
+              >
+                {prompt.title}
+              </h2>
+              <p className="text-sm text-ink-secondary leading-relaxed">
+                {prompt.summary}
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">

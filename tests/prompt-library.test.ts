@@ -169,11 +169,37 @@ test("queryPromptCatalog filters collections, templated-only, media models, and 
   assert.equal(savedOnly.totalMatched, 1);
   assert.equal(savedOnly.items[0].id, "sw-veo-sora-cinematic-shot");
 
-  const trending = queryPromptCatalog({ sort: "trending", pageSize: 12 });
-  assert.ok(trending.items[0].isTrending);
+  const allOrder = queryPromptCatalog({ sort: "all", pageSize: 12 }).items.map((p) => p.id);
+  const azOrder = queryPromptCatalog({ sort: "a-z", pageSize: 12 }).items;
+  const trendingOrder = queryPromptCatalog({ sort: "trending", pageSize: 12 }).items;
+  const popularOrder = queryPromptCatalog({ sort: "popular", pageSize: 12 }).items;
 
-  const popular = queryPromptCatalog({ sort: "popular", pageSize: 12 });
-  assert.ok(popular.items[0].popularity >= popular.items[11].popularity);
+  // Every sort order must be genuinely different from the others
+  assert.notDeepEqual(allOrder, trendingOrder.map((p) => p.id));
+  assert.notDeepEqual(allOrder, popularOrder.map((p) => p.id));
+  assert.notDeepEqual(
+    trendingOrder.map((p) => p.id),
+    popularOrder.map((p) => p.id)
+  );
+  assert.notDeepEqual(allOrder, azOrder.map((p) => p.id));
+
+  // A–Z starts with letters and is strictly ordered alphabetically
+  assert.match(azOrder[0].title, /^[A-Za-z]/);
+  for (let i = 1; i < azOrder.length; i++) {
+    assert.ok(
+      azOrder[i - 1].title.toLowerCase().localeCompare(azOrder[i].title.toLowerCase(), "en", {
+        sensitivity: "base",
+        numeric: true,
+      }) <= 0,
+      `A-Z out of order: "${azOrder[i - 1].title}" vs "${azOrder[i].title}"`
+    );
+  }
+
+  // All view interleaves across distinct categories on Page 1
+  const allCategoriesPage1 = new Set(
+    queryPromptCatalog({ sort: "all", pageSize: 12 }).items.map((p) => p.category)
+  );
+  assert.ok(allCategoriesPage1.size >= 10, "All sort should showcase diverse categories");
 });
 
 test("community catalog contains zero banned jailbreak phrases", () => {

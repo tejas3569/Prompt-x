@@ -4,6 +4,7 @@ import React, { useCallback } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Film, Sparkles } from "lucide-react";
+import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { useApp } from "@/components/providers/AppProviders";
 import { PromptLibraryPanel } from "@/components/studio/PromptLibraryPanel";
 import { buttonVariants } from "@/components/ui/Button";
@@ -32,21 +33,33 @@ export function PromptsPageClient() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 flex-1 flex flex-col gap-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-            <TypewriterSplitText
-              prefix="Prompt "
-              highlight="Library"
-              inline
-              showUnderline
-              charDelayMs={52}
-              startDelayMs={140}
-              typingKey="prompts-hub"
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-surface">
+            <SkillwickBotAvatar
+              type="clover"
+              color="#EA580C"
+              size={30}
+              state="default"
+              glasses="round"
+              label="Skillwick Prompts agent"
             />
-          </h1>
-          <p className="text-sm text-ink-secondary">
-            Simple, ready-to-use prompts for images, videos, websites, writing, coding &amp; more.
-          </p>
+          </div>
+          <div className="space-y-1">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
+              <TypewriterSplitText
+                prefix="Prompt "
+                highlight="Library"
+                inline
+                showUnderline
+                charDelayMs={52}
+                startDelayMs={140}
+                typingKey="prompts-hub"
+              />
+            </h1>
+            <p className="text-sm text-ink-secondary">
+              Simple, ready-to-use prompts for images, videos, websites, writing, coding &amp; more.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

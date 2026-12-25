@@ -38,6 +38,9 @@ import {
   Zap,
 } from "lucide-react";
 import { PromptDetailModal } from "@/components/studio/PromptDetailModal";
+import { GooeyPills } from "@/components/motion/GooeyPills";
+import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
+import { SkillwickBotRoster } from "@/components/motion/SkillwickBotAvatar";
 import { Button } from "@/components/ui/Button";
 import {
   getLibraryPromptBySlugOrId,
@@ -193,7 +196,7 @@ export function PromptLibraryPanel({
   const [source, setSource] = useState<PromptSourceType | "all">("all");
   const [difficulty, setDifficulty] = useState<PromptDifficulty | "all">("all");
   const [onlyTemplated, setOnlyTemplated] = useState(false);
-  const [sort, setSort] = useState<PromptLibrarySort>("featured");
+  const [sort, setSort] = useState<PromptLibrarySort>("all");
   const [onlySaved, setOnlySaved] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [page, setPage] = useState(1);
@@ -300,7 +303,7 @@ export function PromptLibraryPanel({
     (difficulty !== "all" ? 1 : 0) +
     (source !== "all" ? 1 : 0) +
     (onlyTemplated ? 1 : 0) +
-    (sort !== "featured" ? 1 : 0);
+    (sort !== "all" ? 1 : 0);
 
   const hasAnyFilter =
     Boolean(searchQuery.trim()) ||
@@ -315,7 +318,7 @@ export function PromptLibraryPanel({
     setSource("all");
     setDifficulty("all");
     setOnlyTemplated(false);
-    setSort("featured");
+    setSort("all");
     setOnlySaved(false);
     setPage(1);
   };
@@ -334,14 +337,17 @@ export function PromptLibraryPanel({
       {/* 1. Simple, Friendly Welcome Guide (Understand in 3 Seconds) */}
       <section className="rounded-2xl border border-border-subtle bg-surface p-5 sm:p-7">
         <div className="space-y-4">
-          <div className="space-y-1.5 max-w-2xl">
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-              500+ ready-to-use AI prompts
-            </h2>
-            <p className="text-sm text-ink-secondary leading-relaxed">
-              Pick a topic, open a prompt, fill in any blanks, and copy it straight into{" "}
-              <span className="text-ink">ChatGPT, Claude, Gemini, Image AI, or Video AI</span>.
-            </p>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="space-y-1.5 max-w-2xl">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
+                500+ ready-to-use AI prompts
+              </h2>
+              <p className="text-sm text-ink-secondary leading-relaxed">
+                Pick a topic, open a prompt, fill in any blanks, and copy it straight into{" "}
+                <span className="text-ink">ChatGPT, Claude, Gemini, Image AI, or Video AI</span>.
+              </p>
+            </div>
+            <SkillwickBotRoster size={28} className="shrink-0 self-start" />
           </div>
 
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 pt-1">
@@ -377,34 +383,36 @@ export function PromptLibraryPanel({
       <section ref={resultsTopRef} className="scroll-mt-20 space-y-4">
         {/* Search & Quiet Utility Buttons */}
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-            <input
-              ref={searchInputRef}
-              type="text"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setPage(1);
-              }}
-              placeholder="What do you need help with? (e.g., logo, video, website, resume)"
-              aria-label="Search prompts"
-              className="h-12 w-full rounded-xl border border-border-subtle bg-surface pl-11 pr-11 text-sm text-ink placeholder:text-ink-muted focus:border-[#EA580C]/70 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery("");
+          <SkillwickBorderBeam borderRadius={12} className="flex-1">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
                   setPage(1);
                 }}
-                aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-ink-muted hover:text-ink cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-          </div>
+                placeholder="What do you need help with? (e.g., logo, video, website, resume)"
+                aria-label="Search prompts"
+                className="h-12 w-full rounded-xl border border-border-subtle bg-surface pl-11 pr-11 text-sm text-ink placeholder:text-ink-muted focus:border-[#EA580C]/70 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setPage(1);
+                  }}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-ink-muted hover:text-ink cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          </SkillwickBorderBeam>
 
           <div className="flex items-center gap-2 shrink-0">
             <button
@@ -514,11 +522,10 @@ export function PromptLibraryPanel({
                 }}
                 className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:border-border-strong focus:outline-none cursor-pointer"
               >
-                <option value="featured">Recommended first</option>
-                <option value="trending">Trending now</option>
-                <option value="popular">Most popular</option>
-                <option value="templated">Customizable (with blanks)</option>
-                <option value="title">A to Z</option>
+                <option value="all">All</option>
+                <option value="a-z">A–Z</option>
+                <option value="trending">Trending</option>
+                <option value="popular">Popular</option>
               </select>
             </label>
 
@@ -549,47 +556,40 @@ export function PromptLibraryPanel({
           </div>
         )}
 
-        {/* Simple Topic Buttons */}
+        {/* Liquid Bubble Topic Pills */}
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          <button
-            type="button"
-            onClick={() => {
-              setCategory("all");
+          <GooeyPills<PromptLibraryCategory | "all">
+            items={[
+              {
+                id: "all",
+                label: (
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <Layers className="h-3.5 w-3.5" />
+                    All
+                  </span>
+                ),
+              },
+              ...visibleTopics.map((topicId) => ({
+                id: topicId,
+                label: (
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    {CATEGORY_ICONS[topicId]}
+                    {FRIENDLY_CATEGORY_LABEL[topicId]}
+                  </span>
+                ),
+              })),
+            ]}
+            activeId={category}
+            onSelect={(next) => {
+              setCategory(next === category && next !== "all" ? "all" : next);
               setPage(1);
             }}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer",
-              category === "all"
-                ? "border-[#EA580C] bg-[#EA580C] text-white"
-                : "border-border-subtle bg-surface text-ink-secondary hover:border-border-strong hover:text-ink"
-            )}
-          >
-            <Layers className="h-3.5 w-3.5" />
-            All
-          </button>
-
-          {visibleTopics.map((topicId) => {
-            const active = category === topicId;
-            return (
-              <button
-                key={topicId}
-                type="button"
-                onClick={() => {
-                  setCategory(active ? "all" : topicId);
-                  setPage(1);
-                }}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer",
-                  active
-                    ? "border-[#EA580C] bg-[#EA580C] text-white"
-                    : "border-border-subtle bg-surface text-ink-secondary hover:border-border-strong hover:text-ink"
-                )}
-              >
-                {CATEGORY_ICONS[topicId]}
-                {FRIENDLY_CATEGORY_LABEL[topicId]}
-              </button>
-            );
-          })}
+            fill="#EA580C"
+            radius={999}
+            className="rounded-2xl border border-border-subtle bg-surface p-1.5 max-w-full"
+            itemsClassName="flex flex-wrap items-center gap-1.5"
+            buttonClassName="rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium"
+          />
 
           <button
             type="button"
@@ -655,11 +655,10 @@ export function PromptLibraryPanel({
             }}
             className="h-9 rounded-lg border border-border-subtle bg-surface px-2.5 text-xs sm:text-sm font-medium text-ink focus:border-[#EA580C]/70 focus:outline-none cursor-pointer"
           >
-            <option value="featured">Recommended</option>
+            <option value="all">All</option>
+            <option value="a-z">A–Z</option>
             <option value="trending">Trending</option>
             <option value="popular">Popular</option>
-            <option value="templated">With Blanks</option>
-            <option value="title">A to Z</option>
           </select>
         </label>
       </div>

@@ -17,6 +17,10 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { GooeyPills } from "@/components/motion/GooeyPills";
+import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
+import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
+import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import {
   buildTemplateStoryboard,
@@ -208,48 +212,69 @@ export function StoryVisualBuilder({
 
   return (
     <div className="space-y-6">
-      {/* Dedicated Image vs Video Mode Switcher */}
+      {/* Dedicated Image vs Video Mode Switcher with Liquid Bubble Animation */}
       <section className="rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-1.5 max-w-xl">
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-              {isImage ? "Story to Image Prompts" : "Story to Video Prompts"}
-            </h2>
-            <p className="text-sm text-ink-secondary leading-relaxed">
-              {isImage
-                ? "Describe your concept and get tailored image prompts for ChatGPT, Gemini, Claude, or AGY."
-                : "Describe your story and get full timed video scenes tailored for Gemini, ChatGPT, Claude, or AGY."}
-            </p>
+          <div className="flex items-start gap-3.5 max-w-xl">
+            <div className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-border-subtle bg-[#07090B]">
+              <SkillwickBotAvatar
+                type={isImage ? "star" : "droid"}
+                color={isImage ? "#F97316" : "#F43F5E"}
+                size={34}
+                state={loading ? "working" : "default"}
+                headphones={!isImage}
+                glasses={isImage ? "round" : "none"}
+                label={isImage ? "Image AI agent" : "Video AI agent"}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
+                {isImage ? "Story to Image Prompts" : "Story to Video Prompts"}
+              </h2>
+              <p className="text-sm text-ink-secondary leading-relaxed">
+                {isImage
+                  ? "Describe your concept and get tailored image prompts for ChatGPT, Gemini, Claude, or AGY."
+                  : "Describe your story and get full timed video scenes tailored for Gemini, ChatGPT, Claude, or AGY."}
+              </p>
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 rounded-2xl border border-border-subtle bg-[#07090B] p-1.5 shrink-0 sm:w-[300px]">
-            <button
-              type="button"
-              onClick={() => switchMode("image")}
-              className={cn(
-                "flex items-center justify-center gap-2 rounded-xl py-3 px-4 text-sm font-semibold transition-colors cursor-pointer",
-                isImage
-                  ? "bg-[#EA580C] text-white"
-                  : "text-ink-secondary hover:text-ink"
-              )}
-            >
-              <ImageIcon className="h-4 w-4" />
-              Images
-            </button>
-            <button
-              type="button"
-              onClick={() => switchMode("video")}
-              className={cn(
-                "flex items-center justify-center gap-2 rounded-xl py-3 px-4 text-sm font-semibold transition-colors cursor-pointer",
-                !isImage
-                  ? "bg-[#EA580C] text-white"
-                  : "text-ink-secondary hover:text-ink"
-              )}
-            >
-              <Film className="h-4 w-4" />
-              Video
-            </button>
-          </div>
+          <SkillwickBorderBeam
+            energized={loading}
+            borderRadius={16}
+            fullWidth={false}
+            className="w-full sm:w-[300px] shrink-0"
+          >
+            <GooeyPills<StoryboardOutputType>
+              items={[
+                {
+                  id: "image",
+                  label: (
+                    <span className="inline-flex items-center justify-center gap-2 whitespace-nowrap">
+                      <ImageIcon className="h-4 w-4" />
+                      Images
+                    </span>
+                  ),
+                },
+                {
+                  id: "video",
+                  label: (
+                    <span className="inline-flex items-center justify-center gap-2 whitespace-nowrap">
+                      <Film className="h-4 w-4" />
+                      Video
+                    </span>
+                  ),
+                },
+              ]}
+              activeId={outputType}
+              onSelect={switchMode}
+              fill="#EA580C"
+              radius={11}
+              className="rounded-2xl border border-border-subtle bg-[#07090B] p-1.5 w-full"
+              itemsClassName="grid grid-cols-2 gap-1.5"
+              buttonClassName="w-full rounded-xl py-2.5 px-4 text-sm font-semibold"
+            />
+          </SkillwickBorderBeam>
         </div>
       </section>
 
@@ -609,19 +634,21 @@ export function StoryVisualBuilder({
 
           {/* Primary Actions */}
           <div className="space-y-2.5">
-            <Button
-              size="lg"
-              className="w-full"
-              disabled={loading}
-              onClick={() => void handleGenerate()}
-            >
-              {loading ? (
-                <SkillwickOrb state="working" size={20} color="#F3F5F7" />
-              ) : (
-                <Sparkles className="h-4 w-4" />
-              )}
-              {isImage ? "Create Image Prompts" : "Create Video Prompts"}
-            </Button>
+            <LiquidMetalButton fullWidth borderRadius={12}>
+              <Button
+                size="lg"
+                className="w-full"
+                disabled={loading}
+                onClick={() => void handleGenerate()}
+              >
+                {loading ? (
+                  <SkillwickOrb state="working" size={20} color="#F3F5F7" />
+                ) : (
+                  <Sparkles className="h-4 w-4" />
+                )}
+                {isImage ? "Create Image Prompts" : "Create Video Prompts"}
+              </Button>
+            </LiquidMetalButton>
 
             <button
               type="button"
@@ -675,14 +702,17 @@ export function StoryVisualBuilder({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="rounded-2xl border border-border-subtle bg-surface p-10 sm:p-14 flex flex-col items-center justify-center text-center gap-3"
+                className="rounded-2xl border border-border-subtle bg-surface p-10 sm:p-14 flex flex-col items-center justify-center text-center gap-4"
               >
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-border-subtle bg-[#07090B] text-[#FB923C]">
-                  {isImage ? (
-                    <ImageIcon className="h-7 w-7" />
-                  ) : (
-                    <Film className="h-7 w-7" />
-                  )}
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-border-subtle bg-[#07090B]">
+                  <SkillwickBotAvatar
+                    type={isImage ? "clover" : "mech"}
+                    color={isImage ? "#EA580C" : "#F43F5E"}
+                    size={42}
+                    state="default"
+                    glasses="round"
+                    label={isImage ? "Image studio agent ready" : "Video studio agent ready"}
+                  />
                 </div>
                 <h3 className="text-lg font-semibold text-ink">
                   {isImage
@@ -712,6 +742,7 @@ export function StoryVisualBuilder({
                 className="space-y-4"
               >
                 {/* Header + Paste Guide */}
+                <SkillwickBorderBeam borderRadius={16}>
                 <div className="rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6 space-y-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
@@ -826,6 +857,7 @@ export function StoryVisualBuilder({
                     </p>
                   </div>
                 </div>
+                </SkillwickBorderBeam>
 
                 {/* Scene Cards */}
                 <div className="space-y-4">
