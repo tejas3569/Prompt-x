@@ -14,6 +14,7 @@ import {
   Download,
   FileCode2,
   FileText,
+  Film,
   Heart,
   Info,
   Layers,
@@ -82,6 +83,22 @@ const PromptLibraryPanel = dynamic(
     ),
   }
 );
+
+const StoryVisualBuilder = dynamic(
+  () =>
+    import("@/components/studio/StoryVisualBuilder").then(
+      (m) => m.StoryVisualBuilder
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <Skeleton className="lg:col-span-5 h-[520px] rounded-2xl" />
+        <Skeleton className="lg:col-span-7 h-[520px] rounded-2xl" />
+      </div>
+    ),
+  }
+);
 import type {
   AIPlatformTarget,
   AlternativePromptVersion,
@@ -113,9 +130,12 @@ export function PromptStudio() {
   const searchParams = useSearchParams();
   const { user, toast } = useApp();
 
-  // Workspace tab: AI Enhancer vs Curated Prompt Library
-  const [studioView, setStudioView] = useState<"enhancer" | "prompts">(() => {
+  // Workspace tab: AI Improver vs Ready Prompts vs Story -> Visuals
+  const [studioView, setStudioView] = useState<"enhancer" | "prompts" | "storyboard">(() => {
     const viewParam = searchParams.get("view") ?? searchParams.get("tab");
+    if (viewParam === "storyboard" || viewParam === "story" || viewParam === "visuals") {
+      return "storyboard";
+    }
     if (viewParam === "prompts" || viewParam === "library" || searchParams.get("prompt")) {
       return "prompts";
     }
@@ -474,6 +494,20 @@ export function PromptStudio() {
     [toast]
   );
 
+  const handleSendStoryPromptToImprover = useCallback(
+    (promptText: string, label: string) => {
+      setInput(promptText.slice(0, MAX_INPUT_LENGTH));
+      setWorkflowType("improve");
+      setCategory("Content & Writing");
+      setStudioView("enhancer");
+      toast(`Loaded "${label}" into AI Prompt Improver.`, "success");
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [toast]
+  );
+
   const outputWordCount = editablePrompt.trim()
     ? editablePrompt.trim().split(/\s+/).length
     : 0;
@@ -545,57 +579,73 @@ export function PromptStudio() {
         </div>
       </div>
 
-      {/* Studio Workspace Switcher: Enhancer vs Curated Prompt Library */}
+      {/* Studio Workspace Switcher: Improver vs Ready Prompts vs Story -> Visuals */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <GooeyPills<"enhancer" | "prompts">
-          items={[
-            {
-              id: "enhancer",
-              label: (
-                <span className="inline-flex items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  AI Prompt Improver
-                </span>
-              ),
-            },
-            {
-              id: "prompts",
-              label: (
-                <span className="inline-flex items-center gap-1.5">
-                  <BookOpen className="h-3.5 w-3.5" />
-                  Ready Prompts
-                  <span className="ml-0.5 rounded-md bg-black/25 px-1.5 py-0.5 font-mono text-[10px]">
-                    {PROMPT_LIBRARY_COUNT}
+        <div className="max-w-full overflow-x-auto pb-0.5">
+          <GooeyPills<"enhancer" | "prompts" | "storyboard">
+            items={[
+              {
+                id: "enhancer",
+                label: (
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    AI Prompt Improver
                   </span>
-                </span>
-              ),
-            },
-          ]}
-          activeId={studioView}
-          onSelect={(next) => {
-            setStudioView(next);
-            if (typeof window !== "undefined") {
-              const url = new URL(window.location.href);
-              if (next === "prompts") {
-                url.searchParams.set("view", "prompts");
-              } else {
-                url.searchParams.delete("view");
-                url.searchParams.delete("tab");
-                url.searchParams.delete("prompt");
+                ),
+              },
+              {
+                id: "prompts",
+                label: (
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <BookOpen className="h-3.5 w-3.5" />
+                    Ready Prompts
+                    <span className="ml-0.5 rounded-md bg-black/25 px-1.5 py-0.5 font-mono text-[10px]">
+                      {PROMPT_LIBRARY_COUNT}
+                    </span>
+                  </span>
+                ),
+              },
+              {
+                id: "storyboard",
+                label: (
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <Film className="h-3.5 w-3.5" />
+                    Story → Visuals
+                  </span>
+                ),
+              },
+            ]}
+            activeId={studioView}
+            onSelect={(next) => {
+              setStudioView(next);
+              if (typeof window !== "undefined") {
+                const url = new URL(window.location.href);
+                if (next === "prompts") {
+                  url.searchParams.set("view", "prompts");
+                } else if (next === "storyboard") {
+                  url.searchParams.set("view", "storyboard");
+                  url.searchParams.delete("prompt");
+                } else {
+                  url.searchParams.delete("view");
+                  url.searchParams.delete("tab");
+                  url.searchParams.delete("prompt");
+                }
+                window.history.replaceState({}, "", url.toString());
               }
-              window.history.replaceState({}, "", url.toString());
-            }
-          }}
-          fill="#EA580C"
-          radius={9}
-          className="rounded-xl border border-border-subtle bg-surface p-1"
-          buttonClassName="rounded-[9px] px-3.5 py-2 text-xs sm:text-sm font-medium"
-        />
+            }}
+            fill="#EA580C"
+            radius={9}
+            className="rounded-xl border border-border-subtle bg-surface p-1"
+            buttonClassName="rounded-[9px] px-3.5 py-2 text-xs sm:text-sm font-medium"
+          />
+        </div>
 
-        <span className="hidden sm:inline-flex items-center gap-2 text-xs text-ink-muted">
+        <span className="hidden lg:inline-flex items-center gap-2 text-xs text-ink-muted">
           {studioView === "prompts"
             ? "Pick a ready prompt, fill the blanks, and copy it."
-            : "Write a rough idea and let AI turn it into a great prompt."}
+            : studioView === "storyboard"
+              ? "Tell a story to get image & video prompts plus where to paste them."
+              : "Write a rough idea and let AI turn it into a great prompt."}
         </span>
       </div>
 
@@ -605,6 +655,11 @@ export function PromptStudio() {
           initialCategory={searchParams.get("category")}
           initialLlm={searchParams.get("llm")}
           onOpenInEnhancer={handleOpenLibraryPromptInEnhancer}
+          onToast={toast}
+        />
+      ) : studioView === "storyboard" ? (
+        <StoryVisualBuilder
+          onSendToImprover={handleSendStoryPromptToImprover}
           onToast={toast}
         />
       ) : (

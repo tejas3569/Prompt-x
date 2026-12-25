@@ -3,7 +3,7 @@
 import React, { useCallback } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Sparkles } from "lucide-react";
+import { Film, Sparkles } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
 import { PromptLibraryPanel } from "@/components/studio/PromptLibraryPanel";
 import { buttonVariants } from "@/components/ui/Button";
@@ -49,13 +49,22 @@ export function PromptsPageClient() {
           </p>
         </div>
 
-        <Link
-          href="/studio"
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-        >
-          <Sparkles className="h-3.5 w-3.5 text-[#EA580C]" />
-          Improve My Own Prompt
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/studio?view=storyboard"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <Film className="h-3.5 w-3.5 text-[#F43F5E]" />
+            Story → Visuals
+          </Link>
+          <Link
+            href="/studio"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[#EA580C]" />
+            Improve My Own Prompt
+          </Link>
+        </div>
       </div>
 
       <PromptLibraryPanel
