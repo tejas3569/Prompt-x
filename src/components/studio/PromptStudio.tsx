@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
+  ArrowLeft,
   Bookmark,
   BookOpen,
   ChevronDown,
@@ -141,6 +142,9 @@ export function PromptStudio() {
     }
     return "enhancer";
   });
+  const [storyboardMounted, setStoryboardMounted] = useState(() => studioView === "storyboard");
+  const [promptsMounted, setPromptsMounted] = useState(() => studioView === "prompts");
+  const [storyboardReturnLabel, setStoryboardReturnLabel] = useState<string | null>(null);
 
   // Left-panel inputs
   const [workflowType, setWorkflowType] = useState<WorkflowType>("create");
@@ -499,14 +503,31 @@ export function PromptStudio() {
       setInput(promptText.slice(0, MAX_INPUT_LENGTH));
       setWorkflowType("improve");
       setCategory("Content & Writing");
+      setStoryboardMounted(true);
+      setStoryboardReturnLabel(label);
       setStudioView("enhancer");
-      toast(`Loaded "${label}" into AI Prompt Improver.`, "success");
       if (typeof window !== "undefined") {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("view");
+        url.searchParams.delete("tab");
+        window.history.replaceState({}, "", url.toString());
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
+      toast(`Loaded "${label}" into AI Prompt Improver. Your story is saved.`, "success");
     },
     [toast]
   );
+
+  const handleReturnToStoryboard = useCallback(() => {
+    setStoryboardMounted(true);
+    setStudioView("storyboard");
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("view", "storyboard");
+      window.history.replaceState({}, "", url.toString());
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, []);
 
   const outputWordCount = editablePrompt.trim()
     ? editablePrompt.trim().split(/\s+/).length
@@ -581,25 +602,27 @@ export function PromptStudio() {
 
       {/* Studio Workspace Switcher: Improver vs Ready Prompts vs Story -> Visuals */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="max-w-full overflow-x-auto pb-0.5">
+        <div className="w-full sm:w-auto max-w-full">
           <GooeyPills<"enhancer" | "prompts" | "storyboard">
             items={[
               {
                 id: "enhancer",
                 label: (
-                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    AI Prompt Improver
+                  <span className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                    <span className="sm:hidden">Improver</span>
+                    <span className="hidden sm:inline">AI Prompt Improver</span>
                   </span>
                 ),
               },
               {
                 id: "prompts",
                 label: (
-                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                    <BookOpen className="h-3.5 w-3.5" />
-                    Ready Prompts
-                    <span className="ml-0.5 rounded-md bg-black/25 px-1.5 py-0.5 font-mono text-[10px]">
+                  <span className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                    <span className="sm:hidden">Prompts</span>
+                    <span className="hidden sm:inline">Ready Prompts</span>
+                    <span className="hidden sm:inline-block ml-0.5 rounded-md bg-black/25 px-1.5 py-0.5 font-mono text-[10px]">
                       {PROMPT_LIBRARY_LABEL}
                     </span>
                   </span>
@@ -608,15 +631,18 @@ export function PromptStudio() {
               {
                 id: "storyboard",
                 label: (
-                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                    <Film className="h-3.5 w-3.5" />
-                    Story → Visuals
+                  <span className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+                    <Film className="h-3.5 w-3.5 shrink-0" />
+                    <span className="sm:hidden">Visuals</span>
+                    <span className="hidden sm:inline">Story → Visuals</span>
                   </span>
                 ),
               },
             ]}
             activeId={studioView}
             onSelect={(next) => {
+              if (next === "storyboard") setStoryboardMounted(true);
+              if (next === "prompts") setPromptsMounted(true);
               setStudioView(next);
               if (typeof window !== "undefined") {
                 const url = new URL(window.location.href);
@@ -635,8 +661,9 @@ export function PromptStudio() {
             }}
             fill="#EA580C"
             radius={9}
-            className="rounded-xl border border-border-subtle bg-surface p-1"
-            buttonClassName="rounded-[9px] px-3.5 py-2 text-xs sm:text-sm font-medium"
+            className="w-full sm:w-auto rounded-xl border border-border-subtle bg-surface p-1"
+            itemsClassName="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1"
+            buttonClassName="w-full sm:w-auto rounded-[9px] px-2 sm:px-3.5 py-2.5 sm:py-2 text-xs sm:text-sm font-medium"
           />
         </div>
 
@@ -649,21 +676,48 @@ export function PromptStudio() {
         </span>
       </div>
 
-      {studioView === "prompts" ? (
-        <PromptLibraryPanel
-          initialPromptSlug={searchParams.get("prompt")}
-          initialCategory={searchParams.get("category")}
-          initialLlm={searchParams.get("llm")}
-          onOpenInEnhancer={handleOpenLibraryPromptInEnhancer}
-          onToast={toast}
-        />
-      ) : studioView === "storyboard" ? (
-        <StoryVisualBuilder
-          onSendToImprover={handleSendStoryPromptToImprover}
-          onToast={toast}
-        />
-      ) : (
+      {/* Keep PromptLibraryPanel mounted once opened so search, topic, sort & page never reset */}
+      {promptsMounted && (
+        <div className={studioView === "prompts" ? "block" : "hidden"}>
+          <PromptLibraryPanel
+            initialPromptSlug={searchParams.get("prompt")}
+            initialCategory={searchParams.get("category")}
+            initialLlm={searchParams.get("llm")}
+            onOpenInEnhancer={handleOpenLibraryPromptInEnhancer}
+            onToast={toast}
+          />
+        </div>
+      )}
+
+      {/* Keep StoryVisualBuilder mounted once opened so Improve-with-AI never loses scenes */}
+      {storyboardMounted && (
+        <div className={studioView === "storyboard" ? "block" : "hidden"}>
+          <StoryVisualBuilder
+            onSendToImprover={handleSendStoryPromptToImprover}
+            onToast={toast}
+          />
+        </div>
+      )}
+
+      {studioView === "enhancer" && (
         <>
+          {/* Quick Return Banner when coming from Story -> Visuals */}
+          {storyboardReturnLabel && (
+            <div className="rounded-2xl border border-[#EA580C]/40 bg-[#EA580C]/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs sm:text-sm text-ink">
+                Improving <strong>{storyboardReturnLabel}</strong> from{" "}
+                <strong>Story → Visuals</strong>. Your generated story and scenes are still saved.
+              </p>
+              <button
+                type="button"
+                onClick={handleReturnToStoryboard}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#EA580C] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#DC4F08] transition-colors cursor-pointer shrink-0"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back to My Story
+              </button>
+            </div>
+          )}
       {/* Server AI Setup Banner if unconfigured */}
       {health?.ai && !health.ai.configured && (
         <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 flex items-start gap-3">
@@ -756,7 +810,7 @@ export function PromptStudio() {
                     setMode(sample.mode);
                     setWorkflowType("create");
                   }}
-                  className="rounded-lg border border-border-subtle bg-elevated/60 px-2.5 py-1 text-xs text-ink-secondary hover:text-ink hover:border-border-strong transition-colors cursor-pointer"
+                  className="min-h-[34px] rounded-lg border border-border-subtle bg-elevated/60 px-3 py-1.5 text-xs text-ink-secondary hover:text-ink hover:border-border-strong transition-colors cursor-pointer"
                 >
                   {sample.label}
                 </button>

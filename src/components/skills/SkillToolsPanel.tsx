@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useDeferredValue, useMemo, useState } from "react";
+import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CheckCircle2,
@@ -135,6 +135,35 @@ const TOOL_PILL_ITEMS = TOOL_TABS.map((t) => ({
   ),
 }));
 
+const SKILL_TOOLS_STORAGE_KEY = "skillwick:skill-tools-draft:v1";
+
+interface SkillToolsDraft {
+  activeTool?: ToolTab;
+  selectedSkillId?: string;
+  skillName?: string;
+  skillMd?: string;
+  targetAgent?: SkillTargetAgent;
+  improveFocus?: string;
+  nameTopic?: string;
+  category?: string;
+  targetLanguage?: string;
+  qualityResult?: SkillQualityReport | null;
+  compatResult?: SkillCompatibilityReport | null;
+  improvedResult?: { improvedSkillMd: string; changesMade: string[] } | null;
+  nameSuggestions?: SkillNameSuggestion[];
+  translatedMd?: string | null;
+}
+
+function readSkillToolsDraft(): SkillToolsDraft | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(SKILL_TOOLS_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as SkillToolsDraft) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function SkillToolsPanel({
   savedSkills,
   existingNames,
@@ -143,30 +172,76 @@ export function SkillToolsPanel({
   existingNames: string[];
 }) {
   const { toast } = useApp();
-  const [activeTool, setActiveTool] = useState<ToolTab>("analyze");
-  const [selectedSkillId, setSelectedSkillId] = useState("");
-  const [skillName, setSkillName] = useState("Workspace Reviewer");
-  const [skillMd, setSkillMd] = useState("");
-  const [targetAgent, setTargetAgent] = useState<SkillTargetAgent>("Universal");
-  const [improveFocus, setImproveFocus] = useState("");
-  const [nameTopic, setNameTopic] = useState("");
-  const [category, setCategory] = useState("Web & Frontend");
-  const [targetLanguage, setTargetLanguage] = useState("Spanish");
+  const [saved] = useState<SkillToolsDraft | null>(() => readSkillToolsDraft());
+  const [activeTool, setActiveTool] = useState<ToolTab>(saved?.activeTool ?? "analyze");
+  const [selectedSkillId, setSelectedSkillId] = useState(saved?.selectedSkillId ?? "");
+  const [skillName, setSkillName] = useState(saved?.skillName ?? "Workspace Reviewer");
+  const [skillMd, setSkillMd] = useState(saved?.skillMd ?? "");
+  const [targetAgent, setTargetAgent] = useState<SkillTargetAgent>(
+    saved?.targetAgent ?? "Universal"
+  );
+  const [improveFocus, setImproveFocus] = useState(saved?.improveFocus ?? "");
+  const [nameTopic, setNameTopic] = useState(saved?.nameTopic ?? "");
+  const [category, setCategory] = useState(saved?.category ?? "Web & Frontend");
+  const [targetLanguage, setTargetLanguage] = useState(saved?.targetLanguage ?? "Spanish");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [qualityResult, setQualityResult] = useState<SkillQualityReport | null>(null);
+  const [qualityResult, setQualityResult] = useState<SkillQualityReport | null>(
+    saved?.qualityResult ?? null
+  );
   const [compatResult, setCompatResult] =
-    useState<SkillCompatibilityReport | null>(null);
+    useState<SkillCompatibilityReport | null>(saved?.compatResult ?? null);
   const [improvedResult, setImprovedResult] = useState<{
     improvedSkillMd: string;
     changesMade: string[];
-  } | null>(null);
+  } | null>(saved?.improvedResult ?? null);
   const [nameSuggestions, setNameSuggestions] = useState<SkillNameSuggestion[]>(
-    []
+    saved?.nameSuggestions ?? []
   );
-  const [translatedMd, setTranslatedMd] = useState<string | null>(null);
+  const [translatedMd, setTranslatedMd] = useState<string | null>(
+    saved?.translatedMd ?? null
+  );
   const [zipSubSkills, setZipSubSkills] = useState<ExtractedZipSkill[]>([]);
+
+  useEffect(() => {
+    try {
+      const draft: SkillToolsDraft = {
+        activeTool,
+        selectedSkillId,
+        skillName,
+        skillMd,
+        targetAgent,
+        improveFocus,
+        nameTopic,
+        category,
+        targetLanguage,
+        qualityResult,
+        compatResult,
+        improvedResult,
+        nameSuggestions,
+        translatedMd,
+      };
+      window.sessionStorage.setItem(SKILL_TOOLS_STORAGE_KEY, JSON.stringify(draft));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [
+    activeTool,
+    selectedSkillId,
+    skillName,
+    skillMd,
+    targetAgent,
+    improveFocus,
+    nameTopic,
+    category,
+    targetLanguage,
+    qualityResult,
+    compatResult,
+    improvedResult,
+    nameSuggestions,
+    translatedMd,
+  ]);
 
   const deferredSkillName = useDeferredValue(skillName);
   const deferredSkillMd = useDeferredValue(skillMd);

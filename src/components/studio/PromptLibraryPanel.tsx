@@ -594,7 +594,7 @@ export function PromptLibraryPanel({
           <button
             type="button"
             onClick={() => setShowAllTopics((prev) => !prev)}
-            className="inline-flex items-center gap-1 rounded-full border border-dashed border-border-strong px-3.5 py-2 text-xs sm:text-sm font-medium text-ink-secondary hover:text-ink transition-colors cursor-pointer"
+            className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-dashed border-border-strong bg-surface/60 px-3.5 py-2 text-xs sm:text-sm font-medium text-ink-secondary hover:text-ink hover:border-ink-muted transition-colors cursor-pointer"
           >
             {showAllTopics ? "Fewer topics" : "More topics"}
             <ChevronDown

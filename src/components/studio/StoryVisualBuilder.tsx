@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Check,
@@ -89,38 +89,151 @@ function formatStoryboardAsText(data: StoryboardResponse): string {
   return lines.join("\n").trim();
 }
 
+const STORYBOARD_STORAGE_KEY = "skillwick:storyboard-state:v1";
+
+interface SavedStoryboardState {
+  outputType?: StoryboardOutputType;
+  story?: string;
+  imageTool?: VisualAIToolId;
+  imageStyle?: ImageStyleId;
+  imageFraming?: ImageFramingId;
+  imageCount?: number;
+  videoTool?: VisualAIToolId;
+  videoStyle?: VideoStyleId;
+  videoDuration?: VideoDurationId;
+  cameraMotion?: VideoCameraMotionId;
+  videoCount?: number;
+  includeAudio?: boolean;
+  aspectRatio?: VisualAspectRatio;
+  mood?: VisualMoodId;
+  characterNotes?: string;
+  includeNegative?: boolean;
+  result?: StoryboardResponse | null;
+}
+
+function readSavedStoryboardState(): SavedStoryboardState | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(STORYBOARD_STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as SavedStoryboardState;
+  } catch {
+    return null;
+  }
+}
+
 export function StoryVisualBuilder({
   onSendToImprover,
   onToast,
 }: StoryVisualBuilderProps) {
-  const [outputType, setOutputType] = useState<StoryboardOutputType>("image");
-  const [story, setStory] = useState("");
-  const [aspectRatio, setAspectRatio] = useState<VisualAspectRatio>("16:9");
-  const [mood, setMood] = useState<VisualMoodId>("moody-night");
+  const [saved] = useState<SavedStoryboardState | null>(() => readSavedStoryboardState());
+  const [outputType, setOutputType] = useState<StoryboardOutputType>(
+    saved?.outputType ?? "image"
+  );
+  const [story, setStory] = useState(saved?.story ?? "");
+  const [aspectRatio, setAspectRatio] = useState<VisualAspectRatio>(
+    saved?.aspectRatio ?? "16:9"
+  );
+  const [mood, setMood] = useState<VisualMoodId>(saved?.mood ?? "moody-night");
 
   // Image-only state (strictly photography, design & art!)
-  const [imageTool, setImageTool] = useState<VisualAIToolId>("chatgpt-image");
-  const [imageStyle, setImageStyle] = useState<ImageStyleId>("realistic-photo");
-  const [imageFraming, setImageFraming] = useState<ImageFramingId>("auto");
-  const [imageCount, setImageCount] = useState(3);
+  const [imageTool, setImageTool] = useState<VisualAIToolId>(
+    saved?.imageTool ?? "chatgpt-image"
+  );
+  const [imageStyle, setImageStyle] = useState<ImageStyleId>(
+    saved?.imageStyle ?? "realistic-photo"
+  );
+  const [imageFraming, setImageFraming] = useState<ImageFramingId>(
+    saved?.imageFraming ?? "auto"
+  );
+  const [imageCount, setImageCount] = useState(saved?.imageCount ?? 3);
 
   // Video-only state (strictly filmmaking, animation & minute-length durations!)
-  const [videoTool, setVideoTool] = useState<VisualAIToolId>("gemini-video");
-  const [videoStyle, setVideoStyle] = useState<VideoStyleId>("cinematic-live");
-  const [videoDuration, setVideoDuration] = useState<VideoDurationId>("2min");
-  const [cameraMotion, setCameraMotion] = useState<VideoCameraMotionId>("auto");
-  const [videoCount, setVideoCount] = useState(4);
-  const [includeAudio, setIncludeAudio] = useState(true);
+  const [videoTool, setVideoTool] = useState<VisualAIToolId>(
+    saved?.videoTool ?? "gemini-video"
+  );
+  const [videoStyle, setVideoStyle] = useState<VideoStyleId>(
+    saved?.videoStyle ?? "cinematic-live"
+  );
+  const [videoDuration, setVideoDuration] = useState<VideoDurationId>(
+    saved?.videoDuration ?? "2min"
+  );
+  const [cameraMotion, setCameraMotion] = useState<VideoCameraMotionId>(
+    saved?.cameraMotion ?? "auto"
+  );
+  const [videoCount, setVideoCount] = useState(saved?.videoCount ?? 4);
+  const [includeAudio, setIncludeAudio] = useState(saved?.includeAudio ?? true);
 
   // Shared optional controls
   const [showMore, setShowMore] = useState(false);
-  const [characterNotes, setCharacterNotes] = useState("");
-  const [includeNegative, setIncludeNegative] = useState(true);
+  const [characterNotes, setCharacterNotes] = useState(saved?.characterNotes ?? "");
+  const [includeNegative, setIncludeNegative] = useState(saved?.includeNegative ?? true);
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [result, setResult] = useState<StoryboardResponse | null>(null);
+  const [result, setResult] = useState<StoryboardResponse | null>(
+    saved?.result ?? null
+  );
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  // Automatically save story & generated scenes across tab switches and refreshes
+  useEffect(() => {
+    try {
+      const payload: SavedStoryboardState = {
+        outputType,
+        story,
+        imageTool,
+        imageStyle,
+        imageFraming,
+        imageCount,
+        videoTool,
+        videoStyle,
+        videoDuration,
+        cameraMotion,
+        videoCount,
+        includeAudio,
+        aspectRatio,
+        mood,
+        characterNotes,
+        includeNegative,
+        result,
+      };
+      window.sessionStorage.setItem(STORYBOARD_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [
+    outputType,
+    story,
+    imageTool,
+    imageStyle,
+    imageFraming,
+    imageCount,
+    videoTool,
+    videoStyle,
+    videoDuration,
+    cameraMotion,
+    videoCount,
+    includeAudio,
+    aspectRatio,
+    mood,
+    characterNotes,
+    includeNegative,
+    result,
+  ]);
+
+  const handleStartOver = () => {
+    setStory("");
+    setCharacterNotes("");
+    setResult(null);
+    setErrorMsg(null);
+    try {
+      window.sessionStorage.removeItem(STORYBOARD_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+    onToast("Cleared. Ready for a new story.", "info");
+  };
 
   const isImage = outputType === "image";
   const activeToolId = isImage ? imageTool : videoTool;
@@ -311,7 +424,7 @@ export function StoryVisualBuilder({
                         setMood(ex.mood);
                         setAspectRatio(ex.aspectRatio);
                       }}
-                      className="rounded-lg border border-border-subtle bg-[#07090B] px-2.5 py-1 text-xs text-ink-secondary hover:border-border-strong hover:text-ink transition-colors cursor-pointer"
+                      className="min-h-[34px] rounded-lg border border-border-subtle bg-[#07090B] px-3 py-1.5 text-xs text-ink-secondary hover:border-border-strong hover:text-ink transition-colors cursor-pointer"
                     >
                       {ex.label}
                     </button>
@@ -327,7 +440,7 @@ export function StoryVisualBuilder({
                         setAspectRatio(ex.aspectRatio);
                         setVideoDuration(ex.videoDuration);
                       }}
-                      className="rounded-lg border border-border-subtle bg-[#07090B] px-2.5 py-1 text-xs text-ink-secondary hover:border-border-strong hover:text-ink transition-colors cursor-pointer"
+                      className="min-h-[34px] rounded-lg border border-border-subtle bg-[#07090B] px-3 py-1.5 text-xs text-ink-secondary hover:border-border-strong hover:text-ink transition-colors cursor-pointer"
                     >
                       {ex.label}
                     </button>
@@ -650,14 +763,29 @@ export function StoryVisualBuilder({
               </Button>
             </LiquidMetalButton>
 
-            <button
-              type="button"
-              disabled={loading}
-              onClick={handleUseTemplate}
-              className="w-full rounded-xl border border-border-subtle bg-[#07090B] py-2.5 text-xs font-medium text-ink-secondary hover:border-border-strong hover:text-ink transition-colors cursor-pointer"
-            >
-              Use instant template (works without AI key)
-            </button>
+            <div className="space-y-1.5">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={handleUseTemplate}
+                className="w-full rounded-xl border border-border-subtle bg-[#07090B] py-2.5 text-xs font-medium text-ink-secondary hover:border-border-strong hover:text-ink transition-colors cursor-pointer"
+              >
+                Quick Draft (no AI wait)
+              </button>
+              <p className="text-center text-[11px] text-ink-muted leading-snug">
+                Instant ready-made format using your text — works even when AI is busy or offline.
+              </p>
+            </div>
+
+            {(story.trim() || result) && (
+              <button
+                type="button"
+                onClick={handleStartOver}
+                className="w-full py-1 text-xs text-ink-muted hover:text-ink transition-colors cursor-pointer"
+              >
+                Clear &amp; start a new story
+              </button>
+            )}
           </div>
         </section>
 

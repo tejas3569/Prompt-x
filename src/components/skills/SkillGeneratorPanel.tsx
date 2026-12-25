@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useDeferredValue, useMemo, useState } from "react";
+import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BookmarkPlus,
@@ -79,6 +79,33 @@ const VIEW_MODE_ITEMS = [
   },
 ];
 
+interface SkillGeneratorDraft {
+  goalPrompt?: string;
+  targetAgent?: SkillTargetAgent;
+  category?: string;
+  complexity?: "focused" | "standard" | "comprehensive";
+  includeSupportingFiles?: boolean;
+  generated?: GeneratedSkillPayload | null;
+  name?: string;
+  description?: string;
+  triggersText?: string;
+  instructionsText?: string;
+  workflowsText?: string;
+  examplesText?: string;
+  skillMd?: string;
+  viewMode?: "preview" | "raw" | "quality";
+}
+
+function readGeneratorDraft(storageKey: string): SkillGeneratorDraft | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(storageKey);
+    return raw ? (JSON.parse(raw) as SkillGeneratorDraft) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function SkillGeneratorPanel({
   mode,
   existingNames,
@@ -89,30 +116,80 @@ export function SkillGeneratorPanel({
   onSaved: () => Promise<void> | void;
 }) {
   const { user, toast } = useApp();
+  const storageKey = `skillwick:skill-draft:${mode}:v1`;
+  const [saved] = useState<SkillGeneratorDraft | null>(() => readGeneratorDraft(storageKey));
 
   // Generator state
-  const [goalPrompt, setGoalPrompt] = useState("");
-  const [targetAgent, setTargetAgent] = useState<SkillTargetAgent>("Claude Code");
-  const [category, setCategory] = useState("Web & Frontend");
-  const [complexity, setComplexity] = useState<"focused" | "standard" | "comprehensive">(
-    "standard"
+  const [goalPrompt, setGoalPrompt] = useState(saved?.goalPrompt ?? "");
+  const [targetAgent, setTargetAgent] = useState<SkillTargetAgent>(
+    saved?.targetAgent ?? "Claude Code"
   );
-  const [includeSupportingFiles, setIncludeSupportingFiles] = useState(true);
+  const [category, setCategory] = useState(saved?.category ?? "Web & Frontend");
+  const [complexity, setComplexity] = useState<"focused" | "standard" | "comprehensive">(
+    saved?.complexity ?? "standard"
+  );
+  const [includeSupportingFiles, setIncludeSupportingFiles] = useState(
+    saved?.includeSupportingFiles ?? true
+  );
   const [generating, setGenerating] = useState(false);
-  const [generated, setGenerated] = useState<GeneratedSkillPayload | null>(null);
+  const [generated, setGenerated] = useState<GeneratedSkillPayload | null>(
+    saved?.generated ?? null
+  );
 
   // Shared / Manual Create state
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [triggersText, setTriggersText] = useState("");
-  const [instructionsText, setInstructionsText] = useState("");
-  const [workflowsText, setWorkflowsText] = useState("");
-  const [examplesText, setExamplesText] = useState("");
-  const [skillMd, setSkillMd] = useState("");
-  const [viewMode, setViewMode] = useState<"preview" | "raw" | "quality">("preview");
+  const [name, setName] = useState(saved?.name ?? "");
+  const [description, setDescription] = useState(saved?.description ?? "");
+  const [triggersText, setTriggersText] = useState(saved?.triggersText ?? "");
+  const [instructionsText, setInstructionsText] = useState(saved?.instructionsText ?? "");
+  const [workflowsText, setWorkflowsText] = useState(saved?.workflowsText ?? "");
+  const [examplesText, setExamplesText] = useState(saved?.examplesText ?? "");
+  const [skillMd, setSkillMd] = useState(saved?.skillMd ?? "");
+  const [viewMode, setViewMode] = useState<"preview" | "raw" | "quality">(
+    saved?.viewMode ?? "preview"
+  );
   const [showEnhancedPrompt, setShowEnhancedPrompt] = useState(false);
   const [saving, setSaving] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const draft: SkillGeneratorDraft = {
+        goalPrompt,
+        targetAgent,
+        category,
+        complexity,
+        includeSupportingFiles,
+        generated,
+        name,
+        description,
+        triggersText,
+        instructionsText,
+        workflowsText,
+        examplesText,
+        skillMd,
+        viewMode,
+      };
+      window.sessionStorage.setItem(storageKey, JSON.stringify(draft));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [
+    storageKey,
+    goalPrompt,
+    targetAgent,
+    category,
+    complexity,
+    includeSupportingFiles,
+    generated,
+    name,
+    description,
+    triggersText,
+    instructionsText,
+    workflowsText,
+    examplesText,
+    skillMd,
+    viewMode,
+  ]);
 
   const deferredName = useDeferredValue(name);
   const deferredSkillMd = useDeferredValue(skillMd);

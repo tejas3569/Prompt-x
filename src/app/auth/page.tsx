@@ -318,7 +318,7 @@ export default function AuthPage() {
                         setForgotMode(true);
                         setStatusMessage(null);
                       }}
-                      className="text-xs font-medium text-[var(--accent-link)] hover:underline cursor-pointer"
+                      className="inline-flex min-h-[32px] items-center py-1 text-xs font-medium text-[var(--accent-link)] hover:underline cursor-pointer"
                     >
                       Forgot password?
                     </button>

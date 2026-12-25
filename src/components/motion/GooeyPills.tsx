@@ -67,7 +67,7 @@ export function GooeyPills<T extends string>({
   useLayoutEffect(() => {
     const measure = () => {
       const btn = buttonRefs.current[activeId];
-      if (!btn) return;
+      if (!btn || btn.offsetWidth === 0 || btn.offsetHeight === 0) return;
       const next: PillRect = {
         x: btn.offsetLeft,
         y: btn.offsetTop,

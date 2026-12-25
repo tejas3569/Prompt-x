@@ -28,16 +28,6 @@ const nextConfig: NextConfig = {
         destination: `/guides/${newSlug}`,
         statusCode: 301 as const,
       })),
-      {
-        source: "/prompts",
-        destination: "/guides",
-        statusCode: 301 as const,
-      },
-      {
-        source: "/prompts/:path*",
-        destination: "/guides/:path*",
-        statusCode: 301 as const,
-      },
     ];
   },
   async headers() {

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -29,7 +30,6 @@ import {
 } from "lucide-react";
 import { TOTAL_SKILLS_LABEL } from "@/lib/constants/site-stats";
 import { useApp } from "@/components/providers/AppProviders";
-import { SkillGeneratorPanel } from "@/components/skills/SkillGeneratorPanel";
 import {
   SkillImportModal,
   type ImportedSourceDraft,
@@ -40,8 +40,40 @@ import {
 } from "@/components/skills/SkillPreviewRenderer";
 import { SkillRewriterModal } from "@/components/skills/SkillRewriterModal";
 import { SkillLogo } from "@/components/skills/SkillLogo";
-import { SkillToolsPanel } from "@/components/skills/SkillToolsPanel";
 import type { InitialCuratedHubData } from "@/lib/skills/skillwick-catalog";
+import { Skeleton } from "@/components/ui/Skeleton";
+
+const SkillGeneratorPanel = dynamic(
+  () =>
+    import("@/components/skills/SkillGeneratorPanel").then(
+      (m) => m.SkillGeneratorPanel
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <Skeleton className="lg:col-span-5 h-[420px] rounded-2xl" />
+        <Skeleton className="lg:col-span-7 h-[420px] rounded-2xl" />
+      </div>
+    ),
+  }
+);
+
+const SkillToolsPanel = dynamic(
+  () =>
+    import("@/components/skills/SkillToolsPanel").then(
+      (m) => m.SkillToolsPanel
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="space-y-4">
+        <Skeleton className="h-14 w-full rounded-2xl" />
+        <Skeleton className="h-[460px] w-full rounded-2xl" />
+      </div>
+    ),
+  }
+);
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { SkillwickBotRoster } from "@/components/motion/SkillwickBotAvatar";
@@ -53,7 +85,6 @@ import {
   FloatingWindow,
   ScrollReveal,
 } from "@/components/ui/MotionPrimitives";
-import { Skeleton } from "@/components/ui/Skeleton";
 import {
   TypewriterCycle,
   TypewriterSplitText,
@@ -125,6 +156,9 @@ export function SkillsHubClient({
     ? (initialSectionParam as HubSection)
     : "overview";
   const [section, setSection] = useState<HubSection>(initialSection);
+  const [generatorMounted, setGeneratorMounted] = useState(() => initialSection === "generator");
+  const [createMounted, setCreateMounted] = useState(() => initialSection === "create");
+  const [toolsMounted, setToolsMounted] = useState(() => initialSection === "tools");
 
   // Unified skills catalog filter state (all 1,540 skills together)
   const [searchQuery, setSearchQuery] = useState("");
@@ -234,6 +268,9 @@ export function SkillsHubClient({
   );
 
   const selectSection = useCallback((next: HubSection) => {
+    if (next === "generator") setGeneratorMounted(true);
+    if (next === "create") setCreateMounted(true);
+    if (next === "tools") setToolsMounted(true);
     setSection(next);
     if (typeof window !== "undefined") {
       requestAnimationFrame(() => {
@@ -684,8 +721,8 @@ export function SkillsHubClient({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border-subtle">
-            <span className="text-[11px] text-ink-muted truncate min-w-0">
+          <div className="flex items-center justify-between gap-3 pt-3 border-t border-border-subtle">
+            <span className="flex-1 text-[11px] text-ink-muted truncate min-w-0">
               {item.isCurated ? "Skillwick Studio" : `${item.author} · ${item.license}`}
             </span>
             <Button
@@ -851,7 +888,7 @@ export function SkillsHubClient({
                 </div>
                 <span className="text-xs text-ink-muted">
                   {section === "discover"
-                    ? `${totalAvailable || 1540} skills`
+                    ? `${(totalAvailable || 1540).toLocaleString()} skills`
                     : "Skillwick Skills Workspace"}
                 </span>
               </div>
@@ -901,12 +938,12 @@ export function SkillsHubClient({
                             <span className="truncate">{item.label}</span>
                           </span>
                           {item.id === "generator" && (
-                            <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#FFC63E]">
+                            <span className="hidden lg:inline-flex shrink-0 whitespace-nowrap rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#FFC63E]">
                               AI
                             </span>
                           )}
                           {item.id === "tools" && (
-                            <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#FFC63E]">
+                            <span className="hidden lg:inline-flex shrink-0 whitespace-nowrap rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#FFC63E]">
                               5 Tools
                             </span>
                           )}
@@ -1143,7 +1180,7 @@ export function SkillsHubClient({
                 title="Filter & Sort Catalog"
                 rightSlot={
                   <span className="text-[11px] font-mono text-ink-muted tabular-nums">
-                    {totalAvailable} skills
+                    {totalAvailable.toLocaleString()} skills
                   </span>
                 }
               >
@@ -1583,21 +1620,34 @@ export function SkillsHubClient({
             </div>
           )}
 
-          {/* SECTION: CREATE OR GENERATOR */}
-          {(section === "generator" || section === "create") && (
-            <SkillGeneratorPanel
-              mode={section}
-              existingNames={existingSkillNames}
-              onSaved={loadMySkills}
-            />
+          {/* Keep Generator, Create, and AI Tools mounted once visited so switching tabs never erases work */}
+          {generatorMounted && (
+            <div className={section === "generator" ? "block" : "hidden"}>
+              <SkillGeneratorPanel
+                mode="generator"
+                existingNames={existingSkillNames}
+                onSaved={loadMySkills}
+              />
+            </div>
           )}
 
-          {/* SECTION: AI SKILL TOOLS */}
-          {section === "tools" && (
-            <SkillToolsPanel
-              savedSkills={mySkills}
-              existingNames={existingSkillNames}
-            />
+          {createMounted && (
+            <div className={section === "create" ? "block" : "hidden"}>
+              <SkillGeneratorPanel
+                mode="create"
+                existingNames={existingSkillNames}
+                onSaved={loadMySkills}
+              />
+            </div>
+          )}
+
+          {toolsMounted && (
+            <div className={section === "tools" ? "block" : "hidden"}>
+              <SkillToolsPanel
+                savedSkills={mySkills}
+                existingNames={existingSkillNames}
+              />
+            </div>
           )}
 
           {/* SECTION: SETTINGS */}
