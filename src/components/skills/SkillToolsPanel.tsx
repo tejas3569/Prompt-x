@@ -204,6 +204,39 @@ export function SkillToolsPanel({
   );
   const [zipSubSkills, setZipSubSkills] = useState<ExtractedZipSkill[]>([]);
 
+  const hasToolsDraft = Boolean(
+    skillMd.trim() ||
+      improveFocus.trim() ||
+      nameTopic.trim() ||
+      qualityResult ||
+      compatResult ||
+      improvedResult ||
+      nameSuggestions.length > 0 ||
+      translatedMd ||
+      zipSubSkills.length > 0
+  );
+
+  const handleClearTools = () => {
+    setSelectedSkillId("");
+    setSkillName("Workspace Reviewer");
+    setSkillMd("");
+    setImproveFocus("");
+    setNameTopic("");
+    setError(null);
+    setQualityResult(null);
+    setCompatResult(null);
+    setImprovedResult(null);
+    setNameSuggestions([]);
+    setTranslatedMd(null);
+    setZipSubSkills([]);
+    try {
+      window.sessionStorage.removeItem(SKILL_TOOLS_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+    toast("Cleared tool inputs and results.", "info");
+  };
+
   useEffect(() => {
     try {
       const draft: SkillToolsDraft = {
@@ -447,6 +480,17 @@ export function SkillToolsPanel({
           highlighted
           animateIn={false}
           title="Input Configuration"
+          badge={
+            hasToolsDraft ? (
+              <button
+                type="button"
+                onClick={handleClearTools}
+                className="rounded-md border border-border-subtle bg-elevated/60 px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary hover:border-border-strong hover:text-ink transition-colors cursor-pointer"
+              >
+                Clear
+              </button>
+            ) : undefined
+          }
           className="lg:col-span-5 lg:shadow-md lg:[contain:layout_style]"
         >
           <div className="p-5 space-y-4">

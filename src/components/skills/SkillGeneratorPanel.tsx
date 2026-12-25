@@ -151,6 +151,39 @@ export function SkillGeneratorPanel({
   const [saving, setSaving] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
 
+  const hasDraftContent = Boolean(
+    goalPrompt.trim() ||
+      name.trim() ||
+      description.trim() ||
+      triggersText.trim() ||
+      instructionsText.trim() ||
+      workflowsText.trim() ||
+      examplesText.trim() ||
+      skillMd.trim() ||
+      generated
+  );
+
+  const handleClearDraft = () => {
+    setGoalPrompt("");
+    setName("");
+    setDescription("");
+    setTriggersText("");
+    setInstructionsText("");
+    setWorkflowsText("");
+    setExamplesText("");
+    setSkillMd("");
+    setGenerated(null);
+    setGenError(null);
+    setShowEnhancedPrompt(false);
+    setViewMode("preview");
+    try {
+      window.sessionStorage.removeItem(storageKey);
+    } catch {
+      // Ignore
+    }
+    toast("Draft cleared.", "info");
+  };
+
   useEffect(() => {
     try {
       const draft: SkillGeneratorDraft = {
@@ -334,9 +367,20 @@ export function SkillGeneratorPanel({
             : "Create Your Own Skill (SKILL.md Authoring)"
         }
         badge={
-          <Badge variant="accent">
-            {mode === "generator" ? "Skillwick Enhanced Pipeline" : "Manual Spec"}
-          </Badge>
+          <div className="flex items-center gap-2">
+            {hasDraftContent && (
+              <button
+                type="button"
+                onClick={handleClearDraft}
+                className="rounded-md border border-border-subtle bg-elevated/60 px-2 py-0.5 text-[11px] font-medium text-ink-secondary hover:border-border-strong hover:text-ink transition-colors cursor-pointer"
+              >
+                Clear
+              </button>
+            )}
+            <Badge variant="accent">
+              {mode === "generator" ? "Skillwick Enhanced Pipeline" : "Manual Spec"}
+            </Badge>
+          </div>
         }
         className="lg:col-span-5 lg:shadow-md lg:[contain:layout_style]"
       >

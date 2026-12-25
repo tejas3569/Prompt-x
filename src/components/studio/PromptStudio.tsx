@@ -396,6 +396,7 @@ export function PromptStudio() {
     setConstraints("");
     setOutputFormat("");
     setRegenerationSeed(0);
+    setStoryboardReturnLabel(null);
     toast("Workspace cleared.", "info");
   };
 

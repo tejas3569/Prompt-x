@@ -407,9 +407,20 @@ export function StoryVisualBuilder({
                 </span>
                 {isImage ? "Describe your image idea" : "Tell your video story"}
               </h3>
-              <span className="text-[11px] font-mono text-ink-muted">
-                {story.length}/{MAX_STORY_LENGTH}
-              </span>
+              <div className="flex items-center gap-2.5">
+                {(story.trim() || result) && (
+                  <button
+                    type="button"
+                    onClick={handleStartOver}
+                    className="rounded-md border border-border-subtle px-2 py-0.5 text-[11px] font-medium text-ink-muted hover:border-border-strong hover:text-ink transition-colors cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                )}
+                <span className="text-[11px] font-mono text-ink-muted">
+                  {story.length}/{MAX_STORY_LENGTH}
+                </span>
+              </div>
             </div>
 
             <div className="flex flex-wrap gap-1.5">
@@ -891,6 +902,13 @@ export function StoryVisualBuilder({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={handleStartOver}
+                      >
+                        Clear
+                      </Button>
                       <Button
                         size="sm"
                         variant="outline"
