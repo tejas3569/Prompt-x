@@ -207,29 +207,16 @@ export function Navbar() {
               </Button>
             </div>
           ) : (
-            <>
-              <Link
-                href="/auth"
-                className={buttonVariants({
-                  variant: "ghost",
-                  size: "sm",
-                  className: "whitespace-nowrap",
-                })}
-              >
-                Sign in
-              </Link>
-              <Link
-                href="/skills"
-                className={buttonVariants({
-                  variant: "outline",
-                  size: "sm",
-                  className: "whitespace-nowrap",
-                })}
-              >
-                <SkillGridIcon className="h-3.5 w-3.5 text-[#D97706]" />
-                Skills Hub
-              </Link>
-            </>
+            <Link
+              href="/auth"
+              className={buttonVariants({
+                variant: "ghost",
+                size: "sm",
+                className: "whitespace-nowrap",
+              })}
+            >
+              Sign in
+            </Link>
           )}
         </div>
 

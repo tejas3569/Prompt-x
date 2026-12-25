@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   ArrowFwdIcon,
   DialGaugeIcon,
-  RepoBranchIcon,
   ShieldBadgeIcon,
   SkillGridIcon,
   WickSparkIcon,
@@ -64,15 +63,6 @@ export default function AboutPage() {
             Read Technical Docs
             <ArrowFwdIcon className="h-3.5 w-3.5" />
           </Link>
-          <a
-            href="https://github.com/tejas3569/Prompt-x"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonVariants({ size: "md", variant: "outline" })}
-          >
-            <RepoBranchIcon className="h-4 w-4 text-[#FFC63E]" />
-            View Source on GitHub
-          </a>
         </div>
       </section>
 
@@ -141,18 +131,9 @@ export default function AboutPage() {
             </p>
           </div>
           <div className="space-y-1.5">
-            <h3 className="font-semibold text-ink">Open Codebase</h3>
+            <h3 className="font-semibold text-ink">Server-Side Security</h3>
             <p>
-              Inspect the Next.js App Router source, Zod schemas, PKZIP packager, and AI fallback engine directly in the{" "}
-              <a
-                href="https://github.com/tejas3569/Prompt-x"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#CC5500] hover:underline"
-              >
-                Skillwick AI GitHub repository
-              </a>
-              .
+              All AI calls, Zod schema validation checks, and PKZIP skill pack builds run strictly on the server so API keys never touch the browser.
             </p>
           </div>
         </div>

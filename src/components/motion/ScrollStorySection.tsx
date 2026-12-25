@@ -29,9 +29,9 @@ const STORY_STEPS = [
     step: "01",
     accent: "bg-[#EA580C]",
     tag: "STEP 01 · PICK OR DESCRIBE",
-    title: "Pick a Verified Skill Pack — or Start with One Plain Sentence",
+    title: "Pick a Verified Skill Pack or Start with One Sentence",
     detail:
-      `Skip blank-page prompt trial and error. Choose any pack from ${TOTAL_SKILLS_LABEL} tested skills or type a rough goal—Skillwick locks role framing, constraints, and output structure automatically.`,
+      `Skip blank-page prompt trial and error. Choose from ${TOTAL_SKILLS_LABEL} tested skills or enter a rough goal, and Skillwick handles the framing, constraints, and structure automatically.`,
     meta: "Avg setup < 15 sec",
     href: "/skills",
     cta: "Browse Skills Hub",
@@ -56,7 +56,7 @@ const STORY_STEPS = [
       "Inspect your clarity & safety score against our 100-point rubric, copy in one tap, or download a portable SKILL.md / .zip bundle.",
     meta: "Clipboard · .md · .zip",
     href: "/docs",
-    cta: "Read Docs",
+    cta: "Export Skill",
   },
 ];
 
@@ -158,11 +158,11 @@ export function ScrollStorySection() {
               highlight="for beginners"
               breakBeforeHighlight
               showUnderline
-              underlineColorClass="bg-[#FFC63E]"
+              underlineColorClass="bg-[#EA580C]"
               triggerOnView
               charDelayMs={42}
               startDelayMs={80}
-              highlightClassName="text-[#FFC63E]"
+              highlightClassName="text-[#EA580C]"
             />
           </h2>
         </Reveal>
@@ -172,13 +172,18 @@ export function ScrollStorySection() {
           <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
             <TiltSurface maxTiltDeg={4}>
               <div className="relative rounded-2xl border border-[#CC5500]/45 bg-surface p-5 sm:p-6 shadow-xl shadow-black/40 space-y-5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold text-ink">
-                    react-hook-auditor
+                <div className="flex items-center justify-between gap-2 pb-3 border-b border-border-subtle/70">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#f97316]">
+                    Live Output Preview
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
                     <ShieldBadgeIcon className="h-3 w-3" />
                     Quality 94/100 · Safe
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs font-semibold text-ink">
+                    react-hook-auditor
                   </span>
                 </div>
 

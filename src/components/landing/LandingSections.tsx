@@ -56,7 +56,7 @@ const SUPPORTED_PLATFORMS = [
   { name: "Claude Code", tag: "Skills & Chat" },
   { name: "Cursor", tag: "IDE Agent" },
   { name: "ChatGPT", tag: "OpenAI" },
-  { name: "Google Gemini", tag: "Gemini" },
+  { name: "Google Gemini", tag: "Multimodal AI" },
   { name: "DeepSeek", tag: "Reasoning" },
   { name: "Copilot", tag: "Workplace" },
   { name: "Universal AI", tag: "Works Anywhere" },
@@ -350,11 +350,11 @@ export function BeforeAfterShowcase() {
               See how one short idea turns into clear AI instructions
             </h2>
             <p className="mt-2 max-w-2xl text-sm sm:text-base text-ink-secondary">
-              You don&apos;t need prompt jargon. Pick a category below to compare what you type vs. what Skillwick creates.
+              You don&apos;t need prompt jargon. Choose a category to compare what you type vs. what Skillwick creates.
             </p>
           </div>
 
-          <SkillwickBorderBeam borderRadius={12} fullWidth={false} className="max-w-full">
+          <SkillwickBorderBeam borderRadius={12} fullWidth={false} className="max-w-full shrink-0">
             <GooeyPills
               items={SHOWCASE_EXAMPLES.map((ex) => ({
                 id: ex.id,
@@ -365,7 +365,8 @@ export function BeforeAfterShowcase() {
               fill="#EA580C"
               radius={8}
               className="rounded-xl border border-border-subtle bg-surface p-1"
-              buttonClassName="rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium"
+              itemsClassName="flex flex-nowrap items-center gap-2 overflow-x-auto sm:overflow-visible"
+              buttonClassName="rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium whitespace-nowrap shrink-0"
             />
           </SkillwickBorderBeam>
         </div>
@@ -452,7 +453,7 @@ export function BeforeAfterShowcase() {
                   </Button>
                   <Link
                     href={`/studio?idea=${encodeURIComponent(current.rawInput)}&mode=${current.mode}`}
-                    className="text-xs font-semibold text-[#CC5500] hover:underline inline-flex items-center gap-1"
+                    className="inline-flex items-center gap-1 rounded-full bg-[#EA580C] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#dc4f08] whitespace-nowrap"
                   >
                     Try in Studio
                     <ArrowFwdIcon className="h-3.5 w-3.5" />
@@ -462,7 +463,11 @@ export function BeforeAfterShowcase() {
               animateIn={false}
             >
               <div className="p-4 sm:p-5">
-                <pre className="h-72 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border-subtle bg-elevated/60 p-4 font-mono text-xs sm:text-[13px] text-ink leading-relaxed">
+                <pre
+                  tabIndex={0}
+                  aria-label="Enhanced output prompt"
+                  className="h-72 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border-subtle bg-elevated/60 p-4 font-mono text-xs sm:text-[13px] text-ink leading-relaxed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C]"
+                >
                   <span ref={streamTextRef}>{current.plainPreview}</span>
                   <TypeStreamCaret caretRef={streamCaretRef} />
                 </pre>
@@ -490,8 +495,8 @@ export function SkillsHubHomeSection() {
           <div className="bg-surface p-5 sm:p-8 space-y-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-2xl space-y-2">
-                <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500]">
-                  What Our Website Is Built For
+                <p className="font-mono text-[11px] uppercase tracking-widest text-[#f97316]">
+                  HOW IT WORKS
                 </p>
                 <h2 className="text-[1.25rem] sm:text-2xl lg:text-3xl font-bold tracking-tight text-ink leading-[1.26]">
                   <TypewriterSplitText
@@ -505,7 +510,7 @@ export function SkillsHubHomeSection() {
                   />
                 </h2>
                 <p className="text-sm text-ink-secondary leading-relaxed">
-                  AI Skills are reusable instruction guides that teach assistants like Claude Code, Cursor, and ChatGPT how to handle tasks reliably. Pick a tested skill in seconds, tailor it with AI, or create your own—even if it&apos;s your first day.
+                  AI Skills are reusable instruction guides that teach assistants like Claude Code, Cursor, and ChatGPT how to handle tasks reliably. Pick a tested skill in seconds, tailor it with AI, or create your own. It is easy even on your first day.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2.5 shrink-0">
@@ -553,7 +558,7 @@ export function SkillsHubHomeSection() {
                       <span>Create With AI</span>
                     </div>
                     <p className="text-xs text-ink-secondary leading-relaxed">
-                      Describe what you want in plain words—AI builds a complete skill pack automatically.
+                      Describe what you want in plain words, and AI will build a complete skill pack automatically.
                     </p>
                   </Link>
                 </TiltSurface>
@@ -566,7 +571,7 @@ export function SkillsHubHomeSection() {
                   >
                     <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                       <DialGaugeIcon className="h-4 w-4 text-[#CC5500] shrink-0" />
-                      <span>5 Helpful Skill Tools</span>
+                      <span>Audit &amp; Optimize Skills</span>
                     </div>
                     <p className="text-xs text-ink-secondary leading-relaxed">
                       Check skill quality, improve rules automatically, translate languages, or test AI compatibility.
@@ -724,7 +729,7 @@ export function FAQSection() {
               />
             </h3>
             <p className="mt-2 max-w-xl mx-auto text-sm text-ink-secondary">
-              Start in Skills Hub right away or open Prompt Studio as a guest—no complex setup needed.
+              Start in Skills Hub right away or open Skillwick Studio as a guest: no complex setup needed.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <LiquidMetalButton borderRadius={12}>

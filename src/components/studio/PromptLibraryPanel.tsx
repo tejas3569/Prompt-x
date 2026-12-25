@@ -824,15 +824,7 @@ export function PromptLibraryPanel({
       {/* Simple Footer Note */}
       <p className="text-center text-xs text-ink-muted pt-1">
         Includes Skillwick original templates and free public-domain prompts from{" "}
-        <a
-          href="https://github.com/f/prompts.chat"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="link-editorial text-ink-secondary hover:text-ink"
-        >
-          f/prompts.chat
-        </a>{" "}
-        (CC0-1.0).
+        f/prompts.chat (CC0-1.0).
       </p>
 
       <PromptDetailModal

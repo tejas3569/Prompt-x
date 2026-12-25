@@ -1,6 +1,5 @@
 import React from "react";
 import Link from "next/link";
-import { RepoBranchIcon } from "@/components/icons/SkillwickIcons";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 
 export function Footer() {
@@ -111,7 +110,7 @@ export function Footer() {
             <ul className="space-y-2 text-sm text-ink-secondary">
               <li>
                 <Link href="/auth" className="hover:text-ink transition-colors">
-                  Sign in / Register
+                  Sign in / Sign up
                 </Link>
               </li>
               <li>
@@ -124,17 +123,6 @@ export function Footer() {
                   FAQ
                 </Link>
               </li>
-              <li>
-                <a
-                  href="https://github.com/tejas3569/Prompt-x"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:text-ink transition-colors"
-                >
-                  <RepoBranchIcon className="h-3.5 w-3.5 text-[#FFC63E]" />
-                  GitHub Repository
-                </a>
-              </li>
             </ul>
           </div>
         </div>
@@ -143,7 +131,7 @@ export function Footer() {
           <p>
             © 2026 Skillwick AI. Model-agnostic prompt &amp; agent skill workspace.
           </p>
-          <p>Free guest access · Open source on GitHub</p>
+          <p>Free guest access · Model-agnostic workspace</p>
         </div>
       </div>
     </footer>
