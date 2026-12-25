@@ -155,7 +155,7 @@ export function FloatingWindow({
   const containerClassName = cn(
     "relative rounded-2xl bg-surface overflow-hidden flex flex-col [contain:layout_style] transition-[transform,border-color] duration-300 ease-out",
     highlighted
-      ? "border border-[#636B7B]/55 shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/25"
+      ? "border border-[#636B7B]/55 shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/25 lg:ring-0 lg:border-border-strong"
       : "border border-border-strong shadow-xl shadow-black/8 dark:shadow-black/45 ring-1 ring-inset ring-white/40 dark:ring-white/[0.03]",
     interactive &&
       "hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(234,88,12,0.14),0_20px_40px_rgba(0,0,0,0.65)] hover:border-[#EA580C]/60 hover:ring-[#EA580C]/25",

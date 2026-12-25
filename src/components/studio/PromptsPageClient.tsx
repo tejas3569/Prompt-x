@@ -3,7 +3,8 @@
 import React, { useCallback } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Film, Sparkles } from "lucide-react";
+import { ArrowRight, Film, Sparkles } from "lucide-react";
+import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { useApp } from "@/components/providers/AppProviders";
 import { PromptLibraryPanel } from "@/components/studio/PromptLibraryPanel";
@@ -62,17 +63,25 @@ export function PromptsPageClient() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/studio?view=storyboard"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            <Film className="h-3.5 w-3.5 text-[#F43F5E]" />
-            Story → Visuals
-          </Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <LiquidMetalButton borderRadius={12}>
+            <Link
+              href="/studio?view=storyboard"
+              className="group inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#F43F5E]/40 bg-[linear-gradient(120deg,rgba(244,63,94,0.18),rgba(234,88,12,0.22))] px-4 py-2 text-sm font-semibold text-[#F3F5F7] transition-[background-color,transform] duration-150 hover:bg-[linear-gradient(120deg,rgba(244,63,94,0.26),rgba(234,88,12,0.3))] whitespace-nowrap"
+            >
+              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#F43F5E]/25 text-[#FDA4AF]">
+                <Film className="h-3.5 w-3.5" />
+              </span>
+              <span>Story → Visuals</span>
+              <span className="rounded-full bg-[#EA580C] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-white">
+                Featured
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 text-[#FB923C] transition-transform duration-150 group-hover:translate-x-0.5" />
+            </Link>
+          </LiquidMetalButton>
           <Link
             href="/studio"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={buttonVariants({ variant: "outline", size: "sm", className: "min-h-[40px]" })}
           >
             <Sparkles className="h-3.5 w-3.5 text-[#EA580C]" />
             Improve My Own Prompt

@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge } from "@/components/ui/Badge";
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -67,10 +68,18 @@ export default function GuidesHubPage() {
           workflow—free to launch inside Skillwick Studio.
         </p>
         <div className="pt-1">
-          <Link href="/studio" className={buttonVariants({ size: "lg" })}>
-            <Sparkles className="h-4 w-4" />
-            Open Skillwick Studio
-          </Link>
+          <LiquidMetalButton borderRadius={12}>
+            <Link
+              href="/studio"
+              className={buttonVariants({
+                size: "lg",
+                className: "border-transparent bg-[#0E1216] text-[#F3F5F7] hover:bg-[#14191F]",
+              })}
+            >
+              <Sparkles className="h-4 w-4 text-[#FFC63E]" />
+              Open Skillwick Studio
+            </Link>
+          </LiquidMetalButton>
         </div>
       </FadeIn>
 

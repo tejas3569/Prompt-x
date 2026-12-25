@@ -8,7 +8,9 @@ import React, {
   useState,
   useSyncExternalStore,
 } from "react";
+import Link from "next/link";
 import {
+  ArrowRight,
   BarChart3,
   Bookmark,
   BookOpen,
@@ -163,6 +165,7 @@ interface PromptLibraryPanelProps {
     resolvedText: string,
     targetLlm: PromptLibraryLLM | "original"
   ) => void;
+  onOpenStoryboard?: () => void;
   onToast: (message: string, type?: "success" | "error" | "info") => void;
 }
 
@@ -171,6 +174,7 @@ export function PromptLibraryPanel({
   initialCategory,
   initialLlm,
   onOpenInEnhancer,
+  onOpenStoryboard,
   onToast,
 }: PromptLibraryPanelProps) {
   const [searchQuery, setSearchQuery] = useState("");
@@ -381,6 +385,54 @@ export function PromptLibraryPanel({
             </div>
             <SkillwickBotRoster size={26} className="shrink-0 self-start lg:self-auto order-1 lg:order-2 lg:ml-1" />
           </div>
+        </div>
+      </section>
+
+      {/* Featured Story -> Visuals Spotlight Banner */}
+      <section className="relative overflow-hidden rounded-2xl border border-[#EA580C]/35 bg-[linear-gradient(110deg,rgba(244,63,94,0.12)_0%,rgba(234,88,12,0.10)_38%,rgba(14,18,22,0.96)_78%)] p-4 sm:px-6 sm:py-4">
+        <div className="relative z-10 flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#F43F5E]/35 bg-[#F43F5E]/15 text-[#FDA4AF]">
+              <Film className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-sm sm:text-[15px] font-bold tracking-tight text-ink">
+                  Story → Visuals Studio
+                </h3>
+                <span className="inline-flex items-center rounded-full bg-[#EA580C] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-white">
+                  Popular
+                </span>
+                <span className="hidden md:inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#07090B]/70 px-2 py-0.5 text-[10px] font-medium text-ink-secondary">
+                  Images &amp; Video
+                </span>
+              </div>
+              <p className="text-xs sm:text-[13px] text-ink-secondary leading-snug">
+                Tell a story or concept in plain words and get paste-ready{" "}
+                <span className="text-ink font-medium">Image</span> or{" "}
+                <span className="text-ink font-medium">timed Video scene</span> prompts for ChatGPT, Gemini, Claude &amp; AGY.
+              </p>
+            </div>
+          </div>
+
+          {onOpenStoryboard ? (
+            <button
+              type="button"
+              onClick={onOpenStoryboard}
+              className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#DC4F08] whitespace-nowrap cursor-pointer"
+            >
+              Try Story → Visuals
+              <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+            </button>
+          ) : (
+            <Link
+              href="/studio?view=storyboard"
+              className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#DC4F08] whitespace-nowrap"
+            >
+              Try Story → Visuals
+              <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+            </Link>
+          )}
         </div>
       </section>
 

@@ -744,13 +744,19 @@ export function FAQSection() {
                   Explore Skills Hub
                 </Link>
               </LiquidMetalButton>
-              <Link
-                href="/studio"
-                className={buttonVariants({ variant: "outline", size: "lg" })}
-              >
-                <WickSparkIcon className="h-4 w-4 text-[#FFC63E]" />
-                Open Skillwick Studio
-              </Link>
+              <LiquidMetalButton borderRadius={12}>
+                <Link
+                  href="/studio"
+                  className={buttonVariants({
+                    variant: "outline",
+                    size: "lg",
+                    className: "border-transparent bg-[#0E1216] text-[#F3F5F7] hover:bg-[#14191F]",
+                  })}
+                >
+                  <WickSparkIcon className="h-4 w-4 text-[#FFC63E]" />
+                  Open Skillwick Studio
+                </Link>
+              </LiquidMetalButton>
               <Link
                 href="/pricing"
                 className={buttonVariants({ variant: "outline", size: "lg" })}

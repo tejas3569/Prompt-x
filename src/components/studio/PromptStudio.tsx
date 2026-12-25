@@ -685,6 +685,7 @@ export function PromptStudio() {
             initialCategory={searchParams.get("category")}
             initialLlm={searchParams.get("llm")}
             onOpenInEnhancer={handleOpenLibraryPromptInEnhancer}
+            onOpenStoryboard={handleReturnToStoryboard}
             onToast={toast}
           />
         </div>

@@ -11,7 +11,6 @@ import {
   SkillsHubHomeSection,
 } from "@/components/landing/LandingSections";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
-import { buttonVariants } from "@/components/ui/button-variants";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   TypewriterCycle,
@@ -92,13 +91,15 @@ export default function HomePage() {
                 <span>Explore Skills Hub</span>
               </Link>
             </LiquidMetalButton>
-            <Link
-              href="/studio"
-              className={buttonVariants({ variant: "outline", size: "md", className: "min-h-[42px]" })}
-            >
-              <WickSparkIcon className="h-4 w-4 text-[#FFC63E]" />
-              Open Skillwick Studio
-            </Link>
+            <LiquidMetalButton borderRadius={12}>
+              <Link
+                href="/studio"
+                className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-transparent bg-[#0E1216] px-5 py-2 text-sm font-semibold text-[#F3F5F7] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] hover:bg-[#14191F] active:translate-y-0 active:scale-[0.985] whitespace-nowrap"
+              >
+                <WickSparkIcon className="h-4 w-4 text-[#FFC63E] shrink-0" />
+                <span>Open Skillwick Studio</span>
+              </Link>
+            </LiquidMetalButton>
           </div>
 
           <div className="mt-3.5 xl:mt-5 w-full">

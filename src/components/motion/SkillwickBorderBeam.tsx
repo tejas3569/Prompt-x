@@ -70,31 +70,7 @@ export function SkillwickBeamOverlay({
   const durationSec = energized ? 2.2 : 3.2;
 
   if (isDesktop && !compact) {
-    return (
-      <div
-        aria-hidden="true"
-        data-gpu-beam="true"
-        className={cn(
-          "skillwick-beam-layer pointer-events-none absolute inset-0 z-20",
-          !active && "skillwick-gpu-beam-paused",
-          className
-        )}
-        style={
-          {
-            borderRadius,
-            opacity: energized ? 1 : 0.88,
-            transition: "opacity 220ms ease",
-            "--sw-beam-dur": `${durationSec}s`,
-            "--sw-beam-glow-op": energized ? "0.62" : "0.38",
-          } as React.CSSProperties
-        }
-      >
-        <div className="skillwick-gpu-beam-glow" />
-        <div className="skillwick-gpu-beam-ring">
-          <div className="skillwick-gpu-beam-spinner" />
-        </div>
-      </div>
-    );
+    return null;
   }
 
   return (
