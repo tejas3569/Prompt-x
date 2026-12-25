@@ -40,6 +40,33 @@ export const SupportingFileSchema = z.object({
   role: z.string().trim().max(80).optional(),
 });
 
+export const SafeHttpUrlSchema = z
+  .string()
+  .trim()
+  .max(600)
+  .refine((val) => {
+    try {
+      const parsed = new URL(val);
+      return (
+        (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+        !parsed.username &&
+        !parsed.password
+      );
+    } catch {
+      return false;
+    }
+  }, "Only valid http:// or https:// URLs are allowed.");
+
+export function isSafeHttpUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  try {
+    const parsed = new URL(url.trim());
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 export const RewriteSkillRequestSchema = z.object({
   originalName: z.string().trim().min(1, "Original skill name is required.").max(160),
   originalDescription: z.string().trim().max(2000).default(""),
@@ -53,8 +80,8 @@ export const RewriteSkillRequestSchema = z.object({
   rewriteMode: RewriteModeSchema.default("professional"),
   customInstructions: z.string().trim().max(2000).optional(),
   originalSourceName: z.string().trim().max(120).optional(),
-  originalSourceUrl: z.string().trim().max(600).nullable().optional(),
-  originalRepoUrl: z.string().trim().max(600).nullable().optional(),
+  originalSourceUrl: SafeHttpUrlSchema.nullable().optional(),
+  originalRepoUrl: SafeHttpUrlSchema.nullable().optional(),
   originalAuthor: z.string().trim().max(120).nullable().optional(),
   originalLicense: z.string().trim().max(120).nullable().optional(),
   existingNames: z.array(z.string().trim().max(160)).max(250).default([]),
@@ -92,11 +119,18 @@ export const ImportSkillSourceSchema = z.discriminatedUnion("sourceType", [
       .refine((url) => {
         try {
           const parsed = new URL(url);
-          return parsed.hostname === "github.com" || parsed.hostname === "raw.githubusercontent.com";
+          return (
+            parsed.protocol === "https:" &&
+            !parsed.username &&
+            !parsed.password &&
+            !parsed.port &&
+            (parsed.hostname === "github.com" ||
+              parsed.hostname === "raw.githubusercontent.com")
+          );
         } catch {
           return false;
         }
-      }, "Only public github.com or raw.githubusercontent.com URLs are allowed."),
+      }, "Only public https://github.com or https://raw.githubusercontent.com URLs are allowed."),
   }),
   z.object({
     sourceType: z.literal("file"),
@@ -132,8 +166,8 @@ export const SaveSkillRequestSchema = z.object({
   supporting_files: z.array(SupportingFileSchema).max(12).default([]),
   structured_sections: z.record(z.string(), z.unknown()).default({}),
   original_source_name: z.string().trim().max(120).nullable().optional(),
-  original_source_url: z.string().trim().max(600).nullable().optional(),
-  original_repo_url: z.string().trim().max(600).nullable().optional(),
+  original_source_url: SafeHttpUrlSchema.nullable().optional(),
+  original_repo_url: SafeHttpUrlSchema.nullable().optional(),
   original_author: z.string().trim().max(120).nullable().optional(),
   original_license: z.string().trim().max(120).nullable().optional(),
   attribution_text: z.string().trim().max(600).nullable().optional(),

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { isSafeHttpUrl } from "@/lib/security/skill-validation";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -385,7 +386,7 @@ export function SkillDetailClient({ id }: { id: string }) {
           {skill.attribution_text && (
             <div className="rounded-2xl border border-border-subtle bg-surface p-4 text-xs text-ink-secondary flex items-center justify-between gap-3">
               <span>{skill.attribution_text}</span>
-              {skill.original_source_url && (
+              {skill.original_source_url && isSafeHttpUrl(skill.original_source_url) && (
                 <a
                   href={skill.original_source_url}
                   target="_blank"

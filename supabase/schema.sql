@@ -159,6 +159,8 @@ create trigger on_auth_user_created
 -- ------------------------------------------------------------------------------
 -- 4. Table Privileges for Authenticated Role (RLS enforces row ownership)
 -- ------------------------------------------------------------------------------
+revoke all on table public.profiles from anon;
+revoke all on table public.prompts from anon;
 grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on table public.profiles to authenticated;
 grant select, insert, update, delete on table public.prompts to authenticated;
@@ -312,6 +314,9 @@ create policy "Users can insert own import logs"
 create index if not exists skill_import_logs_user_created_idx
   on public.skill_import_logs (user_id, created_at desc);
 
+revoke all on table public.skills from anon;
+revoke all on table public.skill_versions from anon;
+revoke all on table public.skill_import_logs from anon;
 grant select, insert, update, delete on table public.skills to authenticated;
 grant select, insert, update, delete on table public.skill_versions to authenticated;
-grant select, insert, update, delete on table public.skill_import_logs to authenticated;
+grant select, insert on table public.skill_import_logs to authenticated;

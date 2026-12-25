@@ -9,9 +9,22 @@ export async function GET(request: Request) {
   const type = searchParams.get("type") as EmailOtpType | null;
   const next = searchParams.get("next") ?? "/studio";
 
-  // Prevent open-redirect outside same origin
-  const safeNext =
-    next.startsWith("/") && !next.startsWith("//") ? next : "/studio";
+  // Prevent open-redirect outside same origin (including backslash-normalized URLs)
+  let safeNext = "/studio";
+  if (
+    next.startsWith("/") &&
+    !next.startsWith("//") &&
+    !next.includes("\\")
+  ) {
+    try {
+      const candidate = new URL(next, origin);
+      if (candidate.origin === origin) {
+        safeNext = `${candidate.pathname}${candidate.search}${candidate.hash}`;
+      }
+    } catch {
+      safeNext = "/studio";
+    }
+  }
 
   const supabase = await createSupabaseServerClient();
 

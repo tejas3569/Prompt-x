@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 import { UpdateProfileRequestSchema } from "@/lib/security/validation";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -22,6 +23,14 @@ export async function GET() {
 
   if (!user) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  }
+
+  const rate = checkRateLimit(`profile:${user.id}`);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: rate.reason ?? "Too many requests." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
   }
 
   const { data: existing } = await supabase
@@ -74,6 +83,14 @@ export async function PATCH(request: Request) {
 
   if (!user) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  }
+
+  const rate = checkRateLimit(`profile:${user.id}`);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: rate.reason ?? "Too many requests." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
   }
 
   let body: unknown;

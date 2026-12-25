@@ -35,6 +35,8 @@ export function checkRateLimit(identifier: string): RateLimitResult {
   const maxRequests = parsePositiveInt(process.env.RATE_LIMIT_MAX_REQUESTS, 15);
   const dailyMax = parsePositiveInt(process.env.RATE_LIMIT_DAILY_MAX, 120);
 
+  const MAX_STORE_ENTRIES = 5_000;
+
   // Prune stale buckets occasionally when map grows
   if (store.size > 1000) {
     for (const [key, entry] of store.entries()) {
@@ -42,6 +44,10 @@ export function checkRateLimit(identifier: string): RateLimitResult {
       if (now - latest > ONE_DAY_MS) {
         store.delete(key);
       }
+    }
+    if (store.size >= MAX_STORE_ENTRIES) {
+      const oldestKey = store.keys().next().value;
+      if (oldestKey !== undefined) store.delete(oldestKey);
     }
   }
 

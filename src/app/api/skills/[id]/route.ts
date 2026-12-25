@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 import { UpdateSkillRequestSchema } from "@/lib/security/skill-validation";
 import { scanSkillSafety } from "@/lib/skills/parser";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -31,6 +32,14 @@ export async function GET(
 
   if (!user) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  }
+
+  const rate = checkRateLimit(`skills-item:${user.id}`);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: rate.reason ?? "Too many requests." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
   }
 
   const [skillRes, versionsRes] = await Promise.all([
@@ -83,6 +92,14 @@ export async function PATCH(
 
   if (!user) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  }
+
+  const rate = checkRateLimit(`skills-item:${user.id}`);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: rate.reason ?? "Too many requests." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
   }
 
   let body: unknown;
@@ -258,6 +275,14 @@ export async function DELETE(
 
   if (!user) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  }
+
+  const rate = checkRateLimit(`skills-item:${user.id}`);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: rate.reason ?? "Too many requests." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
   }
 
   const { error } = await supabase

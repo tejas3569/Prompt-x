@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 import { SavePromptRequestSchema } from "@/lib/security/validation";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -28,6 +29,14 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
 
+  const rate = checkRateLimit(`prompts-read:${user.id}`);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: rate.reason ?? "Too many requests." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
+
   const { searchParams } = new URL(request.url);
   const filter = searchParams.get("filter"); // 'saved' | 'favorites' | 'all'
   const category = searchParams.get("category");
@@ -53,7 +62,7 @@ export async function GET(request: Request) {
   }
 
   if (queryText) {
-    const escaped = queryText.replace(/[%_,]/g, "");
+    const escaped = queryText.slice(0, 120).replace(/[%_,().\\]/g, "");
     if (escaped) {
       query = query.or(
         `title.ilike.%${escaped}%,original_input.ilike.%${escaped}%,enhanced_prompt.ilike.%${escaped}%`
@@ -66,11 +75,14 @@ export async function GET(request: Request) {
   if (error) {
     const missingTable =
       error.message?.includes("does not exist") || error.code === "42P01";
+    if (!missingTable) {
+      console.error("[API Error] GET /api/prompts:", error.message);
+    }
     return NextResponse.json(
       {
         error: missingTable
           ? "Database table 'prompts' does not exist yet. Run supabase/schema.sql in your Supabase SQL Editor."
-          : `Failed to load prompt history: ${error.message}`,
+          : "Failed to load prompt history.",
       },
       { status: 500 }
     );
@@ -104,6 +116,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
 
+  const rate = checkRateLimit(`prompts-read:${user.id}`);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: rate.reason ?? "Too many requests." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -131,11 +151,14 @@ export async function POST(request: Request) {
   if (error) {
     const missingTable =
       error.message?.includes("does not exist") || error.code === "42P01";
+    if (!missingTable) {
+      console.error("[API Error] POST /api/prompts:", error.message);
+    }
     return NextResponse.json(
       {
         error: missingTable
           ? "Database table 'prompts' does not exist yet. Run supabase/schema.sql in your Supabase SQL Editor."
-          : `Failed to save prompt: ${error.message}`,
+          : "Failed to save prompt.",
       },
       { status: 500 }
     );

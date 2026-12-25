@@ -35,6 +35,7 @@ import {
 } from "@/components/skills/SkillPreviewRenderer";
 import { SkillLogo } from "@/components/skills/SkillLogo";
 import { copyTextToClipboard } from "@/lib/utils/export";
+import { isSafeHttpUrl } from "@/lib/security/skill-validation";
 import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import { prepareSkillFileForUpload, type ExtractedZipSkill } from "@/lib/skills/file-compress";
 import { parseSkillMarkdown } from "@/lib/skills/parser";
@@ -478,6 +479,7 @@ export function SkillImportModal({
 
                   {!marketplaceSkill.isCurated &&
                     marketplaceSkill.repoUrl &&
+                    isSafeHttpUrl(marketplaceSkill.repoUrl) &&
                     !/github\.com/i.test(marketplaceSkill.repoUrl) && (
                       <a
                         href={marketplaceSkill.repoUrl}
@@ -545,15 +547,17 @@ export function SkillImportModal({
                     <div className="text-xs text-amber-200">
                       {marketplaceSkill.eligibilityReason}
                     </div>
-                    <a
-                      href={marketplaceSkill.purchaseUrl || marketplaceSkill.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#CC5500] px-3.5 py-2 text-xs font-semibold text-[#EFF1F0] hover:bg-[#df620a]"
-                    >
-                      View Source Listing
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
+                    {isSafeHttpUrl(marketplaceSkill.purchaseUrl || marketplaceSkill.sourceUrl) && (
+                      <a
+                        href={marketplaceSkill.purchaseUrl || marketplaceSkill.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#CC5500] px-3.5 py-2 text-xs font-semibold text-[#EFF1F0] hover:bg-[#df620a]"
+                      >
+                        View Source Listing
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    )}
                   </div>
                 ) : (
                   <>

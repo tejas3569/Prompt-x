@@ -117,10 +117,15 @@ export function getClientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
     const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
+    if (first && /^[0-9a-fA-F.:]+$/.test(first) && first.length <= 64) {
+      return first;
+    }
   }
   const realIp = request.headers.get("x-real-ip")?.trim();
-  return realIp || "local-client";
+  if (realIp && /^[0-9a-fA-F.:]+$/.test(realIp) && realIp.length <= 64) {
+    return realIp;
+  }
+  return "local-client";
 }
 
 export interface PasswordCheckResult {

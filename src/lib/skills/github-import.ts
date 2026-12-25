@@ -31,10 +31,35 @@ export interface GitHubImportResult {
   discoveredSkills?: ExtractedZipSkill[];
 }
 
+const ALLOWED_GITHUB_HOSTS = new Set([
+  "github.com",
+  "raw.githubusercontent.com",
+  "api.github.com",
+]);
+const MAX_FETCH_BYTES = 2_000_000;
+
+function isAllowedGitHubUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    return (
+      parsed.protocol === "https:" &&
+      !parsed.username &&
+      !parsed.password &&
+      !parsed.port &&
+      ALLOWED_GITHUB_HOSTS.has(parsed.hostname)
+    );
+  } catch {
+    return false;
+  }
+}
+
 async function fetchTextSafe(
   url: string,
   accept = "text/plain"
 ): Promise<{ ok: boolean; status: number; text: string }> {
+  if (!isAllowedGitHubUrl(url)) {
+    return { ok: false, status: 400, text: "" };
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
@@ -43,9 +68,17 @@ async function fetchTextSafe(
         Accept: accept,
         "User-Agent": getUserAgent(),
       },
+      redirect: "follow",
       signal: controller.signal,
     });
-    const text = res.ok ? await res.text() : "";
+    if (res.url && !isAllowedGitHubUrl(res.url)) {
+      return { ok: false, status: 403, text: "" };
+    }
+    const contentLength = Number.parseInt(res.headers.get("content-length") ?? "0", 10);
+    if (Number.isFinite(contentLength) && contentLength > MAX_FETCH_BYTES) {
+      return { ok: false, status: 413, text: "" };
+    }
+    const text = res.ok ? (await res.text()).slice(0, MAX_FETCH_BYTES) : "";
     return { ok: res.ok, status: res.status, text };
   } catch {
     return { ok: false, status: 503, text: "" };
@@ -62,6 +95,19 @@ export async function importSkillFromGitHubUrl(
     parsedUrl = new URL(inputUrl.trim());
   } catch {
     return { ok: false, status: 400, error: "Invalid URL format." };
+  }
+
+  if (
+    parsedUrl.protocol !== "https:" ||
+    parsedUrl.username ||
+    parsedUrl.password ||
+    parsedUrl.port
+  ) {
+    return {
+      ok: false,
+      status: 400,
+      error: "Only standard https://github.com or https://raw.githubusercontent.com URLs are supported.",
+    };
   }
 
   // Raw file import (raw.githubusercontent.com/<owner>/<repo>/<branch>/<path>)
