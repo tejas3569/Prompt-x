@@ -354,7 +354,7 @@ export function BeforeAfterShowcase() {
             </p>
           </div>
 
-          <SkillwickBorderBeam borderRadius={12} fullWidth={false} className="max-w-full shrink-0">
+          <SkillwickBorderBeam borderRadius={12} fullWidth={false} className="max-w-full sm:shrink-0">
             <GooeyPills
               items={SHOWCASE_EXAMPLES.map((ex) => ({
                 id: ex.id,
@@ -365,8 +365,8 @@ export function BeforeAfterShowcase() {
               fill="#EA580C"
               radius={8}
               className="rounded-xl border border-border-subtle bg-surface p-1"
-              itemsClassName="flex flex-nowrap items-center gap-2 overflow-x-auto sm:overflow-visible"
-              buttonClassName="rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium whitespace-nowrap shrink-0"
+              itemsClassName="flex flex-wrap items-center gap-1 sm:flex-nowrap sm:gap-2"
+              buttonClassName="rounded-lg px-2 py-2 text-[11px] sm:px-3.5 sm:py-2 sm:text-sm font-medium whitespace-nowrap shrink-0"
             />
           </SkillwickBorderBeam>
         </div>
