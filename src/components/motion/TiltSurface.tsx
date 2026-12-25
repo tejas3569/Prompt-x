@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useSyncExternalStore } from "react";
+import { subscribeResize, subscribeScroll } from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
 
 function subscribeFinePointer(cb: () => void) {
@@ -33,6 +34,8 @@ export function TiltSurface({
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number>(0);
+  const rectRef = useRef<DOMRect | null>(null);
+  const rectDirtyRef = useRef(true);
   const finePointer = useSyncExternalStore(
     subscribeFinePointer,
     getFinePointerSnapshot,
@@ -42,15 +45,33 @@ export function TiltSurface({
   const enabled = finePointer;
 
   useEffect(() => {
+    const markDirty = () => {
+      rectDirtyRef.current = true;
+    };
+    const unsubScroll = subscribeScroll(markDirty);
+    const unsubResize = subscribeResize(markDirty);
     return () => {
+      unsubScroll();
+      unsubResize();
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
+  const handleEnter = () => {
+    if (!enabled || !ref.current) return;
+    rectRef.current = ref.current.getBoundingClientRect();
+    rectDirtyRef.current = false;
+    ref.current.style.willChange = "transform";
+  };
+
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!enabled || !ref.current) return;
     const target = ref.current;
-    const rect = target.getBoundingClientRect();
+    if (rectDirtyRef.current || !rectRef.current) {
+      rectRef.current = target.getBoundingClientRect();
+      rectDirtyRef.current = false;
+    }
+    const rect = rectRef.current;
     const px = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
     const py = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
     const rx = (-py * maxTiltDeg).toFixed(2);
@@ -69,11 +90,13 @@ export function TiltSurface({
     ref.current.style.transition = "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)";
     ref.current.style.transform =
       "perspective(1000px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)";
+    ref.current.style.willChange = "auto";
   };
 
   return (
     <div
       ref={ref}
+      onPointerEnter={handleEnter}
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
       className={cn(className)}

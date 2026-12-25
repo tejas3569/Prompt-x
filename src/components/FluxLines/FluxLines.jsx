@@ -359,6 +359,10 @@ const FluxLines = ({
       raf = 0;
       if (!visible || document.hidden) return;
       const s = settingsRef.current;
+      if (s.paused && !reduce) {
+        last = 0;
+        return;
+      }
       if (s.maxFps < 58 && lastDraw > 0 && now - lastDraw < 1000 / s.maxFps - 2) {
         raf = requestAnimationFrame(frame);
         return;
@@ -392,7 +396,14 @@ const FluxLines = ({
       if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
     };
 
+    let cachedRect = null;
+    let rectDirty = true;
+    const markRectDirty = () => {
+      rectDirty = true;
+    };
+
     const resize = () => {
+      rectDirty = true;
       const s = settingsRef.current;
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
@@ -404,7 +415,11 @@ const FluxLines = ({
     };
 
     const locate = event => {
-      const rect = container.getBoundingClientRect();
+      if (rectDirty || !cachedRect) {
+        cachedRect = container.getBoundingClientRect();
+        rectDirty = false;
+      }
+      const rect = cachedRect;
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
       const ratio = canvas.width / Math.max(1, rect.width);
@@ -457,6 +472,7 @@ const FluxLines = ({
       }
     });
     intersection.observe(container);
+    window.addEventListener('scroll', markRectDirty, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     window.addEventListener('pointerup', onPointerUp, { passive: true });
@@ -482,6 +498,7 @@ const FluxLines = ({
       wakeRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();
+      window.removeEventListener('scroll', markRectDirty);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);

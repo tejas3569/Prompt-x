@@ -113,7 +113,8 @@ export function LiquidMetalButton({
   className?: string;
 }) {
   const [mounted, setMounted] = useState(false);
-  const [inView, setInView] = useState(true);
+  const [inView, setInView] = useState(false);
+  const [hasEnteredView, setHasEnteredView] = useState(false);
   const [scrolling, setScrolling] = useState(false);
   const [finePointer, setFinePointer] = useState(true);
   const [webglReady, setWebglReady] = useState(true);
@@ -181,9 +182,12 @@ export function LiquidMetalButton({
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        if (entry) setInView(entry.isIntersecting);
+        if (entry) {
+          setInView(entry.isIntersecting);
+          if (entry.isIntersecting) setHasEnteredView(true);
+        }
       },
-      { rootMargin: "140px", threshold: 0.01 }
+      { rootMargin: "40px", threshold: 0.01 }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -225,6 +229,8 @@ export function LiquidMetalButton({
     </div>
   );
 
+  const shouldMountMetal = mounted && (!finePointer || hasEnteredView);
+
   if (mounted && !webglReady) {
     return fallbackButton;
   }
@@ -237,7 +243,7 @@ export function LiquidMetalButton({
         "active:scale-[0.98] transition-transform duration-150"
       )}
     >
-      {mounted ? (
+      {shouldMountMetal ? (
         <MetalErrorBoundary fallback={fallbackButton}>
           <MetalFx
             preset={preset}

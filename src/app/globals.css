@@ -162,9 +162,69 @@
   contain: layout style;
 }
 
+@keyframes skillwick-gpu-beam-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* Desktop-only pure GPU-composited border beam (matches border-beam sunset look at locked 60 FPS) */
+.skillwick-gpu-beam-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  overflow: hidden;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.skillwick-gpu-beam-spinner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 220%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 215deg,
+    rgba(234, 88, 12, 0.25) 248deg,
+    #ea580c 282deg,
+    #f97316 308deg,
+    #fbbf24 330deg,
+    rgba(255, 224, 150, 0.92) 344deg,
+    rgba(234, 88, 12, 0.18) 356deg,
+    transparent 360deg
+  );
+  animation: skillwick-gpu-beam-spin var(--sw-beam-dur, 3.2s) linear infinite;
+  will-change: transform;
+}
+
+.skillwick-gpu-beam-glow {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(234, 88, 12, 0.24),
+    0 0 22px -6px rgba(234, 88, 12, var(--sw-beam-glow-op, 0.42));
+}
+
+.skillwick-gpu-beam-paused .skillwick-gpu-beam-spinner {
+  animation-play-state: paused;
+}
+
 @media (min-width: 1024px) {
   .skillwick-beam-layer {
-    contain: strict;
+    contain: layout style paint;
     transform: translateZ(0);
     backface-visibility: hidden;
   }

@@ -45,7 +45,7 @@ export function HeroFluxBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden lg:[contain:strict] lg:[transform:translateZ(0)] lg:[backface-visibility:hidden]"
     >
       {/* Dimmed orange CSS glow fallback when WebGL2 is unavailable or before mount */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_18%,rgba(234,88,12,0.12),rgba(217,119,6,0.05)_42%,rgba(7,9,11,0)_76%)]" />

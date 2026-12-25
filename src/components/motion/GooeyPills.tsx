@@ -151,7 +151,7 @@ export function GooeyPills<T extends string>({
   }, [fill, hasRect, radius, rh, rw, rx, ry]);
 
   return (
-    <div className={className}>
+    <div className={cn(className, "lg:[isolation:isolate] lg:[transform:translateZ(0)]")}>
       <div ref={trackRef} className={cn("relative", itemsClassName)}>
         {liquidLayer}
 

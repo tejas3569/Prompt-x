@@ -334,47 +334,52 @@ export function PromptLibraryPanel({
 
   return (
     <div className="space-y-6">
-      {/* 1. Simple, Friendly Welcome Guide (Understand in 3 Seconds) */}
-      <section className="rounded-2xl border border-border-subtle bg-surface p-5 sm:p-7">
-        <div className="space-y-4">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="space-y-1.5 max-w-2xl">
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
+      {/* 1. Simple, Friendly Welcome Guide (Compact editorial rail on desktop; full guide on mobile) */}
+      <section className="rounded-2xl border border-border-subtle bg-surface p-5 sm:p-7 lg:px-6 lg:py-4 lg:bg-[linear-gradient(120deg,rgba(234,88,12,0.06)_0%,rgba(14,18,22,1)_42%,rgba(14,18,22,1)_100%)]">
+        <div className="space-y-4 lg:space-y-0 lg:flex lg:items-center lg:justify-between lg:gap-5">
+          <div className="space-y-1.5 max-w-2xl lg:space-y-1 lg:min-w-0">
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-xl sm:text-2xl lg:text-lg font-bold tracking-tight text-ink">
                 500+ ready-to-use AI prompts
               </h2>
-              <p className="text-sm text-ink-secondary leading-relaxed">
-                Pick a topic, open a prompt, fill in any blanks, and copy it straight into{" "}
-                <span className="text-ink">ChatGPT, Claude, Gemini, Image AI, or Video AI</span>.
-              </p>
+              <span className="hidden lg:inline-flex items-center rounded-full border border-[#EA580C]/30 bg-[#EA580C]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#FB923C]">
+                Curated &amp; CC0
+              </span>
             </div>
-            <SkillwickBotRoster size={28} className="shrink-0 self-start" />
+            <p className="text-sm lg:text-[13px] text-ink-secondary leading-relaxed">
+              Pick a topic, open a prompt, fill in any blanks, and copy it straight into{" "}
+              <span className="text-ink">ChatGPT, Claude, Gemini, Image AI, or Video AI</span>.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 pt-1">
-            <div className="flex items-center gap-3 rounded-xl border border-border-subtle bg-[#07090B] px-4 py-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EA580C]/18 font-mono text-xs font-bold text-[#FB923C]">
-                1
-              </span>
-              <span className="text-xs sm:text-sm text-ink-secondary">
-                <strong className="text-ink">Pick a prompt</strong> below
-              </span>
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-2 lg:shrink-0">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 pt-1 lg:pt-0 lg:flex lg:items-center lg:gap-2 order-2 lg:order-1">
+              <div className="flex items-center gap-3 rounded-xl border border-border-subtle bg-[#07090B] px-4 py-3 lg:gap-2 lg:px-3 lg:py-2">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EA580C]/18 font-mono text-xs font-bold text-[#FB923C] lg:h-5 lg:w-5 lg:text-[10px]">
+                  1
+                </span>
+                <span className="text-xs sm:text-sm lg:text-xs text-ink-secondary whitespace-nowrap">
+                  <strong className="text-ink">Pick</strong><span className="lg:hidden"> a prompt below</span>
+                </span>
+              </div>
+              <div className="flex items-center gap-3 rounded-xl border border-border-subtle bg-[#07090B] px-4 py-3 lg:gap-2 lg:px-3 lg:py-2">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EA580C]/18 font-mono text-xs font-bold text-[#FB923C] lg:h-5 lg:w-5 lg:text-[10px]">
+                  2
+                </span>
+                <span className="text-xs sm:text-sm lg:text-xs text-ink-secondary whitespace-nowrap">
+                  <strong className="text-ink">Fill blanks</strong><span className="lg:hidden"> (if needed)</span>
+                </span>
+              </div>
+              <div className="flex items-center gap-3 rounded-xl border border-border-subtle bg-[#07090B] px-4 py-3 lg:gap-2 lg:px-3 lg:py-2">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EA580C]/18 font-mono text-xs font-bold text-[#FB923C] lg:h-5 lg:w-5 lg:text-[10px]">
+                  3
+                </span>
+                <span className="text-xs sm:text-sm lg:text-xs text-ink-secondary whitespace-nowrap">
+                  <strong className="text-ink">Copy &amp; paste</strong><span className="lg:hidden"> into your AI app</span>
+                </span>
+              </div>
             </div>
-            <div className="flex items-center gap-3 rounded-xl border border-border-subtle bg-[#07090B] px-4 py-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EA580C]/18 font-mono text-xs font-bold text-[#FB923C]">
-                2
-              </span>
-              <span className="text-xs sm:text-sm text-ink-secondary">
-                <strong className="text-ink">Fill in the blanks</strong> (if needed)
-              </span>
-            </div>
-            <div className="flex items-center gap-3 rounded-xl border border-border-subtle bg-[#07090B] px-4 py-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EA580C]/18 font-mono text-xs font-bold text-[#FB923C]">
-                3
-              </span>
-              <span className="text-xs sm:text-sm text-ink-secondary">
-                <strong className="text-ink">Copy &amp; paste</strong> into your AI app
-              </span>
-            </div>
+            <SkillwickBotRoster size={26} className="shrink-0 self-start lg:self-auto order-1 lg:order-2 lg:ml-1" />
           </div>
         </div>
       </section>
@@ -682,29 +687,30 @@ export function PromptLibraryPanel({
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
           {catalogResult.items.map((item) => {
             const isSaved = savedSet.has(item.id);
             const isCopied = copiedId === item.id;
             const friendlyTopic = FRIENDLY_CATEGORY_LABEL[item.category];
             const bestFor = LLM_META_BY_ID[item.primaryLlm].shortLabel;
+            const desktopSnippet = item.prompt.replace(/\s+/g, " ").trim().slice(0, 125);
 
             return (
               <article
                 key={item.id}
                 onClick={() => setActivePrompt(item)}
-                className="group flex flex-col justify-between rounded-2xl border border-border-subtle bg-surface p-5 transition-[border-color,background-color] duration-150 hover:border-border-strong hover:bg-[#11161B] cursor-pointer"
+                className="group flex flex-col justify-between rounded-2xl border border-border-subtle bg-surface p-5 transition-[border-color,background-color] duration-150 hover:border-border-strong hover:bg-[#11161B] lg:transition-[transform,border-color,background-color,box-shadow] lg:duration-200 lg:hover:-translate-y-0.5 lg:hover:border-[#EA580C]/45 lg:hover:shadow-[0_16px_36px_rgba(0,0,0,0.5),0_0_0_1px_rgba(234,88,12,0.16)] cursor-pointer"
               >
                 <div className="space-y-3">
                   {/* Top Row: Plain topic + Recommended badge + Bookmark */}
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary lg:rounded-md lg:border lg:border-border-subtle lg:bg-[#07090B] lg:px-2 lg:py-1 lg:text-[11px]">
                         {CATEGORY_ICONS[item.category]}
                         {friendlyTopic}
                       </span>
                       {item.source === "skillwick" && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#EA580C]/15 px-2 py-0.5 text-[11px] font-medium text-[#FB923C]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#EA580C]/15 px-2 py-0.5 text-[11px] font-medium text-[#FB923C] lg:border lg:border-[#EA580C]/25">
                           <Star className="h-3 w-3 fill-current" />
                           Best pick
                         </span>
@@ -734,14 +740,19 @@ export function PromptLibraryPanel({
                     <h3 className="text-base font-semibold leading-snug text-ink group-hover:text-[#FB923C] transition-colors">
                       {item.title}
                     </h3>
-                    <p className="text-sm text-ink-secondary leading-relaxed line-clamp-2">
+                    <p className="text-sm lg:text-[13px] text-ink-secondary leading-relaxed line-clamp-2">
                       {item.summary}
                     </p>
                   </div>
 
+                  {/* Subtle Desktop Prompt Snippet Preview */}
+                  <div className="hidden lg:block rounded-lg border border-border-subtle/80 bg-[#07090B]/75 px-3 py-2 font-mono text-[11px] leading-relaxed text-ink-muted line-clamp-2">
+                    {desktopSnippet}…
+                  </div>
+
                   {/* Simple Human-Readable Info */}
                   <p className="text-xs text-ink-muted">
-                    Best for <span className="text-ink-secondary">{bestFor}</span>
+                    Best for <span className="text-ink-secondary font-medium">{bestFor}</span>
                     {item.variables.length > 0 && (
                       <>
                         {" "}
@@ -755,7 +766,7 @@ export function PromptLibraryPanel({
                   </p>
                 </div>
 
-                {/* Clear Primary & Secondary Action Buttons */}
+                {/* Clear Primary & Secondary Action Buttons (Refined editorial styling on desktop) */}
                 <div className="mt-5 flex items-center gap-2 pt-4 border-t border-border-subtle/70">
                   <button
                     type="button"
@@ -763,7 +774,7 @@ export function PromptLibraryPanel({
                       e.stopPropagation();
                       setActivePrompt(item);
                     }}
-                    className="flex-1 rounded-xl bg-[#EA580C] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#DC4F08] cursor-pointer"
+                    className="flex-1 rounded-xl bg-[#EA580C] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#DC4F08] lg:rounded-lg lg:py-2 lg:text-[13px] lg:font-semibold lg:bg-[#EA580C]/16 lg:text-[#FDBA74] lg:border lg:border-[#EA580C]/35 lg:group-hover:bg-[#EA580C] lg:group-hover:text-white lg:group-hover:border-[#EA580C] cursor-pointer"
                   >
                     Use Prompt
                   </button>
@@ -771,7 +782,7 @@ export function PromptLibraryPanel({
                   <button
                     type="button"
                     onClick={(e) => void quickCopy(e, item)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border-subtle bg-[#07090B] px-3.5 py-2.5 text-sm font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-ink cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border-subtle bg-[#07090B] px-3.5 py-2.5 text-sm font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-ink lg:rounded-lg lg:py-2 lg:text-[13px] cursor-pointer"
                     aria-label={`Copy ${item.title}`}
                   >
                     {isCopied ? (
