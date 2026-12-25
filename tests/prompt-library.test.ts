@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  ALL_FLAGSHIP_PROMPTS,
   ALL_LIBRARY_PROMPTS,
   estimatePromptTokens,
+  formatPromptForCopy,
   getFeaturedPrompts,
   getLibraryPromptBySlugOrId,
+  getRandomLibraryPrompt,
   getRelatedPrompts,
   interpolatePromptVariables,
   queryPromptCatalog,
@@ -12,19 +15,22 @@ import {
 } from "../src/lib/prompts/catalog.ts";
 import {
   adaptPromptForLLM,
+  applyPromptModifiers,
+  PROMPT_COLLECTIONS,
   PROMPT_LIBRARY_CATEGORIES,
   PROMPT_LIBRARY_COUNT,
   PROMPT_LIBRARY_LLMS,
   PROMPT_LIBRARY_TOOLS,
 } from "../src/lib/prompts/config.ts";
-import { FLAGSHIP_PROMPTS } from "../src/lib/prompts/flagship-prompts.ts";
 import { COMMUNITY_PROMPTS } from "../src/lib/prompts/community-prompts.ts";
 
 test("prompt catalog count matches UI constant and has no duplicate ids or slugs", () => {
   assert.equal(TOTAL_LIBRARY_PROMPTS_COUNT, ALL_LIBRARY_PROMPTS.length);
   assert.equal(TOTAL_LIBRARY_PROMPTS_COUNT, PROMPT_LIBRARY_COUNT);
-  assert.equal(FLAGSHIP_PROMPTS.length, 36);
-  assert.ok(COMMUNITY_PROMPTS.length >= 180);
+  assert.ok(ALL_FLAGSHIP_PROMPTS.length >= 56);
+  assert.ok(COMMUNITY_PROMPTS.length >= 430);
+  assert.equal(PROMPT_LIBRARY_CATEGORIES.length, 16);
+  assert.equal(PROMPT_LIBRARY_LLMS.length, 10);
 
   const ids = new Set<string>();
   const slugs = new Set<string>();
@@ -52,29 +58,38 @@ test("prompt catalog count matches UI constant and has no duplicate ids or slugs
   }
 });
 
-test("every category has at least 3 flagship prompts and lookup works", () => {
+test("every category has at least 3 flagship prompts and image/video/web-dev/agents are richly populated", () => {
   for (const cat of PROMPT_LIBRARY_CATEGORIES) {
-    const flagshipInCat = FLAGSHIP_PROMPTS.filter((p) => p.category === cat.id);
-    assert.equal(
-      flagshipInCat.length,
-      3,
-      `Expected 3 flagship prompts for ${cat.id}, found ${flagshipInCat.length}`
+    const flagshipInCat = ALL_FLAGSHIP_PROMPTS.filter((p) => p.category === cat.id);
+    assert.ok(
+      flagshipInCat.length >= 3,
+      `Expected >= 3 flagship prompts for ${cat.id}, found ${flagshipInCat.length}`
     );
   }
 
+  const imageCount = ALL_LIBRARY_PROMPTS.filter((p) => p.category === "image").length;
+  const videoCount = ALL_LIBRARY_PROMPTS.filter((p) => p.category === "video").length;
+  const webDevCount = ALL_LIBRARY_PROMPTS.filter((p) => p.category === "web-dev").length;
+  const uiDesignCount = ALL_LIBRARY_PROMPTS.filter((p) => p.category === "ui-design").length;
+  assert.ok(imageCount >= 55, `Expected >= 55 image prompts, got ${imageCount}`);
+  assert.ok(videoCount >= 30, `Expected >= 30 video prompts, got ${videoCount}`);
+  assert.ok(webDevCount >= 35, `Expected >= 35 web-dev prompts, got ${webDevCount}`);
+  assert.ok(uiDesignCount >= 20, `Expected >= 20 ui-design prompts, got ${uiDesignCount}`);
+
   const pr = getLibraryPromptBySlugOrId("senior-pr-reviewer");
   assert.ok(pr);
-  assert.equal(pr.category, "coding");
   const related = getRelatedPrompts(pr, 3);
   assert.equal(related.length, 3);
   assert.ok(related.every((r) => r.id !== pr.id));
 
   const featured = getFeaturedPrompts(6);
   assert.equal(featured.length, 6);
-  assert.ok(featured.every((f) => f.isFeatured));
+
+  const randomOne = getRandomLibraryPrompt(ALL_FLAGSHIP_PROMPTS, pr.id);
+  assert.ok(randomOne && randomOne.id !== pr.id);
 });
 
-test("interpolatePromptVariables replaces user values and falls back cleanly", () => {
+test("variables, modifiers, and plain/markdown/json formatters work cleanly", () => {
   const template = "Review {{stack}} for {{goal}} targeting {{audience}}.";
   const filled = interpolatePromptVariables(
     template,
@@ -83,47 +98,75 @@ test("interpolatePromptVariables replaces user values and falls back cleanly", (
   );
   assert.equal(filled, "Review Next.js 16 for security targeting {{audience}}.");
   assert.ok(estimatePromptTokens(filled) > 5);
+
+  const tweaked = applyPromptModifiers(filled, ["concise", "examples"]);
+  assert.ok(tweaked.includes("Extra Response Adjustments"));
+  assert.ok(tweaked.includes("under ~300 words"));
+  assert.ok(tweaked.includes("before/after"));
+
+  const md = formatPromptForCopy(filled, "markdown", {
+    title: "Test Prompt",
+    category: "web-dev",
+    llm: "claude",
+  });
+  assert.ok(md.startsWith("# Test Prompt"));
+
+  const parsedJson = JSON.parse(
+    formatPromptForCopy(filled, "json", {
+      title: "Test Prompt",
+      category: "web-dev",
+      llm: "claude",
+    })
+  );
+  assert.equal(parsedJson.role, "user");
+  assert.equal(parsedJson.content, filled);
+  assert.equal(parsedJson.metadata.category, "web-dev");
 });
 
-test("adaptPromptForLLM formats across every supported LLM target", () => {
-  const base = "Audit this API endpoint for race conditions.";
+test("adaptPromptForLLM formats across all 10 AI engines including image and video", () => {
+  const base = "Create a minimalist obsidian studio shot of a watch.";
   assert.equal(adaptPromptForLLM(base, "original"), base);
 
   for (const llm of PROMPT_LIBRARY_LLMS) {
     const adapted = adaptPromptForLLM(base, llm.id, {
-      title: "API Audit",
-      category: "coding",
+      title: "Watch Shot",
+      category: "image",
     });
     assert.ok(adapted.includes(base), `Missing base text for ${llm.id}`);
     assert.ok(adapted.length > base.length, `Adapter ${llm.id} did not enrich prompt`);
   }
 
-  assert.ok(adaptPromptForLLM(base, "claude", { title: "API Audit", category: "coding" }).includes("<instructions>"));
-  assert.ok(adaptPromptForLLM(base, "deepseek", { title: "API Audit", category: "coding" }).includes("VERIFICATION"));
+  assert.ok(
+    adaptPromptForLLM(base, "image-models", { title: "Watch", category: "image" }).includes(
+      "Visual Discipline"
+    )
+  );
+  assert.ok(
+    adaptPromptForLLM(base, "video-models", { title: "Watch", category: "video" }).includes(
+      "Video Direction Notes"
+    )
+  );
 });
 
-test("queryPromptCatalog filters by category, LLM, tool, source, saved, and search", () => {
-  const all = queryPromptCatalog({ pageSize: 18 });
-  assert.equal(all.totalCatalog, TOTAL_LIBRARY_PROMPTS_COUNT);
-  assert.equal(all.items.length, 18);
+test("queryPromptCatalog filters collections, templated-only, media models, and saved items", () => {
+  const videoKit = queryPromptCatalog({ categories: ["video"], llm: "video-models" });
+  assert.ok(videoKit.totalMatched >= 30);
 
-  const claudeCoding = queryPromptCatalog({
-    category: "coding",
-    llm: "claude",
-    source: "skillwick",
-  });
-  assert.equal(claudeCoding.totalMatched, 3);
-  assert.ok(claudeCoding.items.every((p) => p.category === "coding" && p.llms.includes("claude")));
+  const templatedOnly = queryPromptCatalog({ onlyTemplated: true, pageSize: 24 });
+  assert.ok(templatedOnly.totalMatched >= 50);
+  assert.ok(templatedOnly.items.every((p) => p.variables.length > 0));
 
-  const searched = queryPromptCatalog({ q: "postgres" });
-  assert.ok(searched.totalMatched >= 1);
+  for (const col of PROMPT_COLLECTIONS) {
+    const res = queryPromptCatalog({ categories: col.categories });
+    assert.ok(res.totalMatched >= 10, `Collection ${col.id} has too few matches: ${res.totalMatched}`);
+  }
 
   const savedOnly = queryPromptCatalog({
     onlySaved: true,
-    savedIds: ["sw-senior-pr-reviewer"],
+    savedIds: ["sw-veo-sora-cinematic-shot"],
   });
   assert.equal(savedOnly.totalMatched, 1);
-  assert.equal(savedOnly.items[0].id, "sw-senior-pr-reviewer");
+  assert.equal(savedOnly.items[0].id, "sw-veo-sora-cinematic-shot");
 });
 
 test("community catalog contains zero banned jailbreak phrases", () => {

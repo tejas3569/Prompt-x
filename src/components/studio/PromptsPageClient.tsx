@@ -45,7 +45,7 @@ export function PromptsPageClient() {
             />
           </h1>
           <p className="text-xs sm:text-sm text-ink-secondary">
-            Curated, variable-ready prompt templates optimized across 8 major LLMs.
+            Curated templates for code, web dev, UI design, image &amp; video generation across 10 AI engines.
           </p>
         </div>
 

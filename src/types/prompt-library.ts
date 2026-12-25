@@ -6,10 +6,17 @@ export type PromptLibraryLLM =
   | "perplexity"
   | "grok"
   | "copilot"
-  | "llama";
+  | "llama"
+  | "image-models"
+  | "video-models";
 
 export type PromptLibraryCategory =
+  | "web-dev"
+  | "ui-design"
+  | "image"
+  | "video"
   | "coding"
+  | "agents"
   | "analysis"
   | "marketing"
   | "writing"
@@ -17,26 +24,34 @@ export type PromptLibraryCategory =
   | "email"
   | "legal"
   | "studying"
-  | "design"
-  | "image"
   | "data"
-  | "productivity";
+  | "productivity"
+  | "career";
 
 export type PromptLibraryTool =
   | "artifacts"
-  | "deep-research"
   | "extended-thinking"
+  | "deep-research"
   | "code-agent"
-  | "image-editor"
+  | "image-gen"
+  | "video-script"
+  | "ui-motion"
   | "structured-json"
   | "writing-voice"
   | "workflow";
+
+export type PromptModifierId =
+  | "concise"
+  | "detailed"
+  | "step-by-step"
+  | "examples"
+  | "beginner";
 
 export type PromptDifficulty = "Starter" | "Pro" | "Expert";
 
 export type PromptSourceType = "skillwick" | "community-cc0";
 
-export type PromptLibrarySort = "featured" | "popular" | "newest" | "title";
+export type PromptLibrarySort = "featured" | "popular" | "templated" | "title";
 
 export interface PromptVariable {
   key: string;
@@ -68,9 +83,7 @@ export interface LibraryPrompt {
   estimatedTokens: number;
   proTip?: string;
   exampleOutput?: string;
-  /** Compatible AI target in Skillwick Prompt Enhancer */
   studioPlatform?: "universal" | "chatgpt" | "gemini" | "claude" | "deepseek" | "copilot";
-  /** Compatible category in Skillwick Prompt Enhancer */
   studioCategory?:
     | "General"
     | "Software Engineering"
@@ -88,6 +101,7 @@ export interface PromptCategoryMeta {
   shortLabel: string;
   description: string;
   accentHex: string;
+  group: "Build & Create" | "Strategy & Growth" | "Knowledge & Ops";
   studioCategory: NonNullable<LibraryPrompt["studioCategory"]>;
 }
 
@@ -98,6 +112,7 @@ export interface PromptLLMMeta {
   models: string;
   accentHex: string;
   tagline: string;
+  kind: "text" | "media";
   studioPlatform: NonNullable<LibraryPrompt["studioPlatform"]>;
 }
 
@@ -108,13 +123,24 @@ export interface PromptToolMeta {
   description: string;
 }
 
+export interface PromptCollectionPreset {
+  id: string;
+  label: string;
+  description: string;
+  accentHex: string;
+  categories: PromptLibraryCategory[];
+  llms?: PromptLibraryLLM[];
+}
+
 export interface PromptCatalogQuery {
   q?: string;
   category?: PromptLibraryCategory | "all";
+  categories?: PromptLibraryCategory[];
   llm?: PromptLibraryLLM | "all";
   tool?: PromptLibraryTool | "all";
   source?: PromptSourceType | "all";
   difficulty?: PromptDifficulty | "all";
+  onlyTemplated?: boolean;
   sort?: PromptLibrarySort;
   onlySaved?: boolean;
   savedIds?: string[];
@@ -133,4 +159,5 @@ export interface PromptCatalogResult {
   llmCounts: Record<string, number>;
   toolCounts: Record<string, number>;
   sourceCounts: Record<PromptSourceType, number>;
+  templatedCount: number;
 }

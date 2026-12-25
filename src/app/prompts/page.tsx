@@ -4,16 +4,16 @@ import { PromptsPageClient } from "@/components/studio/PromptsPageClient";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 export const metadata: Metadata = {
-  title: "Prompt Library — 229+ Curated Prompts for Claude, ChatGPT, Gemini & Every LLM",
+  title: "Prompt Library — 493+ Curated Prompts for Code, Design, Image, Video & Every LLM",
   description:
-    "Browse 229+ copy-ready AI prompts with live variable filling and one-click formatting for Claude, ChatGPT, Gemini, DeepSeek, Perplexity, Grok, Microsoft Copilot, and Llama.",
+    "Browse 493+ copy-ready AI prompts across 16 categories (Web Dev, UI Design, Image Gen, Video, Coding, AI Agents, Marketing, Career & more) with live variables, remix tweaks, and formatting for 10 AI engines.",
   alternates: {
     canonical: "/prompts",
   },
   openGraph: {
-    title: "Skillwick Prompt Library — Multi-LLM Prompt Templates",
+    title: "Skillwick Prompt Library — Multi-LLM, Image & Video Prompt Templates",
     description:
-      "Curated coding, analysis, marketing, writing, startup, email, legal, study, design, image, data, and productivity prompts with live variables.",
+      "Curated prompts for Claude, ChatGPT, Gemini, DeepSeek, Perplexity, Grok, Copilot, Llama, Midjourney/FLUX, and Veo/Sora/Runway.",
     url: "/prompts",
   },
 };

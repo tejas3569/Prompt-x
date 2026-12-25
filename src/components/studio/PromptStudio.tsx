@@ -489,8 +489,8 @@ export function PromptStudio() {
             <TypewriterCycle
               phrases={[
                 "7 Prompt Modes",
-                "229 Curated Prompts",
-                "8 LLM Targets",
+                `${PROMPT_LIBRARY_COUNT} Curated Prompts`,
+                "10 AI Engines",
                 "1-Click .md Export",
               ]}
               className="text-[#EFF1F0]"
