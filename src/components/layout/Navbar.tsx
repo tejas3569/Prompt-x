@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils/cn";
 
 const NAV_LINKS = [
   { href: "/studio", label: "Studio" },
+  { href: "/prompts", label: "Prompts" },
   { href: "/skills", label: "Skills Hub" },
   { href: "/docs", label: "Docs" },
   { href: "/guides", label: "Guides" },
@@ -37,6 +38,7 @@ const NAV_LINKS = [
 
 const MOBILE_DRAWER_LINKS = [
   { href: "/studio", label: "Prompt Studio" },
+  { href: "/prompts", label: "Prompt Library" },
   { href: "/skills", label: "Skills Hub" },
   { href: "/docs", label: "Docs & Spec" },
   { href: "/guides", label: "Guides" },
@@ -299,6 +301,7 @@ export function Navbar() {
                     )}
                   >
                       {link.href === "/studio" && <WickSparkIcon className="h-4 w-4 text-[#EA580C]" />}
+                      {link.href === "/prompts" && <GuideBookIcon className="h-4 w-4 text-[#FB923C]" />}
                       {link.href === "/skills" && <SkillGridIcon className="h-4 w-4 text-[#D97706]" />}
                       {link.href === "/docs" && <PackZipIcon className="h-4 w-4 text-ink-secondary" />}
                       {link.href === "/guides" && <GuideBookIcon className="h-4 w-4 text-ink-secondary" />}

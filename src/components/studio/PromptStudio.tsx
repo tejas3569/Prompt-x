@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   Bookmark,
+  BookOpen,
   ChevronDown,
   Copy,
   Download,
@@ -47,10 +49,39 @@ import {
   PROMPT_CATEGORIES,
   QUICK_IDEAS,
 } from "@/lib/constants/prompt-config";
+import {
+  CATEGORY_META_BY_ID,
+  LLM_META_BY_ID,
+  PROMPT_LIBRARY_COUNT,
+} from "@/lib/prompts/config";
 import { MAX_INPUT_LENGTH } from "@/lib/security/validation";
 import { cn } from "@/lib/utils/cn";
 import { copyTextToClipboard, downloadPromptFile } from "@/lib/utils/export";
 import { parseSafeJsonResponse } from "@/lib/utils/safe-fetch";
+import type {
+  LibraryPrompt,
+  PromptLibraryLLM,
+} from "@/types/prompt-library";
+
+const PromptLibraryPanel = dynamic(
+  () =>
+    import("@/components/studio/PromptLibraryPanel").then(
+      (m) => m.PromptLibraryPanel
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="space-y-4">
+        <Skeleton className="h-44 w-full rounded-2xl" />
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <Skeleton key={idx} className="h-48 w-full rounded-2xl" />
+          ))}
+        </div>
+      </div>
+    ),
+  }
+);
 import type {
   AIPlatformTarget,
   AlternativePromptVersion,
@@ -81,6 +112,15 @@ const LOADING_STAGES = [
 export function PromptStudio() {
   const searchParams = useSearchParams();
   const { user, toast } = useApp();
+
+  // Workspace tab: AI Enhancer vs Curated Prompt Library
+  const [studioView, setStudioView] = useState<"enhancer" | "prompts">(() => {
+    const viewParam = searchParams.get("view") ?? searchParams.get("tab");
+    if (viewParam === "prompts" || viewParam === "library" || searchParams.get("prompt")) {
+      return "prompts";
+    }
+    return "enhancer";
+  });
 
   // Left-panel inputs
   const [workflowType, setWorkflowType] = useState<WorkflowType>("create");
@@ -408,6 +448,32 @@ export function PromptStudio() {
     toast(`Loaded "${alt.label}" into the editor.`, "info");
   };
 
+  const handleOpenLibraryPromptInEnhancer = useCallback(
+    (
+      libraryPrompt: LibraryPrompt,
+      resolvedText: string,
+      targetLlm: PromptLibraryLLM | "original"
+    ) => {
+      setInput(resolvedText.slice(0, MAX_INPUT_LENGTH));
+      setWorkflowType("improve");
+      setCategory(
+        libraryPrompt.studioCategory ??
+          CATEGORY_META_BY_ID[libraryPrompt.category].studioCategory
+      );
+      const nextPlatform =
+        targetLlm !== "original"
+          ? LLM_META_BY_ID[targetLlm].studioPlatform
+          : libraryPrompt.studioPlatform ?? "universal";
+      setPlatform(nextPlatform);
+      setStudioView("enhancer");
+      toast(`Loaded "${libraryPrompt.title}" into Prompt Enhancer.`, "success");
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [toast]
+  );
+
   const outputWordCount = editablePrompt.trim()
     ? editablePrompt.trim().split(/\s+/).length
     : 0;
@@ -423,8 +489,8 @@ export function PromptStudio() {
             <TypewriterCycle
               phrases={[
                 "7 Prompt Modes",
-                "Universal AI Target",
-                "Instant AI Audits",
+                "229 Curated Prompts",
+                "8 LLM Targets",
                 "1-Click .md Export",
               ]}
               className="text-[#EFF1F0]"
@@ -456,16 +522,18 @@ export function PromptStudio() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleReset}
-            disabled={loading || (!input && !result)}
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset
-          </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {studioView === "enhancer" && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleReset}
+              disabled={loading || (!input && !result)}
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset
+            </Button>
+          )}
           {user && (
             <Link
               href="/dashboard"
@@ -477,6 +545,70 @@ export function PromptStudio() {
         </div>
       </div>
 
+      {/* Studio Workspace Switcher: Enhancer vs Curated Prompt Library */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <GooeyPills<"enhancer" | "prompts">
+          items={[
+            {
+              id: "enhancer",
+              label: (
+                <span className="inline-flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Prompt Enhancer
+                </span>
+              ),
+            },
+            {
+              id: "prompts",
+              label: (
+                <span className="inline-flex items-center gap-1.5">
+                  <BookOpen className="h-3.5 w-3.5" />
+                  Prompt Library
+                  <span className="ml-0.5 rounded-md bg-black/25 px-1.5 py-0.5 font-mono text-[10px]">
+                    {PROMPT_LIBRARY_COUNT}
+                  </span>
+                </span>
+              ),
+            },
+          ]}
+          activeId={studioView}
+          onSelect={(next) => {
+            setStudioView(next);
+            if (typeof window !== "undefined") {
+              const url = new URL(window.location.href);
+              if (next === "prompts") {
+                url.searchParams.set("view", "prompts");
+              } else {
+                url.searchParams.delete("view");
+                url.searchParams.delete("tab");
+                url.searchParams.delete("prompt");
+              }
+              window.history.replaceState({}, "", url.toString());
+            }
+          }}
+          fill="#EA580C"
+          radius={9}
+          className="rounded-xl border border-border-subtle bg-surface p-1"
+          buttonClassName="rounded-[9px] px-3.5 py-2 text-xs sm:text-sm font-medium"
+        />
+
+        <span className="hidden sm:inline-flex items-center gap-2 text-xs text-ink-muted">
+          {studioView === "prompts"
+            ? "Pick any prompt → fill variables → copy or adapt for any LLM."
+            : `Need inspiration? Browse ${PROMPT_LIBRARY_COUNT} ready-to-use multi-LLM prompts.`}
+        </span>
+      </div>
+
+      {studioView === "prompts" ? (
+        <PromptLibraryPanel
+          initialPromptSlug={searchParams.get("prompt")}
+          initialCategory={searchParams.get("category")}
+          initialLlm={searchParams.get("llm")}
+          onOpenInEnhancer={handleOpenLibraryPromptInEnhancer}
+          onToast={toast}
+        />
+      ) : (
+        <>
       {/* Server AI Setup Banner if unconfigured */}
       {health?.ai && !health.ai.configured && (
         <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 flex items-start gap-3">
@@ -1191,6 +1323,8 @@ export function PromptStudio() {
           </div>
         </motion.section>
       </div>
+        </>
+      )}
     </div>
   );
 }
