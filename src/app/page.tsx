@@ -40,7 +40,7 @@ export default function HomePage() {
       {/* Hero */}
       <section
         aria-labelledby="hero-heading"
-        className="relative overflow-hidden border-b border-border-subtle bg-[#07090B] lg:min-h-[calc(100dvh-4rem)] lg:flex lg:flex-col lg:justify-center"
+        className="relative overflow-hidden border-b border-border-subtle bg-[#07090B] min-h-[calc(100svh-4rem)] flex flex-col justify-center lg:min-h-[calc(100dvh-4rem)]"
       >
         {/* Interactive WebGL2 FluxLines backdrop + luminous warm CSS glow fallback */}
         <HeroFluxBackground />

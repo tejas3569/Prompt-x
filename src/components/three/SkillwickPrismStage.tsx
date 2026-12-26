@@ -22,22 +22,23 @@ import {
  * (warm key softbox, amber rim light, cool fill strip) with zero external CDN fetch.
  */
 function createStudioEnvTexture(): THREE.DataTexture {
-  const w = 64;
-  const h = 32;
+  const w = 256;
+  const h = 128;
   const data = new Uint8Array(w * h * 4);
 
   for (let y = 0; y < h; y++) {
     const v = y / (h - 1);
     for (let x = 0; x < w; x++) {
       const u = x / (w - 1);
-      const keyGlow = Math.exp(-(((u - 0.26) * 4.2) ** 2 + ((v - 0.74) * 3.4) ** 2));
-      const warmRim = Math.exp(-(((u - 0.78) * 3.8) ** 2 + ((v - 0.36) * 3.0) ** 2));
-      const coolFill = Math.exp(-(((u - 0.56) * 4.6) ** 2 + ((v - 0.82) * 3.8) ** 2));
-      const overhead = Math.exp(-(((v - 0.9) * 6.0) ** 2)) * 0.7;
+      const keyGlow = Math.exp(-(((u - 0.25) * 4.0) ** 2 + ((v - 0.74) * 3.2) ** 2));
+      const warmRim = Math.exp(-(((u - 0.78) * 3.6) ** 2 + ((v - 0.36) * 2.8) ** 2));
+      const coolFill = Math.exp(-(((u - 0.56) * 4.4) ** 2 + ((v - 0.82) * 3.6) ** 2));
+      const overhead = Math.exp(-(((v - 0.9) * 6.0) ** 2)) * 0.78;
+      const specStrip = Math.exp(-(((u - 0.14) * 14.0) ** 2 + ((v - 0.52) * 4.0) ** 2)) * 0.85;
 
-      const r = Math.min(255, Math.round(12 + keyGlow * 242 + warmRim * 228 + coolFill * 108 + overhead * 185));
-      const g = Math.min(255, Math.round(15 + keyGlow * 218 + warmRim * 112 + coolFill * 162 + overhead * 176));
-      const b = Math.min(255, Math.round(20 + keyGlow * 195 + warmRim * 38 + coolFill * 238 + overhead * 180));
+      const r = Math.min(255, Math.round(14 + keyGlow * 245 + warmRim * 235 + coolFill * 112 + overhead * 195 + specStrip * 240));
+      const g = Math.min(255, Math.round(17 + keyGlow * 224 + warmRim * 124 + coolFill * 168 + overhead * 188 + specStrip * 235));
+      const b = Math.min(255, Math.round(22 + keyGlow * 205 + warmRim * 48 + coolFill * 242 + overhead * 196 + specStrip * 230));
 
       const idx = (y * w + x) * 4;
       data[idx] = r;
@@ -50,6 +51,8 @@ function createStudioEnvTexture(): THREE.DataTexture {
   const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
   tex.mapping = THREE.EquirectangularReflectionMapping;
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
   tex.needsUpdate = true;
   return tex;
 }
@@ -58,7 +61,7 @@ function createStudioEnvTexture(): THREE.DataTexture {
  * Generates a fine procedural brushed-metal roughness/bump texture once in memory.
  */
 function createBrushedMetalTexture(): THREE.CanvasTexture {
-  const size = 128;
+  const size = 256;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
@@ -152,12 +155,12 @@ function createSkillwickEmblemGeometry(): THREE.ExtrudeGeometry {
   shape.closePath();
 
   const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.22,
+    depth: 0.24,
     bevelEnabled: true,
-    bevelThickness: 0.088,
-    bevelSize: 0.048,
-    bevelSegments: 2,
-    curveSegments: 14,
+    bevelThickness: 0.09,
+    bevelSize: 0.05,
+    bevelSegments: 6,
+    curveSegments: 32,
   });
   geometry.center();
   geometry.computeVertexNormals();
@@ -191,24 +194,24 @@ function KineticSkillEmblem({
     const brushedTex = createBrushedMetalTexture();
     const shadowTex = createContactShadowTexture();
 
-    const bezelGeo = new THREE.TorusGeometry(1.26, 0.042, 10, 44);
-    const goldRingGeo = new THREE.TorusGeometry(1.52, 0.025, 8, 44);
-    const chromeRingGeo = new THREE.TorusGeometry(1.78, 0.018, 8, 48);
-    const nodeGeo = new THREE.OctahedronGeometry(1, 0);
+    const bezelGeo = new THREE.TorusGeometry(1.26, 0.042, 24, 96);
+    const goldRingGeo = new THREE.TorusGeometry(1.52, 0.025, 20, 96);
+    const chromeRingGeo = new THREE.TorusGeometry(1.78, 0.018, 20, 108);
+    const nodeGeo = new THREE.SphereGeometry(0.76, 20, 20);
     const shadowGeo = new THREE.PlaneGeometry(3.2, 0.9);
 
     const faceMat = new THREE.MeshPhysicalMaterial({
-      color: "#F07A22",
-      emissive: "#8A2B05",
-      emissiveIntensity: 0.22,
-      metalness: 0.86,
-      roughness: 0.24,
+      color: "#F97316",
+      emissive: "#9A3412",
+      emissiveIntensity: 0.28,
+      metalness: 0.88,
+      roughness: 0.18,
       roughnessMap: brushedTex,
       bumpMap: brushedTex,
-      bumpScale: 0.005,
-      clearcoat: 0.82,
-      clearcoatRoughness: 0.14,
-      envMapIntensity: 1.45,
+      bumpScale: 0.004,
+      clearcoat: 0.92,
+      clearcoatRoughness: 0.1,
+      envMapIntensity: 1.7,
     });
 
     const chamferMat = new THREE.MeshStandardMaterial({
@@ -554,7 +557,8 @@ export function SkillwickPrismStage({
   }, [wantCanvas, hasMountedCanvas, scrolling]);
 
   const showCanvas = webglSupported && !contextLost && hasMountedCanvas;
-  const activeLoop = inView && pageVisible && !scrolling;
+  // Keep the 3D emblem spinning smoothly even while scrolling
+  const activeLoop = inView && pageVisible;
 
   return (
     <div
@@ -601,7 +605,7 @@ export function SkillwickPrismStage({
           }
         >
           <Canvas
-            dpr={isCompact ? [1, 1.25] : 1}
+            dpr={isCompact ? [1, 1.75] : [1, 2]}
             frameloop="demand"
             camera={{ position: [0, 0, isCompact ? 5.3 : 4.95], fov: 38 }}
             gl={{
@@ -611,7 +615,7 @@ export function SkillwickPrismStage({
               preserveDrawingBuffer: false,
               powerPreference: "high-performance",
               toneMapping: THREE.ACESFilmicToneMapping,
-              toneMappingExposure: 1.12,
+              toneMappingExposure: 1.22,
             }}
             onCreated={({ gl }) => {
               const canvas = gl.domElement;
@@ -629,11 +633,12 @@ export function SkillwickPrismStage({
             style={{ width: "100%", height: "100%" }}
           >
             <StudioReflectionRig />
-            <DemandLoopPacer active={activeLoop} minIntervalMs={isCompact ? 33 : 24} />
+            <DemandLoopPacer active={activeLoop} minIntervalMs={isCompact ? 24 : 16} />
 
-            <ambientLight intensity={0.42} />
-            <directionalLight position={[4.5, 5.5, 5]} intensity={2.7} color="#FFF4E4" />
-            <pointLight position={[-4, -2.5, 3]} intensity={1.9} color="#EA580C" />
+            <ambientLight intensity={0.48} />
+            <directionalLight position={[4.5, 5.5, 5]} intensity={3.1} color="#FFF6E8" />
+            <directionalLight position={[-4.5, 3, 2]} intensity={1.15} color="#DBEAFE" />
+            <pointLight position={[-4, -2.5, 3]} intensity={2.2} color="#EA580C" />
 
             <KineticSkillEmblem
               pointerOffset={pointerOffset}
