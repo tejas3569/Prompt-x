@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -29,11 +28,10 @@ import { useApp } from "@/components/providers/AppProviders";
 import { CopyMorph } from "@/components/motion/CopyMorph";
 import { GooeyPills } from "@/components/motion/GooeyPills";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
-import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { Badge } from "@/components/ui/Badge";
-import { Button, buttonVariants } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
 import {
   EASE_SMOOTH,
@@ -579,13 +577,6 @@ export function PromptStudio() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/finder"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            <Sparkles className="h-3.5 w-3.5 text-[#FB923C]" />
-            Idea Matcher
-          </Link>
           {studioView === "enhancer" && (
             <Button
               variant="ghost"
@@ -596,14 +587,6 @@ export function PromptStudio() {
               <RotateCcw className="h-3.5 w-3.5" />
               Reset
             </Button>
-          )}
-          {user && (
-            <Link
-              href="/dashboard"
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              My Library
-            </Link>
           )}
         </div>
       </div>
@@ -762,46 +745,44 @@ export function PromptStudio() {
             <div className="flex items-center gap-2.5">
               <WindowDots />
               <span className="text-xs font-medium tracking-tight">
-                Input &amp; Configuration
+                Write Your Idea
               </span>
             </div>
             <span className="text-[11px] font-mono text-[#FFC63E]">
-              {workflowType === "improve" ? "Audit Mode" : "Architect Mode"}
+              {workflowType === "improve" ? "Improve Draft" : "New Prompt"}
             </span>
           </div>
           <div className="p-4 sm:p-5 space-y-5">
           {/* Workflow Toggle */}
-          <SkillwickBorderBeam borderRadius={12} waitForTypingKey="studio">
-            <GooeyPills<"create" | "improve">
-              items={[
-                {
-                  id: "create",
-                  label: (
-                    <span className="inline-flex items-center justify-center gap-1.5">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      Enhance Idea
-                    </span>
-                  ),
-                },
-                {
-                  id: "improve",
-                  label: (
-                    <span className="inline-flex items-center justify-center gap-1.5">
-                      <Wand2 className="h-3.5 w-3.5" />
-                      Improve Draft
-                    </span>
-                  ),
-                },
-              ]}
-              activeId={workflowType}
-              onSelect={setWorkflowType}
-              fill="#EA580C"
-              radius={8}
-              className="rounded-xl bg-elevated p-1 border border-border-subtle"
-              itemsClassName="grid grid-cols-2 gap-1"
-              buttonClassName="w-full rounded-lg py-2 px-3 text-xs sm:text-sm font-medium flex items-center justify-center"
-            />
-          </SkillwickBorderBeam>
+          <GooeyPills<"create" | "improve">
+            items={[
+              {
+                id: "create",
+                label: (
+                  <span className="inline-flex items-center justify-center gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Enhance Idea
+                  </span>
+                ),
+              },
+              {
+                id: "improve",
+                label: (
+                  <span className="inline-flex items-center justify-center gap-1.5">
+                    <Wand2 className="h-3.5 w-3.5" />
+                    Improve Draft
+                  </span>
+                ),
+              },
+            ]}
+            activeId={workflowType}
+            onSelect={setWorkflowType}
+            fill="#EA580C"
+            radius={8}
+            className="rounded-xl bg-elevated p-1 border border-border-subtle"
+            itemsClassName="grid grid-cols-2 gap-1"
+            buttonClassName="w-full rounded-lg py-2 px-3 text-xs sm:text-sm font-medium flex items-center justify-center"
+          />
 
           {/* Quick Example Chips */}
           <div className="space-y-1.5">
@@ -868,22 +849,10 @@ export function PromptStudio() {
             </p>
           </div>
 
-          {/* Core Selectors */}
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          {/* Core Selectors — Only the 2 essentials visible by default */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Select
-              label="Prompt Category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value as PromptCategory)}
-            >
-              {PROMPT_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </Select>
-
-            <Select
-              label="Target AI Platform"
+              label="Target AI App"
               value={platform}
               onChange={(e) => setPlatform(e.target.value as AIPlatformTarget)}
             >
@@ -893,70 +862,43 @@ export function PromptStudio() {
                 </option>
               ))}
             </Select>
-          </div>
 
-          {/* Enhancement Mode */}
-          <div className="space-y-2">
-            <label
-              htmlFor="studio-mode-select"
-              className="block text-xs font-medium uppercase tracking-wider text-ink-secondary"
-            >
-              Enhancement Mode
-            </label>
-            <select
-              id="studio-mode-select"
-              value={mode}
-              onChange={(e) => setMode(e.target.value as EnhancementMode)}
-              className="w-full h-10 rounded-xl border border-border-subtle bg-elevated/60 px-3 text-sm text-ink focus:border-border-strong focus:bg-surface focus:outline-none focus:ring-2 focus:ring-zinc-500/25 cursor-pointer"
-            >
-              {ENHANCEMENT_MODES.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-            <AnimatePresence mode="wait">
-              <motion.p
-                key={activeModeDef.id}
-                initial={{ opacity: 0, y: 3 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -3 }}
-                transition={{ duration: 0.16 }}
-                className="text-xs text-ink-muted leading-snug"
+            <div className="space-y-1.5">
+              <label
+                htmlFor="studio-mode-select"
+                className="block text-xs font-medium uppercase tracking-wider text-ink-secondary"
               >
-                {activeModeDef.description}
-              </motion.p>
-            </AnimatePresence>
+                Style Mode
+              </label>
+              <select
+                id="studio-mode-select"
+                value={mode}
+                onChange={(e) => setMode(e.target.value as EnhancementMode)}
+                className="w-full h-10 rounded-xl border border-border-subtle bg-elevated/60 px-3 text-sm text-ink focus:border-border-strong focus:bg-surface focus:outline-none focus:ring-2 focus:ring-zinc-500/25 cursor-pointer"
+              >
+                {ENHANCEMENT_MODES.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          {/* Output Detail Level */}
-          <div className="space-y-2">
-            <span className="block text-xs font-medium uppercase tracking-wider text-ink-secondary">
-              Output Detail Level
-            </span>
-            <GooeyPills<OutputDetailLevel>
-              items={OUTPUT_DETAIL_LEVELS.map((level) => ({
-                id: level.id,
-                label: (
-                  <div className="text-left">
-                    <div className="text-xs font-semibold">{level.label}</div>
-                    <div className="text-[11px] opacity-80 mt-0.5 leading-tight">
-                      {level.description}
-                    </div>
-                  </div>
-                ),
-              }))}
-              activeId={detailLevel}
-              onSelect={setDetailLevel}
-              fill="#EA580C"
-              radius={10}
-              className="rounded-xl border border-border-subtle bg-elevated/45 p-1"
-              itemsClassName="grid grid-cols-3 gap-1 items-stretch"
-              buttonClassName="w-full h-full rounded-[10px] p-2.5 text-left justify-start"
-            />
-          </div>
+          <AnimatePresence mode="wait">
+            <motion.p
+              key={activeModeDef.id}
+              initial={{ opacity: 0, y: 2 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -2 }}
+              transition={{ duration: 0.14 }}
+              className="text-xs text-ink-muted leading-snug -mt-2"
+            >
+              {activeModeDef.description}
+            </motion.p>
+          </AnimatePresence>
 
-          {/* Advanced Customization */}
+          {/* More Options (Tucks Category, Detail Length & Advanced away cleanly) */}
           <div className="rounded-xl border border-border-subtle bg-elevated/35 overflow-hidden">
             <button
               type="button"
@@ -966,7 +908,7 @@ export function PromptStudio() {
             >
               <span className="inline-flex items-center gap-2">
                 <SlidersHorizontal className="h-3.5 w-3.5 text-ink-muted" />
-                Advanced Customization
+                More options (length, topic, tone &amp; rules)
               </span>
               <ChevronDown
                 className={cn(
@@ -986,9 +928,42 @@ export function PromptStudio() {
               <div className="overflow-hidden">
                 <div className="border-t border-border-subtle p-3.5 space-y-3">
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Select
+                      label="Topic Category"
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value as PromptCategory)}
+                      tabIndex={showAdvanced ? undefined : -1}
+                    >
+                      {PROMPT_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </Select>
+
+                    <div className="space-y-1.5">
+                      <span className="block text-xs font-medium uppercase tracking-wider text-ink-secondary">
+                        Detail Level
+                      </span>
+                      <GooeyPills<OutputDetailLevel>
+                        items={OUTPUT_DETAIL_LEVELS.map((level) => ({
+                          id: level.id,
+                          label: level.label,
+                        }))}
+                        activeId={detailLevel}
+                        onSelect={setDetailLevel}
+                        fill="#EA580C"
+                        radius={8}
+                        className="rounded-lg border border-border-subtle bg-elevated/60 p-1"
+                        itemsClassName="grid grid-cols-3 gap-1"
+                        buttonClassName="w-full rounded-md py-1.5 text-xs font-medium"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <Input
                       label="Tone / Voice"
-                      placeholder="e.g., Executive, Concise, Direct"
+                      placeholder="e.g., Direct, Friendly"
                       value={tone}
                       onChange={(e) => setTone(e.target.value)}
                       maxLength={160}
@@ -996,7 +971,7 @@ export function PromptStudio() {
                     />
                     <Input
                       label="Target Audience"
-                      placeholder="e.g., Senior engineers, Founders"
+                      placeholder="e.g., Beginners, Founders"
                       value={audience}
                       onChange={(e) => setAudience(e.target.value)}
                       maxLength={240}
@@ -1004,23 +979,23 @@ export function PromptStudio() {
                     />
                   </div>
                   <Input
-                    label="Preferred Output Format"
-                    placeholder="e.g., Step-by-step checklist, JSON, Markdown table"
+                    label="Output Format"
+                    placeholder="e.g., Checklist, JSON, Table"
                     value={outputFormat}
                     onChange={(e) => setOutputFormat(e.target.value)}
                     maxLength={240}
                     tabIndex={showAdvanced ? undefined : -1}
                   />
                   <Textarea
-                    label="Custom Constraints"
+                    label="Custom Rules"
                     rows={2}
-                    placeholder="e.g., Avoid third-party paid libraries, include edge-case tests..."
+                    placeholder="e.g., Keep under 200 words, avoid paid tools..."
                     value={constraints}
                     onChange={(e) => setConstraints(e.target.value)}
                     maxLength={800}
                     tabIndex={showAdvanced ? undefined : -1}
                   />
-                  <label className="flex items-center gap-2.5 pt-1 cursor-pointer select-none min-h-[44px]">
+                  <label className="flex items-center gap-2.5 pt-1 cursor-pointer select-none min-h-[36px]">
                     <input
                       type="checkbox"
                       checked={generateAlternatives}
@@ -1029,7 +1004,7 @@ export function PromptStudio() {
                       className="h-4 w-4 rounded border-border-strong accent-[#EA580C]"
                     />
                     <span className="text-xs text-ink-secondary">
-                      Also generate 2 alternative prompt versions
+                      Also generate 2 alternative versions
                     </span>
                   </label>
                 </div>
@@ -1090,38 +1065,30 @@ export function PromptStudio() {
           <div className="p-4 sm:p-5 space-y-4 flex-1 flex flex-col">
           {/* Output Header & Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border-subtle">
-            <SkillwickBorderBeam
-              energized={loading}
-              borderRadius={12}
-              fullWidth={false}
-              waitForTypingKey="studio"
-              className="max-w-full"
-            >
-              <GooeyPills<"prompt" | "improvements" | "alternatives">
-                items={[
-                  { id: "prompt", label: "Enhanced Prompt" },
-                  {
-                    id: "improvements",
-                    label: `Why It Improved${result ? ` (${result.improvements.length})` : ""}`,
-                    disabled: !result,
-                  },
-                  ...(result && result.alternatives.length > 0
-                    ? [
-                        {
-                          id: "alternatives" as const,
-                          label: `Alternatives (${result.alternatives.length})`,
-                        },
-                      ]
-                    : []),
-                ]}
-                activeId={activeTab}
-                onSelect={setActiveTab}
-                fill="#EA580C"
-                radius={8}
-                className="rounded-xl border border-border-subtle bg-surface p-1"
-                buttonClassName="rounded-lg px-3 py-1.5 text-xs font-medium"
-              />
-            </SkillwickBorderBeam>
+            <GooeyPills<"prompt" | "improvements" | "alternatives">
+              items={[
+                { id: "prompt", label: "Enhanced Prompt" },
+                {
+                  id: "improvements",
+                  label: `Why It Improved${result ? ` (${result.improvements.length})` : ""}`,
+                  disabled: !result,
+                },
+                ...(result && result.alternatives.length > 0
+                  ? [
+                      {
+                        id: "alternatives" as const,
+                        label: `Alternatives (${result.alternatives.length})`,
+                      },
+                    ]
+                  : []),
+              ]}
+              activeId={activeTab}
+              onSelect={setActiveTab}
+              fill="#EA580C"
+              radius={8}
+              className="rounded-xl border border-border-subtle bg-surface p-1 max-w-full"
+              buttonClassName="rounded-lg px-3 py-1.5 text-xs font-medium"
+            />
 
             {result && !loading && (
               <div className="flex flex-wrap items-center gap-1.5">

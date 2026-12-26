@@ -31,10 +31,7 @@ const NAV_LINKS = [
   { href: "/studio", label: "Studio" },
   { href: "/prompts", label: "Prompts" },
   { href: "/skills", label: "Skills Hub" },
-  { href: "/docs", label: "Docs" },
   { href: "/guides", label: "Guides" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/about", label: "About" },
 ];
 
 const MOBILE_DRAWER_LINKS = [
@@ -42,11 +39,8 @@ const MOBILE_DRAWER_LINKS = [
   { href: "/studio", label: "Prompt Studio" },
   { href: "/prompts", label: "Prompt Library" },
   { href: "/skills", label: "Skills Hub" },
-  { href: "/docs", label: "Docs & Spec" },
   { href: "/guides", label: "Guides" },
   { href: "/dashboard", label: "Dashboard" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/about", label: "About" },
   { href: "/settings", label: "Settings" },
 ];
 

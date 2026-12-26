@@ -34,7 +34,6 @@ import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
 import { GooeyPills } from "@/components/motion/GooeyPills";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
-import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { EASE_SMOOTH, FloatingWindow } from "@/components/ui/MotionPrimitives";
@@ -428,26 +427,19 @@ export function SkillToolsPanel({
 
   return (
     <div className="space-y-5">
-      <SkillwickBorderBeam
-        energized={loading}
-        borderRadius={16}
-        fullWidth={false}
-        className="max-w-full"
-      >
-        <GooeyPills<ToolTab>
-          items={TOOL_PILL_ITEMS}
-          activeId={activeTool}
-          onSelect={(next) => {
-            setActiveTool(next);
-            setError(null);
-          }}
-          fill="#EA580C"
-          radius={10}
-          className="block max-w-full rounded-2xl border border-border-subtle bg-surface p-1.5"
-          itemsClassName="flex flex-wrap items-center gap-1.5"
-          buttonClassName="rounded-[10px] px-3.5 py-2 text-xs font-medium"
-        />
-      </SkillwickBorderBeam>
+      <GooeyPills<ToolTab>
+        items={TOOL_PILL_ITEMS}
+        activeId={activeTool}
+        onSelect={(next) => {
+          setActiveTool(next);
+          setError(null);
+        }}
+        fill="#EA580C"
+        radius={10}
+        className="block max-w-full rounded-2xl border border-border-subtle bg-surface p-1.5"
+        itemsClassName="flex flex-wrap items-center gap-1.5"
+        buttonClassName="rounded-[10px] px-3.5 py-2 text-xs font-medium"
+      />
 
       <FloatingWindow
         highlighted

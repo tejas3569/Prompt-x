@@ -40,15 +40,11 @@ import {
   Zap,
 } from "lucide-react";
 import { PromptDetailModal } from "@/components/studio/PromptDetailModal";
-import { DesktopMetalBadge } from "@/components/motion/DesktopMetalAccents";
 import { GooeyPills } from "@/components/motion/GooeyPills";
-import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
-import { SkillwickBotRoster } from "@/components/motion/SkillwickBotAvatar";
 import { Button } from "@/components/ui/Button";
 import {
   getLibraryPromptBySlugOrId,
   queryPromptCatalog,
-  TOTAL_LIBRARY_PROMPTS_COUNT,
 } from "@/lib/prompts/catalog";
 import {
   LLM_META_BY_ID,
@@ -306,7 +302,6 @@ export function PromptLibraryPanel({
   const activeFilterCount =
     (llm !== "all" ? 1 : 0) +
     (difficulty !== "all" ? 1 : 0) +
-    (source !== "all" ? 1 : 0) +
     (onlyTemplated ? 1 : 0) +
     (sort !== "all" ? 1 : 0);
 
@@ -338,140 +333,71 @@ export function PromptLibraryPanel({
     : PRIMARY_CATEGORIES;
 
   return (
-    <div className="space-y-6">
-      {/* 1. Cohesive Editorial Welcome Rail (Unified sleek design on mobile & laptop) */}
-      <section className="rounded-2xl border border-border-subtle bg-[linear-gradient(120deg,rgba(234,88,12,0.07)_0%,rgba(14,18,22,1)_42%,rgba(14,18,22,1)_100%)] p-4 sm:p-5 lg:px-6 lg:py-4">
-        <div className="space-y-3.5 lg:space-y-0 lg:flex lg:items-center lg:justify-between lg:gap-5">
-          <div className="space-y-1.5 max-w-2xl lg:space-y-1 lg:min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg sm:text-xl lg:text-lg font-bold tracking-tight text-ink">
-                500+ ready-to-use AI prompts
-              </h2>
-              <span className="inline-flex items-center rounded-full border border-[#EA580C]/30 bg-[#EA580C]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#FB923C]">
-                Curated &amp; CC0
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm lg:text-[13px] text-ink-secondary leading-relaxed">
-              Pick a topic, open a prompt, fill in any blanks, and copy it straight into{" "}
-              <span className="text-ink">ChatGPT, Claude, Gemini, Image AI, or Video AI</span>.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:gap-2 lg:shrink-0">
-            <div className="grid grid-cols-3 gap-1.5 lg:flex lg:items-center lg:gap-2 order-2 lg:order-1">
-              <div className="flex items-center justify-center lg:justify-start gap-1.5 sm:gap-2 rounded-xl border border-border-subtle bg-[#07090B] px-2 py-2 lg:px-3 lg:py-2">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EA580C]/18 font-mono text-[10px] font-bold text-[#FB923C]">
-                  1
-                </span>
-                <span className="text-[11px] sm:text-xs text-ink-secondary whitespace-nowrap">
-                  <strong className="text-ink">Pick</strong>
-                </span>
-              </div>
-              <div className="flex items-center justify-center lg:justify-start gap-1.5 sm:gap-2 rounded-xl border border-border-subtle bg-[#07090B] px-2 py-2 lg:px-3 lg:py-2">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EA580C]/18 font-mono text-[10px] font-bold text-[#FB923C]">
-                  2
-                </span>
-                <span className="text-[11px] sm:text-xs text-ink-secondary whitespace-nowrap">
-                  <strong className="text-ink">Fill blanks</strong>
-                </span>
-              </div>
-              <div className="flex items-center justify-center lg:justify-start gap-1.5 sm:gap-2 rounded-xl border border-border-subtle bg-[#07090B] px-2 py-2 lg:px-3 lg:py-2">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EA580C]/18 font-mono text-[10px] font-bold text-[#FB923C]">
-                  3
-                </span>
-                <span className="text-[11px] sm:text-xs text-ink-secondary whitespace-nowrap">
-                  <strong className="text-ink">Copy</strong>
-                </span>
-              </div>
-            </div>
-            <SkillwickBotRoster size={26} className="shrink-0 self-start lg:self-auto order-1 lg:order-2 lg:ml-1" />
-          </div>
+    <div className="space-y-5">
+      {/* Clean Single Header Bar (replaces 2 stacked promo banners) */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-0.5">
+          <h2 className="text-lg sm:text-xl font-bold tracking-tight text-ink">
+            500+ Ready Prompts
+          </h2>
+          <p className="text-xs sm:text-sm text-ink-secondary">
+            Pick a topic, fill in any blanks, and paste into your AI app.
+          </p>
         </div>
-      </section>
 
-      {/* Featured Story -> Visuals Spotlight Banner */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#EA580C]/35 bg-[linear-gradient(110deg,rgba(244,63,94,0.12)_0%,rgba(234,88,12,0.10)_38%,rgba(14,18,22,0.96)_78%)] p-4 sm:px-6 sm:py-4">
-        <div className="relative z-10 flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#F43F5E]/35 bg-[#F43F5E]/15 text-[#FDA4AF]">
-              <Film className="h-5 w-5" />
-            </div>
-            <div className="min-w-0 space-y-0.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm sm:text-[15px] font-bold tracking-tight text-ink">
-                  Story → Visuals Studio
-                </h3>
-                <span className="inline-flex items-center rounded-full bg-[#EA580C] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-white lg:hidden">
-                  Popular
-                </span>
-                <DesktopMetalBadge label="New" scale={0.78} />
-                <span className="hidden md:inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#07090B]/70 px-2 py-0.5 text-[10px] font-medium text-ink-secondary">
-                  Images &amp; Video
-                </span>
-              </div>
-              <p className="text-xs sm:text-[13px] text-ink-secondary leading-snug">
-                Tell a story or concept in plain words and get paste-ready{" "}
-                <span className="text-ink font-medium">Image</span> or{" "}
-                <span className="text-ink font-medium">timed Video scene</span> prompts for ChatGPT, Gemini, Claude &amp; AGY.
-              </p>
-            </div>
-          </div>
+        {onOpenStoryboard ? (
+          <button
+            type="button"
+            onClick={onOpenStoryboard}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#EA580C]/45 bg-[#EA580C]/14 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#FDBA74] transition-colors hover:bg-[#EA580C] hover:text-white cursor-pointer self-start sm:self-auto"
+          >
+            <Film className="h-4 w-4" />
+            Story → Visuals
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        ) : (
+          <Link
+            href="/studio?view=storyboard"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#EA580C]/45 bg-[#EA580C]/14 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#FDBA74] transition-colors hover:bg-[#EA580C] hover:text-white self-start sm:self-auto"
+          >
+            <Film className="h-4 w-4" />
+            Story → Visuals
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        )}
+      </div>
 
-          {onOpenStoryboard ? (
-            <button
-              type="button"
-              onClick={onOpenStoryboard}
-              className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#DC4F08] whitespace-nowrap cursor-pointer"
-            >
-              Try Story → Visuals
-              <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
-            </button>
-          ) : (
-            <Link
-              href="/studio?view=storyboard"
-              className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#EA580C] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#DC4F08] whitespace-nowrap"
-            >
-              Try Story → Visuals
-              <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
-            </Link>
-          )}
-        </div>
-      </section>
-
-      {/* 2. Clean Search Bar + Simple Topic Buttons (Zero Clutter!) */}
+      {/* Clean Search Bar + Simple Topic Buttons */}
       <section ref={resultsTopRef} className="scroll-mt-20 space-y-4">
-        {/* Search & Quiet Utility Buttons */}
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-          <SkillwickBorderBeam borderRadius={12} className="flex-1">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search prompts (e.g., logo, video, website, resume)"
+              aria-label="Search prompts"
+              className="h-11 w-full rounded-xl border border-border-subtle bg-surface pl-11 pr-11 text-sm text-ink placeholder:text-ink-muted focus:border-[#EA580C]/70 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
                   setPage(1);
                 }}
-                placeholder="What do you need help with? (e.g., logo, video, website, resume)"
-                aria-label="Search prompts"
-                className="h-12 w-full rounded-xl border border-border-subtle bg-surface pl-11 pr-11 text-sm text-ink placeholder:text-ink-muted focus:border-[#EA580C]/70 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery("");
-                    setPage(1);
-                  }}
-                  aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-ink-muted hover:text-ink cursor-pointer"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-          </SkillwickBorderBeam>
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-ink-muted hover:text-ink cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <button
@@ -512,11 +438,11 @@ export function PromptLibraryPanel({
           </div>
         </div>
 
-        {/* Optional Filters Panel (Hidden by Default for Beginners!) */}
+        {/* Optional Filters Panel (Only the useful ones — no duplicate Sort or confusing Collection!) */}
         {showFilters && (
-          <div className="grid grid-cols-1 gap-4 rounded-2xl border border-border-subtle bg-surface p-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 rounded-2xl border border-border-subtle bg-surface p-4 sm:grid-cols-3 items-end">
             <label className="space-y-1.5 text-xs">
-              <span className="block font-medium text-ink">Which AI app?</span>
+              <span className="block font-medium text-ink">AI app</span>
               <select
                 value={llm}
                 onChange={(e) => {
@@ -535,7 +461,7 @@ export function PromptLibraryPanel({
             </label>
 
             <label className="space-y-1.5 text-xs">
-              <span className="block font-medium text-ink">Difficulty level</span>
+              <span className="block font-medium text-ink">Level</span>
               <select
                 value={difficulty}
                 onChange={(e) => {
@@ -545,51 +471,14 @@ export function PromptLibraryPanel({
                 className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:border-border-strong focus:outline-none cursor-pointer"
               >
                 <option value="all">Any level</option>
-                <option value="Starter">Beginner-friendly</option>
+                <option value="Starter">Beginner</option>
                 <option value="Pro">Intermediate</option>
                 <option value="Expert">Advanced</option>
               </select>
             </label>
 
-            <label className="space-y-1.5 text-xs">
-              <span className="block font-medium text-ink">Collection</span>
-              <select
-                value={source}
-                onChange={(e) => {
-                  setSource(e.target.value as PromptSourceType | "all");
-                  setPage(1);
-                }}
-                className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:border-border-strong focus:outline-none cursor-pointer"
-              >
-                <option value="all">All prompts ({TOTAL_LIBRARY_PROMPTS_COUNT})</option>
-                <option value="skillwick">
-                  Recommended by Skillwick ({catalogResult.sourceCounts.skillwick})
-                </option>
-                <option value="community-cc0">
-                  Community library ({catalogResult.sourceCounts["community-cc0"]})
-                </option>
-              </select>
-            </label>
-
-            <label className="space-y-1.5 text-xs">
-              <span className="block font-medium text-ink">Sort by</span>
-              <select
-                value={sort}
-                onChange={(e) => {
-                  setSort(e.target.value as PromptLibrarySort);
-                  setPage(1);
-                }}
-                className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:border-border-strong focus:outline-none cursor-pointer"
-              >
-                <option value="all">All</option>
-                <option value="a-z">A–Z</option>
-                <option value="trending">Trending</option>
-                <option value="popular">Popular</option>
-              </select>
-            </label>
-
-            <div className="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-3">
-              <label className="inline-flex items-center gap-2.5 text-xs sm:text-sm text-ink-secondary cursor-pointer select-none">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5">
+              <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-ink-secondary cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={onlyTemplated}
@@ -599,7 +488,7 @@ export function PromptLibraryPanel({
                   }}
                   className="h-4 w-4 rounded border-border-strong accent-[#EA580C]"
                 />
-                Only show prompts with blanks I can fill in
+                Has blanks to fill
               </label>
 
               {hasAnyFilter && (
@@ -608,7 +497,7 @@ export function PromptLibraryPanel({
                   onClick={resetAll}
                   className="text-xs font-medium text-[#FB923C] hover:underline cursor-pointer"
                 >
-                  Reset all filters
+                  Reset
                 </button>
               )}
             </div>

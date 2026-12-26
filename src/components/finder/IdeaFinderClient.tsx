@@ -14,7 +14,6 @@ import {
   CheckCircle2,
   Copy,
   Download,
-  ExternalLink,
   Eye,
   FileArchive,
   FileCode2,
@@ -108,6 +107,7 @@ export function IdeaFinderClient() {
     return saved?.domain ?? "general";
   });
   const [answers, setAnswers] = useState<Record<string, string>>(saved?.answers ?? {});
+  const [showDomainSwitch, setShowDomainSwitch] = useState(false);
 
   const [matching, setMatching] = useState(false);
   const [matchResult, setMatchResult] = useState<FinderMatchResponse | null>(null);
@@ -535,7 +535,7 @@ export function IdeaFinderClient() {
           ) : (
             <Copy className="h-3.5 w-3.5" />
           )}
-          {copiedKey === `skill-${skill.slug}` ? "Copied" : "Copy .md"}
+          {copiedKey === `skill-${skill.slug}` ? "Copied" : "Copy"}
         </Button>
         <Button
           size="sm"
@@ -546,16 +546,6 @@ export function IdeaFinderClient() {
         >
           <Download className="h-3.5 w-3.5" />
           .md
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={loadingSkillSlug === skill.slug}
-          onClick={() => void handleDownloadSkill(skill, true)}
-          title="Download .zip bundle"
-        >
-          <FileArchive className="h-3.5 w-3.5" />
-          .zip
         </Button>
       </div>
     </article>
@@ -667,13 +657,6 @@ export function IdeaFinderClient() {
             <Eye className="h-3.5 w-3.5" />
             {expanded ? "Hide" : p.variables.length > 0 ? "Fill & View" : "View"}
           </Button>
-          <Link
-            href={`/studio?view=prompts&prompt=${encodeURIComponent(p.slug)}`}
-            className={buttonVariants({ size: "sm", variant: "ghost" })}
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-            Library
-          </Link>
           <Link
             href={`/studio?idea=${encodeURIComponent(resolved.slice(0, 600))}`}
             className={buttonVariants({ size: "sm", variant: "ghost" })}
@@ -960,8 +943,8 @@ export function IdeaFinderClient() {
               </div>
 
               <div className="p-5 sm:p-6 space-y-6">
-                {/* Summary of user's idea + domain override */}
-                <div className="rounded-xl border border-border-subtle bg-[#07090B] p-4 space-y-3">
+                {/* Summary of user's idea + collapsible domain override */}
+                <div className="rounded-xl border border-border-subtle bg-[#07090B] p-4 space-y-2.5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="space-y-0.5 min-w-0">
                       <span className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
@@ -969,20 +952,26 @@ export function IdeaFinderClient() {
                       </span>
                       <p className="text-sm text-ink leading-relaxed">{idea}</p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setStep("idea")}
-                      className="text-xs font-medium text-[#FB923C] hover:underline cursor-pointer shrink-0"
-                    >
-                      Edit idea
-                    </button>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setShowDomainSwitch((prev) => !prev)}
+                        className="text-xs font-medium text-ink-secondary hover:text-ink cursor-pointer"
+                      >
+                        {showDomainSwitch ? "Hide category" : "Change category"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setStep("idea")}
+                        className="text-xs font-medium text-[#FB923C] hover:underline cursor-pointer"
+                      >
+                        Edit idea
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="space-y-1.5 pt-2 border-t border-border-subtle/70">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
-                      Category (switch if needed)
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
+                  {showDomainSwitch && (
+                    <div className="flex flex-wrap gap-1.5 pt-2 border-t border-border-subtle/70">
                       {FINDER_DOMAINS.map((d) => (
                         <button
                           key={d.id}
@@ -990,6 +979,7 @@ export function IdeaFinderClient() {
                           onClick={() => {
                             setDomain(d.id);
                             setAnswers({});
+                            setShowDomainSwitch(false);
                           }}
                           className={cn(
                             "rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer",
@@ -1002,7 +992,7 @@ export function IdeaFinderClient() {
                         </button>
                       ))}
                     </div>
-                  </div>
+                  )}
                 </div>
 
                 {/* Adaptive Questions */}

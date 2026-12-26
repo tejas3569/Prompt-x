@@ -15,12 +15,10 @@ import {
   FileArchive,
   Flame,
   GitBranch,
-  Grid,
   Layers,
   Lock,
   PenTool,
   RefreshCw,
-  Settings,
   Sparkles,
   Star,
   Trash2,
@@ -75,7 +73,6 @@ const SkillToolsPanel = dynamic(
   }
 );
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
-import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { SkillwickBotRoster } from "@/components/motion/SkillwickBotAvatar";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
@@ -116,20 +113,18 @@ const SIDEBAR_ITEMS: Array<{
 }> = [
   { id: "overview", label: "Overview", icon: <Compass className="h-4 w-4" /> },
   { id: "discover", label: "Discover Skills", icon: <Boxes className="h-4 w-4" /> },
-  { id: "categories", label: "Categories", icon: <Grid className="h-4 w-4" /> },
   {
     id: "generator",
-    label: "AI Skill Generator",
+    label: "AI Generator",
     icon: <Wand2 className="h-4 w-4" />,
   },
-  { id: "tools", label: "AI Skill Tools", icon: <Wrench className="h-4 w-4" /> },
+  { id: "tools", label: "AI Tools", icon: <Wrench className="h-4 w-4" /> },
   {
     id: "create",
-    label: "Create Your Own",
+    label: "Create New",
     icon: <PenTool className="h-4 w-4" />,
   },
   { id: "my-skills", label: "My Skills", icon: <Layers className="h-4 w-4" /> },
-  { id: "settings", label: "Settings", icon: <Settings className="h-4 w-4" /> },
 ];
 
 export function SkillsHubClient({
@@ -150,11 +145,14 @@ export function SkillsHubClient({
     "my-skills",
     "settings",
   ];
-  const initialSection: HubSection = validSections.includes(
-    initialSectionParam as HubSection
-  )
-    ? (initialSectionParam as HubSection)
-    : "overview";
+  const initialSection: HubSection =
+    initialSectionParam === "categories"
+      ? "discover"
+      : initialSectionParam === "settings"
+        ? "overview"
+        : validSections.includes(initialSectionParam as HubSection)
+          ? (initialSectionParam as HubSection)
+          : "overview";
   const [section, setSection] = useState<HubSection>(initialSection);
   const [generatorMounted, setGeneratorMounted] = useState(() => initialSection === "generator");
   const [createMounted, setCreateMounted] = useState(() => initialSection === "create");
@@ -910,13 +908,12 @@ export function SkillsHubClient({
             <FloatingWindow
               highlighted
               animateIn={false}
-              title="Hub Workspace"
-              badge={<Badge variant="outline">8 Panels</Badge>}
+              title="Skills Hub"
+              badge={<Badge variant="outline">6 Panels</Badge>}
               className="lg:shadow-md"
             >
               <div className="p-2.5">
-                <SkillwickBorderBeam borderRadius={12} waitForTypingKey="skills">
-                  <nav aria-label="Skills Hub Navigation" className="rounded-xl border border-border-subtle bg-elevated/35 p-1.5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5">
+                <nav aria-label="Skills Hub Navigation" className="rounded-xl border border-border-subtle bg-elevated/35 p-1.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
                     {SIDEBAR_ITEMS.map((item) => {
                       const active = section === item.id;
                       const isAiHighlight =
@@ -944,7 +941,7 @@ export function SkillsHubClient({
                           )}
                           {item.id === "tools" && (
                             <span className="hidden lg:inline-flex shrink-0 whitespace-nowrap rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#FFC63E]">
-                              5 Tools
+                              5
                             </span>
                           )}
                           {item.id === "my-skills" && mySkills.length > 0 && (
@@ -957,8 +954,7 @@ export function SkillsHubClient({
 
                       return <React.Fragment key={item.id}>{tabBtn}</React.Fragment>;
                     })}
-                  </nav>
-                </SkillwickBorderBeam>
+                </nav>
               </div>
             </FloatingWindow>
 
@@ -1035,20 +1031,6 @@ export function SkillsHubClient({
                       Generate Skill
                     </Button>
                   </LiquidMetalButton>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      applyDiscoverCacheIfPresent("all", "popular", 1, "unified", "");
-                      setSelectedCategory("all");
-                      setSortBy("popular");
-                      setPage(1);
-                      selectSection("discover");
-                    }}
-                  >
-                    <Compass className="h-3.5 w-3.5 text-[#EA580C]" />
-                    Browse All 1,540 Skills
-                  </Button>
                 </div>
               </div>
 
