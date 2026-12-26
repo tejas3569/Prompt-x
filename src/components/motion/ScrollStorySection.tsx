@@ -114,25 +114,6 @@ export function ScrollStorySection() {
             setHighlight(nextIdx);
           },
         });
-
-        cards.forEach((card, idx) => {
-          gsap.fromTo(
-            card,
-            { y: 12, opacity: 0.85 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.35,
-              delay: idx * 0.03,
-              ease: "power3.out",
-              scrollTrigger: {
-                trigger: card,
-                start: "top 95%",
-                once: true,
-              },
-            }
-          );
-        });
       }
     );
 
@@ -151,7 +132,7 @@ export function ScrollStorySection() {
       className="relative border-y border-border-subtle bg-[#0a0d0b]/75 overflow-x-clip"
     >
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20 lg:px-8">
-        <Reveal duration={0.85} y={24} className="max-w-2xl mb-10">
+        <Reveal duration={0.95} y={24} className="max-w-2xl mb-10">
           <p className="font-mono text-[11px] uppercase tracking-widest text-[#FFC63E] mb-2">
             Easy 3-Step Guide
           </p>
@@ -172,7 +153,7 @@ export function ScrollStorySection() {
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
           {/* Left Sticky Asymmetric 3D + Live Spec Visual Column */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+          <Reveal duration={1.08} y={28} className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
             <TiltSurface maxTiltDeg={4}>
               <div className="relative rounded-2xl border border-[#CC5500]/45 bg-surface p-5 sm:p-6 shadow-xl shadow-black/40 space-y-5">
                 <div className="flex items-center justify-between gap-2 pb-3 border-b border-border-subtle/70">
@@ -228,7 +209,7 @@ export function ScrollStorySection() {
                 </p>
               </div>
             </TiltSurface>
-          </div>
+          </Reveal>
 
           {/* Right Scroll-Scrubbed 01 -> 02 -> 03 Timeline Progression */}
           <div className="lg:col-span-7 relative flex gap-4 sm:gap-6">
@@ -245,53 +226,55 @@ export function ScrollStorySection() {
 
             <div className="flex-1 space-y-4">
               {STORY_STEPS.map((item, idx) => (
-                <TiltSurface key={item.step} maxTiltDeg={3}>
-                  <div
-                    data-story-step
-                    data-active={idx === 0 ? "true" : undefined}
-                    className="rounded-2xl border border-border-subtle bg-surface/75 data-[active=true]:border-[#EA580C]/60 data-[active=true]:bg-surface data-[active=true]:shadow-lg data-[active=true]:shadow-black/30 hover:border-[#EA580C]/60 p-5 sm:p-6 transition-colors duration-200 flex flex-col gap-3"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <span className={cn("h-2.5 w-2.5 rounded-full", item.accent)} />
-                        <span className="font-mono text-xs font-semibold text-ink-secondary">
-                          {item.tag}
+                <Reveal key={item.step} duration={0.98} delay={idx * 0.1} y={24}>
+                  <TiltSurface maxTiltDeg={3}>
+                    <div
+                      data-story-step
+                      data-active={idx === 0 ? "true" : undefined}
+                      className="rounded-2xl border border-border-subtle bg-surface/75 data-[active=true]:border-[#EA580C]/60 data-[active=true]:bg-surface data-[active=true]:shadow-lg data-[active=true]:shadow-black/30 hover:border-[#EA580C]/60 p-5 sm:p-6 transition-colors duration-200 flex flex-col gap-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className={cn("h-2.5 w-2.5 rounded-full", item.accent)} />
+                          <span className="font-mono text-xs font-semibold text-ink-secondary">
+                            {item.tag}
+                          </span>
+                        </div>
+                        <span className="rounded-md border border-border-subtle bg-elevated px-2 py-0.5 font-mono text-[11px] text-ink-muted">
+                          {item.meta}
                         </span>
                       </div>
-                      <span className="rounded-md border border-border-subtle bg-elevated px-2 py-0.5 font-mono text-[11px] text-ink-muted">
-                        {item.meta}
-                      </span>
-                    </div>
 
-                    <h3 className="text-lg sm:text-xl font-bold text-ink">
-                      {item.title}
-                    </h3>
-                    <p className="text-sm text-ink-secondary leading-relaxed">
-                      {item.detail}
-                    </p>
+                      <h3 className="text-lg sm:text-xl font-bold text-ink">
+                        {item.title}
+                      </h3>
+                      <p className="text-sm text-ink-secondary leading-relaxed">
+                        {item.detail}
+                      </p>
 
-                    <div className="flex flex-wrap gap-1.5 pt-0.5">
-                      {item.highlights.map((chip) => (
-                        <span
-                          key={chip}
-                          className="rounded-md border border-border-subtle bg-elevated/60 px-2 py-0.5 text-[11px] font-medium text-ink-secondary"
+                      <div className="flex flex-wrap gap-1.5 pt-0.5">
+                        {item.highlights.map((chip) => (
+                          <span
+                            key={chip}
+                            className="rounded-md border border-border-subtle bg-elevated/60 px-2 py-0.5 text-[11px] font-medium text-ink-secondary"
+                          >
+                            {chip}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="pt-1 flex items-center justify-end">
+                        <Link
+                          href={item.href}
+                          className="text-xs font-semibold text-[#EA580C] hover:underline inline-flex items-center gap-1"
                         >
-                          {chip}
-                        </span>
-                      ))}
+                          <span>{item.cta}</span>
+                          <ArrowFwdIcon className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
                     </div>
-
-                    <div className="pt-1 flex items-center justify-end">
-                      <Link
-                        href={item.href}
-                        className="text-xs font-semibold text-[#EA580C] hover:underline inline-flex items-center gap-1"
-                      >
-                        <span>{item.cta}</span>
-                        <ArrowFwdIcon className="h-3.5 w-3.5" />
-                      </Link>
-                    </div>
-                  </div>
-                </TiltSurface>
+                  </TiltSurface>
+                </Reveal>
               ))}
             </div>
           </div>

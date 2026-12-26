@@ -611,12 +611,12 @@ export function FeaturesAndHowItWorks() {
       {/* Supported Platforms Marquee Strip */}
       <section className="border-y border-border-subtle bg-[#0a0d0b]">
         <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 lg:px-8">
-          <Reveal duration={0.68} y={14}>
+          <Reveal duration={0.95} y={18}>
             <p className="text-center font-mono text-[11px] uppercase tracking-widest text-ink-muted mb-5">
               Works Smoothly With Your Favorite AI Tools
             </p>
           </Reveal>
-          <Reveal duration={0.72} y={16}>
+          <Reveal duration={1.08} y={20} delay={0.08}>
             <Marquee durationSec={24}>
               {SUPPORTED_PLATFORMS.map((platform) => (
                 <div
@@ -645,7 +645,7 @@ export function FAQSection() {
   return (
     <section id="faq" className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
       <div className="mx-auto max-w-4xl">
-        <Reveal duration={0.82} y={20} className="text-center mb-10">
+        <Reveal duration={0.95} y={22} className="text-center mb-10">
           <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500] mb-2">
             Quick Answers
           </p>
@@ -654,12 +654,12 @@ export function FAQSection() {
           </h2>
         </Reveal>
 
-        <RevealStagger stagger={0.08} className="space-y-3">
+        <RevealStagger stagger={0.09} className="space-y-3">
           {LANDING_FAQS.map((item, idx) => {
             const isOpen = openIndex === idx;
             const panelId = `faq-answer-${idx}`;
             return (
-              <RevealItem key={item.q} y={18} duration={0.72}>
+              <RevealItem key={item.q} y={20} duration={0.9}>
                 <div className="rounded-2xl border border-border-subtle bg-surface overflow-hidden transition-colors hover:border-border-strong">
                   <button
                     type="button"
@@ -698,7 +698,7 @@ export function FAQSection() {
         </RevealStagger>
 
         {/* Floating Bottom CTA Window */}
-        <Reveal duration={0.76} y={20} className="mt-14">
+        <Reveal duration={1.12} y={28} className="mt-14">
         <FloatingWindow
           title="Get Started with Skillwick"
           highlighted

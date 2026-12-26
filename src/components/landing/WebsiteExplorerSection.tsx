@@ -14,6 +14,11 @@ import {
 import { CopyMorph } from "@/components/motion/CopyMorph";
 import { GooeyPills } from "@/components/motion/GooeyPills";
 import {
+  Reveal,
+  RevealItem,
+  RevealStagger,
+} from "@/components/motion/Reveal";
+import {
   SkillwickBotAvatar,
   SkillwickBotRoster,
 } from "@/components/motion/SkillwickBotAvatar";
@@ -304,42 +309,45 @@ export function WebsiteExplorerSection() {
 
       <div className="relative z-10">
         {/* Header + Live Bot Roster + Liquid Bubble Tabs */}
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between mb-6">
-          <div className="max-w-xl">
-            <div className="mb-2.5 flex flex-wrap items-center gap-2.5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#EA580C]/55 bg-[#EA580C]/12 px-3 py-1 text-[11px] font-mono font-semibold uppercase tracking-widest text-[#FF9B52]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" />
-                <span>New to Skillwick? Start Here</span>
+        <Reveal duration={0.95} y={22}>
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between mb-6">
+            <div className="max-w-xl">
+              <div className="mb-2.5 flex flex-wrap items-center gap-2.5">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#EA580C]/55 bg-[#EA580C]/12 px-3 py-1 text-[11px] font-mono font-semibold uppercase tracking-widest text-[#FF9B52]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" />
+                  <span>New to Skillwick? Start Here</span>
+                </div>
+                <SkillwickBotRoster size={22} />
               </div>
-              <SkillwickBotRoster size={22} />
+              <h2
+                id="explorer-heading"
+                className="text-2xl sm:text-3xl font-bold tracking-tight text-ink leading-[1.2]"
+              >
+                Everything here, explained simply
+              </h2>
+              <p className="mt-1.5 text-sm text-ink-secondary">
+                Pick a panel to see every tool inside it. Free guest access.
+              </p>
             </div>
-            <h2
-              id="explorer-heading"
-              className="text-2xl sm:text-3xl font-bold tracking-tight text-ink leading-[1.2]"
-            >
-              Everything here, explained simply
-            </h2>
-            <p className="mt-1.5 text-sm text-ink-secondary">
-              Pick a panel to see every tool inside it. Free guest access.
-            </p>
-          </div>
 
-          <div className="w-full lg:w-auto lg:shrink-0">
-            <GooeyPills<ToolId>
-              items={TOOL_TABS}
-              activeId={activeTool}
-              onSelect={handleTabChange}
-              fill="#EA580C"
-              radius={10}
-              className="rounded-xl border border-[#EA580C]/40 bg-surface p-1 w-full lg:w-auto lg:inline-flex"
-              itemsClassName="grid grid-cols-2 gap-1 sm:flex sm:flex-nowrap sm:items-center"
-              buttonClassName="rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap"
-            />
+            <div className="w-full lg:w-auto lg:shrink-0">
+              <GooeyPills<ToolId>
+                items={TOOL_TABS}
+                activeId={activeTool}
+                onSelect={handleTabChange}
+                fill="#EA580C"
+                radius={10}
+                className="rounded-xl border border-[#EA580C]/40 bg-surface p-1 w-full lg:w-auto lg:inline-flex"
+                itemsClassName="grid grid-cols-2 gap-1 sm:flex sm:flex-nowrap sm:items-center"
+                buttonClassName="rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap"
+              />
+            </div>
           </div>
-        </div>
+        </Reveal>
 
         {/* Highlighted Explorer Window (border glow removed to eliminate scroll/paint lag) */}
-        <div className="rounded-2xl border border-[#EA580C]/50 bg-surface overflow-hidden">
+        <Reveal duration={1.1} y={28} delay={0.08}>
+          <div className="rounded-2xl border border-[#EA580C]/50 bg-surface overflow-hidden">
             <div className="flex items-center justify-between gap-2 border-b border-border-subtle bg-[#0E1216] px-4 py-2.5 sm:px-6">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
@@ -502,27 +510,32 @@ export function WebsiteExplorerSection() {
               </motion.div>
             </AnimatePresence>
           </div>
+        </Reveal>
 
         {/* Ultra-compact 1-line Quick Goal Strip */}
-        <div className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <RevealStagger
+          stagger={0.09}
+          className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4"
+        >
           {QUICK_GOALS.map((g) => (
-            <Link
-              key={g.label}
-              href={g.href}
-              className="group flex items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 transition-colors hover:border-[#EA580C]/60 hover:bg-elevated/50"
-            >
-              <div className="min-w-0">
-                <span className={cn("block font-mono text-[10px] uppercase tracking-wider truncate", g.color)}>
-                  {g.to}
-                </span>
-                <span className="block text-xs font-semibold text-ink truncate">
-                  {g.label}
-                </span>
-              </div>
-              <ArrowFwdIcon className="h-3.5 w-3.5 shrink-0 text-ink-muted group-hover:text-[#f97316]" />
-            </Link>
+            <RevealItem key={g.label} duration={0.9} y={18}>
+              <Link
+                href={g.href}
+                className="group flex h-full items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 transition-colors hover:border-[#EA580C]/60 hover:bg-elevated/50"
+              >
+                <div className="min-w-0">
+                  <span className={cn("block font-mono text-[10px] uppercase tracking-wider truncate", g.color)}>
+                    {g.to}
+                  </span>
+                  <span className="block text-xs font-semibold text-ink truncate">
+                    {g.label}
+                  </span>
+                </div>
+                <ArrowFwdIcon className="h-3.5 w-3.5 shrink-0 text-ink-muted group-hover:text-[#f97316]" />
+              </Link>
+            </RevealItem>
           ))}
-        </div>
+        </RevealStagger>
       </div>
     </section>
   );
