@@ -10,6 +10,7 @@ import {
   HeroPromptLauncher,
   SkillsHubHomeSection,
 } from "@/components/landing/LandingSections";
+import { WebsiteExplorerSection } from "@/components/landing/WebsiteExplorerSection";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
@@ -108,6 +109,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      <WebsiteExplorerSection />
       <SkillsHubHomeSection />
       <FeaturesAndHowItWorks />
       <BeforeAfterShowcase />
