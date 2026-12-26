@@ -8,6 +8,7 @@ import {
   FeaturesAndHowItWorks,
   HeroPromptLauncher,
 } from "@/components/landing/LandingSections";
+import { ShowcaseVideoSection } from "@/components/landing/ShowcaseVideoSection";
 import { WebsiteExplorerSection } from "@/components/landing/WebsiteExplorerSection";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -107,6 +108,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      <ShowcaseVideoSection />
       <WebsiteExplorerSection />
       <FeaturesAndHowItWorks />
       <FAQSection />
