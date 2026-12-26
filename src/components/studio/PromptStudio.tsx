@@ -579,6 +579,13 @@ export function PromptStudio() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/finder"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[#FB923C]" />
+            Idea Matcher
+          </Link>
           {studioView === "enhancer" && (
             <Button
               variant="ghost"

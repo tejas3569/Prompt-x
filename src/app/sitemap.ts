@@ -14,6 +14,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     {
+      url: `${siteUrl}/finder`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.96,
+    },
+    {
       url: `${siteUrl}/studio`,
       lastModified,
       changeFrequency: "weekly",

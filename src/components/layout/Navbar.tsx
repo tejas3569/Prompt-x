@@ -27,6 +27,7 @@ import { subscribeScroll } from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
 
 const NAV_LINKS = [
+  { href: "/finder", label: "Matcher" },
   { href: "/studio", label: "Studio" },
   { href: "/prompts", label: "Prompts" },
   { href: "/skills", label: "Skills Hub" },
@@ -37,6 +38,7 @@ const NAV_LINKS = [
 ];
 
 const MOBILE_DRAWER_LINKS = [
+  { href: "/finder", label: "Idea Matcher" },
   { href: "/studio", label: "Prompt Studio" },
   { href: "/prompts", label: "Prompt Library" },
   { href: "/skills", label: "Skills Hub" },
@@ -287,6 +289,7 @@ export function Navbar() {
                         : "text-ink-secondary hover:bg-elevated/60 hover:text-ink"
                     )}
                   >
+                      {link.href === "/finder" && <WickSparkIcon className="h-4 w-4 text-[#FB923C]" />}
                       {link.href === "/studio" && <WickSparkIcon className="h-4 w-4 text-[#EA580C]" />}
                       {link.href === "/prompts" && <GuideBookIcon className="h-4 w-4 text-[#FB923C]" />}
                       {link.href === "/skills" && <SkillGridIcon className="h-4 w-4 text-[#D97706]" />}

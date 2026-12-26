@@ -15,6 +15,7 @@ import {
   Volume2,
   Wand2,
 } from "lucide-react";
+import { InlineStoryMatcher } from "@/components/finder/InlineStoryMatcher";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { GooeyPills } from "@/components/motion/GooeyPills";
@@ -413,6 +414,18 @@ export function StoryVisualBuilder({
           </SkillwickBorderBeam>
         </div>
       </section>
+
+      {/* Built-in Skill + Prompt Matcher for Story -> Visuals */}
+      <InlineStoryMatcher
+        story={story}
+        outputType={outputType}
+        styleLabel={activeStyleLabel}
+        moodLabel={activeMoodLabel}
+        targetToolLabel={activeToolMeta.shortLabel}
+        aspectRatio={aspectRatio}
+        onUsePrompt={onSendToImprover}
+        onToast={onToast}
+      />
 
       {/* Main Split Builder */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">

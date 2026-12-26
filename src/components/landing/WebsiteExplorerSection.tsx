@@ -255,6 +255,7 @@ const SAMPLE_BY_TOOL: Record<ToolId, Array<{ id: string; label: string; text: st
 };
 
 const QUICK_GOALS = [
+  { label: "Not sure where to start?", to: "Idea Matcher", href: "/finder", color: "text-[#FB923C]" },
   { label: "Build a site or app", to: "Skills Hub", href: "/skills?section=discover", color: "text-[#f97316]" },
   { label: "Make images or video", to: "Story → Visuals", href: "/studio?view=storyboard", color: "text-[#34D399]" },
   { label: "Grab a ready prompt", to: "Prompt Library", href: "/prompts", color: "text-[#FFC63E]" },
@@ -515,10 +516,15 @@ export function WebsiteExplorerSection() {
         {/* Ultra-compact 1-line Quick Goal Strip */}
         <RevealStagger
           stagger={0.09}
-          className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4"
+          className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-5"
         >
-          {QUICK_GOALS.map((g) => (
-            <RevealItem key={g.label} duration={0.9} y={18}>
+          {QUICK_GOALS.map((g, idx) => (
+            <RevealItem
+              key={g.label}
+              duration={0.9}
+              y={18}
+              className={idx === 0 ? "col-span-2 lg:col-span-1" : undefined}
+            >
               <Link
                 href={g.href}
                 className="group flex h-full items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 transition-colors hover:border-[#EA580C]/60 hover:bg-elevated/50"

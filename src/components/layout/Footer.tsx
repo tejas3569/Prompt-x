@@ -21,6 +21,11 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-sm text-ink-secondary">
               <li>
+                <Link href="/finder" className="hover:text-ink transition-colors">
+                  Idea Matcher
+                </Link>
+              </li>
+              <li>
                 <Link href="/studio" className="hover:text-ink transition-colors">
                   Skillwick Studio
                 </Link>
