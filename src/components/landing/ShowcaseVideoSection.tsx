@@ -109,7 +109,7 @@ export function ShowcaseVideoSection() {
           <div className="space-y-1.5 max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#EA580C]/45 bg-[#EA580C]/10 px-3 py-1 text-[11px] font-mono font-semibold uppercase tracking-widest text-[#FF9B52]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" />
-              <span>30-Second Tour</span>
+              <span>Full 60-Second Tour</span>
             </div>
             <h2
               id="showcase-video-heading"
@@ -121,7 +121,7 @@ export function ShowcaseVideoSection() {
               </span>
             </h2>
             <p className="text-sm text-ink-secondary">
-              Idea Matcher, Prompt Studio, Story → Visuals, and 1,540+ Skills in 30 seconds.
+              Every page, panel &amp; AI tool — Matcher, Studio, 500+ Prompts, Story → Visuals, 1,540+ Skills &amp; 5 built-in tools.
             </p>
           </div>
 
@@ -168,7 +168,7 @@ export function ShowcaseVideoSection() {
               onPlay={() => setPlaying(true)}
               onPause={() => setPlaying(false)}
               className="h-full w-full object-cover cursor-pointer"
-              aria-label="Skillwick AI 30-second product tour video"
+              aria-label="Skillwick AI 60-second full product tour video"
             />
           )}
 
@@ -178,7 +178,7 @@ export function ShowcaseVideoSection() {
               <source media="(max-width: 767px)" srcSet={MOBILE_POSTER} />
               <img
                 src={DESKTOP_POSTER}
-                alt="Skillwick AI 30-second product tour"
+                alt="Skillwick AI 60-second full product tour"
                 className="h-full w-full object-cover"
               />
             </picture>
@@ -196,7 +196,7 @@ export function ShowcaseVideoSection() {
                 <Play className="h-7 w-7 sm:h-8 sm:w-8 fill-current ml-1" />
               </span>
               <span className="rounded-full border border-white/15 bg-[#07090B]/85 px-3.5 py-1 text-xs font-medium text-ink backdrop-blur-sm">
-                {hasStarted ? "Resume film" : "Watch with sound · 0:30"}
+                {hasStarted ? "Resume film" : "Watch with sound · 1:00"}
               </span>
             </button>
           )}
