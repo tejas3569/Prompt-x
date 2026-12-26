@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
+import type { BotAvatarType } from "bot-avatars";
 import {
   ArrowFwdIcon,
   GuideBookIcon,
@@ -11,6 +12,12 @@ import {
   WickSparkIcon,
 } from "@/components/icons/SkillwickIcons";
 import { CopyMorph } from "@/components/motion/CopyMorph";
+import { GooeyPills } from "@/components/motion/GooeyPills";
+import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
+import {
+  SkillwickBotAvatar,
+  SkillwickBotRoster,
+} from "@/components/motion/SkillwickBotAvatar";
 import { useApp } from "@/components/providers/AppProviders";
 import { buttonVariants } from "@/components/ui/Button";
 import { EASE_SMOOTH } from "@/components/ui/MotionPrimitives";
@@ -39,6 +46,8 @@ interface ToolOverview {
   ctaHref: string;
   secondaryLabel: string;
   secondaryHref: string;
+  botType: BotAvatarType;
+  botColor: string;
 }
 
 const TOOL_OVERVIEWS: Record<ToolId, ToolOverview> = {
@@ -65,6 +74,8 @@ const TOOL_OVERVIEWS: Record<ToolId, ToolOverview> = {
     ctaHref: "/skills",
     secondaryLabel: "AI Skill Tools",
     secondaryHref: "/skills?section=tools",
+    botType: "clover",
+    botColor: "#EA580C",
   },
   prompts: {
     id: "prompts",
@@ -85,6 +96,8 @@ const TOOL_OVERVIEWS: Record<ToolId, ToolOverview> = {
     ctaHref: "/prompts",
     secondaryLabel: "Story → Visuals",
     secondaryHref: "/studio?view=storyboard",
+    botType: "droid",
+    botColor: "#F59E0B",
   },
   studio: {
     id: "studio",
@@ -105,6 +118,8 @@ const TOOL_OVERVIEWS: Record<ToolId, ToolOverview> = {
     ctaHref: "/studio",
     secondaryLabel: "Try sample",
     secondaryHref: "/studio?idea=Build%20a%20clean%20portfolio%20website&mode=professional",
+    botType: "mech",
+    botColor: "#38BDF8",
   },
   storyboard: {
     id: "storyboard",
@@ -125,14 +140,48 @@ const TOOL_OVERVIEWS: Record<ToolId, ToolOverview> = {
     ctaHref: "/studio?view=storyboard",
     secondaryLabel: "Visual Prompts",
     secondaryHref: "/prompts",
+    botType: "star",
+    botColor: "#34D399",
   },
 };
 
-const TOOL_TABS: Array<{ id: ToolId; label: string; icon: React.ReactNode }> = [
-  { id: "skills", label: "Skills Hub", icon: <SkillGridIcon className="h-3.5 w-3.5 shrink-0" /> },
-  { id: "prompts", label: "Prompt Library", icon: <GuideBookIcon className="h-3.5 w-3.5 shrink-0" /> },
-  { id: "studio", label: "Prompt Studio", icon: <WickSparkIcon className="h-3.5 w-3.5 shrink-0" /> },
-  { id: "storyboard", label: "Story → Visuals", icon: <SculptWandIcon className="h-3.5 w-3.5 shrink-0" /> },
+const TOOL_TABS: Array<{ id: ToolId; label: React.ReactNode }> = [
+  {
+    id: "skills",
+    label: (
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+        <SkillGridIcon className="h-3.5 w-3.5 shrink-0" />
+        <span>Skills Hub</span>
+      </span>
+    ),
+  },
+  {
+    id: "prompts",
+    label: (
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+        <GuideBookIcon className="h-3.5 w-3.5 shrink-0" />
+        <span>Prompt Library</span>
+      </span>
+    ),
+  },
+  {
+    id: "studio",
+    label: (
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+        <WickSparkIcon className="h-3.5 w-3.5 shrink-0" />
+        <span>Prompt Studio</span>
+      </span>
+    ),
+  },
+  {
+    id: "storyboard",
+    label: (
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+        <SculptWandIcon className="h-3.5 w-3.5 shrink-0" />
+        <span>Story → Visuals</span>
+      </span>
+    ),
+  },
 ];
 
 const SAMPLE_BY_TOOL: Record<ToolId, Array<{ id: string; label: string; text: string }>> = {
@@ -209,9 +258,9 @@ const QUICK_GOALS = [
 ];
 
 /**
- * Fast, zero-WebGL, beginner-friendly interactive tour of all 4 Skillwick panels.
- * Uses GPU-only framer-motion transform transitions (`layoutId` tab pill + short cross-fade)
- * so home-page scrolling stays silky smooth on laptops and phones.
+ * Compact, beginner-friendly interactive tour of all 4 Skillwick panels featuring
+ * Skillwick's signature liquid bubble tabs (`GooeyPills`), animated AI bots
+ * (`SkillwickBotRoster` + `SkillwickBotAvatar`), and scroll-paused `SkillwickBorderBeam` glow.
  */
 export function WebsiteExplorerSection() {
   const { toast } = useApp();
@@ -248,19 +297,22 @@ export function WebsiteExplorerSection() {
       aria-labelledby="explorer-heading"
       className="relative mx-auto w-full max-w-7xl px-4 pt-10 pb-8 sm:px-6 lg:pt-14 lg:pb-12 lg:px-8 [contain:layout_style]"
     >
-      {/* Lightweight static highlight halo (zero animation cost) */}
+      {/* Subtle spotlight halo behind the highlighted explorer */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-4 top-6 bottom-4 rounded-3xl bg-[radial-gradient(ellipse_65%_40%_at_50%_0%,rgba(234,88,12,0.12),transparent_72%)]"
+        className="pointer-events-none absolute inset-x-4 top-6 bottom-4 rounded-3xl bg-[radial-gradient(ellipse_65%_40%_at_50%_0%,rgba(234,88,12,0.13),transparent_72%)]"
       />
 
       <div className="relative z-10">
-        {/* Header + Lightweight GPU-composited Tab Bar */}
+        {/* Header + Live Bot Roster + Liquid Bubble Tabs */}
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between mb-6">
           <div className="max-w-xl">
-            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-[#EA580C]/55 bg-[#EA580C]/12 px-3 py-1 text-[11px] font-mono font-semibold uppercase tracking-widest text-[#FF9B52]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" />
-              <span>New to Skillwick? Start Here</span>
+            <div className="mb-2.5 flex flex-wrap items-center gap-2.5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#EA580C]/55 bg-[#EA580C]/12 px-3 py-1 text-[11px] font-mono font-semibold uppercase tracking-widest text-[#FF9B52]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" />
+                <span>New to Skillwick? Start Here</span>
+              </div>
+              <SkillwickBotRoster size={22} />
             </div>
             <h2
               id="explorer-heading"
@@ -273,195 +325,186 @@ export function WebsiteExplorerSection() {
             </p>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Skillwick website panels"
-            className="grid grid-cols-2 gap-1 sm:inline-flex sm:flex-nowrap rounded-xl border border-[#EA580C]/40 bg-surface p-1 w-full lg:w-auto lg:shrink-0"
-          >
-            {TOOL_TABS.map((tab) => {
-              const active = activeTool === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => handleTabChange(tab.id)}
-                  className={cn(
-                    "relative z-10 inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer",
-                    active ? "text-[#F3F5F7]" : "text-ink-secondary hover:text-ink"
-                  )}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="explorer-active-tab"
-                      transition={{ duration: 0.22, ease: EASE_SMOOTH }}
-                      className="absolute inset-0 -z-10 rounded-lg bg-[#EA580C]"
-                    />
-                  )}
-                  {tab.icon}
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
+          <div className="w-full lg:w-auto lg:shrink-0">
+            <GooeyPills<ToolId>
+              items={TOOL_TABS}
+              activeId={activeTool}
+              onSelect={handleTabChange}
+              fill="#EA580C"
+              radius={10}
+              className="rounded-xl border border-[#EA580C]/40 bg-surface p-1 w-full lg:w-auto lg:inline-flex"
+              itemsClassName="grid grid-cols-2 gap-1 sm:flex sm:flex-nowrap sm:items-center"
+              buttonClassName="rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap"
+            />
           </div>
         </div>
 
-        {/* Highlighted Panel Window — crisp static accent border (zero continuous shader loop) */}
-        <div className="rounded-2xl border border-[#EA580C]/55 bg-surface overflow-hidden">
-          <div className="flex items-center justify-between gap-2 border-b border-border-subtle bg-[#0E1216] px-4 py-2.5 sm:px-6">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#EA580C]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#FFC63E]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#636B7B]/60" />
-              </div>
-              <span className="text-xs font-semibold text-ink truncate">
-                {overview.tabLabel}
-              </span>
-              <span className="hidden sm:inline-flex rounded-full border border-[#EA580C]/40 bg-[#EA580C]/10 px-2 py-0.5 text-[10px] font-mono text-[#FF9B52]">
-                {overview.badgeText}
-              </span>
-            </div>
-            <span className="text-[11px] font-mono text-ink-muted whitespace-nowrap">
-              Free · Guest Ready
-            </span>
-          </div>
-
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={overview.id}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.18, ease: EASE_SMOOTH }}
-              className="p-4 sm:p-6 space-y-5"
-            >
-              {/* Top Row: Short Summary + Compact Sample */}
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
-                <div className="lg:col-span-6 space-y-3.5">
-                  <div>
-                    <h3 className="text-lg sm:text-xl font-bold text-ink leading-snug">
-                      {overview.headline}
-                    </h3>
-                    <p className="mt-1.5 text-sm text-ink-secondary leading-relaxed">
-                      {overview.summary}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {overview.steps.map((step, i) => (
-                      <span
-                        key={step}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle bg-elevated/60 px-2.5 py-1 text-[11px] font-medium text-ink"
-                      >
-                        <span className="font-mono text-[#f97316]">0{i + 1}</span>
-                        <span>{step}</span>
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                    <Link
-                      href={overview.ctaHref}
-                      className={buttonVariants({
-                        size: "sm",
-                        className:
-                          "bg-[#EA580C] border border-[#EA580C] text-[#F3F5F7] hover:bg-[#F97316] px-4 py-2",
-                      })}
-                    >
-                      <span>{overview.ctaLabel}</span>
-                      <ArrowFwdIcon className="h-3.5 w-3.5" />
-                    </Link>
-                    <Link
-                      href={overview.secondaryHref}
-                      className={buttonVariants({ variant: "outline", size: "sm" })}
-                    >
-                      {overview.secondaryLabel}
-                    </Link>
-                  </div>
+        {/* Highlighted Explorer Window with Animated Sunset Border Glow */}
+        <SkillwickBorderBeam energized borderRadius={16}>
+          <div className="rounded-2xl border border-[#EA580C]/50 bg-surface overflow-hidden">
+            <div className="flex items-center justify-between gap-2 border-b border-border-subtle bg-[#0E1216] px-4 py-2.5 sm:px-6">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#EA580C]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#FFC63E]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#636B7B]/60" />
                 </div>
+                <span className="text-xs font-semibold text-ink truncate">
+                  {overview.tabLabel}
+                </span>
+                <span className="hidden sm:inline-flex rounded-full border border-[#EA580C]/40 bg-[#EA580C]/10 px-2 py-0.5 text-[10px] font-mono text-[#FF9B52]">
+                  {overview.badgeText}
+                </span>
+              </div>
+              <div className="inline-flex items-center gap-2 shrink-0">
+                <span className="hidden sm:inline text-[11px] font-mono text-ink-muted whitespace-nowrap">
+                  Free · Guest Ready
+                </span>
+                <SkillwickBotAvatar
+                  type={overview.botType}
+                  color={overview.botColor}
+                  size={22}
+                  state="default"
+                  label={`${overview.tabLabel} bot`}
+                />
+              </div>
+            </div>
 
-                {/* Compact Live Sample */}
-                <div className="lg:col-span-6 rounded-xl border border-border-subtle bg-[#0B0F13] p-3.5 space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1">
-                      {samples.map((s, idx) => (
-                        <button
-                          key={s.id}
-                          type="button"
-                          onClick={() => setSampleIndex(idx)}
-                          className={cn(
-                            "rounded-md border px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer",
-                            idx === sampleIndex
-                              ? "border-[#EA580C] bg-[#EA580C]/15 text-ink"
-                              : "border-border-subtle text-ink-secondary hover:text-ink"
-                          )}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={overview.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+                className="p-4 sm:p-6 space-y-5"
+              >
+                {/* Top Row: Short Summary + Compact Sample */}
+                <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+                  <div className="lg:col-span-6 space-y-3.5">
+                    <div>
+                      <h3 className="text-lg sm:text-xl font-bold text-ink leading-snug">
+                        {overview.headline}
+                      </h3>
+                      <p className="mt-1.5 text-sm text-ink-secondary leading-relaxed">
+                        {overview.summary}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {overview.steps.map((step, i) => (
+                        <span
+                          key={step}
+                          className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle bg-elevated/60 px-2.5 py-1 text-[11px] font-medium text-ink"
                         >
-                          {s.label}
-                        </button>
+                          <span className="font-mono text-[#f97316]">0{i + 1}</span>
+                          <span>{step}</span>
+                        </span>
                       ))}
-                      {activeTool === "storyboard" &&
-                        (["ChatGPT", "Gemini", "Claude", "AGY"] as const).map((app) => (
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                      <Link
+                        href={overview.ctaHref}
+                        className={buttonVariants({
+                          size: "sm",
+                          className:
+                            "bg-[#EA580C] border border-[#EA580C] text-[#F3F5F7] hover:bg-[#F97316] px-4 py-2",
+                        })}
+                      >
+                        <span>{overview.ctaLabel}</span>
+                        <ArrowFwdIcon className="h-3.5 w-3.5" />
+                      </Link>
+                      <Link
+                        href={overview.secondaryHref}
+                        className={buttonVariants({ variant: "outline", size: "sm" })}
+                      >
+                        {overview.secondaryLabel}
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* Compact Live Sample */}
+                  <div className="lg:col-span-6 rounded-xl border border-border-subtle bg-[#0B0F13] p-3.5 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1">
+                        {samples.map((s, idx) => (
                           <button
-                            key={app}
+                            key={s.id}
                             type="button"
-                            onClick={() => setStoryApp(app)}
+                            onClick={() => setSampleIndex(idx)}
                             className={cn(
-                              "rounded-md border px-1.5 py-1 text-[10px] font-mono transition-colors cursor-pointer",
-                              storyApp === app
-                                ? "border-[#34D399]/70 bg-[#34D399]/10 text-[#6EE7B7]"
-                                : "border-border-subtle text-ink-muted hover:text-ink"
+                              "rounded-md border px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer",
+                              idx === sampleIndex
+                                ? "border-[#EA580C] bg-[#EA580C]/15 text-ink"
+                                : "border-border-subtle text-ink-secondary hover:text-ink"
                             )}
                           >
-                            {app}
+                            {s.label}
                           </button>
                         ))}
+                        {activeTool === "storyboard" &&
+                          (["ChatGPT", "Gemini", "Claude", "AGY"] as const).map((app) => (
+                            <button
+                              key={app}
+                              type="button"
+                              onClick={() => setStoryApp(app)}
+                              className={cn(
+                                "rounded-md border px-1.5 py-1 text-[10px] font-mono transition-colors cursor-pointer",
+                                storyApp === app
+                                  ? "border-[#34D399]/70 bg-[#34D399]/10 text-[#6EE7B7]"
+                                  : "border-border-subtle text-ink-muted hover:text-ink"
+                              )}
+                            >
+                              {app}
+                            </button>
+                          ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleCopy}
+                        className="inline-flex items-center rounded-md border border-border-subtle bg-elevated px-2 py-1 text-[11px] font-medium text-ink hover:border-border-strong transition-colors cursor-pointer"
+                      >
+                        <CopyMorph copied={copied} />
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={handleCopy}
-                      className="inline-flex items-center rounded-md border border-border-subtle bg-elevated px-2 py-1 text-[11px] font-medium text-ink hover:border-border-strong transition-colors cursor-pointer"
+                    <pre
+                      tabIndex={0}
+                      aria-label={`${overview.tabLabel} sample`}
+                      className="min-h-[76px] overflow-x-auto whitespace-pre-wrap rounded-lg border border-border-subtle bg-elevated/50 p-3 font-mono text-[11px] sm:text-xs text-ink leading-relaxed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C]"
                     >
-                      <CopyMorph copied={copied} />
-                    </button>
+                      {previewText}
+                    </pre>
                   </div>
-                  <pre
-                    tabIndex={0}
-                    aria-label={`${overview.tabLabel} sample`}
-                    className="min-h-[76px] overflow-x-auto whitespace-pre-wrap rounded-lg border border-border-subtle bg-elevated/50 p-3 font-mono text-[11px] sm:text-xs text-ink leading-relaxed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C]"
-                  >
-                    {previewText}
-                  </pre>
                 </div>
-              </div>
 
-              {/* Compact Tool Directory — every real tool in 3–5 words */}
-              <div className="border-t border-border-subtle pt-4">
-                <p className="font-mono text-[10px] uppercase tracking-widest text-[#f97316] mb-2.5">
-                  {overview.toolsLabel}
-                </p>
-                <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-                  {overview.tools.map((tool) => (
-                    <Link
-                      key={tool.name}
-                      href={tool.href}
-                      className="group flex flex-col gap-0.5 rounded-lg border border-border-subtle bg-elevated/40 px-3 py-2 transition-colors hover:border-[#EA580C]/60 hover:bg-[#EA580C]/10"
-                    >
-                      <span className="flex items-center justify-between gap-1 text-xs font-semibold text-ink">
-                        <span className="truncate">{tool.name}</span>
-                        <ArrowFwdIcon className="h-3 w-3 shrink-0 text-ink-muted group-hover:text-[#f97316]" />
-                      </span>
-                      <span className="text-[11px] text-ink-secondary truncate">
-                        {tool.desc}
-                      </span>
-                    </Link>
-                  ))}
+                {/* Compact Tool Directory — every real tool in 3–5 words */}
+                <div className="border-t border-border-subtle pt-4">
+                  <p className="font-mono text-[10px] uppercase tracking-widest text-[#f97316] mb-2.5">
+                    {overview.toolsLabel}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+                    {overview.tools.map((tool) => (
+                      <Link
+                        key={tool.name}
+                        href={tool.href}
+                        className="group flex flex-col gap-0.5 rounded-lg border border-border-subtle bg-elevated/40 px-3 py-2 transition-colors hover:border-[#EA580C]/60 hover:bg-[#EA580C]/10"
+                      >
+                        <span className="flex items-center justify-between gap-1 text-xs font-semibold text-ink">
+                          <span className="truncate">{tool.name}</span>
+                          <ArrowFwdIcon className="h-3 w-3 shrink-0 text-ink-muted group-hover:text-[#f97316]" />
+                        </span>
+                        <span className="text-[11px] text-ink-secondary truncate">
+                          {tool.desc}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </SkillwickBorderBeam>
 
         {/* Ultra-compact 1-line Quick Goal Strip */}
         <div className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4">

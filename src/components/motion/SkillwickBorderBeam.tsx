@@ -59,19 +59,9 @@ export function SkillwickBeamOverlay({
   active?: boolean;
   className?: string;
 }) {
-  const isDesktop = useSyncExternalStore(
-    (cb) => subscribeResize(() => cb()),
-    () => window.innerWidth >= 1024,
-    () => false
-  );
-
   const restStrength = compact ? 0.56 : 0.72;
   const activeStrength = compact ? 0.9 : 0.98;
   const durationSec = energized ? 2.2 : 3.2;
-
-  if (isDesktop && !compact) {
-    return null;
-  }
 
   return (
     <div
