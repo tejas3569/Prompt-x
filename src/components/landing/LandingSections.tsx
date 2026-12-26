@@ -52,13 +52,6 @@ import { copyTextToClipboard } from "@/lib/utils/export";
 import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import type { EnhancePromptResponse, EnhancementMode } from "@/types/prompt";
 
-const HERO_STARTER_IDEAS = [
-  "Build a portfolio website",
-  "Design a minimalist logo",
-  "Debug a React hook",
-  "Plan a 7-day launch",
-] as const;
-
 const SUPPORTED_PLATFORMS = [
   { name: "Claude Code", tag: "Skills & Chat" },
   { name: "Cursor", tag: "IDE Agent" },
@@ -206,25 +199,6 @@ export function HeroPromptLauncher() {
                 {validationError}
               </p>
             )}
-
-            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 px-2">
-              <span className="text-[11px] font-mono text-ink-muted mr-0.5">
-                Try:
-              </span>
-              {HERO_STARTER_IDEAS.map((starter) => (
-                <button
-                  key={starter}
-                  type="button"
-                  onClick={() => {
-                    setIdea(starter);
-                    if (validationError) setValidationError(null);
-                  }}
-                  className="rounded-md border border-border-subtle bg-elevated/50 px-2 py-0.5 text-[11px] text-ink-secondary transition-colors hover:border-[#EA580C]/60 hover:bg-[#EA580C]/10 hover:text-ink cursor-pointer"
-                >
-                  {starter}
-                </button>
-              ))}
-            </div>
 
             <div className="mt-2 flex flex-col gap-2.5 border-t border-border-subtle pt-2.5 lg:flex-row lg:items-center lg:justify-between">
               <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

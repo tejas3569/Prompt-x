@@ -4,11 +4,9 @@ import Link from "next/link";
 import { SkillGridIcon, WickSparkIcon } from "@/components/icons/SkillwickIcons";
 import { HeroFluxBackground } from "@/components/FluxLines/HeroFluxBackground";
 import {
-  BeforeAfterShowcase,
   FAQSection,
   FeaturesAndHowItWorks,
   HeroPromptLauncher,
-  SkillsHubHomeSection,
 } from "@/components/landing/LandingSections";
 import { WebsiteExplorerSection } from "@/components/landing/WebsiteExplorerSection";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
@@ -110,9 +108,7 @@ export default function HomePage() {
       </section>
 
       <WebsiteExplorerSection />
-      <SkillsHubHomeSection />
       <FeaturesAndHowItWorks />
-      <BeforeAfterShowcase />
       <FAQSection />
     </div>
   );

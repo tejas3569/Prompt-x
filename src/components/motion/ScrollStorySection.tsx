@@ -28,21 +28,33 @@ const STORY_STEPS = [
   {
     step: "01",
     accent: "bg-[#EA580C]",
-    tag: "STEP 01 · PICK OR DESCRIBE",
-    title: "Pick a Verified Skill Pack or Start with One Sentence",
+    tag: "STEP 01 · BROWSE & DISCOVER",
+    title: "Explore 1,540+ AI Skills & 500+ Ready Prompts",
     detail:
-      `Skip blank-page prompt trial and error. Choose from ${TOTAL_SKILLS_LABEL} tested skills or enter a rough goal, and Skillwick handles the framing, constraints, and structure automatically.`,
-    meta: "Avg setup < 15 sec",
+      `Start free as a guest—no coding or sign-in required. Pick a verified SKILL.md pack from Skills Hub (${TOTAL_SKILLS_LABEL} skills for Claude Code, Cursor, Codex & ChatGPT) or grab a copy-ready prompt from 500+ templates across 16 topics, sorted by All, A–Z, Trending, or Popular.`,
+    highlights: [
+      "Skills Hub (1,540+ packs)",
+      "Prompt Library (500+ prompts)",
+      "16 Topics & Saved Bookmarks",
+      "Guest Access · Free",
+    ],
+    meta: "Skills Hub · Prompt Library",
     href: "/skills",
     cta: "Browse Skills Hub",
   },
   {
     step: "02",
     accent: "bg-[#FFC63E]",
-    tag: "STEP 02 · SHAPE & TARGET",
-    title: "Tailor Tone, Depth & AI Target",
+    tag: "STEP 02 · CREATE & CUSTOMIZE",
+    title: "Build with Prompt Studio, Story → Visuals & AI Generator",
     detail:
-      "Switch cleanly between Quick, Professional, Developer, Expert, or Creative modes tuned for Claude Code, Cursor, ChatGPT, Gemini, or DeepSeek.",
+      "Turn one rough sentence into a structured prompt—or improve an existing draft—using 7 style modes (Quick, Professional, Expert, Developer, Creative, Academic, Business) across 6 target AI apps. Create separate Image sets or minute-long Video scenes in Story → Visuals, or generate brand-new custom skills with AI.",
+    highlights: [
+      "7 Modes · 6 AI Targets",
+      "Improve Existing Prompts",
+      "Story → Visuals (Images & Video)",
+      "AI Skill Generator",
+    ],
     meta: MODE_AND_TARGET_SUMMARY,
     href: "/studio",
     cta: "Open Studio",
@@ -50,13 +62,19 @@ const STORY_STEPS = [
   {
     step: "03",
     accent: "bg-[#6EE7B7]",
-    tag: "STEP 03 · AUDIT & SHIP",
-    title: "Audit Quality Score, Copy & Export",
+    tag: "STEP 03 · AUDIT, SAVE & EXPORT",
+    title: "Run 5 Built-In AI Skill Tools, Copy & Ship Anywhere",
     detail:
-      "Inspect your clarity & safety score against our 100-point rubric, copy in one tap, or download a portable SKILL.md / .zip bundle.",
-    meta: "Clipboard · .md · .zip",
-    href: "/docs",
-    cta: "Export Skill",
+      "Polish every skill with Quality Analyzer (100-point rubric), Skill Improver, Agent Compatibility checker, Name Generator, and AI Translator. Copy in one tap, download clean .md or .zip bundles, or sign in optionally to save everything to My Skills and your personal library.",
+    highlights: [
+      "Quality Analyzer & Improver",
+      "Agent Compatibility Check",
+      "Name Generator & AI Translator",
+      "Copy · .md · .zip · My Skills",
+    ],
+    meta: "5 Skill Tools · .md · .zip",
+    href: "/skills?section=tools",
+    cta: "Open AI Skill Tools",
   },
 ];
 
@@ -266,6 +284,17 @@ export function ScrollStorySection() {
                     <p className="text-sm text-ink-secondary leading-relaxed">
                       {item.detail}
                     </p>
+
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {item.highlights.map((chip) => (
+                        <span
+                          key={chip}
+                          className="rounded-md border border-border-subtle bg-elevated/60 px-2 py-0.5 text-[11px] font-medium text-ink-secondary"
+                        >
+                          {chip}
+                        </span>
+                      ))}
+                    </div>
 
                     <div className="pt-1 flex items-center justify-end">
                       <Link
