@@ -20,7 +20,6 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { GooeyPills } from "@/components/motion/GooeyPills";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
-import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import {
@@ -376,12 +375,7 @@ export function StoryVisualBuilder({
             </div>
           </div>
 
-          <SkillwickBorderBeam
-            energized={loading}
-            borderRadius={16}
-            fullWidth={false}
-            className="w-full sm:w-[300px] shrink-0"
-          >
+          <div className="w-full sm:w-[290px] shrink-0">
             <GooeyPills<StoryboardOutputType>
               items={[
                 {
@@ -411,7 +405,7 @@ export function StoryVisualBuilder({
               itemsClassName="grid grid-cols-2 gap-1.5"
               buttonClassName="w-full rounded-xl py-2.5 px-4 text-sm font-semibold"
             />
-          </SkillwickBorderBeam>
+          </div>
         </div>
       </section>
 
@@ -508,19 +502,18 @@ export function StoryVisualBuilder({
             />
           </div>
 
-          {/* Step 2: Focused App Selector (ChatGPT, Gemini, Claude, AGY, Any AI) */}
-          <div className="space-y-3">
-            <h3 className="flex items-center gap-2.5 text-sm font-semibold text-ink">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EA580C] text-xs font-bold text-white">
+          {/* Step 2: Clean AI App Pills */}
+          <div className="space-y-2">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#EA580C] text-[11px] font-bold text-white">
                 2
               </span>
-              Which AI app will you paste into?
+              Paste into
             </h3>
 
-            <div className="grid grid-cols-2 gap-2">
-              {toolOptions.map((tool, idx) => {
+            <div className="flex flex-wrap gap-1.5">
+              {toolOptions.map((tool) => {
                 const active = activeToolId === tool.id;
-                const isLastOdd = toolOptions.length % 2 === 1 && idx === toolOptions.length - 1;
                 return (
                   <button
                     key={tool.id}
@@ -529,54 +522,36 @@ export function StoryVisualBuilder({
                       isImage ? setImageTool(tool.id) : setVideoTool(tool.id)
                     }
                     className={cn(
-                      "flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition-colors cursor-pointer",
-                      isLastOdd && "col-span-2",
+                      "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
                       active
-                        ? "border-[#EA580C] bg-[#EA580C]/14"
-                        : "border-border-subtle bg-[#07090B] hover:border-border-strong"
+                        ? "border-[#EA580C] bg-[#EA580C] text-white"
+                        : "border-border-subtle bg-[#07090B] text-ink-secondary hover:border-border-strong hover:text-ink"
                     )}
                   >
-                    <div className="min-w-0">
-                      <div className="text-xs font-semibold text-ink truncate">
-                        {tool.label}
-                      </div>
-                      <div className="text-[11px] text-ink-secondary line-clamp-1">
-                        {tool.hint}
-                      </div>
-                    </div>
-                    <span
-                      className={cn(
-                        "h-3.5 w-3.5 shrink-0 rounded-full border-2",
-                        active
-                          ? "border-[#EA580C] bg-[#EA580C]"
-                          : "border-border-strong"
-                      )}
-                    />
+                    {tool.shortLabel}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Step 3: Truly Separate Image vs Video Settings */}
-          <div className="space-y-3">
-            <h3 className="flex items-center gap-2.5 text-sm font-semibold text-ink">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EA580C] text-xs font-bold text-white">
+          {/* Step 3: Core Settings Only (Clean & Uncluttered) */}
+          <div className="space-y-2.5">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#EA580C] text-[11px] font-bold text-white">
                 3
               </span>
-              {isImage ? "Image settings" : "Video settings"}
+              {isImage ? "Style & Size" : "Style, Size & Length"}
             </h3>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-2.5">
               {isImage ? (
-                <label className="space-y-1.5 text-xs">
-                  <span className="block font-medium text-ink-secondary">
-                    Image style
-                  </span>
+                <label className="space-y-1 text-xs">
+                  <span className="block font-medium text-ink-secondary">Style</span>
                   <select
                     value={imageStyle}
                     onChange={(e) => setImageStyle(e.target.value as ImageStyleId)}
-                    className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
+                    className="h-9 w-full rounded-lg border border-border-subtle bg-[#07090B] px-2.5 text-xs sm:text-sm text-ink focus:outline-none cursor-pointer"
                   >
                     {IMAGE_STYLES.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -586,14 +561,12 @@ export function StoryVisualBuilder({
                   </select>
                 </label>
               ) : (
-                <label className="space-y-1.5 text-xs">
-                  <span className="block font-medium text-ink-secondary">
-                    Video style
-                  </span>
+                <label className="space-y-1 text-xs">
+                  <span className="block font-medium text-ink-secondary">Style</span>
                   <select
                     value={videoStyle}
                     onChange={(e) => setVideoStyle(e.target.value as VideoStyleId)}
-                    className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
+                    className="h-9 w-full rounded-lg border border-border-subtle bg-[#07090B] px-2.5 text-xs sm:text-sm text-ink focus:outline-none cursor-pointer"
                   >
                     {VIDEO_STYLES.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -604,14 +577,12 @@ export function StoryVisualBuilder({
                 </label>
               )}
 
-              <label className="space-y-1.5 text-xs">
-                <span className="block font-medium text-ink-secondary">
-                  Lighting mood
-                </span>
+              <label className="space-y-1 text-xs">
+                <span className="block font-medium text-ink-secondary">Mood</span>
                 <select
                   value={mood}
                   onChange={(e) => setMood(e.target.value as VisualMoodId)}
-                  className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
+                  className="h-9 w-full rounded-lg border border-border-subtle bg-[#07090B] px-2.5 text-xs sm:text-sm text-ink focus:outline-none cursor-pointer"
                 >
                   {VISUAL_MOODS.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -621,130 +592,64 @@ export function StoryVisualBuilder({
                 </select>
               </label>
 
-              <label className="space-y-1.5 text-xs">
-                <span className="block font-medium text-ink-secondary">
-                  Shape / size
-                </span>
+              <label className="space-y-1 text-xs">
+                <span className="block font-medium text-ink-secondary">Size</span>
                 <select
                   value={aspectRatio}
                   onChange={(e) => setAspectRatio(e.target.value as VisualAspectRatio)}
-                  className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
+                  className="h-9 w-full rounded-lg border border-border-subtle bg-[#07090B] px-2.5 text-xs sm:text-sm text-ink focus:outline-none cursor-pointer"
                 >
                   {VISUAL_ASPECT_RATIOS.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.label} ({a.useCase})
+                      {a.label} · {a.useCase}
                     </option>
                   ))}
                 </select>
               </label>
 
               {isImage ? (
-                <>
-                  <label className="space-y-1.5 text-xs">
-                    <span className="block font-medium text-ink-secondary">
-                      Camera framing
-                    </span>
-                    <select
-                      value={imageFraming}
-                      onChange={(e) => setImageFraming(e.target.value as ImageFramingId)}
-                      className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
-                    >
-                      {IMAGE_FRAMING_OPTIONS.map((f) => (
-                        <option key={f.id} value={f.id}>
-                          {f.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label className="space-y-1.5 text-xs sm:col-span-2">
-                    <span className="block font-medium text-ink-secondary">
-                      How many image prompts?
-                    </span>
-                    <select
-                      value={imageCount}
-                      onChange={(e) => setImageCount(Number(e.target.value))}
-                      className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
-                    >
-                      <option value={1}>1 single image</option>
-                      <option value={2}>2 different angles</option>
-                      <option value={3}>3 image set (Recommended)</option>
-                      <option value={4}>4 full variation set</option>
-                    </select>
-                  </label>
-                </>
+                <label className="space-y-1 text-xs">
+                  <span className="block font-medium text-ink-secondary">Count</span>
+                  <select
+                    value={imageCount}
+                    onChange={(e) => setImageCount(Number(e.target.value))}
+                    className="h-9 w-full rounded-lg border border-border-subtle bg-[#07090B] px-2.5 text-xs sm:text-sm text-ink focus:outline-none cursor-pointer"
+                  >
+                    <option value={1}>1 image</option>
+                    <option value={2}>2 images</option>
+                    <option value={3}>3 images</option>
+                    <option value={4}>4 images</option>
+                  </select>
+                </label>
               ) : (
-                <>
-                  <label className="space-y-1.5 text-xs">
-                    <span className="block font-medium text-ink-secondary">
-                      Total video length
-                    </span>
-                    <select
-                      value={videoDuration}
-                      onChange={(e) =>
-                        setVideoDuration(e.target.value as VideoDurationId)
-                      }
-                      className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
-                    >
-                      {VIDEO_DURATIONS.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label className="space-y-1.5 text-xs">
-                    <span className="block font-medium text-ink-secondary">
-                      Camera movement
-                    </span>
-                    <select
-                      value={cameraMotion}
-                      onChange={(e) =>
-                        setCameraMotion(e.target.value as VideoCameraMotionId)
-                      }
-                      className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
-                    >
-                      {VIDEO_CAMERA_MOTIONS.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label className="space-y-1.5 text-xs">
-                    <span className="block font-medium text-ink-secondary">
-                      Number of scenes
-                    </span>
-                    <select
-                      value={videoCount}
-                      onChange={(e) => setVideoCount(Number(e.target.value))}
-                      className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:outline-none cursor-pointer"
-                    >
-                      <option value={3}>3 scenes</option>
-                      <option value={4}>4 scenes (Recommended)</option>
-                      <option value={5}>5 scenes</option>
-                      <option value={6}>6 scenes</option>
-                    </select>
-                  </label>
-                </>
+                <label className="space-y-1 text-xs">
+                  <span className="block font-medium text-ink-secondary">Length</span>
+                  <select
+                    value={videoDuration}
+                    onChange={(e) =>
+                      setVideoDuration(e.target.value as VideoDurationId)
+                    }
+                    className="h-9 w-full rounded-lg border border-border-subtle bg-[#07090B] px-2.5 text-xs sm:text-sm text-ink focus:outline-none cursor-pointer"
+                  >
+                    {VIDEO_DURATIONS.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               )}
             </div>
           </div>
 
-          {/* Optional Extra Details */}
+          {/* Optional Extra Details (Secondary controls tucked cleanly away) */}
           <div className="rounded-xl border border-border-subtle bg-[#07090B]/60 overflow-hidden">
             <button
               type="button"
               onClick={() => setShowMore((prev) => !prev)}
-              className="flex w-full items-center justify-between px-4 py-3 text-xs font-medium text-ink-secondary hover:text-ink cursor-pointer"
+              className="flex w-full items-center justify-between px-3.5 py-2.5 text-xs font-medium text-ink-secondary hover:text-ink cursor-pointer"
             >
-              <span>
-                {isImage
-                  ? "More options (subject consistency & avoid list)"
-                  : "More options (character look, sound & avoid list)"}
-              </span>
+              <span>More options</span>
               <ChevronDown
                 className={cn(
                   "h-4 w-4 transition-transform duration-150",
@@ -754,48 +659,105 @@ export function StoryVisualBuilder({
             </button>
 
             {showMore && (
-              <div className="border-t border-border-subtle p-4 space-y-3.5">
-                <label className="block space-y-1.5 text-xs">
+              <div className="border-t border-border-subtle p-3.5 space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {isImage ? (
+                    <label className="space-y-1 text-xs sm:col-span-2">
+                      <span className="block font-medium text-ink-secondary">
+                        Camera framing
+                      </span>
+                      <select
+                        value={imageFraming}
+                        onChange={(e) => setImageFraming(e.target.value as ImageFramingId)}
+                        className="h-9 w-full rounded-lg border border-border-subtle bg-surface px-2.5 text-xs text-ink focus:outline-none cursor-pointer"
+                      >
+                        {IMAGE_FRAMING_OPTIONS.map((f) => (
+                          <option key={f.id} value={f.id}>
+                            {f.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : (
+                    <>
+                      <label className="space-y-1 text-xs">
+                        <span className="block font-medium text-ink-secondary">
+                          Camera motion
+                        </span>
+                        <select
+                          value={cameraMotion}
+                          onChange={(e) =>
+                            setCameraMotion(e.target.value as VideoCameraMotionId)
+                          }
+                          className="h-9 w-full rounded-lg border border-border-subtle bg-surface px-2.5 text-xs text-ink focus:outline-none cursor-pointer"
+                        >
+                          {VIDEO_CAMERA_MOTIONS.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.label}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="space-y-1 text-xs">
+                        <span className="block font-medium text-ink-secondary">
+                          Scenes
+                        </span>
+                        <select
+                          value={videoCount}
+                          onChange={(e) => setVideoCount(Number(e.target.value))}
+                          className="h-9 w-full rounded-lg border border-border-subtle bg-surface px-2.5 text-xs text-ink focus:outline-none cursor-pointer"
+                        >
+                          <option value={3}>3 scenes</option>
+                          <option value={4}>4 scenes</option>
+                          <option value={5}>5 scenes</option>
+                          <option value={6}>6 scenes</option>
+                        </select>
+                      </label>
+                    </>
+                  )}
+                </div>
+
+                <label className="block space-y-1 text-xs">
                   <span className="font-medium text-ink-secondary">
-                    Keep your character / product looking the same
+                    Keep character / product consistent
                   </span>
                   <input
                     type="text"
                     maxLength={400}
                     value={characterNotes}
                     onChange={(e) => setCharacterNotes(e.target.value)}
-                    placeholder="e.g., Dark knit sweater, round glasses, matte aluminum finish"
-                    className="h-10 w-full rounded-lg border border-border-subtle bg-surface px-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none"
+                    placeholder="e.g., Dark jacket, round glasses"
+                    className="h-9 w-full rounded-lg border border-border-subtle bg-surface px-3 text-xs text-ink placeholder:text-ink-muted focus:outline-none"
                   />
                 </label>
 
                 {!isImage && (
-                  <label className="flex items-center gap-2.5 text-xs text-ink-secondary cursor-pointer select-none">
+                  <label className="flex items-center gap-2 text-xs text-ink-secondary cursor-pointer select-none">
                     <input
                       type="checkbox"
                       checked={includeAudio}
                       onChange={(e) => setIncludeAudio(e.target.checked)}
                       className="h-4 w-4 rounded accent-[#EA580C]"
                     />
-                    Include voiceover, music &amp; sound ideas
+                    Include voiceover &amp; sound cues
                   </label>
                 )}
 
-                <label className="flex items-center gap-2.5 text-xs text-ink-secondary cursor-pointer select-none">
+                <label className="flex items-center gap-2 text-xs text-ink-secondary cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={includeNegative}
                     onChange={(e) => setIncludeNegative(e.target.checked)}
                     className="h-4 w-4 rounded accent-[#EA580C]"
                   />
-                  Include &ldquo;what to avoid&rdquo; quality list
+                  Include &ldquo;avoid&rdquo; list
                 </label>
               </div>
             )}
           </div>
 
           {/* Primary Actions */}
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             <LiquidMetalButton fullWidth borderRadius={12}>
               <Button
                 size="lg"
@@ -812,29 +774,25 @@ export function StoryVisualBuilder({
               </Button>
             </LiquidMetalButton>
 
-            <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={loading}
                 onClick={handleUseTemplate}
-                className="w-full rounded-xl border border-border-subtle bg-[#07090B] py-2.5 text-xs font-medium text-ink-secondary hover:border-border-strong hover:text-ink transition-colors cursor-pointer"
+                className="flex-1 rounded-xl border border-border-subtle bg-[#07090B] py-2 text-xs font-medium text-ink-secondary hover:border-border-strong hover:text-ink transition-colors cursor-pointer"
               >
-                Quick Draft (no AI wait)
+                Quick Draft (Instant)
               </button>
-              <p className="text-center text-[11px] text-ink-muted leading-snug">
-                Instant ready-made format using your text — works even when AI is busy or offline.
-              </p>
+              {(story.trim() || result) && (
+                <button
+                  type="button"
+                  onClick={handleStartOver}
+                  className="rounded-xl border border-border-subtle px-3 py-2 text-xs text-ink-muted hover:text-ink transition-colors cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
             </div>
-
-            {(story.trim() || result) && (
-              <button
-                type="button"
-                onClick={handleStartOver}
-                className="w-full py-1 text-xs text-ink-muted hover:text-ink transition-colors cursor-pointer"
-              >
-                Clear &amp; start a new story
-              </button>
-            )}
           </div>
         </section>
 
@@ -881,128 +839,76 @@ export function StoryVisualBuilder({
                 exit={{ opacity: 0 }}
                 className="rounded-2xl border border-border-subtle bg-surface overflow-hidden"
               >
-                {/* Unified Live Blueprint Header (Mobile & Laptop) */}
-                <div className="flex items-center justify-between gap-2 border-b border-border-subtle bg-[#07090B]/90 px-4 py-3 sm:px-5">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="h-2 w-2 rounded-full bg-[#EA580C] shrink-0" />
-                    <span className="font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-ink-secondary truncate">
-                      Live Blueprint Preview
-                    </span>
-                    <span className="hidden sm:inline-flex rounded-md border border-border-subtle bg-surface px-2 py-0.5 text-[11px] font-medium text-ink">
-                      {isImage
-                        ? `${previewCount} Image${previewCount === 1 ? "" : "s"}`
-                        : `${previewCount} Scenes · ${activeDurationLabel}`}
-                    </span>
-                  </div>
-                  <span className="rounded-full border border-[#EA580C]/30 bg-[#EA580C]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#FB923C] truncate shrink-0">
-                    {activeToolMeta.shortLabel}
+                <div className="flex items-center justify-between gap-2 border-b border-border-subtle bg-[#07090B]/90 px-4 py-2.5 sm:px-5">
+                  <span className="text-xs font-semibold text-ink">
+                    Ready for {activeToolMeta.shortLabel}
+                  </span>
+                  <span className="rounded-full border border-[#EA580C]/30 bg-[#EA580C]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#FB923C]">
+                    {isImage
+                      ? `${previewCount} Image${previewCount === 1 ? "" : "s"}`
+                      : `${previewCount} Scenes · ${activeDurationLabel}`}
                   </span>
                 </div>
 
-                {/* Unified Live Blueprint Body (Mobile & Laptop) */}
-                <div className="p-4 sm:p-6 space-y-4 sm:space-y-5">
-                  <div className="flex flex-col items-center justify-center text-center gap-3.5 rounded-xl border border-dashed border-border-strong bg-[radial-gradient(circle_at_50%_40%,rgba(234,88,12,0.12),rgba(7,9,11,0.92)_70%)] p-5 sm:p-6 min-h-[205px] sm:min-h-[225px]">
+                <div className="p-5 sm:p-6 space-y-4">
+                  <div className="flex flex-col items-center justify-center text-center gap-3 rounded-xl border border-dashed border-border-strong bg-[#07090B]/70 p-6 min-h-[190px]">
                     <div
                       className={cn(
-                        "flex flex-col items-center justify-center gap-2 rounded-2xl border border-[#EA580C]/40 bg-[#0E1216]/90 p-3.5 sm:p-4 shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-all duration-300",
+                        "flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EA580C]/35 bg-[#0E1216] p-3.5 transition-all duration-200",
                         framePreviewClass
                       )}
                     >
                       <SkillwickBotAvatar
                         type={isImage ? "clover" : "mech"}
                         color={isImage ? "#EA580C" : "#F43F5E"}
-                        size={38}
+                        size={34}
                         state="default"
                         glasses="round"
                         label={isImage ? "Image studio agent ready" : "Video studio agent ready"}
                       />
-                      <div className="text-center space-y-0.5">
-                        <div className="font-mono text-[11px] sm:text-xs font-semibold text-ink">
-                          {activeAspectMeta.label} · {activeAspectMeta.useCase}
-                        </div>
-                        <div className="text-[11px] text-ink-secondary line-clamp-1">
-                          {activeStyleLabel}
-                        </div>
+                      <div className="font-mono text-[11px] font-semibold text-ink">
+                        {activeAspectMeta.label} · {activeAspectMeta.useCase}
                       </div>
                     </div>
 
-                    <div className="space-y-1 max-w-md">
-                      <h3 className="text-base font-semibold text-ink">
+                    <div className="space-y-1 max-w-sm">
+                      <h3 className="text-sm sm:text-base font-semibold text-ink">
                         {isImage
-                          ? "Your image prompts will appear here"
-                          : "Your video scenes will appear here"}
+                          ? "Your image prompts appear here"
+                          : "Your video scenes appear here"}
                       </h3>
-                      <p className="text-xs text-ink-secondary leading-relaxed">
-                        {story.trim().length >= 10
-                          ? `Tap "${isImage ? "Create Image Prompts" : "Create Video Prompts"}" to generate prompts formatted for ${activeToolMeta.label}.`
-                          : `Every prompt will be formatted for ${activeToolMeta.label}${!isImage ? " with full timecodes across your chosen length" : ""}.`}
+                      <p className="text-xs text-ink-secondary">
+                        Write a short idea on the left and click{" "}
+                        <strong className="text-ink">
+                          {isImage ? "Create Image Prompts" : "Create Video Prompts"}
+                        </strong>.
                       </p>
                     </div>
                   </div>
 
-                  {/* Live Config Summary Pills */}
-                  <div className="grid grid-cols-3 gap-2 sm:gap-3">
-                    <div className="rounded-xl border border-border-subtle bg-[#07090B] px-2.5 sm:px-3.5 py-2 sm:py-2.5 space-y-0.5 min-w-0">
-                      <div className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-ink-muted">
-                        Style
-                      </div>
-                      <div className="text-[11px] sm:text-xs font-semibold text-ink truncate">
-                        {activeStyleLabel}
-                      </div>
+                  {/* Compact Summary Row */}
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="rounded-lg border border-border-subtle bg-[#07090B] px-3 py-2 min-w-0">
+                      <div className="text-[10px] uppercase tracking-wider text-ink-muted">Style</div>
+                      <div className="text-xs font-medium text-ink truncate">{activeStyleLabel}</div>
                     </div>
-                    <div className="rounded-xl border border-border-subtle bg-[#07090B] px-2.5 sm:px-3.5 py-2 sm:py-2.5 space-y-0.5 min-w-0">
-                      <div className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-ink-muted">
-                        Mood
-                      </div>
-                      <div className="text-[11px] sm:text-xs font-semibold text-ink truncate">
-                        {activeMoodLabel}
-                      </div>
+                    <div className="rounded-lg border border-border-subtle bg-[#07090B] px-3 py-2 min-w-0">
+                      <div className="text-[10px] uppercase tracking-wider text-ink-muted">Mood</div>
+                      <div className="text-xs font-medium text-ink truncate">{activeMoodLabel}</div>
                     </div>
-                    <div className="rounded-xl border border-border-subtle bg-[#07090B] px-2.5 sm:px-3.5 py-2 sm:py-2.5 space-y-0.5 min-w-0">
-                      <div className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-ink-muted">
-                        {isImage ? "Set" : "Length"}
+                    <div className="rounded-lg border border-border-subtle bg-[#07090B] px-3 py-2 min-w-0">
+                      <div className="text-[10px] uppercase tracking-wider text-ink-muted">
+                        {isImage ? "Count" : "Length"}
                       </div>
-                      <div className="text-[11px] sm:text-xs font-semibold text-ink truncate">
+                      <div className="text-xs font-medium text-ink truncate">
                         {isImage ? `${imageCount} image${imageCount === 1 ? "" : "s"}` : activeDurationLabel}
                       </div>
                     </div>
                   </div>
 
-                  {/* Output Structure Preview */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-mono uppercase tracking-wider text-ink-muted">
-                        Output Structure
-                      </span>
-                      <span className="hidden sm:inline text-ink-secondary">
-                        Consistency guide + copy-ready blocks
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-3 gap-2">
-                      {Array.from({ length: Math.min(3, previewCount) }).map((_, i) => (
-                        <div
-                          key={i}
-                          className="rounded-xl border border-border-subtle bg-[#07090B]/70 p-2.5 sm:p-3 space-y-1.5"
-                        >
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="rounded-full bg-[#EA580C]/15 px-1.5 sm:px-2 py-0.5 text-[10px] font-semibold text-[#FB923C] whitespace-nowrap">
-                              {isImage ? `Img ${i + 1}` : `Scn ${i + 1}`}
-                            </span>
-                            <span className="hidden sm:block h-1.5 w-8 rounded-full bg-border-strong" />
-                          </div>
-                          <div className="h-2 w-4/5 rounded bg-elevated" />
-                          <div className="h-2 w-full rounded bg-elevated/70" />
-                          <div className="hidden sm:block h-2 w-2/3 rounded bg-elevated/50" />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Paste Guide Footer */}
-                  <div className="rounded-xl border border-[#EA580C]/25 bg-[#EA580C]/8 px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs text-ink-secondary leading-relaxed">
-                    <strong className="text-ink">Paste guide for {activeToolMeta.shortLabel}:</strong>{" "}
-                    {activeToolMeta.pasteStep}
-                  </div>
+                  <p className="rounded-lg border border-border-subtle bg-[#07090B]/60 px-3.5 py-2.5 text-xs text-ink-secondary">
+                    <strong className="text-ink">Where to paste:</strong> {activeToolMeta.pasteStep}
+                  </p>
                 </div>
               </motion.div>
             )}
@@ -1015,9 +921,8 @@ export function StoryVisualBuilder({
                 exit={{ opacity: 0 }}
                 className="space-y-4"
               >
-                {/* Header + Paste Guide */}
-                <SkillwickBorderBeam borderRadius={16}>
-                <div className="rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6 space-y-5">
+                {/* Header + Paste Guide (border glow removed for smooth performance) */}
+                <div className="rounded-2xl border border-[#EA580C]/40 bg-surface p-5 sm:p-6 space-y-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -1138,7 +1043,6 @@ export function StoryVisualBuilder({
                     </p>
                   </div>
                 </div>
-                </SkillwickBorderBeam>
 
                 {/* Scene Cards */}
                 <div className="space-y-4">

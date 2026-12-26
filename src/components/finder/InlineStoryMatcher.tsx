@@ -176,7 +176,7 @@ export function InlineStoryMatcher({
   };
 
   return (
-    <div className="rounded-2xl border border-border-subtle bg-surface overflow-hidden">
+    <div className="rounded-2xl border border-[#EA580C]/55 bg-[linear-gradient(110deg,rgba(234,88,12,0.12)_0%,rgba(14,18,22,0.98)_48%,rgba(14,18,22,1)_100%)] overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
         <button
           type="button"
@@ -187,22 +187,22 @@ export function InlineStoryMatcher({
               setOpen((prev) => !prev);
             }
           }}
-          className="flex items-center gap-2.5 text-left cursor-pointer min-w-0"
+          className="flex items-center gap-2.5 text-left cursor-pointer min-w-0 flex-1"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EA580C]/15 text-[#FB923C]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EA580C] text-white">
             <Sparkles className="h-4 w-4" />
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs sm:text-sm font-semibold text-ink">
-                Matching Skill &amp; Prompt for This Story
+              <span className="text-sm font-semibold text-ink">
+                Find Matching Skills &amp; Prompts
               </span>
-              <span className="rounded-full border border-[#EA580C]/30 bg-[#EA580C]/10 px-2 py-0.5 text-[10px] font-medium text-[#FB923C]">
-                Both Skill + Prompt
+              <span className="rounded-full bg-[#EA580C] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                New
               </span>
             </div>
-            <p className="text-[11px] text-ink-muted line-clamp-1">
-              Find existing {outputType === "image" ? "image" : "video"} skills &amp; prompts in Skillwick—or generate a custom pair.
+            <p className="text-xs text-ink-secondary line-clamp-1">
+              Get ready {outputType === "image" ? "image" : "video"} Skills + Prompts for this story—or generate a custom pair.
             </p>
           </div>
         </button>
@@ -210,21 +210,21 @@ export function InlineStoryMatcher({
         <div className="flex items-center gap-2 shrink-0">
           <Button
             size="sm"
-            variant="outline"
+            variant="primary"
             disabled={loading}
             onClick={() => void handleFind()}
           >
             {loading ? (
-              <SkillwickOrb state="working" size={20} color="#EA580C" />
+              <SkillwickOrb state="working" size={20} color="#F3F5F7" />
             ) : (
-              <Sparkles className="h-3.5 w-3.5 text-[#FB923C]" />
+              <Sparkles className="h-3.5 w-3.5" />
             )}
-            {match ? "Refresh Match" : "Find Skill & Prompt"}
+            {match ? "Refresh" : "Find Skill & Prompt"}
           </Button>
           <button
             type="button"
             onClick={() => setOpen((prev) => !prev)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle text-ink-secondary hover:text-ink cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#EA580C]/40 bg-[#07090B]/70 text-ink hover:border-[#EA580C] cursor-pointer"
             aria-label={open ? "Collapse matcher" : "Expand matcher"}
           >
             <ChevronDown

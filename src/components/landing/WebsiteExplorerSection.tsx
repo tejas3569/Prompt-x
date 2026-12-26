@@ -29,7 +29,7 @@ import { TOTAL_SKILLS_LABEL } from "@/lib/constants/site-stats";
 import { cn } from "@/lib/utils/cn";
 import { copyTextToClipboard } from "@/lib/utils/export";
 
-type ToolId = "skills" | "prompts" | "studio" | "storyboard";
+type ToolId = "finder" | "skills" | "prompts" | "studio" | "storyboard";
 
 interface SubToolItem {
   name: string;
@@ -55,6 +55,28 @@ interface ToolOverview {
 }
 
 const TOOL_OVERVIEWS: Record<ToolId, ToolOverview> = {
+  finder: {
+    id: "finder",
+    tabLabel: "Idea Matcher",
+    badgeText: "New · Beginner Guide",
+    headline: "Describe your idea → get the best Skill & Prompt",
+    summary:
+      "Not sure where to start? Type your idea, answer 2–3 quick taps, and we match what already exists—or build a custom Skill + Prompt pack for you.",
+    steps: ["Type your idea", "Answer quick taps", "Copy or generate"],
+    toolsLabel: "Inside Idea Matcher",
+    tools: [
+      { name: "Smart Q&A Guide", desc: "Adapts to websites, video & more", href: "/finder" },
+      { name: "Instant Catalog Match", desc: `Checks ${TOTAL_SKILLS_LABEL} skills & 500+ prompts`, href: "/finder" },
+      { name: "Custom Pack Builder", desc: "Creates missing Skill + Prompt", href: "/finder" },
+      { name: "Website & Story Presets", desc: "1-tap starter ideas", href: "/finder?idea=I%20want%20to%20build%20a%20modern%20website&domain=website" },
+    ],
+    ctaLabel: "Try Idea Matcher",
+    ctaHref: "/finder",
+    secondaryLabel: "Match a Story",
+    secondaryHref: "/finder?idea=Turn%20my%20story%20into%20animated%20video%20scenes&domain=story-visual",
+    botType: "clover",
+    botColor: "#FB923C",
+  },
   skills: {
     id: "skills",
     tabLabel: "Skills Hub",
@@ -128,28 +150,37 @@ const TOOL_OVERVIEWS: Record<ToolId, ToolOverview> = {
   storyboard: {
     id: "storyboard",
     tabLabel: "Story → Visuals",
-    badgeText: "Images & Video",
-    headline: "Turn stories into image or video prompts",
+    badgeText: "Images · Video · New Matcher",
+    headline: "Turn stories into prompts + matched Skills",
     summary:
-      "Separate Image & Video settings with minute-based scenes and paste steps for your chosen AI app.",
-    steps: ["Tell your story", "Images or Video", "Copy prompts"],
+      "Clean Image & Video settings with paste steps for your AI app—now with built-in Find Skill & Prompt matching right inside the studio.",
+    steps: ["Tell your story", "Find Skill & Prompt", "Copy visual prompts"],
     toolsLabel: "Inside Story → Visuals",
     tools: [
-      { name: "Image Mode", desc: "Styles, mood, ratio & shots", href: "/studio?view=storyboard" },
-      { name: "Video Mode", desc: "Motion & minute timelines", href: "/studio?view=storyboard" },
+      { name: "Find Skill & Prompt (New)", desc: "Match or create both inside Studio", href: "/studio?view=storyboard" },
+      { name: "Image Mode", desc: "Style, mood, size & count", href: "/studio?view=storyboard" },
+      { name: "Video Mode", desc: "Scenes & minute timelines", href: "/studio?view=storyboard" },
       { name: "4 Target AI Apps", desc: "ChatGPT, Gemini, Claude, AGY", href: "/studio?view=storyboard" },
-      { name: "Instant + AI", desc: "Works without an API key", href: "/studio?view=storyboard" },
     ],
     ctaLabel: "Open Story → Visuals",
     ctaHref: "/studio?view=storyboard",
-    secondaryLabel: "Visual Prompts",
-    secondaryHref: "/prompts",
+    secondaryLabel: "Open Idea Matcher",
+    secondaryHref: "/finder?domain=story-visual",
     botType: "star",
     botColor: "#34D399",
   },
 };
 
 const TOOL_TABS: Array<{ id: ToolId; label: React.ReactNode }> = [
+  {
+    id: "finder",
+    label: (
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+        <WickSparkIcon className="h-3.5 w-3.5 shrink-0" />
+        <span>Idea Matcher</span>
+      </span>
+    ),
+  },
   {
     id: "skills",
     label: (
@@ -189,6 +220,23 @@ const TOOL_TABS: Array<{ id: ToolId; label: React.ReactNode }> = [
 ];
 
 const SAMPLE_BY_TOOL: Record<ToolId, Array<{ id: string; label: string; text: string }>> = {
+  finder: [
+    {
+      id: "website",
+      label: "Website",
+      text: "Idea: Build a portfolio website\nQ: Type? Portfolio · Style? Minimal · Tool? Claude\n→ Matches: Frontend Design Skill + Landing Page Prompt",
+    },
+    {
+      id: "story",
+      label: "Story → Video",
+      text: "Idea: Sci-fi short about a paper boat\nQ: Output? Video · Mood? Dramatic · Tool? Gemini\n→ Matches: Faceless Shorts Skill + Video Scene Prompt",
+    },
+    {
+      id: "custom",
+      label: "No Match?",
+      text: "No exact match in library?\n→ 1 click generates a custom SKILL.md + ready Prompt tailored to your answers.",
+    },
+  ],
   skills: [
     {
       id: "frontend",
@@ -269,7 +317,7 @@ const QUICK_GOALS = [
  */
 export function WebsiteExplorerSection() {
   const { toast } = useApp();
-  const [activeTool, setActiveTool] = useState<ToolId>("skills");
+  const [activeTool, setActiveTool] = useState<ToolId>("finder");
   const [sampleIndex, setSampleIndex] = useState(0);
   const [storyApp, setStoryApp] = useState<"ChatGPT" | "Gemini" | "Claude" | "AGY">("ChatGPT");
   const [copied, setCopied] = useState(false);
@@ -339,7 +387,7 @@ export function WebsiteExplorerSection() {
                 fill="#EA580C"
                 radius={10}
                 className="rounded-xl border border-[#EA580C]/40 bg-surface p-1 w-full lg:w-auto lg:inline-flex"
-                itemsClassName="grid grid-cols-2 gap-1 sm:flex sm:flex-nowrap sm:items-center"
+                itemsClassName="flex flex-wrap gap-1 sm:flex-nowrap sm:items-center"
                 buttonClassName="rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap"
               />
             </div>

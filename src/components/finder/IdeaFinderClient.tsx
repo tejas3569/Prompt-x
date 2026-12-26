@@ -30,7 +30,6 @@ import {
 import { useApp } from "@/components/providers/AppProviders";
 import { GooeyPills } from "@/components/motion/GooeyPills";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
-import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import {
@@ -689,18 +688,18 @@ export function IdeaFinderClient() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 flex-1 flex flex-col gap-6">
-      {/* Page Header */}
+      {/* Page Header — Beginner Friendly */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1.5 min-w-0">
           <div className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-lg border border-border-subtle bg-[#0a0d0b] px-2.5 py-1 text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-ink-secondary">
             <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C] shrink-0" />
-            <span className="shrink-0">Idea Matcher &middot;</span>
+            <span className="shrink-0">Free Guide &middot;</span>
             <TypewriterCycle
               phrases={[
-                `${TOTAL_SKILLS_LABEL} Skills Scanned`,
-                `${PROMPT_LIBRARY_LABEL} Prompts Ranked`,
-                "Adaptive Follow-up Q&A",
-                "Auto-Generate Missing Packs",
+                "Great for Beginners",
+                `${TOTAL_SKILLS_LABEL} Ready Skills`,
+                `${PROMPT_LIBRARY_LABEL} Ready Prompts`,
+                "Auto-Builds Missing Packs",
               ]}
               className="text-[#EFF1F0]"
             />
@@ -717,7 +716,7 @@ export function IdeaFinderClient() {
             />
           </h1>
           <p className="text-xs sm:text-sm text-ink-secondary max-w-2xl">
-            Tell us your idea. We ask a few smart questions, match the best existing Skill and Prompt from Skillwick—or generate a brand-new pair if nothing fits closely.
+            Not sure what to copy or ask AI? Tell us your idea in plain words—we show the best match already on Skillwick, or make a brand-new Skill &amp; Prompt for you.
           </p>
         </div>
 
@@ -794,13 +793,12 @@ export function IdeaFinderClient() {
             className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
           >
             <div className="lg:col-span-8">
-              <SkillwickBorderBeam borderRadius={16}>
-                <div className="rounded-2xl border border-border-strong bg-surface overflow-hidden">
+              <div className="rounded-2xl border border-[#EA580C]/45 bg-surface overflow-hidden">
                   <div className="flex items-center justify-between border-b border-border-subtle bg-[#07090B] px-4 py-2.5">
                     <div className="flex items-center gap-2.5">
                       <WindowDots />
                       <span className="text-xs font-medium text-ink">
-                        Step 1 &mdash; What are you trying to build, write, or create?
+                        Step 1 &mdash; Write your idea in one simple sentence
                       </span>
                     </div>
                     <span className="text-[11px] font-mono text-ink-muted">
@@ -810,7 +808,7 @@ export function IdeaFinderClient() {
 
                   <div className="p-5 sm:p-6 space-y-5">
                     <textarea
-                      rows={5}
+                      rows={4}
                       maxLength={2000}
                       value={idea}
                       onChange={(e) => setIdea(e.target.value)}
@@ -820,14 +818,14 @@ export function IdeaFinderClient() {
                           handleAnalyzeIdea();
                         }
                       }}
-                      placeholder="Example: I want to build a modern website for my design studio with smooth animations... OR Turn my short sci-fi story into a 60-second video... OR Build a secure Stripe webhook API..."
+                      placeholder="Example: I want to build a portfolio website... or Make a short video from my story... or Help me study for exams."
                       className="w-full rounded-xl border border-border-subtle bg-[#07090B] p-4 text-sm sm:text-base text-ink placeholder:text-ink-muted focus:border-[#EA580C]/70 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 leading-relaxed resize-y"
                     />
 
                     {/* Starter Chips */}
                     <div className="space-y-2">
-                      <span className="block text-[11px] font-mono uppercase tracking-wider text-ink-muted">
-                        Quick Starters
+                      <span className="block text-[11px] font-medium text-ink-muted">
+                        New here? Tap an example to try:
                       </span>
                       <div className="flex flex-wrap gap-2">
                         {FINDER_STARTER_CHIPS.map((chip) => (
@@ -855,7 +853,7 @@ export function IdeaFinderClient() {
                           disabled={matching}
                         >
                           <Sparkles className="h-4 w-4" />
-                          Analyze Idea &amp; Ask Questions
+                          Next: Quick Questions
                           <ArrowRight className="h-4 w-4" />
                         </Button>
                       </LiquidMetalButton>
@@ -871,22 +869,21 @@ export function IdeaFinderClient() {
                         ) : (
                           <Boxes className="h-4 w-4" />
                         )}
-                        Match Now
+                        Skip &amp; Match Now
                       </Button>
                     </div>
                   </div>
                 </div>
-              </SkillwickBorderBeam>
             </div>
 
-            {/* Right helper card */}
-            <aside className="lg:col-span-4 rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6 space-y-5">
+            {/* Right helper card — Simple 3-step guide */}
+            <aside className="lg:col-span-4 rounded-2xl border border-border-subtle bg-surface p-5 space-y-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-border-subtle bg-[#07090B] shrink-0">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-[#07090B] shrink-0">
                   <SkillwickBotAvatar
                     type="clover"
                     color="#EA580C"
-                    size={30}
+                    size={28}
                     state="default"
                     glasses="round"
                     label="Idea matcher assistant"
@@ -894,19 +891,19 @@ export function IdeaFinderClient() {
                 </div>
                 <div>
                   <h2 className="text-sm font-semibold text-ink">
-                    How Smart Matching works
+                    How it works (30 sec)
                   </h2>
-                  <p className="text-xs text-ink-muted">No guesswork, no dead ends</p>
+                  <p className="text-xs text-ink-muted">No prompt skills needed</p>
                 </div>
               </div>
 
-              <ol className="space-y-3.5 text-xs sm:text-sm text-ink-secondary">
+              <ol className="space-y-3 text-xs sm:text-sm text-ink-secondary">
                 <li className="flex items-start gap-2.5">
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EA580C]/18 text-[11px] font-bold text-[#FB923C] mt-0.5">
                     1
                   </span>
                   <span>
-                    <strong className="text-ink">Paste any idea or info.</strong> We detect whether it&apos;s a website, story-to-visual, backend API, agent, marketing plan, or niche task.
+                    <strong className="text-ink">Type your idea</strong> or tap any starter button.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -914,7 +911,7 @@ export function IdeaFinderClient() {
                     2
                   </span>
                   <span>
-                    <strong className="text-ink">Answer smart follow-ups.</strong> Like &ldquo;what type of website?&rdquo; or &ldquo;video vs image style?&rdquo; so matches are pinpoint accurate.
+                    <strong className="text-ink">Tap a few choices</strong> (like website type or video style).
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -922,20 +919,18 @@ export function IdeaFinderClient() {
                     3
                   </span>
                   <span>
-                    <strong className="text-ink">Use existing or auto-generate.</strong> If Skillwick already has it, copy it right away. If not, generate a custom <code className="font-mono text-ink">SKILL.md</code> + Prompt pack in one click.
+                    <strong className="text-ink">Copy ready matches</strong>—or click one button to build a custom Skill + Prompt.
                   </span>
                 </li>
               </ol>
 
-              <div className="rounded-xl border border-border-subtle bg-[#07090B] p-3.5 text-xs text-ink-secondary">
-                <strong className="text-ink">Want visuals directly?</strong>{" "}
-                <Link
-                  href="/studio?view=storyboard"
-                  className="text-[#FB923C] hover:underline font-medium"
-                >
-                  Open Story → Visuals
-                </Link>{" "}
-                — it also has built-in Skill &amp; Prompt matching!
+              <div className="rounded-xl border border-border-subtle bg-[#07090B] p-3 text-xs text-ink-secondary space-y-1">
+                <div className="text-ink font-medium">What&apos;s the difference?</div>
+                <p>
+                  <strong className="text-[#FB923C]">Skill</strong> = reusable rules for your AI.
+                  <br />
+                  <strong className="text-[#FB923C]">Prompt</strong> = exact text to paste and run.
+                </p>
               </div>
             </aside>
           </motion.section>
@@ -1117,83 +1112,81 @@ export function IdeaFinderClient() {
             transition={{ duration: 0.28, ease: EASE_SMOOTH }}
             className="space-y-5"
           >
-            {/* Coverage Summary Banner */}
-            <SkillwickBorderBeam borderRadius={16} energized={generating}>
-              <div
-                className={cn(
-                  "rounded-2xl border p-5 sm:p-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between",
-                  matchResult.coverage === "strong"
-                    ? "border-emerald-500/35 bg-emerald-500/[0.06]"
-                    : matchResult.coverage === "partial"
-                      ? "border-amber-500/35 bg-amber-500/[0.06]"
-                      : "border-[#EA580C]/45 bg-[#EA580C]/[0.08]"
-                )}
-              >
-                <div className="space-y-1.5 max-w-2xl">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge
-                      variant={
-                        matchResult.coverage === "strong"
-                          ? "success"
-                          : matchResult.coverage === "partial"
-                            ? "warning"
-                            : "default"
-                      }
-                    >
-                      {matchResult.coverage === "strong" ? (
-                        <>
-                          <CheckCircle2 className="h-3 w-3 mr-1" />
-                          Strong Library Match
-                        </>
-                      ) : matchResult.coverage === "partial" ? (
-                        "Partial Match — Gap Detected"
-                      ) : (
-                        "No Exact Match — Generate Custom Pack"
-                      )}
-                    </Badge>
-                    <span className="text-xs font-mono text-ink-muted">
-                      Scanned {matchResult.catalogStats.totalSkillsScanned.toLocaleString()} skills &amp;{" "}
-                      {matchResult.catalogStats.totalPromptsScanned.toLocaleString()} prompts
-                    </span>
-                  </div>
-                  <p className="text-sm text-ink leading-relaxed">
-                    {matchResult.coverageSummary}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setStep("questions")}
+            {/* Coverage Summary Banner (border glow removed for smooth scrolling) */}
+            <div
+              className={cn(
+                "rounded-2xl border p-4 sm:p-5 flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between",
+                matchResult.coverage === "strong"
+                  ? "border-emerald-500/35 bg-emerald-500/[0.06]"
+                  : matchResult.coverage === "partial"
+                    ? "border-amber-500/35 bg-amber-500/[0.06]"
+                    : "border-[#EA580C]/45 bg-[#EA580C]/[0.08]"
+              )}
+            >
+              <div className="space-y-1 max-w-2xl">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge
+                    variant={
+                      matchResult.coverage === "strong"
+                        ? "success"
+                        : matchResult.coverage === "partial"
+                          ? "warning"
+                          : "default"
+                    }
                   >
-                    Edit Answers
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={generating}
-                    onClick={() => void handleGeneratePack("instant")}
-                  >
-                    <FileCode2 className="h-3.5 w-3.5" />
-                    Instant Blueprint
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="primary"
-                    disabled={generating}
-                    onClick={() => void handleGeneratePack("ai")}
-                  >
-                    {generating ? (
-                      <SkillwickOrb state="working" size={20} color="#F3F5F7" />
+                    {matchResult.coverage === "strong" ? (
+                      <>
+                        <CheckCircle2 className="h-3 w-3 mr-1" />
+                        Ready Matches Found
+                      </>
+                    ) : matchResult.coverage === "partial" ? (
+                      "Partial Match"
                     ) : (
-                      <Wand2 className="h-3.5 w-3.5" />
+                      "No Close Match Yet"
                     )}
-                    {generatedPack ? "Regenerate with AI" : "Generate Custom with AI"}
-                  </Button>
+                  </Badge>
+                  <span className="text-xs text-ink-muted">
+                    Checked {matchResult.catalogStats.totalSkillsScanned.toLocaleString()} skills &amp;{" "}
+                    {matchResult.catalogStats.totalPromptsScanned.toLocaleString()} prompts
+                  </span>
                 </div>
+                <p className="text-xs sm:text-sm text-ink leading-relaxed">
+                  {matchResult.coverageSummary}
+                </p>
               </div>
-            </SkillwickBorderBeam>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setStep("questions")}
+                >
+                  Edit Answers
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={generating}
+                  onClick={() => void handleGeneratePack("instant")}
+                >
+                  <FileCode2 className="h-3.5 w-3.5" />
+                  Instant Custom Pack
+                </Button>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  disabled={generating}
+                  onClick={() => void handleGeneratePack("ai")}
+                >
+                  {generating ? (
+                    <SkillwickOrb state="working" size={20} color="#F3F5F7" />
+                  ) : (
+                    <Wand2 className="h-3.5 w-3.5" />
+                  )}
+                  {generatedPack ? "Regenerate with AI" : "Generate with AI"}
+                </Button>
+              </div>
+            </div>
 
             {genError && !generating && (
               <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 flex flex-wrap items-center justify-between gap-3">
