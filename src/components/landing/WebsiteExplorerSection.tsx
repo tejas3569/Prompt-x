@@ -13,7 +13,6 @@ import {
 } from "@/components/icons/SkillwickIcons";
 import { CopyMorph } from "@/components/motion/CopyMorph";
 import { GooeyPills } from "@/components/motion/GooeyPills";
-import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import {
   SkillwickBotAvatar,
   SkillwickBotRoster,
@@ -339,9 +338,8 @@ export function WebsiteExplorerSection() {
           </div>
         </div>
 
-        {/* Highlighted Explorer Window with Animated Sunset Border Glow */}
-        <SkillwickBorderBeam energized borderRadius={16}>
-          <div className="rounded-2xl border border-[#EA580C]/50 bg-surface overflow-hidden">
+        {/* Highlighted Explorer Window (border glow removed to eliminate scroll/paint lag) */}
+        <div className="rounded-2xl border border-[#EA580C]/50 bg-surface overflow-hidden">
             <div className="flex items-center justify-between gap-2 border-b border-border-subtle bg-[#0E1216] px-4 py-2.5 sm:px-6">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
@@ -504,7 +502,6 @@ export function WebsiteExplorerSection() {
               </motion.div>
             </AnimatePresence>
           </div>
-        </SkillwickBorderBeam>
 
         {/* Ultra-compact 1-line Quick Goal Strip */}
         <div className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
