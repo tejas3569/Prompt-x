@@ -194,9 +194,11 @@ export function SkillwickBotAvatar({
         : null;
     resizeObs?.observe(canvas);
 
+    let lastActiveMs = 0;
     const handlePointerMove = (e: PointerEvent) => {
       if (!interactive || paused || !inViewRef.current || scrolling) return;
       pendingPointer = { x: e.clientX, y: e.clientY };
+      lastActiveMs = performance.now();
     };
 
     const flushPointer = () => {
@@ -236,12 +238,13 @@ export function SkillwickBotAvatar({
     }
 
     let stepAccum = isFinePointer ? -(seedFromKey(`${type}-${resolvedColor}`) * 0.032) : 0;
-    const unsubRaf = subscribeRaf((_now, dt) => {
+    const unsubRaf = subscribeRaf((now, dt) => {
       if (paused || !inViewRef.current || !isPageVisible()) return;
       if (isFinePointer && scrolling) return;
       flushPointer();
       stepAccum += dt;
-      const minStep = isFinePointer && stateRef.current === "default" ? 0.033 : 0.025;
+      const isHot = stateRef.current !== "default" || now - lastActiveMs < 650;
+      const minStep = isHot ? 0.025 : isFinePointer ? 0.05 : 0.036;
       if (stepAccum < minStep) return;
       const elapsed = Math.min(0.05, stepAccum);
       stepAccum = 0;
@@ -479,8 +482,8 @@ function DesktopBotAvatarStage({
         }
       }
       accum += dt;
-      const isActive = busyRef.current || now - lastActiveMs < 700;
-      if (accum < (isActive ? 0.025 : 0.036)) return;
+      const isActive = busyRef.current || now - lastActiveMs < 650;
+      if (accum < (isActive ? 0.025 : 0.055)) return;
       const elapsed = Math.min(0.05, accum);
       accum = 0;
       for (const item of entries) item.sim.update(elapsed);

@@ -63,8 +63,8 @@ export function HeroFluxBackground() {
           clickSwirl
           intro
           transparent
-          maxFps={isDesktop ? 30 : 36}
-          dpr={isDesktop ? 0.34 : 0.78}
+          maxFps={isDesktop ? 24 : 30}
+          dpr={isDesktop ? 0.3 : 0.72}
         />
       )}
 

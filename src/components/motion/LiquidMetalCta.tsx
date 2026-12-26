@@ -28,6 +28,7 @@ const METAL_SURFACE_STYLE: React.CSSProperties = {
 const FINE_POINTER_MEDIA = "(hover: hover) and (pointer: fine)";
 let sharedPresetTuned = false;
 let sharedScrollHookBound = false;
+let sharedResumeTimer = 0;
 let cachedMetalSupport: boolean | null = null;
 
 function ensureDesktopScrollPacer() {
@@ -35,8 +36,14 @@ function ensureDesktopScrollPacer() {
   sharedScrollHookBound = true;
   subscribeScroll(({ scrolling }) => {
     if (window.innerWidth < 1024) return;
-    if (scrolling) pauseShared();
-    else resumeShared();
+    window.clearTimeout(sharedResumeTimer);
+    if (scrolling) {
+      pauseShared();
+    } else {
+      sharedResumeTimer = window.setTimeout(() => {
+        resumeShared();
+      }, 120);
+    }
   });
 }
 
@@ -200,7 +207,7 @@ export function LiquidMetalButton({
           if (entry.isIntersecting) setHasEnteredView(true);
         }
       },
-      { rootMargin: "40px", threshold: 0.01 }
+      { rootMargin: "20px", threshold: 0.01 }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -241,9 +248,9 @@ export function LiquidMetalButton({
     </div>
   );
 
-  // Use genuine Libraries.dev `MetalFx` on desktop (strictly viewport-gated so off-screen buttons stay idle)
-  // and keep mobile behavior unchanged.
-  const shouldMountMetal = mounted && (!finePointer || hasEnteredView);
+  // Mount genuine Libraries.dev `MetalFx` lazily once entered view (zero bottom-button startup cost),
+  // then keep paused offscreen so scrolling back and forth never reallocates WebGL2 shaders mid-scroll.
+  const shouldMountMetal = mounted && hasEnteredView;
 
   if (mounted && !webglReady) {
     return fallbackButton;
@@ -275,6 +282,8 @@ export function LiquidMetalButton({
             {children}
           </MetalFx>
         </MetalErrorBoundary>
+      ) : mounted && finePointer ? (
+        fallbackButton
       ) : (
         children
       )}

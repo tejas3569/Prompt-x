@@ -48,7 +48,7 @@ export function SkillwickBeamOverlay({
   staticColors = true,
   energized = false,
   compact = false,
-  active = true,
+  active,
   className,
 }: {
   borderRadius?: number;
@@ -59,12 +59,46 @@ export function SkillwickBeamOverlay({
   active?: boolean;
   className?: string;
 }) {
+  const overlayRef = useRef<HTMLDivElement | null>(null);
+  const [inView, setInView] = useState(true);
+  const [scrolling, setScrolling] = useState(false);
+
+  const pageVisible = useSyncExternalStore(
+    (cb) => subscribeVisibility(() => cb()),
+    () => isPageVisible(),
+    () => true
+  );
+
+  useEffect(() => {
+    if (active !== undefined) return;
+    return subscribeScroll(({ scrolling: isAct }) => {
+      setScrolling((prev) => (prev === isAct ? prev : isAct));
+    });
+  }, [active]);
+
+  useEffect(() => {
+    if (active !== undefined) return;
+    const el = overlayRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setInView(entry.isIntersecting);
+      },
+      { rootMargin: "120px", threshold: 0.01 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [active]);
+
   const restStrength = compact ? 0.56 : 0.72;
   const activeStrength = compact ? 0.9 : 0.98;
   const durationSec = energized ? 2.2 : 3.2;
+  const isBeamActive = active !== undefined ? active : inView && pageVisible && !scrolling;
 
   return (
     <div
+      ref={overlayRef}
       aria-hidden="true"
       className={cn(
         "skillwick-beam-layer pointer-events-none absolute inset-0 z-20 [contain:layout_style]",
@@ -78,7 +112,7 @@ export function SkillwickBeamOverlay({
           colorVariant={colorVariant}
           staticColors={staticColors}
           theme="dark"
-          active={active}
+          active={isBeamActive}
           borderRadius={borderRadius}
           strength={energized ? activeStrength : restStrength}
           brightness={energized ? 1.6 : 1.38}
@@ -97,8 +131,8 @@ export function SkillwickBeamOverlay({
 /**
  * Panel wrapper powered directly by libraries.dev's genuine `BorderBeam` on both
  * desktop/laptop and mobile viewports (all layers, bloom, and transitions untouched).
- * Laptop adds GPU layer isolation on panel content (`lg:[isolation:isolate] lg:[transform:translateZ(0)]`)
- * so form inputs and markdown previews never re-composite unnecessarily under the beam.
+ * Scroll/visibility pausing lives strictly inside `SkillwickBeamOverlay` so scrolling
+ * never re-renders wrapped card content.
  */
 export function SkillwickBorderBeam({
   children,
@@ -120,10 +154,6 @@ export function SkillwickBorderBeam({
   waitForTypingKey?: string;
   className?: string;
 }) {
-  const hostRef = useRef<HTMLDivElement | null>(null);
-  const [inView, setInView] = useState(true);
-  const [scrolling, setScrolling] = useState(false);
-
   const typingReady = useSyncExternalStore(
     (cb) => (waitForTypingKey ? subscribeTypingComplete(waitForTypingKey, cb) : () => {}),
     () => (waitForTypingKey ? isTypingComplete(waitForTypingKey) : true),
@@ -144,37 +174,10 @@ export function SkillwickBorderBeam({
     () => false
   );
 
-  const pageVisible = useSyncExternalStore(
-    (cb) => subscribeVisibility(() => cb()),
-    () => isPageVisible(),
-    () => true
-  );
-
-  useEffect(() => {
-    return subscribeScroll(({ scrolling: active }) => {
-      setScrolling((prev) => (prev === active ? prev : active));
-    });
-  }, []);
-
-  useEffect(() => {
-    const el = hostRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry) setInView(entry.isIntersecting);
-      },
-      { rootMargin: "160px", threshold: 0.01 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
   const glowAllowed = typingReady || fallbackReady;
 
   return (
     <div
-      ref={hostRef}
       className={cn(
         "relative min-w-0",
         fullWidth ? "w-full" : "inline-flex w-fit",
@@ -192,7 +195,6 @@ export function SkillwickBorderBeam({
           staticColors={staticColors}
           energized={energized}
           compact={compact}
-          active={inView && pageVisible && !scrolling}
         />
       )}
     </div>

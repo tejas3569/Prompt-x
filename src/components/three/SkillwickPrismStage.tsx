@@ -455,6 +455,8 @@ export function SkillwickPrismStage({
   const [urgentViewport, setUrgentViewport] = useState(false);
   const [prewarmReady, setPrewarmReady] = useState(false);
   const [inView, setInView] = useState(false);
+  const [scrolling, setScrolling] = useState(false);
+  const [hasMountedCanvas, setHasMountedCanvas] = useState(false);
   const inViewRef = useRef(false);
   const [contextLost, setContextLost] = useState(false);
   const [ready, setReady] = useState(false);
@@ -524,7 +526,8 @@ export function SkillwickPrismStage({
   }, []);
 
   useEffect(() => {
-    return subscribeScroll(({ scrollY }) => {
+    return subscribeScroll(({ scrollY, scrolling: activeScroll }) => {
+      setScrolling((prev) => (prev === activeScroll ? prev : activeScroll));
       if (!inViewRef.current) return;
       const el = containerRef.current;
       if (el) {
@@ -537,28 +540,34 @@ export function SkillwickPrismStage({
     });
   }, []);
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
-    const ny = -(((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1);
-    pointerOffset.current = { x: nx, y: ny };
-  };
-
-  const handlePointerLeave = () => {
-    pointerOffset.current = { x: 0, y: 0 };
-  };
-
-  const showCanvas =
+  const wantCanvas =
     webglSupported &&
     !contextLost &&
     (urgentViewport || (nearViewport && prewarmReady));
-  const activeLoop = inView && pageVisible;
+
+  // Defer initial Three.js WebGL shader compilation until the user pauses scrolling
+  // so scrolling past the 3-step section never stalls mid-scroll.
+  useEffect(() => {
+    if (!wantCanvas || hasMountedCanvas || scrolling) return;
+    const t = window.setTimeout(() => setHasMountedCanvas(true), 60);
+    return () => window.clearTimeout(t);
+  }, [wantCanvas, hasMountedCanvas, scrolling]);
+
+  const showCanvas = webglSupported && !contextLost && hasMountedCanvas;
+  const activeLoop = inView && pageVisible && !scrolling;
 
   return (
     <div
       ref={containerRef}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
+      onPointerMove={(e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+        const ny = -(((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1);
+        pointerOffset.current = { x: nx, y: ny };
+      }}
+      onPointerLeave={() => {
+        pointerOffset.current = { x: 0, y: 0 };
+      }}
       aria-hidden="true"
       className={`relative select-none overflow-hidden ${className}`}
     >
@@ -620,7 +629,7 @@ export function SkillwickPrismStage({
             style={{ width: "100%", height: "100%" }}
           >
             <StudioReflectionRig />
-            <DemandLoopPacer active={activeLoop} minIntervalMs={isCompact ? 33 : 16} />
+            <DemandLoopPacer active={activeLoop} minIntervalMs={isCompact ? 33 : 24} />
 
             <ambientLight intensity={0.42} />
             <directionalLight position={[4.5, 5.5, 5]} intensity={2.7} color="#FFF4E4" />

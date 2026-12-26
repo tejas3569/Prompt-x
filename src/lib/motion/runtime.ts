@@ -50,7 +50,7 @@ function onWindowScroll() {
   scrollIdleTimer = window.setTimeout(() => {
     isScrolling = false;
     emitScroll(false);
-  }, 90);
+  }, 180);
 }
 
 export function subscribeScroll(cb: ScrollListener): () => void {
