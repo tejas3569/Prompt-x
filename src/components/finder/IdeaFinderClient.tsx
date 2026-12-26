@@ -179,7 +179,7 @@ export function IdeaFinderClient() {
             idea: targetIdea.trim(),
             domain: targetDomain,
             answers: targetAnswers,
-            limit: 6,
+            limit: 3,
           }),
         });
         const parsed = await parseSafeJsonResponse<FinderMatchResponse>(res);
@@ -224,7 +224,7 @@ export function IdeaFinderClient() {
         idea: paramIdea.trim(),
         domain: detected,
         answers: {},
-        limit: 6,
+        limit: 3,
       }),
     })
       .then((res) => parseSafeJsonResponse<FinderMatchResponse>(res))

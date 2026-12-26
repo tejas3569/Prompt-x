@@ -575,7 +575,7 @@ export function matchSkillsAndPrompts(
   const detectedId = detectFinderDomain(idea, req.domain);
   const domainMeta = FINDER_DOMAIN_BY_ID[detectedId];
   const questions = getQuestionsForDomain(detectedId, idea);
-  const limit = Math.min(8, Math.max(2, req.limit ?? 5));
+  const limit = Math.min(8, Math.max(2, req.limit ?? 3));
 
   const answerText = flattenAnswersText(req.answers);
   const ideaTokens = tokenizeText(idea);
