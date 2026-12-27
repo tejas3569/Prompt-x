@@ -533,63 +533,70 @@ export function PromptStudio() {
     : 0;
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 flex-1 flex flex-col gap-5">
-      {/* Studio Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1.5 min-w-0">
-          <div className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-lg border border-border-subtle bg-[#0a0d0b] px-2.5 py-1 text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-ink-secondary">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#CC5500] shrink-0" />
-            <span className="shrink-0">Full Studio &middot;</span>
-            <TypewriterCycle
-              phrases={[
-                "7 Prompt Modes",
-                `${PROMPT_LIBRARY_LABEL} Ready Prompts`,
-                "Story → Visuals",
-                "1-Click .md Export",
-              ]}
-              className="text-[#EFF1F0]"
-            />
-          </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-              <TypewriterSplitText
-                prefix="Prompt "
-                highlight="Studio"
-                inline
-                showUnderline
-                charDelayMs={52}
-                startDelayMs={160}
-                typingKey="studio"
+    <div className="relative flex-1 w-full">
+      {/* Subtle atmospheric glow behind Studio header */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[340px] bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,rgba(234,88,12,0.13),transparent_72%)]"
+      />
+      <div className="relative mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8 flex flex-col gap-6">
+        {/* Studio Header */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-2 min-w-0">
+            <div className="inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full border border-[#EA580C]/35 bg-[#EA580C]/10 px-3 py-1 text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-wider text-[#FDBA74]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C] shrink-0" />
+              <span className="shrink-0">Full Studio &middot;</span>
+              <TypewriterCycle
+                phrases={[
+                  "7 Prompt Modes",
+                  `${PROMPT_LIBRARY_LABEL} Ready Prompts`,
+                  "Story → Visuals",
+                  "1-Click .md Export",
+                ]}
+                className="text-[#F7F5F3]"
               />
-            </h1>
-            {health?.ai?.configured ? (
-              <Badge variant="success">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Live
-              </Badge>
-            ) : health ? (
-              <Badge variant="warning">AI Key Setup Required</Badge>
-            ) : null}
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.028em] text-ink leading-[1.12]">
+                <TypewriterSplitText
+                  prefix="Prompt "
+                  highlight="Studio"
+                  highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                  inline
+                  showUnderline
+                  charDelayMs={52}
+                  startDelayMs={160}
+                  typingKey="studio"
+                />
+              </h1>
+              {health?.ai?.configured ? (
+                <Badge variant="success">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Live
+                </Badge>
+              ) : health ? (
+                <Badge variant="warning">AI Key Setup Required</Badge>
+              ) : null}
+            </div>
+            <p className="text-sm sm:text-[15px] text-ink-secondary max-w-2xl leading-relaxed">
+              Turn rough ideas into crisp, structured prompts tailored to your exact AI platform and style.
+            </p>
           </div>
-          <p className="text-xs sm:text-sm text-ink-secondary">
-            Craft, audit, and refine structured AI prompts tailored to your exact goal.
-          </p>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {studioView === "enhancer" && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleReset}
-              disabled={loading || (!input && !result)}
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset
-            </Button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {studioView === "enhancer" && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleReset}
+                disabled={loading || (!input && !result)}
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
 
       {/* Studio Workspace Switcher: Improver vs Ready Prompts vs Story -> Visuals */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -734,21 +741,20 @@ export function PromptStudio() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         {/* LEFT COLUMN: Original Idea & Controls */}
         <motion.section
-          initial={{ opacity: 0, y: 18, scale: 0.988 }}
+          initial={{ opacity: 0, y: 18, scale: 0.99 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           aria-label="Prompt configuration and input"
-          className="relative lg:col-span-5 rounded-2xl border border-[#636B7B]/50 bg-surface overflow-hidden shadow-xl shadow-black/12 dark:shadow-black/55 ring-1 ring-[#CC5500]/15 [contain:layout_style]"
+          className="relative lg:col-span-5 rounded-2xl border border-white/12 bg-[linear-gradient(165deg,rgba(19,24,32,0.98)_0%,rgba(10,13,18,0.99)_100%)] overflow-hidden shadow-2xl shadow-black/50 [contain:layout_style]"
         >
-          <div className="h-[2px] w-full bg-[#CC5500]" aria-hidden="true" />
-          <div className="flex items-center justify-between border-b border-[#1f2622] bg-[#020403] px-4 py-2.5 text-[#EFF1F0]">
+          <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#07090B]/90 px-4 py-3 text-[#EFF1F0]">
             <div className="flex items-center gap-2.5">
               <WindowDots />
-              <span className="text-xs font-medium tracking-tight">
+              <span className="text-xs font-semibold tracking-tight">
                 Write Your Idea
               </span>
             </div>
-            <span className="text-[11px] font-mono text-[#FFC63E]">
+            <span className="rounded-md border border-[#EA580C]/30 bg-[#EA580C]/10 px-2 py-0.5 text-[10px] font-mono text-[#FDBA74]">
               {workflowType === "improve" ? "Improve Draft" : "New Prompt"}
             </span>
           </div>
@@ -1033,22 +1039,21 @@ export function PromptStudio() {
 
         {/* RIGHT COLUMN: Editable Enhanced Output & Analysis */}
         <motion.section
-          initial={{ opacity: 0, y: 20, scale: 0.988 }}
+          initial={{ opacity: 0, y: 20, scale: 0.99 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.54, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
           aria-label="Enhanced prompt output"
-          className="relative lg:col-span-7 w-full rounded-2xl border border-[#636B7B]/55 bg-surface overflow-hidden shadow-xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/20 min-h-[540px] flex flex-col [contain:layout_style]"
+          className="relative lg:col-span-7 w-full rounded-2xl border border-white/12 bg-[linear-gradient(165deg,rgba(19,24,32,0.98)_0%,rgba(10,13,18,0.99)_100%)] overflow-hidden shadow-2xl shadow-black/55 min-h-[560px] flex flex-col [contain:layout_style]"
         >
-          <div className="h-[2px] w-full bg-[#CC5500]" aria-hidden="true" />
-          <div className="flex items-center justify-between border-b border-[#1f2622] bg-[#020403] px-4 py-2.5 text-[#EFF1F0]">
+          <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#07090B]/90 px-4 py-3 text-[#EFF1F0]">
             <div className="flex items-center gap-2.5">
               <WindowDots />
-              <span className="text-xs font-medium tracking-tight">
+              <span className="text-xs font-semibold tracking-tight">
                 Enhanced Prompt Workspace
               </span>
             </div>
             <div className="inline-flex items-center gap-2">
-              <span className="text-[11px] font-mono text-[#FFC63E]">
+              <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-mono text-[#FDBA74]">
                 {result ? "Ready" : loading ? "Processing..." : "Standby"}
               </span>
               <SkillwickBotAvatar
@@ -1198,27 +1203,49 @@ export function PromptStudio() {
               </motion.div>
             )}
 
-            {/* Empty State */}
+            {/* Empty State — Realistic Before → After Preview */}
             {!loading && !result && !errorBanner && (
               <motion.div
                 key="studio-empty"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="flex-1 flex flex-col items-center justify-center text-center px-6 py-12"
+                transition={{ duration: 0.22 }}
+                className="flex-1 flex flex-col justify-center gap-5 px-2 sm:px-5 py-8"
               >
-                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border-subtle bg-elevated text-ink">
-                  <Layers className="h-7 w-7" />
+                <div className="text-center space-y-2 max-w-md mx-auto">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#EA580C]/35 bg-[#EA580C]/12 text-[#FDBA74]">
+                    <Layers className="h-6 w-6" />
+                  </div>
+                  <h2 className="text-base sm:text-lg font-bold text-ink">
+                    Your engineered prompt appears here
+                  </h2>
+                  <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                    Write a rough note on the left and tap <strong className="text-ink">Enhance Prompt</strong> — see how Skillwick upgrades it automatically:
+                  </p>
                 </div>
-                <h2 className="text-base sm:text-lg font-semibold text-ink">
-                  Your engineered prompt will appear here
-                </h2>
-                <p className="mt-2 max-w-md text-sm text-ink-secondary leading-relaxed">
-                  Enter an idea on the left, choose an enhancement mode and target AI
-                  platform, then click <strong>Enhance Prompt</strong>. You can edit,
-                  regenerate, copy, save, or export the output.
-                </p>
+
+                {/* Live Before → After Illustration */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto w-full">
+                  <div className="rounded-xl border border-white/[0.08] bg-[#07090B] p-4 space-y-2">
+                    <span className="inline-flex items-center rounded-md bg-rose-500/12 border border-rose-500/25 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-rose-300">
+                      Before · Rough Note
+                    </span>
+                    <p className="font-mono text-xs text-ink-secondary leading-relaxed">
+                      &ldquo;make me a nice portfolio website with dark theme&rdquo;
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#EA580C]/40 bg-[#EA580C]/[0.06] p-4 space-y-2">
+                    <span className="inline-flex items-center rounded-md bg-emerald-500/12 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-emerald-300">
+                      After · Structured Spec
+                    </span>
+                    <div className="font-mono text-[11px] text-ink/90 leading-relaxed space-y-0.5">
+                      <div><span className="text-[#FB923C] font-semibold">ROLE:</span> Principal Frontend Designer</div>
+                      <div><span className="text-[#FB923C] font-semibold">LAYOUT:</span> Hero, work grid, case study</div>
+                      <div><span className="text-[#FB923C] font-semibold">QUALITY:</span> WCAG AA &middot; 60fps motion</div>
+                    </div>
+                  </div>
+                </div>
               </motion.div>
             )}
 
@@ -1410,6 +1437,7 @@ export function PromptStudio() {
       </div>
         </>
       )}
+      </div>
     </div>
   );
 }
