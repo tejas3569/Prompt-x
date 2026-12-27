@@ -464,7 +464,7 @@ export function IdeaFinderClient() {
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge variant={skill.score >= 60 ? "success" : "default"}>
+            <Badge variant={skill.score >= 75 ? "success" : skill.score >= 50 ? "warning" : "default"}>
               {skill.score}% match
             </Badge>
             <span className="rounded-md border border-border-subtle bg-[#07090B] px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
@@ -472,10 +472,25 @@ export function IdeaFinderClient() {
             </span>
           </div>
           {skill.isCurated && (
-            <span className="rounded-full bg-[#EA580C]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#FB923C] shrink-0">
+            <span className="rounded-full bg-[#EA580C]/15 border border-[#EA580C]/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#FDBA74] shrink-0">
               Curated
             </span>
           )}
+        </div>
+
+        {/* Visual Match Confidence Meter */}
+        <div className="h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
+          <div
+            className={cn(
+              "h-full rounded-full transition-all duration-500",
+              skill.score >= 75
+                ? "bg-gradient-to-r from-emerald-500 to-emerald-400"
+                : skill.score >= 50
+                  ? "bg-gradient-to-r from-[#EA580C] to-[#F59E0B]"
+                  : "bg-ink-muted"
+            )}
+            style={{ width: `${Math.min(100, Math.max(8, skill.score))}%` }}
+          />
         </div>
 
         <div className="space-y-1">
@@ -557,7 +572,7 @@ export function IdeaFinderClient() {
         <div className="space-y-3">
           <div className="flex items-start justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
-              <Badge variant={item.score >= 60 ? "success" : "default"}>
+              <Badge variant={item.score >= 75 ? "success" : item.score >= 50 ? "warning" : "default"}>
                 {item.score}% match
               </Badge>
               <span className="rounded-md border border-border-subtle bg-[#07090B] px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
@@ -565,10 +580,25 @@ export function IdeaFinderClient() {
               </span>
             </div>
             {p.source === "skillwick" && (
-              <span className="rounded-full bg-[#EA580C]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#FB923C] shrink-0">
+              <span className="rounded-full bg-[#EA580C]/15 border border-[#EA580C]/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#FDBA74] shrink-0">
                 Flagship
               </span>
             )}
+          </div>
+
+          {/* Visual Match Confidence Meter */}
+          <div className="h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
+            <div
+              className={cn(
+                "h-full rounded-full transition-all duration-500",
+                item.score >= 75
+                  ? "bg-gradient-to-r from-emerald-500 to-emerald-400"
+                  : item.score >= 50
+                    ? "bg-gradient-to-r from-[#EA580C] to-[#F59E0B]"
+                    : "bg-ink-muted"
+              )}
+              style={{ width: `${Math.min(100, Math.max(8, item.score))}%` }}
+            />
           </div>
 
           <div className="space-y-1">
@@ -662,102 +692,123 @@ export function IdeaFinderClient() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 flex-1 flex flex-col gap-6">
-      {/* Page Header — Beginner Friendly */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1.5 min-w-0">
-          <div className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-lg border border-border-subtle bg-[#0a0d0b] px-2.5 py-1 text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-ink-secondary">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C] shrink-0" />
-            <span className="shrink-0">Free Guide &middot;</span>
-            <TypewriterCycle
-              phrases={[
-                "Great for Beginners",
-                `${TOTAL_SKILLS_LABEL} Ready Skills`,
-                `${PROMPT_LIBRARY_LABEL} Ready Prompts`,
-                "Auto-Builds Missing Packs",
-              ]}
-              className="text-[#EFF1F0]"
-            />
+    <div className="relative flex-1 w-full">
+      {/* Subtle atmospheric glow behind header */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[340px] bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,rgba(234,88,12,0.14),transparent_72%)]"
+      />
+
+      <div className="relative mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8 flex flex-col gap-7">
+        {/* Page Header — Editorial & Centered on desktop */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-2 min-w-0">
+            <div className="inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full border border-[#EA580C]/35 bg-[#EA580C]/10 px-3 py-1 text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-wider text-[#FDBA74]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C] shrink-0" />
+              <span className="shrink-0">Idea Matcher &middot;</span>
+              <TypewriterCycle
+                phrases={[
+                  `${TOTAL_SKILLS_LABEL} Ready Skills`,
+                  `${PROMPT_LIBRARY_LABEL} Ready Prompts`,
+                  "AI-Powered Custom Packs",
+                  "Built for Beginners",
+                ]}
+                className="text-[#F7F5F3]"
+              />
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.028em] text-ink leading-[1.12]">
+              <TypewriterSplitText
+                prefix="Find Your Best "
+                highlight="Skill & Prompt"
+                highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                inline
+                showUnderline
+                charDelayMs={42}
+                startDelayMs={120}
+                typingKey="finder"
+              />
+            </h1>
+            <p className="text-sm sm:text-[15px] text-ink-secondary max-w-2xl leading-relaxed">
+              Describe what you&apos;re building in one sentence — get the top 3 Skills and Prompts, or generate a custom pair with AI.
+            </p>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
-            <TypewriterSplitText
-              prefix="Find Your Best "
-              highlight="Skill & Prompt"
-              inline
-              showUnderline
-              charDelayMs={42}
-              startDelayMs={120}
-              typingKey="finder"
-            />
-          </h1>
-          <p className="text-xs sm:text-sm text-ink-secondary max-w-2xl">
-            Not sure what to copy or ask AI? Tell us your idea in plain words—we show the best match already on Skillwick, or make a brand-new Skill &amp; Prompt for you.
-          </p>
+
+          {(step !== "idea" || idea.trim()) && (
+            <Button variant="outline" size="sm" onClick={handleStartOver} className="self-start sm:self-auto shrink-0">
+              <RotateCcw className="h-3.5 w-3.5" />
+              Start Over
+            </Button>
+          )}
         </div>
 
-        {(step !== "idea" || idea.trim()) && (
-          <Button variant="ghost" size="sm" onClick={handleStartOver} className="self-start sm:self-auto">
-            <RotateCcw className="h-3.5 w-3.5" />
-            Start Over
-          </Button>
-        )}
-      </div>
-
-      {/* Stepper Indicator */}
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        {[
-          { id: "idea" as const, num: 1, label: "Describe Idea" },
-          { id: "questions" as const, num: 2, label: "Quick Questions" },
-          { id: "results" as const, num: 3, label: "Matched & Generated" },
-        ].map((item, idx) => {
-          const active = step === item.id;
-          const completed =
-            (item.id === "idea" && step !== "idea") ||
-            (item.id === "questions" && step === "results");
-          return (
-            <React.Fragment key={item.id}>
-              <button
-                type="button"
-                disabled={item.id === "results" && !matchResult}
-                onClick={() => {
-                  if (item.id === "idea") setStep("idea");
-                  if (item.id === "questions" && idea.trim().length >= 3) {
-                    setStep("questions");
-                  }
-                  if (item.id === "results" && matchResult) setStep("results");
-                }}
-                className={cn(
-                  "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-medium transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed",
-                  active
-                    ? "border-[#EA580C] bg-[#EA580C]/15 text-ink"
-                    : completed
-                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                      : "border-border-subtle bg-surface text-ink-muted"
-                )}
-              >
-                <span
+        {/* Connected Guided Stepper */}
+        <div className="flex items-center gap-0 rounded-2xl border border-border-subtle bg-[#0B0E12]/90 p-1.5">
+          {[
+            { id: "idea" as const, num: 1, label: "Describe Idea", short: "Idea", sub: "One sentence" },
+            { id: "questions" as const, num: 2, label: "Quick Questions", short: "Style", sub: "Tailor style" },
+            { id: "results" as const, num: 3, label: "Best Matches", short: "Matches", sub: "Top 3 + AI" },
+          ].map((item, idx) => {
+            const active = step === item.id;
+            const completed =
+              (item.id === "idea" && step !== "idea") ||
+              (item.id === "questions" && step === "results");
+            return (
+              <React.Fragment key={item.id}>
+                <button
+                  type="button"
+                  disabled={item.id === "results" && !matchResult}
+                  onClick={() => {
+                    if (item.id === "idea") setStep("idea");
+                    if (item.id === "questions" && idea.trim().length >= 3) {
+                      setStep("questions");
+                    }
+                    if (item.id === "results" && matchResult) setStep("results");
+                  }}
                   className={cn(
-                    "flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold",
+                    "flex-1 min-w-0 flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2.5 rounded-xl px-2 sm:px-3 py-2 text-left transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed",
                     active
-                      ? "bg-[#EA580C] text-white"
+                      ? "bg-[#EA580C]/16 border border-[#EA580C]/55 text-ink"
                       : completed
-                        ? "bg-emerald-500 text-black"
-                        : "bg-elevated text-ink-secondary"
+                        ? "border border-emerald-500/35 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/15"
+                        : "border border-transparent text-ink-muted hover:text-ink-secondary"
                   )}
                 >
-                  {completed ? <Check className="h-3 w-3" /> : item.num}
-                </span>
-                {item.label}
-              </button>
-              {idx < 2 && <span className="h-px w-4 bg-border-strong hidden sm:inline-block" />}
-            </React.Fragment>
-          );
-        })}
-      </div>
+                  <span
+                    className={cn(
+                      "flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full text-[10px] sm:text-[11px] font-bold",
+                      active
+                        ? "bg-[#EA580C] text-white"
+                        : completed
+                          ? "bg-emerald-500 text-black"
+                          : "bg-elevated text-ink-secondary"
+                    )}
+                  >
+                    {completed ? <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> : item.num}
+                  </span>
+                  <span className="min-w-0 leading-tight">
+                    <span className="sm:hidden block text-[11px] font-semibold truncate">{item.short}</span>
+                    <span className="hidden sm:block text-xs font-semibold truncate">{item.label}</span>
+                    <span className="hidden sm:block text-[10px] text-ink-muted truncate">{item.sub}</span>
+                  </span>
+                </button>
+                {idx < 2 && (
+                  <span
+                    className={cn(
+                      "mx-1 h-px w-2 sm:w-6 shrink-0 transition-colors",
+                      (idx === 0 && step !== "idea") || (idx === 1 && step === "results")
+                        ? "bg-emerald-500/60"
+                        : "bg-border-strong"
+                    )}
+                  />
+                )}
+              </React.Fragment>
+            );
+          })}
+        </div>
 
       {/* Main Step Content */}
       <AnimatePresence mode="wait">
-        {/* STEP 1: IDEA INPUT */}
+        {/* STEP 1: PREMIUM IDEA COMPOSER */}
         {step === "idea" && (
           <motion.section
             key="finder-step-idea"
@@ -765,23 +816,26 @@ export function IdeaFinderClient() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.28, ease: EASE_SMOOTH }}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
           >
-            <div className="lg:col-span-8">
-              <div className="rounded-2xl border border-[#EA580C]/45 bg-surface overflow-hidden">
-                  <div className="flex items-center justify-between border-b border-border-subtle bg-[#07090B] px-4 py-2.5">
-                    <div className="flex items-center gap-2.5">
-                      <WindowDots />
-                      <span className="text-xs font-medium text-ink">
-                        Step 1 &mdash; Write your idea in one simple sentence
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-mono text-ink-muted">
-                      {idea.length}/2000
+            <div className="lg:col-span-8 flex flex-col">
+              <div className="flex-1 flex flex-col rounded-2xl border border-white/12 bg-[linear-gradient(165deg,rgba(19,24,32,0.98)_0%,rgba(10,13,18,0.99)_100%)] shadow-2xl shadow-black/55 overflow-hidden">
+                {/* Command Window Header */}
+                <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#07090B]/90 px-4 py-3 sm:px-5">
+                  <div className="flex items-center gap-2.5">
+                    <WindowDots />
+                    <span className="text-xs font-semibold text-ink">
+                      What would you like to build or create?
                     </span>
                   </div>
+                  <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-mono text-ink-muted">
+                    {idea.length}/2000
+                  </span>
+                </div>
 
-                  <div className="p-5 sm:p-6 space-y-5">
+                {/* Integrated Composer Surface */}
+                <div className="flex-1 flex flex-col justify-between p-5 sm:p-6 gap-5">
+                  <div className="rounded-xl border border-white/10 bg-[#07090B] focus-within:border-[#EA580C]/75 focus-within:ring-2 focus-within:ring-[#EA580C]/15 transition-all overflow-hidden">
                     <textarea
                       rows={4}
                       maxLength={2000}
@@ -793,17 +847,61 @@ export function IdeaFinderClient() {
                           handleAnalyzeIdea();
                         }
                       }}
-                      placeholder="Example: I want to build a portfolio website... or Make a short video from my story... or Help me study for exams."
-                      className="w-full rounded-xl border border-border-subtle bg-[#07090B] p-4 text-sm sm:text-base text-ink placeholder:text-ink-muted focus:border-[#EA580C]/70 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 leading-relaxed resize-y"
+                      placeholder="Try: &quot;Build a sleek dark portfolio website with smooth animations&quot; or &quot;Create a 60-second product launch video script&quot;..."
+                      className="w-full bg-transparent px-4 pt-4 pb-3 text-sm sm:text-base text-ink placeholder:text-ink-muted/80 focus:outline-none leading-relaxed resize-none"
                     />
-
-                    {/* Starter Chips */}
-                    <div className="space-y-2">
-                      <span className="block text-[11px] font-medium text-ink-muted">
-                        New here? Tap an example to try:
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5">
+                      <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono text-ink-muted">
+                        <kbd className="rounded border border-white/12 bg-[#0E1216] px-1.5 py-0.5 text-[10px]">Ctrl</kbd>
+                        +
+                        <kbd className="rounded border border-white/12 bg-[#0E1216] px-1.5 py-0.5 text-[10px]">Enter</kbd>
+                        to continue
                       </span>
-                      <div className="flex flex-wrap gap-2">
-                        {FINDER_STARTER_CHIPS.map((chip) => (
+                      <div className="flex items-center gap-2 ml-auto w-full sm:w-auto">
+                        <button
+                          type="button"
+                          disabled={matching}
+                          onClick={handleQuickSkipToMatch}
+                          className="flex-1 sm:flex-none rounded-lg border border-white/12 bg-[#0E1216] px-3.5 py-2 text-xs font-semibold text-ink-secondary hover:text-ink hover:border-white/25 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
+                        >
+                          {matching ? "Matching..." : "Skip & Match"}
+                        </button>
+                        <LiquidMetalButton borderRadius={10} className="flex-1 sm:flex-none">
+                          <button
+                            type="button"
+                            onClick={handleAnalyzeIdea}
+                            disabled={matching}
+                            className="inline-flex w-full items-center justify-center gap-1.5 rounded-[10px] bg-[#EA580C] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#F97316] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
+                          >
+                            <Sparkles className="h-3.5 w-3.5" />
+                            <span>Next Step</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </button>
+                        </LiquidMetalButton>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Interactive Starter Idea Cards */}
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-ink-muted">
+                        Quick starters &mdash; tap one to autofill
+                      </span>
+                      {idea.trim() && (
+                        <button
+                          type="button"
+                          onClick={() => setIdea("")}
+                          className="text-[11px] text-ink-muted hover:text-ink cursor-pointer"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {FINDER_STARTER_CHIPS.map((chip) => {
+                        const isPicked = idea.trim() === chip.idea.trim();
+                        return (
                           <button
                             key={chip.label}
                             type="button"
@@ -811,101 +909,102 @@ export function IdeaFinderClient() {
                               setIdea(chip.idea);
                               setDomain(chip.domain);
                             }}
-                            className="rounded-lg border border-border-subtle bg-[#07090B] px-3 py-1.5 text-xs font-medium text-ink-secondary hover:border-[#EA580C]/60 hover:text-ink transition-colors cursor-pointer"
+                            className={cn(
+                              "group flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all cursor-pointer",
+                              isPicked
+                                ? "border-[#EA580C] bg-[#EA580C]/14 text-ink"
+                                : "border-white/[0.08] bg-[#07090B]/80 text-ink-secondary hover:border-[#EA580C]/45 hover:bg-[#10151C] hover:text-ink"
+                            )}
                           >
-                            {chip.label}
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={cn(
+                                    "h-1.5 w-1.5 rounded-full shrink-0",
+                                    isPicked ? "bg-[#EA580C]" : "bg-white/25 group-hover:bg-[#F97316]"
+                                  )}
+                                />
+                                <span className="text-xs sm:text-[13px] font-semibold truncate">
+                                  {chip.label}
+                                </span>
+                              </div>
+                              <p className="mt-0.5 pl-3.5 text-[11px] text-ink-muted line-clamp-1">
+                                {chip.idea}
+                              </p>
+                            </div>
+                            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-ink-muted group-hover:text-[#FB923C] group-hover:translate-x-0.5 transition-all" />
                           </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-                      <LiquidMetalButton borderRadius={12} className="sm:flex-1">
-                        <Button
-                          size="lg"
-                          className="w-full"
-                          onClick={handleAnalyzeIdea}
-                          disabled={matching}
-                        >
-                          <Sparkles className="h-4 w-4" />
-                          Next: Quick Questions
-                          <ArrowRight className="h-4 w-4" />
-                        </Button>
-                      </LiquidMetalButton>
-
-                      <Button
-                        size="lg"
-                        variant="outline"
-                        disabled={matching}
-                        onClick={handleQuickSkipToMatch}
-                      >
-                        {matching ? (
-                          <SkillwickOrb state="working" size={20} color="#EA580C" />
-                        ) : (
-                          <Boxes className="h-4 w-4" />
-                        )}
-                        Skip &amp; Match Now
-                      </Button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
+              </div>
             </div>
 
-            {/* Right helper card — Simple 3-step guide */}
-            <aside className="lg:col-span-4 rounded-2xl border border-border-subtle bg-surface p-5 space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-[#07090B] shrink-0">
-                  <SkillwickBotAvatar
-                    type="clover"
-                    color="#EA580C"
-                    size={28}
-                    state="default"
-                    glasses="round"
-                    label="Idea matcher assistant"
-                  />
+            {/* Right Sidebar — Realistic Live Output Preview + 3-Step Summary */}
+            <aside className="lg:col-span-4 flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-[linear-gradient(165deg,rgba(16,21,28,0.96)_0%,rgba(9,12,16,0.98)_100%)] p-5">
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#EA580C]/35 bg-[#07090B] shrink-0">
+                    <SkillwickBotAvatar
+                      type="clover"
+                      color="#EA580C"
+                      size={28}
+                      state="default"
+                      glasses="round"
+                      label="Idea matcher assistant"
+                    />
+                  </div>
+                  <div>
+                    <h2 className="text-sm font-bold text-ink">
+                      What you&apos;ll get
+                    </h2>
+                    <p className="text-xs text-ink-muted">Scans {TOTAL_SKILLS_LABEL} skills &amp; {PROMPT_LIBRARY_LABEL} prompts</p>
+                  </div>
                 </div>
-                <div>
-                  <h2 className="text-sm font-semibold text-ink">
-                    How it works (30 sec)
-                  </h2>
-                  <p className="text-xs text-ink-muted">No prompt skills needed</p>
+
+                {/* Realistic Sample Result Preview */}
+                <div className="rounded-xl border border-white/[0.08] bg-[#07090B] p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                    <span>Sample Match</span>
+                    <span className="text-emerald-400">Live Preview</span>
+                  </div>
+                  <div className="text-xs font-medium text-ink">
+                    &ldquo;Build a modern portfolio website&rdquo;
+                  </div>
+                  <div className="space-y-1.5 pt-1">
+                    <div className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-[#0E1216] px-2.5 py-2">
+                      <span className="text-[11px] font-medium text-ink truncate">Editorial Portfolio Skill</span>
+                      <span className="font-mono text-[11px] font-bold text-emerald-400 shrink-0 ml-2">96%</span>
+                    </div>
+                    <div className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-[#0E1216] px-2.5 py-2">
+                      <span className="text-[11px] font-medium text-ink truncate">Portfolio Design Prompt</span>
+                      <span className="font-mono text-[11px] font-bold text-emerald-400 shrink-0 ml-2">100%</span>
+                    </div>
+                  </div>
                 </div>
+
+                <ol className="space-y-2.5 text-xs text-ink-secondary">
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 className="h-4 w-4 text-[#F97316] shrink-0 mt-0.5" />
+                    <span>Top <strong className="text-ink">3 best Skills</strong> + Top <strong className="text-ink">3 Prompts</strong></span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 className="h-4 w-4 text-[#F97316] shrink-0 mt-0.5" />
+                    <span>Ranked accurately up to <strong className="text-ink">100% match</strong></span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 className="h-4 w-4 text-[#F97316] shrink-0 mt-0.5" />
+                    <span>Missing? Build a custom pack with <strong className="text-ink">Generate with AI</strong></span>
+                  </li>
+                </ol>
               </div>
 
-              <ol className="space-y-3 text-xs sm:text-sm text-ink-secondary">
-                <li className="flex items-start gap-2.5">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EA580C]/18 text-[11px] font-bold text-[#FB923C] mt-0.5">
-                    1
-                  </span>
-                  <span>
-                    <strong className="text-ink">Type your idea</strong> or tap any starter button.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EA580C]/18 text-[11px] font-bold text-[#FB923C] mt-0.5">
-                    2
-                  </span>
-                  <span>
-                    <strong className="text-ink">Tap a few choices</strong> (like website type or video style).
-                  </span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EA580C]/18 text-[11px] font-bold text-[#FB923C] mt-0.5">
-                    3
-                  </span>
-                  <span>
-                    <strong className="text-ink">Copy ready matches</strong>—or click one button to build a custom Skill + Prompt.
-                  </span>
-                </li>
-              </ol>
-
-              <div className="rounded-xl border border-border-subtle bg-[#07090B] p-3 text-xs text-ink-secondary space-y-1">
-                <div className="text-ink font-medium">What&apos;s the difference?</div>
-                <p>
-                  <strong className="text-[#FB923C]">Skill</strong> = reusable rules for your AI.
-                  <br />
-                  <strong className="text-[#FB923C]">Prompt</strong> = exact text to paste and run.
-                </p>
+              <div className="rounded-xl border border-[#EA580C]/25 bg-[#EA580C]/[0.06] p-3.5 text-[11px] text-ink-secondary leading-relaxed">
+                <strong className="text-[#FDBA74]">Skill</strong> = reusable <span className="font-mono text-ink">SKILL.md</span> rules for your AI.
+                <br />
+                <strong className="text-[#FDBA74]">Prompt</strong> = exact text to paste &amp; run now.
               </div>
             </aside>
           </motion.section>
@@ -919,9 +1018,9 @@ export function IdeaFinderClient() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.28, ease: EASE_SMOOTH }}
-            className="max-w-4xl space-y-5"
+            className="mx-auto w-full max-w-5xl space-y-5"
           >
-            <div className="rounded-2xl border border-border-strong bg-surface overflow-hidden">
+            <div className="rounded-2xl border border-white/12 bg-[linear-gradient(165deg,rgba(19,24,32,0.98)_0%,rgba(10,13,18,0.99)_100%)] shadow-2xl shadow-black/50 overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-[#07090B] px-5 py-3">
                 <div className="flex items-center gap-2.5">
                   <WindowDots />
@@ -1680,6 +1779,7 @@ export function IdeaFinderClient() {
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
     </div>
   );
 }

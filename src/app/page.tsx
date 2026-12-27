@@ -82,34 +82,34 @@ export default function HomePage() {
             Describe what you need — get the best AI skills and copy-ready prompts in seconds.
           </p>
 
-          <div className="mt-4 xl:mt-5 mx-auto flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-3 w-full">
-            <LiquidMetalButton borderRadius={12}>
+          <div className="mt-4 xl:mt-5 mx-auto w-full max-w-[348px] sm:max-w-none flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-center sm:gap-3">
+            <LiquidMetalButton borderRadius={12} fullWidth className="sm:w-auto sm:inline-flex">
               <Link
                 href="/finder"
-                className="inline-flex min-w-[224px] sm:min-w-0 min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#EA580C] bg-[#EA580C] px-5 py-2 text-sm font-semibold text-[#F3F5F7] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] hover:bg-[#F97316] active:translate-y-0 active:scale-[0.985] whitespace-nowrap"
+                className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#EA580C] bg-[#EA580C] px-5 py-2 text-sm font-semibold text-white transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] hover:bg-[#F97316] active:translate-y-0 active:scale-[0.985] whitespace-nowrap"
               >
                 <Compass className="h-4 w-4 text-[#FDBA74] shrink-0" />
                 <span>Try Idea Matcher</span>
               </Link>
             </LiquidMetalButton>
-            <LiquidMetalButton borderRadius={12}>
+            <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-3">
               <Link
                 href="/skills"
-                className="inline-flex min-w-[224px] sm:min-w-0 min-h-[44px] items-center justify-center gap-2 rounded-xl border border-transparent bg-[#0E1216] px-5 py-2 text-sm font-semibold text-[#F3F5F7] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] hover:bg-[#14191F] active:translate-y-0 active:scale-[0.985] whitespace-nowrap"
+                className="inline-flex min-h-[42px] sm:min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/12 bg-[#0E1216]/95 px-3.5 sm:px-5 py-2 text-xs sm:text-sm font-semibold text-[#F3F5F7] transition-[transform,background-color,border-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] hover:bg-[#161C24] hover:border-[#EA580C]/50 active:translate-y-0 active:scale-[0.985] whitespace-nowrap"
               >
-                <SkillGridIcon className="h-4 w-4 shrink-0" />
-                <span>Explore Skills Hub</span>
+                <SkillGridIcon className="h-4 w-4 text-[#F97316] shrink-0" />
+                <span className="sm:hidden">Skills Hub</span>
+                <span className="hidden sm:inline">Explore Skills Hub</span>
               </Link>
-            </LiquidMetalButton>
-            <LiquidMetalButton borderRadius={12}>
               <Link
                 href="/studio"
-                className="inline-flex min-w-[224px] sm:min-w-0 min-h-[44px] items-center justify-center gap-2 rounded-xl border border-transparent bg-[#0E1216] px-5 py-2 text-sm font-semibold text-[#F3F5F7] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] hover:bg-[#14191F] active:translate-y-0 active:scale-[0.985] whitespace-nowrap"
+                className="inline-flex min-h-[42px] sm:min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/12 bg-[#0E1216]/95 px-3.5 sm:px-5 py-2 text-xs sm:text-sm font-semibold text-[#F3F5F7] transition-[transform,background-color,border-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] hover:bg-[#161C24] hover:border-[#EA580C]/50 active:translate-y-0 active:scale-[0.985] whitespace-nowrap"
               >
                 <WickSparkIcon className="h-4 w-4 text-[#FFC63E] shrink-0" />
-                <span>Open Skillwick Studio</span>
+                <span className="sm:hidden">Prompt Studio</span>
+                <span className="hidden sm:inline">Open Skillwick Studio</span>
               </Link>
-            </LiquidMetalButton>
+            </div>
           </div>
 
           <div className="mt-3.5 xl:mt-5 w-full">
