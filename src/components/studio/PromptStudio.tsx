@@ -169,6 +169,7 @@ export function PromptStudio() {
   const [editablePrompt, setEditablePrompt] = useState("");
   const [editableTitle, setEditableTitle] = useState("");
   const [activeTab, setActiveTab] = useState<"prompt" | "improvements" | "alternatives">("prompt");
+  const [sampleTab, setSampleTab] = useState<"website" | "code" | "study">("website");
   const [errorBanner, setErrorBanner] = useState<{
     message: string;
     setupHint?: string;
@@ -1181,66 +1182,129 @@ export function PromptStudio() {
             )}
 
             {/* Empty State — Rich Prompt Workbench Preview */}
-            {!loading && !result && !errorBanner && (
-              <motion.div
-                key="studio-empty"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.22 }}
-                className="flex-1 flex flex-col justify-between gap-7 py-2 px-1 sm:px-2"
-              >
-                <div className="space-y-1.5">
-                  <h2 className="text-base sm:text-lg font-semibold text-ink tracking-tight">
-                    Your enhanced prompt appears here
-                  </h2>
-                  <p className="text-sm text-ink-secondary leading-relaxed max-w-lg">
-                    Type a short note or paste a rough draft on the left, then click{" "}
-                    <span className="text-ink font-medium">Enhance Prompt</span>{" "}
-                    (or press Ctrl+Enter).
-                  </p>
-                </div>
-
-                {/* Plain Editorial Example — zero gridlines, zero nested boxes */}
-                <div className="space-y-5 border-y border-white/[0.08] py-5">
-                  <div className="space-y-1.5">
-                    <div className="text-[11px] font-medium text-ink-muted">
-                      Example input
+            {!loading && !result && !errorBanner && (() => {
+              const SAMPLES = {
+                website: {
+                  label: "Portfolio Site",
+                  target: "Claude · Developer",
+                  raw: "make me a nice portfolio website with dark theme and cool animations",
+                  inputText: "Build a dark-theme portfolio website for a product designer with smooth scroll animations, selected work cards, and a contact form.",
+                  blocks: [
+                    { k: "Role", v: "Senior frontend engineer and UI designer specializing in editorial portfolios." },
+                    { k: "Stack", v: "Next.js App Router, TypeScript, Tailwind CSS, Framer Motion." },
+                    { k: "Sections", v: "Compact intro hero, 2-column project grid with live previews, case-study drawer, and contact CTA." },
+                    { k: "Guardrails", v: "Mobile-first at 390px, AA contrast, GPU-only transforms, no stock SaaS fluff." },
+                    { k: "Output", v: "Folder structure, reusable components, and accessible complete code." },
+                  ],
+                  meta: "6 sections · ~340 words · self-check included",
+                },
+                code: {
+                  label: "Code Review",
+                  target: "ChatGPT · Expert",
+                  raw: "review my api code for bugs and security",
+                  inputText: "Review my Next.js App Router API route handler for authentication bugs, input validation issues, race conditions, and error leakage.",
+                  blocks: [
+                    { k: "Role", v: "Staff backend & application-security engineer conducting a PR audit." },
+                    { k: "Scope", v: "Only changed handlers and directly affected callers — skip style nitpicks." },
+                    { k: "Checks", v: "Auth enforcement, Zod bounds, SQL/injection paths, idempotency, safe 4xx/5xx errors." },
+                    { k: "Avoid", v: "Speculative warnings without pointing to exact lines and a reproduction scenario." },
+                    { k: "Output", v: "Severity-ranked table (Critical → Low) with minimal patch snippets." },
+                  ],
+                  meta: "5 checks · patch format · zero nitpicks",
+                },
+                study: {
+                  label: "Study Guide",
+                  target: "Gemini · Academic",
+                  raw: "explain transformers in ai simply",
+                  inputText: "Explain how transformer neural networks and self-attention work for a beginner CS student, with a real sentence walkthrough and quiz.",
+                  blocks: [
+                    { k: "Goal", v: "Teach self-attention and encoder-decoder flow with intuitive mental models." },
+                    { k: "Audience", v: "Undergraduate CS student who knows basic Python and matrices." },
+                    { k: "Walkthrough", v: "Trace one 5-word sentence through embeddings, Q/K/V, weights, and softmax." },
+                    { k: "Avoid", v: "Dumping raw calculus before explaining why each step exists." },
+                    { k: "Output", v: "Plain analogy, visual diagram notes, key terms, and 3 check-yourself questions." },
+                  ],
+                  meta: "Beginner pace · worked example · 3 quiz Qs",
+                },
+              } as const;
+              const s = SAMPLES[sampleTab];
+              return (
+                <motion.div
+                  key="studio-empty"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.22 }}
+                  className="flex-1 flex flex-col justify-between gap-4"
+                >
+                  {/* Interactive Example Switcher */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="inline-flex items-center gap-1 rounded-xl border border-white/[0.08] bg-[#07090B] p-1">
+                      {(["website", "code", "study"] as const).map((key) => (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => setSampleTab(key)}
+                          className={cn(
+                            "rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer",
+                            sampleTab === key
+                              ? "bg-white/[0.11] text-[#F3F5F7]"
+                              : "text-ink-muted hover:text-ink"
+                          )}
+                        >
+                          {SAMPLES[key].label}
+                        </button>
+                      ))}
                     </div>
-                    <p className="text-sm text-ink-secondary leading-relaxed">
-                      &ldquo;make me a nice portfolio website with dark theme and cool animations&rdquo;
-                    </p>
+                    <span className="text-[11px] font-mono text-ink-muted">
+                      Example · {s.target}
+                    </span>
                   </div>
 
-                  <div className="space-y-2 border-t border-white/[0.06] pt-4">
-                    <div className="text-[11px] font-medium text-ink-muted">
-                      After enhancing
+                  {/* Realistic Prompt Document Preview */}
+                  <div className="flex-1 flex flex-col justify-between rounded-xl border border-white/[0.09] bg-[#0A0E13] overflow-hidden shadow-inner shadow-black/40">
+                    <div className="flex items-center justify-between border-b border-white/[0.06] bg-white/[0.02] px-4 py-2.5">
+                      <span className="font-mono text-[11px] text-ink-secondary">
+                        enhanced-prompt.md
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWorkflowType("create");
+                          setInput(s.inputText);
+                          document.getElementById("studio-prompt-input")?.focus();
+                        }}
+                        className="text-[11px] font-semibold text-[#FB923C] hover:text-[#FDBA74] transition-colors cursor-pointer"
+                      >
+                        Load this example &rarr;
+                      </button>
                     </div>
-                    <div className="text-sm text-ink/90 leading-relaxed space-y-1">
-                      <p><span className="font-semibold text-ink">Role:</span> Frontend engineer and UI designer.</p>
-                      <p><span className="font-semibold text-ink">Stack:</span> Next.js App Router, Tailwind CSS, TypeScript.</p>
-                      <p><span className="font-semibold text-ink">Sections:</span> Intro hero, selected work grid, case study view, contact CTA.</p>
-                      <p><span className="font-semibold text-ink">Quality:</span> Mobile-first layout, AA contrast, smooth GPU-only motion.</p>
+
+                    <div className="flex-1 p-4 sm:p-5 space-y-3 border-l-2 border-[#EA580C]/65 ml-4 my-4 mr-3 pl-4 py-1">
+                      {s.blocks.map((b) => (
+                        <div key={b.k} className="grid grid-cols-1 sm:grid-cols-12 gap-0.5 sm:gap-3 text-xs sm:text-[13px] leading-relaxed">
+                          <span className="sm:col-span-3 font-mono text-[11px] uppercase tracking-wider text-[#FDBA74] pt-0.5">
+                            {b.k}
+                          </span>
+                          <span className="sm:col-span-9 text-[#E2E8F0]">
+                            {b.v}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] bg-white/[0.015] px-4 py-2.5 text-[11px]">
+                      <span className="text-ink-muted truncate">
+                        From rough note: <span className="text-ink-secondary italic">&ldquo;{s.raw}&rdquo;</span>
+                      </span>
+                      <span className="font-mono text-[10px] text-ink-muted shrink-0">
+                        {s.meta}
+                      </span>
                     </div>
                   </div>
-                </div>
-
-                {/* Quiet plain-text list of what is added */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-xs">
-                  {[
-                    { title: "Role & goal", sub: "Specific domain perspective instead of generic tone." },
-                    { title: "Scope & constraints", sub: "Clear rules and mistakes to avoid." },
-                    { title: "Output structure", sub: "Exact format ready to copy into your AI." },
-                    { title: "Self-check", sub: "Final verification steps before replying." },
-                  ].map((item) => (
-                    <div key={item.title} className="space-y-0.5">
-                      <div className="font-medium text-ink">{item.title}</div>
-                      <div className="text-ink-muted leading-relaxed">{item.sub}</div>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            )}
+                </motion.div>
+              );
+            })()}
 
             {/* Result Tabs */}
             {!loading && result && (
