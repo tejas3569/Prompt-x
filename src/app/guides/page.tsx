@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
+import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge } from "@/components/ui/Badge";
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -58,7 +59,10 @@ export default function GuidesHubPage() {
       <JsonLd data={collectionSchema} />
 
       <FadeIn className="max-w-3xl space-y-4">
-        <Badge variant="outline">Skillwick AI Knowledge Hub</Badge>
+        <div className="flex items-center gap-3">
+          <SkillwickBotAvatar type="clover" color="#EA580C" size={32} state="default" glasses="round" label="Guides assistant" />
+          <Badge variant="outline">Skillwick AI Knowledge Hub</Badge>
+        </div>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
           Skillwick Prompt Engineering Guides
         </h1>

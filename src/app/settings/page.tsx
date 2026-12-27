@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Save, Shield, User as UserIcon } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
+import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
+import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import {
@@ -99,13 +101,16 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
-          Settings
-        </h1>
-        <p className="text-sm text-ink-secondary mt-1">
-          Manage default studio configuration, profile details, and privacy controls.
-        </p>
+      <div className="flex items-center gap-3.5">
+        <SkillwickBotAvatar type="clover" color="#EA580C" size={36} state="default" glasses="round" label="Settings bot" />
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+            Settings
+          </h1>
+          <p className="text-sm text-ink-secondary mt-0.5">
+            Manage default studio configuration, profile details, and privacy controls.
+          </p>
+        </div>
       </div>
 
       <form onSubmit={handleSaveSettings} className="space-y-6">
@@ -259,10 +264,12 @@ export default function SettingsPage() {
 
         {user && (
           <div className="flex justify-end">
-            <Button type="submit" size="lg" loading={saving}>
-              <Save className="h-4 w-4" />
-              Save Preferences
-            </Button>
+            <LiquidMetalButton borderRadius={12}>
+              <Button type="submit" size="lg" loading={saving}>
+                <Save className="h-4 w-4" />
+                Save Preferences
+              </Button>
+            </LiquidMetalButton>
           </div>
         )}
       </form>

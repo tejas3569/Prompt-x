@@ -19,6 +19,8 @@ import {
   downloadSkillMarkdownFile,
   downloadSkillZipBundle,
 } from "@/components/skills/SkillPreviewRenderer";
+import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
+import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
@@ -178,8 +180,8 @@ export function InlineStoryMatcher({
           }}
           className="flex items-center gap-2.5 text-left cursor-pointer min-w-0 flex-1"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EA580C] text-white">
-            <Sparkles className="h-4 w-4" />
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#EA580C]/40 bg-[#07090B]">
+            <SkillwickBotAvatar type="clover" color="#EA580C" size={28} state={loading || generating ? "working" : "default"} glasses="round" label="Story matcher bot" />
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -197,19 +199,21 @@ export function InlineStoryMatcher({
         </button>
 
         <div className="flex items-center gap-2 shrink-0">
-          <Button
-            size="sm"
-            variant="primary"
-            disabled={loading}
-            onClick={() => void handleFind()}
-          >
-            {loading ? (
-              <SkillwickOrb state="working" size={20} color="#F3F5F7" />
-            ) : (
-              <Sparkles className="h-3.5 w-3.5" />
-            )}
-            {match ? "Refresh" : "Find Skill & Prompt"}
-          </Button>
+          <LiquidMetalButton borderRadius={10}>
+            <Button
+              size="sm"
+              variant="primary"
+              disabled={loading}
+              onClick={() => void handleFind()}
+            >
+              {loading ? (
+                <SkillwickOrb state="working" size={20} color="#F3F5F7" />
+              ) : (
+                <Sparkles className="h-3.5 w-3.5" />
+              )}
+              {match ? "Refresh" : "Find Skill & Prompt"}
+            </Button>
+          </LiquidMetalButton>
           <button
             type="button"
             onClick={() => setOpen((prev) => !prev)}

@@ -9,6 +9,8 @@ import {
   SkillGridIcon,
   WickSparkIcon,
 } from "@/components/icons/SkillwickIcons";
+import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
+import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { Badge } from "@/components/ui/Badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
@@ -41,7 +43,10 @@ export default function AboutPage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6 lg:px-8 space-y-12">
       <section className="space-y-4">
-        <Badge variant="accent">About Skillwick AI</Badge>
+        <div className="flex items-center gap-3">
+          <SkillwickBotAvatar type="clover" color="#EA580C" size={34} state="default" glasses="round" label="Skillwick assistant" />
+          <Badge variant="accent">About Skillwick AI</Badge>
+        </div>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
           Built to turn plain ideas into repeatable AI instructions.
         </h1>
@@ -49,20 +54,24 @@ export default function AboutPage() {
           Skillwick AI started from a practical frustration: getting reliable results out of coding assistants and chat models shouldn&apos;t require memorizing magic phrasing or buying closed prompt templates.
         </p>
         <div className="flex flex-wrap items-center gap-3 pt-2">
-          <Link
-            href="/studio"
-            className={buttonVariants({ size: "md", variant: "primary" })}
-          >
-            <WickSparkIcon className="h-4 w-4" />
-            Try Prompt Studio
-          </Link>
-          <Link
-            href="/docs"
-            className={buttonVariants({ size: "md", variant: "outline" })}
-          >
-            Read Technical Docs
-            <ArrowFwdIcon className="h-3.5 w-3.5" />
-          </Link>
+          <LiquidMetalButton borderRadius={12}>
+            <Link
+              href="/studio"
+              className={buttonVariants({ size: "md", variant: "primary" })}
+            >
+              <WickSparkIcon className="h-4 w-4" />
+              Try Prompt Studio
+            </Link>
+          </LiquidMetalButton>
+          <LiquidMetalButton borderRadius={12}>
+            <Link
+              href="/docs"
+              className={buttonVariants({ size: "md", variant: "outline" })}
+            >
+              Read Technical Docs
+              <ArrowFwdIcon className="h-3.5 w-3.5" />
+            </Link>
+          </LiquidMetalButton>
         </div>
       </section>
 

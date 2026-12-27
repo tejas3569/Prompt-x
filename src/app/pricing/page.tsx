@@ -7,6 +7,8 @@ import {
   InfoCircleIcon,
   WickSparkIcon,
 } from "@/components/icons/SkillwickIcons";
+import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
+import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge } from "@/components/ui/Badge";
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -107,7 +109,10 @@ export default function PricingPage() {
     <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-10">
       <JsonLd data={buildPricingJsonLd()} />
       <FadeIn className="text-center max-w-3xl mx-auto space-y-4">
-        <Badge variant="accent">Transparent Pricing & Roadmap</Badge>
+        <div className="inline-flex items-center justify-center gap-2.5">
+          <SkillwickBotAvatar type="clover" color="#EA580C" size={32} state="default" glasses="round" label="Pricing assistant" />
+          <Badge variant="accent">Transparent Pricing & Roadmap</Badge>
+        </div>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
           Start free today. Clear distinction between live & planned tiers.
         </h1>
@@ -182,19 +187,24 @@ export default function PricingPage() {
             </div>
 
             <div className="pt-6 mt-6 border-t border-border-subtle">
-              <Link
-                href={tier.ctaHref}
-                className={buttonVariants({
-                  className: "w-full",
-                  variant:
-                    tier.status === "Available Now" ? "primary" : "outline",
-                })}
-              >
-                {tier.status === "Available Now" && (
-                  <WickSparkIcon className="h-4 w-4" />
-                )}
-                {tier.ctaLabel}
-              </Link>
+              {tier.status === "Available Now" ? (
+                <LiquidMetalButton fullWidth borderRadius={12}>
+                  <Link
+                    href={tier.ctaHref}
+                    className={buttonVariants({ className: "w-full", variant: "primary" })}
+                  >
+                    <WickSparkIcon className="h-4 w-4" />
+                    {tier.ctaLabel}
+                  </Link>
+                </LiquidMetalButton>
+              ) : (
+                <Link
+                  href={tier.ctaHref}
+                  className={buttonVariants({ className: "w-full", variant: "outline" })}
+                >
+                  {tier.ctaLabel}
+                </Link>
+              )}
             </div>
           </Card>
           );

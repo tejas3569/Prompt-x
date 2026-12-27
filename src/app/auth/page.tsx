@@ -15,6 +15,8 @@ import { PasswordInputWithToggle } from "@/components/auth/PasswordStrengthCheck
 import { SignOutConfirmModal } from "@/components/auth/SignOutConfirmModal";
 import { useApp } from "@/components/providers/AppProviders";
 import { GooeyPills } from "@/components/motion/GooeyPills";
+import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
+import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -202,7 +204,8 @@ export default function AuthPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-md min-h-[calc(100dvh-4rem)] flex-col justify-center px-4 py-6">
-      <div className="mb-5 flex flex-col items-center text-center space-y-1.5">
+      <div className="mb-6 flex flex-col items-center text-center gap-2">
+        <SkillwickBotAvatar type="clover" color="#EA580C" size={40} state={loading ? "working" : "default"} glasses="round" label="Account bot" />
         <h1 className="text-2xl font-bold tracking-tight text-ink">
           {forgotMode
             ? "Reset your password"
@@ -340,25 +343,27 @@ export default function AuthPage() {
               </div>
             )}
 
-            <Button
-              type="submit"
-              size="lg"
-              className="w-full"
-              loading={loading}
-              disabled={!supabaseEnabled}
-            >
-              {forgotMode ? (
-                <>
-                  <KeyRound className="h-4 w-4" />
-                  Send Reset Link
-                </>
-              ) : (
-                <>
-                  <Mail className="h-4 w-4" />
-                  {tab === "login" ? "Sign In with Email" : "Create Free Account"}
-                </>
-              )}
-            </Button>
+            <LiquidMetalButton fullWidth borderRadius={12}>
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full"
+                loading={loading}
+                disabled={!supabaseEnabled}
+              >
+                {forgotMode ? (
+                  <>
+                    <KeyRound className="h-4 w-4" />
+                    Send Reset Link
+                  </>
+                ) : (
+                  <>
+                    <Mail className="h-4 w-4" />
+                    {tab === "login" ? "Sign In with Email" : "Create Free Account"}
+                  </>
+                )}
+              </Button>
+            </LiquidMetalButton>
 
             {forgotMode && (
               <Button

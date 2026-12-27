@@ -8,6 +8,8 @@ import {
   SkillGridIcon,
   WickSparkIcon,
 } from "@/components/icons/SkillwickIcons";
+import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
+import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { Badge } from "@/components/ui/Badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
@@ -48,7 +50,10 @@ export default function DocsPage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6 lg:px-8 space-y-12">
       <section className="space-y-4">
-        <Badge variant="accent">Documentation</Badge>
+        <div className="flex items-center gap-3">
+          <SkillwickBotAvatar type="clover" color="#EA580C" size={34} state="default" glasses="round" label="Docs assistant" />
+          <Badge variant="accent">Documentation</Badge>
+        </div>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
           Skillwick Documentation &amp; Skill Pack Spec
         </h1>
@@ -140,19 +145,23 @@ export default function DocsPage() {
           Before you export or share a skill, Skill Tools evaluates structure across Clarity, Completeness, Determinism, Actionability, and Safety (0–100). Any pattern suggesting destructive shell commands, secret exfiltration, or unverified remote script execution is flagged automatically.
         </p>
         <div className="flex flex-wrap gap-3 pt-1">
-          <Link
-            href="/skills"
-            className={buttonVariants({ size: "sm", variant: "primary" })}
-          >
-            Open Skills Hub
-            <ArrowFwdIcon className="h-3.5 w-3.5" />
-          </Link>
-          <Link
-            href="/studio"
-            className={buttonVariants({ size: "sm", variant: "outline" })}
-          >
-            Launch Prompt Studio
-          </Link>
+          <LiquidMetalButton borderRadius={12}>
+            <Link
+              href="/skills"
+              className={buttonVariants({ size: "sm", variant: "primary" })}
+            >
+              Open Skills Hub
+              <ArrowFwdIcon className="h-3.5 w-3.5" />
+            </Link>
+          </LiquidMetalButton>
+          <LiquidMetalButton borderRadius={12}>
+            <Link
+              href="/studio"
+              className={buttonVariants({ size: "sm", variant: "outline" })}
+            >
+              Launch Prompt Studio
+            </Link>
+          </LiquidMetalButton>
         </div>
       </section>
     </div>

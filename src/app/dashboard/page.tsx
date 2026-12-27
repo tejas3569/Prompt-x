@@ -10,13 +10,14 @@ import {
   FileCode2,
   Heart,
   Layers,
-  Lock,
   Search,
   Sparkles,
   Trash2,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
 import { GooeyPills } from "@/components/motion/GooeyPills";
+import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
+import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -166,8 +167,8 @@ export default function DashboardPage() {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
         <Card className="p-8 text-center space-y-5">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-border-subtle bg-elevated text-ink">
-            <Lock className="h-7 w-7" />
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#EA580C]/35 bg-[#07090B]">
+            <SkillwickBotAvatar type="clover" color="#EA580C" size={38} state="default" glasses="round" label="Dashboard assistant" />
           </div>
           <div className="space-y-2">
             <h1 className="text-2xl font-bold text-ink">
@@ -183,20 +184,24 @@ export default function DashboardPage() {
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             {supabaseEnabled && (
-              <Link href="/auth" className={buttonVariants({ size: "lg" })}>
-                Sign in / Create Account
-              </Link>
+              <LiquidMetalButton borderRadius={12}>
+                <Link href="/auth" className={buttonVariants({ size: "lg" })}>
+                  Sign in / Create Account
+                </Link>
+              </LiquidMetalButton>
             )}
-            <Link
-              href="/studio"
-              className={buttonVariants({
-                size: "lg",
-                variant: supabaseEnabled ? "outline" : "primary",
-              })}
-            >
-              <Sparkles className="h-4 w-4" />
-              Open Prompt Studio
-            </Link>
+            <LiquidMetalButton borderRadius={12}>
+              <Link
+                href="/studio"
+                className={buttonVariants({
+                  size: "lg",
+                  variant: supabaseEnabled ? "outline" : "primary",
+                })}
+              >
+                <Sparkles className="h-4 w-4" />
+                Open Prompt Studio
+              </Link>
+            </LiquidMetalButton>
           </div>
         </Card>
       </div>
@@ -207,18 +212,23 @@ export default function DashboardPage() {
     <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
-            Prompt Dashboard
-          </h1>
-          <p className="text-sm text-ink-secondary mt-1">
-            Review recent enhancements, curated saves, and favorite prompt templates.
-          </p>
+        <div className="flex items-center gap-3.5">
+          <SkillwickBotAvatar type="clover" color="#EA580C" size={36} state="default" glasses="round" label="Dashboard bot" />
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+              Prompt Dashboard
+            </h1>
+            <p className="text-sm text-ink-secondary mt-0.5">
+              Review recent enhancements, curated saves, and favorite prompt templates.
+            </p>
+          </div>
         </div>
-        <Link href="/studio" className={buttonVariants()}>
-          <Sparkles className="h-4 w-4" />
-          New Prompt in Studio
-        </Link>
+        <LiquidMetalButton borderRadius={12}>
+          <Link href="/studio" className={buttonVariants()}>
+            <Sparkles className="h-4 w-4" />
+            New Prompt in Studio
+          </Link>
+        </LiquidMetalButton>
       </div>
 
       {/* Stats */}
