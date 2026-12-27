@@ -218,14 +218,6 @@ export function ScrollStorySection() {
               <div className="relative h-full w-[6px] rounded-full overflow-hidden ring-1 ring-white/15 tricolor-rail shadow-[0_0_12px_rgba(255,255,255,0.18)]">
                 <div className="tricolor-sweep absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-transparent via-white/75 to-transparent" />
               </div>
-
-              {/* Centered Ashoka-Chakra-inspired navy dot inside the middle white band */}
-              <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
-                <span className="tricolor-dot-halo absolute h-4 w-4 rounded-full border border-[#3B82F6]/80 bg-[#1D4ED8]/25" />
-                <span className="relative flex h-3 w-3 items-center justify-center rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.9)] ring-1 ring-[#000080]/30">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#000080]" />
-                </span>
-              </div>
             </div>
 
             <div className="flex-1 space-y-4">

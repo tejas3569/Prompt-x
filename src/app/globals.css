@@ -359,18 +359,6 @@ p {
   }
 }
 
-@keyframes tricolor-dot-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.85;
-  }
-  50% {
-    transform: scale(1.75);
-    opacity: 0;
-  }
-}
-
 .tricolor-rail {
   background-image: linear-gradient(
     180deg,
@@ -388,14 +376,9 @@ p {
   animation: tricolor-sweep 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-.tricolor-dot-halo {
-  animation: tricolor-dot-pulse 2.4s ease-out infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .tricolor-rail,
-  .tricolor-sweep,
-  .tricolor-dot-halo {
+  .tricolor-sweep {
     animation: none;
   }
 }
