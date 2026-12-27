@@ -46,6 +46,34 @@ import type {
   SkillTargetAgent,
 } from "@/types/skill";
 
+const SKILL_STARTERS = [
+  {
+    label: "API Security Audit",
+    prompt: "Audit Next.js App Router API routes for authentication leaks, missing Zod input validation, SQL injection patterns, and rate-limit gaps, then output actionable fix patches.",
+  },
+  {
+    label: "UI Polish Reviewer",
+    prompt: "Review React & Tailwind components for visual hierarchy, spacing consistency, responsive mobile layout issues, contrast ratios, and micro-interaction smoothness.",
+  },
+  {
+    label: "SQL Migration Guard",
+    prompt: "Inspect PostgreSQL schema migrations for lock risks, missing indexes, RLS policy gaps, and safe rollback steps before production deploys.",
+  },
+  {
+    label: "Motion Graphics Director",
+    prompt: "Design beat-synced 2D/3D explainer storyboards with camera moves, typography pacing, sound cues, and crisp scene transitions.",
+  },
+];
+
+const SKILL_ANATOMY_BLOCKS = [
+  { num: "01", title: "YAML Frontmatter", desc: "Name, target agent, tags & scope" },
+  { num: "02", title: "Trigger Conditions", desc: "Exact cues when the agent activates" },
+  { num: "03", title: "Core Instructions", desc: "Strict rules & decision guardrails" },
+  { num: "04", title: "Step Workflows", desc: "Repeatable execution checklist" },
+  { num: "05", title: "Examples", desc: "Concrete input/output patterns" },
+  { num: "06", title: "Safety Rules", desc: "Sandboxing & verification checks" },
+];
+
 const COMPLEXITY_ITEMS = [
   { id: "focused" as const, label: "Focused" },
   { id: "standard" as const, label: "Standard" },
@@ -384,28 +412,47 @@ export function SkillGeneratorPanel({
         }
         className="lg:col-span-5 lg:shadow-md lg:[contain:layout_style]"
       >
-        <div className="p-5 space-y-4">
-          <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3 text-xs text-ink-secondary leading-relaxed">
-            {mode === "generator" ? (
-              <>
-                <strong className="text-ink">How it works with Skillwick:</strong> Your prompt is first enhanced inside <strong>Skillwick Prompt Engine</strong> into a clearer technical specification, and then automatically used to build your complete <code>SKILL.md</code> pack.
-              </>
-            ) : (
-              <>
-                <strong className="text-ink">How to use:</strong> Enter a skill name, triggers, instructions, and workflows step-by-step, click <em>Compile into SKILL.md Preview</em>, then save or export.
-              </>
-            )}
+        <div className="p-5 space-y-3.5">
+          <div className="flex items-start gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5 text-[11px] text-ink-secondary leading-relaxed">
+            <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#EA580C] shadow-[0_0_8px_rgba(234,88,12,0.8)]" />
+            <span>
+              {mode === "generator" ? (
+                <>
+                  Enhanced in <strong className="text-[#F3F5F7]">Skillwick Engine</strong> first, then compiled into a complete <code>SKILL.md</code> pack.
+                </>
+              ) : (
+                <>
+                  Fill your structured fields below, click <em className="text-[#FDBA74]">Compile into SKILL.md</em>, then preview, score, or export.
+                </>
+              )}
+            </span>
           </div>
           {mode === "generator" ? (
             <>
-              <Textarea
-                label="What should this AI skill master?"
-                rows={5}
-                placeholder="e.g., Audit Next.js App Router API routes for authentication leaks, missing Zod input bounds, SQL injection patterns, and rate-limit gaps, then output actionable fix patches."
-                helperText="This prompt will automatically be enhanced by Skillwick before your skill is generated."
-                value={goalPrompt}
-                onChange={(e) => setGoalPrompt(e.target.value)}
-              />
+              <div className="space-y-2">
+                <Textarea
+                  label="What should this AI skill master?"
+                  rows={4}
+                  placeholder="Describe the workflow, stack, rules, and output format you want this AI agent skill to execute..."
+                  value={goalPrompt}
+                  onChange={(e) => setGoalPrompt(e.target.value)}
+                />
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-ink-muted mr-0.5">
+                    Try:
+                  </span>
+                  {SKILL_STARTERS.map((starter) => (
+                    <button
+                      key={starter.label}
+                      type="button"
+                      onClick={() => setGoalPrompt(starter.prompt)}
+                      className="rounded-full border border-white/[0.09] bg-white/[0.03] px-2.5 py-0.5 text-[11px] text-ink-secondary hover:border-[#EA580C]/50 hover:bg-[#EA580C]/10 hover:text-[#FDBA74] transition-colors cursor-pointer"
+                    >
+                      {starter.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Select
@@ -652,18 +699,63 @@ export function SkillGeneratorPanel({
               </div>
             </div>
           ) : !skillMd ? (
-            <div className="flex-1 flex flex-col items-center justify-center text-center py-16 space-y-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-elevated text-[#CC5500]">
-                <Sparkles className="h-6 w-6" />
+            <div className="relative flex-1 flex flex-col justify-between gap-6 rounded-xl border border-white/[0.07] bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(234,88,12,0.10),transparent_68%),linear-gradient(to_right,rgba(148,163,184,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.035)_1px,transparent_1px)] [background-size:auto,28px_28px,28px_28px] p-5 sm:p-6 overflow-hidden">
+              <div className="text-center space-y-2.5 max-w-md mx-auto pt-3">
+                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl border border-[#EA580C]/35 bg-[#EA580C]/12 text-[#FB923C] shadow-[0_0_24px_rgba(234,88,12,0.2)]">
+                  <Sparkles className="h-5 w-5" />
+                </div>
+                <h3 className="text-base sm:text-lg font-semibold text-[#F3F5F7] tracking-tight">
+                  {mode === "generator" ? (
+                    <>
+                      Your Complete{" "}
+                      <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316]">
+                        SKILL.md Pack
+                      </span>{" "}
+                      Appears Here
+                    </>
+                  ) : (
+                    <>
+                      Live{" "}
+                      <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316]">
+                        SKILL.md Preview
+                      </span>{" "}
+                      Ready
+                    </>
+                  )}
+                </h3>
+                <p className="text-xs text-ink-secondary leading-relaxed">
+                  {mode === "generator"
+                    ? "Describe any goal or click a starter chip on the left. Skillwick outputs a verified, export-ready agent skill pack."
+                    : "Fill in your specification fields on the left and click Compile to inspect live quality scoring and Markdown output."}
+                </p>
               </div>
-              <h3 className="text-base font-semibold text-ink">
-                {mode === "generator"
-                  ? "Describe any skill goal to generate a complete agent pack"
-                  : "Fill the specification fields and click Compile or edit Markdown directly"}
-              </h3>
-              <p className="max-w-md text-xs text-ink-secondary">
-                Generates valid YAML frontmatter, triggers, workflows, examples, guardrails, and optional supporting files ready to download or export as a .zip pack.
-              </p>
+
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                  <span>Included Skill Architecture</span>
+                  <span className="text-[#FDBA74]">6 Sections</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {SKILL_ANATOMY_BLOCKS.map((block) => (
+                    <div
+                      key={block.num}
+                      className="rounded-xl border border-white/[0.08] bg-[#0B0F14]/80 p-3 space-y-1 backdrop-blur-sm"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold text-[#F3F5F7]">
+                          {block.title}
+                        </span>
+                        <span className="font-mono text-[10px] text-[#FB923C]/90">
+                          {block.num}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-ink-muted leading-snug">
+                        {block.desc}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           ) : (
             <>
@@ -806,11 +898,12 @@ export function SkillGeneratorPanel({
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border-subtle">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-white/[0.07]">
                 <div className="flex flex-wrap gap-2">
                   <Button
                     variant="outline"
                     size="sm"
+                    className="border-white/15 bg-white/[0.03] hover:border-[#EA580C]/50 hover:bg-[#EA580C]/10"
                     onClick={() =>
                       downloadSkillMarkdownFile(name || "skillwick-skill", skillMd)
                     }
@@ -821,6 +914,7 @@ export function SkillGeneratorPanel({
                   <Button
                     variant="outline"
                     size="sm"
+                    className="border-white/15 bg-white/[0.03] hover:border-[#EA580C]/50 hover:bg-[#EA580C]/10"
                     onClick={() =>
                       downloadSkillZipBundle({
                         name: name || "skillwick-skill",
@@ -834,10 +928,12 @@ export function SkillGeneratorPanel({
                   </Button>
                 </div>
 
-                <Button loading={saving} onClick={handleSave} className="w-full sm:w-auto">
-                  <BookmarkPlus className="h-4 w-4" />
-                  Save to My Skills
-                </Button>
+                <LiquidMetalButton borderRadius={10} className="w-full sm:w-auto">
+                  <Button loading={saving} onClick={handleSave} className="w-full sm:w-auto">
+                    <BookmarkPlus className="h-4 w-4" />
+                    Save to My Skills
+                  </Button>
+                </LiquidMetalButton>
               </div>
             </>
           )}

@@ -426,46 +426,50 @@ export function SkillToolsPanel({
     TOOL_TABS.find((t) => t.id === activeTool) ?? TOOL_TABS[0];
 
   return (
-    <div className="space-y-5">
-      <GooeyPills<ToolTab>
-        items={TOOL_PILL_ITEMS}
-        activeId={activeTool}
-        onSelect={(next) => {
-          setActiveTool(next);
-          setError(null);
-        }}
-        fill="#EA580C"
-        radius={10}
-        className="block max-w-full rounded-2xl border border-border-subtle bg-surface p-1.5"
-        itemsClassName="flex flex-wrap items-center gap-1.5"
-        buttonClassName="rounded-[10px] px-3.5 py-2 text-xs font-medium"
-      />
+    <div className="space-y-4">
+      <div className="rounded-2xl border border-white/12 bg-[linear-gradient(165deg,rgba(19,24,32,0.96)_0%,rgba(10,13,18,0.98)_100%)] p-1.5 shadow-xl shadow-black/40">
+        <GooeyPills<ToolTab>
+          items={TOOL_PILL_ITEMS}
+          activeId={activeTool}
+          onSelect={(next) => {
+            setActiveTool(next);
+            setError(null);
+          }}
+          fill="#EA580C"
+          radius={10}
+          className="block max-w-full"
+          itemsClassName="flex flex-wrap items-center gap-1 sm:gap-1.5"
+          buttonClassName="rounded-[10px] px-2.5 py-1.5 text-[11px] sm:px-3 sm:py-2 sm:text-xs font-medium"
+        />
+      </div>
 
-      <FloatingWindow
-        highlighted
-        showDots={false}
-        animateIn={false}
-        title={`${activeToolMeta.label} — Guide`}
-        className="lg:shadow-md lg:[contain:layout_style]"
-      >
+      <div className="rounded-xl border border-white/[0.08] bg-[radial-gradient(ellipse_65%_120%_at_0%_50%,rgba(234,88,12,0.10),transparent_60%),linear-gradient(165deg,rgba(17,22,30,0.92)_0%,rgba(10,13,18,0.96)_100%)] px-4 py-3">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={activeTool}
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.3, ease: EASE_SMOOTH }}
-            className="p-4 space-y-1"
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.24, ease: EASE_SMOOTH }}
+            className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
           >
-            <p className="text-xs text-ink-secondary">
-              <strong className="text-ink">Use:</strong> {activeToolMeta.purpose}
-            </p>
-            <p className="text-xs text-ink-muted">
-              <strong className="text-ink-secondary">How to use:</strong> {activeToolMeta.howToUse}
-            </p>
+            <div className="flex items-start gap-2.5 min-w-0">
+              <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-[#EA580C]/35 bg-[#EA580C]/12 text-[#FB923C]">
+                {activeToolMeta.icon}
+              </span>
+              <div className="min-w-0 space-y-0.5">
+                <p className="text-xs text-[#E2E8F0] leading-snug">
+                  <strong className="text-[#F3F5F7]">{activeToolMeta.label}:</strong>{" "}
+                  {activeToolMeta.purpose}
+                </p>
+                <p className="text-[11px] text-ink-muted leading-snug">
+                  {activeToolMeta.howToUse}
+                </p>
+              </div>
+            </div>
           </motion.div>
         </AnimatePresence>
-      </FloatingWindow>
+      </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <FloatingWindow
@@ -562,33 +566,23 @@ export function SkillToolsPanel({
                   />
                 )}
 
-                <div className="rounded-xl border border-border-subtle bg-elevated/35 p-3.5 space-y-2">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#FFC63E] flex items-center gap-1.5">
-                    <FileText className="h-3.5 w-3.5" />
-                    How to paste SKILL.md here
-                  </div>
-                  <ol className="space-y-1 text-xs text-ink-secondary pl-4 list-decimal leading-relaxed">
-                    <li>
-                      Open <strong>Discover Skills</strong> (click <em>View &amp; Use &rarr; Copy SKILL.md</em>) or open one of your skills in <strong>My Skills</strong>.
-                    </li>
-                    <li>
-                      Click inside the <strong>SKILL.md Content</strong> box below and press <kbd className="rounded bg-surface px-1 py-0.5 text-[10px] border border-border-strong">Ctrl+V</kbd> (or <kbd className="rounded bg-surface px-1 py-0.5 text-[10px] border border-border-strong">Cmd+V</kbd> on Mac).
-                    </li>
-                    <li>
-                      Or use a quick shortcut right now:
-                    </li>
-                  </ol>
-                  <div className="flex flex-wrap gap-2 pt-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-ink-secondary">
+                    <FileText className="h-3.5 w-3.5 text-[#FDBA74]" />
+                    Quick Load
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <Button
                       type="button"
                       size="sm"
                       variant="outline"
+                      className="h-7 px-2.5 text-[11px] border-white/12 bg-white/[0.03] hover:border-[#EA580C]/50 hover:bg-[#EA580C]/10 hover:text-[#FDBA74]"
                       onClick={handleLoadSample}
                     >
-                      Load Sample SKILL.md
+                      Load Sample
                     </Button>
-                    <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-border-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-elevated transition-colors">
-                      <Upload className="h-3.5 w-3.5" />
+                    <label className="cursor-pointer inline-flex h-7 items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink hover:border-[#EA580C]/50 hover:bg-[#EA580C]/10 hover:text-[#FDBA74] transition-colors">
+                      <Upload className="h-3 w-3" />
                       Upload .md / .zip
                       <input
                         type="file"
@@ -630,9 +624,9 @@ export function SkillToolsPanel({
 
                 <Textarea
                   label="SKILL.md Content"
-                  rows={8}
+                  rows={6}
                   className="font-mono text-xs"
-                  placeholder="Click here and press Ctrl+V (or Cmd+V) to paste SKILL.md content..."
+                  placeholder="Paste any SKILL.md content here (Ctrl+V / Cmd+V) or click Load Sample above..."
                   value={skillMd}
                   onChange={(e) => setSkillMd(e.target.value)}
                 />
@@ -737,18 +731,35 @@ export function SkillToolsPanel({
                   </Badge>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                  {Object.entries(qualityResult.dimensions).map(([dim, score]) => (
-                    <div
-                      key={dim}
-                      className="rounded-xl border border-border-subtle bg-elevated/30 p-3 text-center"
-                    >
-                      <div className="text-[10px] uppercase tracking-wider text-ink-muted truncate">
-                        {dim.replace(/([A-Z])/g, " $1")}
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                  {Object.entries(qualityResult.dimensions).map(([dim, score]) => {
+                    const pct = Math.max(0, Math.min(100, Math.round(score)));
+                    return (
+                      <div
+                        key={dim}
+                        className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 space-y-2"
+                      >
+                        <div className="text-[10px] font-mono uppercase tracking-wider text-ink-muted truncate">
+                          {dim.replace(/([A-Z])/g, " $1")}
+                        </div>
+                        <div className="text-lg font-bold text-[#F3F5F7] tabular-nums leading-none">
+                          {pct}
+                        </div>
+                        <div className="h-1 w-full rounded-full bg-white/[0.08] overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${
+                              pct >= 80
+                                ? "bg-emerald-400"
+                                : pct >= 60
+                                  ? "bg-[#EA580C]"
+                                  : "bg-amber-400"
+                            }`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
                       </div>
-                      <div className="mt-1 text-lg font-semibold text-ink">{score}</div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -799,10 +810,10 @@ export function SkillToolsPanel({
                   {compatResult.compatibleAgents.map((a) => (
                     <div
                       key={a.agent}
-                      className="rounded-xl border border-border-subtle bg-elevated/35 p-3.5 space-y-1.5"
+                      className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3.5 space-y-2"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-semibold text-ink">{a.agent}</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-[#F3F5F7]">{a.agent}</span>
                         <Badge
                           variant={
                             a.status === "optimal"
@@ -815,7 +826,19 @@ export function SkillToolsPanel({
                           {a.score}% &middot; {a.status}
                         </Badge>
                       </div>
-                      <p className="text-xs text-ink-secondary">{a.notes}</p>
+                      <div className="h-1 w-full rounded-full bg-white/[0.08] overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${
+                            a.status === "optimal"
+                              ? "bg-emerald-400"
+                              : a.status === "compatible"
+                                ? "bg-[#EA580C]"
+                                : "bg-amber-400"
+                          }`}
+                          style={{ width: `${Math.max(0, Math.min(100, a.score))}%` }}
+                        />
+                      </div>
+                      <p className="text-xs text-ink-secondary leading-relaxed">{a.notes}</p>
                     </div>
                   ))}
                 </div>
@@ -921,24 +944,71 @@ export function SkillToolsPanel({
                 </div>
               </div>
             ) : (
-              <div className="py-10 sm:py-14 flex flex-col items-center justify-center text-center space-y-3">
-                {activeTool !== "suggest_names" && liveDraftQuality && (
-                  <div className="w-full max-w-md rounded-xl border border-border-subtle bg-elevated/40 p-3.5 flex items-center justify-between gap-3 text-left">
+              <div className="relative rounded-xl border border-white/[0.07] bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(234,88,12,0.10),transparent_68%),linear-gradient(to_right,rgba(148,163,184,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.035)_1px,transparent_1px)] [background-size:auto,28px_28px,28px_28px] p-5 sm:p-6 space-y-5 overflow-hidden">
+                {activeTool !== "suggest_names" && liveDraftQuality ? (
+                  <div className="w-full rounded-xl border border-[#EA580C]/30 bg-[#0B0F14]/90 p-3.5 flex items-center justify-between gap-3 text-left shadow-lg shadow-black/35">
                     <div className="flex items-center gap-3 min-w-0">
                       <QualityScoreRing score={liveDraftQuality.overallScore} size="sm" />
                       <div className="min-w-0 space-y-1">
-                        <div className="text-xs font-medium text-ink truncate">
+                        <div className="text-xs font-semibold text-[#F3F5F7] truncate">
                           Live Draft Pre-Check ({liveDraftQuality.overallScore}/100)
                         </div>
                         <SafetyStatusBadge warnings={liveDraftSafety} />
                       </div>
                     </div>
-                    <span className="text-[11px] font-mono text-ink-muted shrink-0">Ready</span>
+                    <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-mono font-medium text-emerald-300 shrink-0">
+                      Ready
+                    </span>
+                  </div>
+                ) : (
+                  <div className="text-center space-y-2 max-w-md mx-auto pt-2">
+                    <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl border border-[#EA580C]/35 bg-[#EA580C]/12 text-[#FB923C] shadow-[0_0_24px_rgba(234,88,12,0.2)]">
+                      {activeToolMeta.icon}
+                    </div>
+                    <h3 className="text-base font-semibold text-[#F3F5F7]">
+                      {activeToolMeta.label}{" "}
+                      <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316]">
+                        Diagnostics
+                      </span>
+                    </h3>
+                    <p className="text-xs text-ink-secondary leading-relaxed">
+                      Load a saved skill, paste Markdown, or click <strong className="text-[#FDBA74]">Load Sample</strong> on the left to run full AI analysis.
+                    </p>
                   </div>
                 )}
-                <p className="text-xs text-ink-muted max-w-md">
-                  Configure an input on the left and run the selected AI tool to view full AI diagnostics here.
-                </p>
+
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                    <span>
+                      {activeTool === "compatibility"
+                        ? "Tested AI Agent Runtimes"
+                        : activeTool === "suggest_names"
+                          ? "Naming Deliverables"
+                          : activeTool === "translate"
+                            ? "Preserved Structures"
+                            : "Diagnostic Check Matrix"}
+                    </span>
+                    <span className="text-[#FDBA74]">0–100 Scale</span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {(activeTool === "compatibility"
+                      ? ["Claude Code", "Cursor", "Codex CLI", "ChatGPT", "Gemini", "Windsurf"]
+                      : activeTool === "suggest_names"
+                        ? ["6 Unique Names", "Clean Slugs", "Short Taglines", "Clash Check", "Category Fit", "Copy Ready"]
+                        : activeTool === "translate"
+                          ? ["YAML Keys", "Code Blocks", "Headings", "Triggers", "Examples", "Safety Rules"]
+                          : ["Clarity", "Triggers", "Workflow", "Examples", "Safety Hygiene", "Agent Fit"]
+                    ).map((item) => (
+                      <div
+                        key={item}
+                        className="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#0B0F14]/75 px-3 py-2 text-[11px] font-medium text-[#E2E8F0]"
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]/80 shrink-0" />
+                        <span className="truncate">{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
               </motion.div>

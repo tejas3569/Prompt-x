@@ -153,12 +153,13 @@ export function FloatingWindow({
   showGlow?: boolean;
 }) {
   const containerClassName = cn(
-    "relative rounded-2xl bg-surface overflow-hidden flex flex-col [contain:layout_style] transition-[transform,border-color] duration-300 ease-out",
+    "relative rounded-2xl overflow-hidden flex flex-col [contain:layout_style] transition-[transform,border-color,box-shadow] duration-300 ease-out",
+    "bg-[linear-gradient(165deg,rgba(19,24,32,0.97)_0%,rgba(10,13,18,0.99)_100%)]",
     highlighted
-      ? "border border-[#636B7B]/55 shadow-2xl shadow-black/14 dark:shadow-black/60 ring-1 ring-[#CC5500]/25 lg:ring-0 lg:border-border-strong"
-      : "border border-border-strong shadow-xl shadow-black/8 dark:shadow-black/45 ring-1 ring-inset ring-white/40 dark:ring-white/[0.03]",
+      ? "border border-white/12 shadow-2xl shadow-black/55 ring-1 ring-inset ring-white/[0.04]"
+      : "border border-white/[0.09] shadow-xl shadow-black/45 ring-1 ring-inset ring-white/[0.03]",
     interactive &&
-      "hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(234,88,12,0.14),0_20px_40px_rgba(0,0,0,0.65)] hover:border-[#EA580C]/60 hover:ring-[#EA580C]/25",
+      "hover:-translate-y-0.5 hover:border-[#EA580C]/50 hover:shadow-[0_14px_34px_rgba(234,88,12,0.13),0_20px_42px_rgba(0,0,0,0.65)]",
     className
   );
 
@@ -168,7 +169,7 @@ export function FloatingWindow({
       {highlighted && (
         <div
           aria-hidden="true"
-          className="h-[2px] w-full shrink-0 bg-[#EA580C]"
+          className="h-[1px] w-full shrink-0 bg-gradient-to-r from-transparent via-[#EA580C]/75 to-transparent"
         />
       )}
       {(title || badge || rightSlot) && (
@@ -176,8 +177,8 @@ export function FloatingWindow({
           className={cn(
             "flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 shrink-0",
             highlighted
-              ? "bg-[#07090B] text-[#F3F5F7] border-[#1E242B]"
-              : "bg-elevated/70 text-ink border-border-subtle"
+              ? "bg-[#07090B]/90 text-[#F3F5F7] border-white/[0.08]"
+              : "bg-[#07090B]/60 text-ink border-white/[0.06]"
           )}
         >
           <div className="flex items-center gap-2 min-w-0 flex-wrap">
@@ -186,14 +187,14 @@ export function FloatingWindow({
             ) : (
               <span
                 aria-hidden="true"
-                className="h-2 w-2 rounded-full bg-[#CC5500] shrink-0 shadow-[0_0_8px_rgba(204,85,0,0.55)]"
+                className="h-1.5 w-1.5 rounded-full bg-[#EA580C] shrink-0 shadow-[0_0_8px_rgba(234,88,12,0.75)]"
               />
             )}
             {title && (
               <span
                 className={cn(
-                  "text-xs font-medium tracking-tight break-words",
-                  highlighted ? "text-[#EFF1F0]" : "text-ink-secondary"
+                  "text-[11px] font-medium tracking-tight break-words",
+                  highlighted ? "text-[#E2E8F0]" : "text-ink-secondary"
                 )}
               >
                 {title}
