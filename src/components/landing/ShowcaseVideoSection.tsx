@@ -22,8 +22,8 @@ import { Reveal } from "@/components/motion/Reveal";
 import { buttonVariants } from "@/components/ui/Button";
 import { cn } from "@/lib/utils/cn";
 
-const DESKTOP_SRC = "/video/skillwick-tutorial-desktop-v3.mp4";
-const MOBILE_SRC = "/video/skillwick-tutorial-mobile-v3.mp4";
+const DESKTOP_SRC = "/video/skillwick-tutorial-desktop-v4.mp4";
+const MOBILE_SRC = "/video/skillwick-tutorial-mobile-v4.mp4";
 const DESKTOP_POSTER = "/video/skillwick-tutorial-poster-desktop-v2.jpg";
 const MOBILE_POSTER = "/video/skillwick-tutorial-poster-mobile-v2.jpg";
 
@@ -58,8 +58,10 @@ export function ShowcaseVideoSection() {
   const [isMobile, setIsMobile] = useState<boolean | null>(null);
   const [open, setOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [buffering, setBuffering] = useState(false);
   const [muted, setMuted] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [bufferedPct, setBufferedPct] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
 
   // Detect viewport cleanly so mobile loads ONLY the 9:16 tutorial & desktop ONLY 16:9
@@ -91,7 +93,9 @@ export function ShowcaseVideoSection() {
   const openModal = () => {
     setOpen(true);
     setProgress(0);
+    setBufferedPct(0);
     setCurrentTime(0);
+    setBuffering(true);
     setMuted(false);
   };
 
@@ -101,7 +105,14 @@ export function ShowcaseVideoSection() {
       el.pause();
     }
     setPlaying(false);
+    setBuffering(false);
     setOpen(false);
+  };
+
+  const updateBuffered = (el: HTMLVideoElement) => {
+    if (!el.duration || el.buffered.length === 0) return;
+    const end = el.buffered.end(el.buffered.length - 1);
+    setBufferedPct(Math.max(0, Math.min(100, (end / el.duration) * 100)));
   };
 
   const togglePlay = () => {
@@ -331,20 +342,54 @@ export function ShowcaseVideoSection() {
                         autoPlay
                         muted={muted}
                         onClick={togglePlay}
-                        onEnded={() => setPlaying(false)}
-                        onPlay={() => setPlaying(true)}
-                        onPause={() => setPlaying(false)}
+                        onLoadStart={() => setBuffering(true)}
+                        onWaiting={() => setBuffering(true)}
+                        onStalled={() => setBuffering(true)}
+                        onCanPlay={(e) => {
+                          setBuffering(false);
+                          updateBuffered(e.currentTarget);
+                        }}
+                        onProgress={(e) => updateBuffered(e.currentTarget)}
+                        onEnded={() => {
+                          setPlaying(false);
+                          setBuffering(false);
+                        }}
+                        onPlay={() => {
+                          setPlaying(true);
+                          setBuffering(false);
+                        }}
+                        onPlaying={() => {
+                          setPlaying(true);
+                          setBuffering(false);
+                        }}
+                        onPause={() => {
+                          setPlaying(false);
+                          setBuffering(false);
+                        }}
                         onTimeUpdate={(e) => {
                           const v = e.currentTarget;
                           setCurrentTime(v.currentTime);
                           if (v.duration > 0) setProgress((v.currentTime / v.duration) * 100);
+                          updateBuffered(v);
                         }}
                         className="h-full w-full object-contain bg-[#07090B] cursor-pointer"
                         aria-label="Skillwick AI 5-minute animated tutorial video"
                       />
                     )}
 
-                    {!playing && (
+                    {buffering && (
+                      <div
+                        aria-live="polite"
+                        className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/25"
+                      >
+                        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0B0E12]/90 px-3.5 py-2 text-xs font-medium text-ink shadow-lg">
+                          <span className="h-3.5 w-3.5 rounded-full border-2 border-white/25 border-t-[#EA580C] animate-spin" />
+                          Buffering…
+                        </span>
+                      </div>
+                    )}
+
+                    {!playing && !buffering && (
                       <button
                         type="button"
                         onClick={togglePlay}
@@ -369,10 +414,14 @@ export function ShowcaseVideoSection() {
                     aria-valuemax={100}
                     aria-valuenow={Math.round(progress)}
                     tabIndex={0}
-                    className="h-2 w-full rounded-full bg-elevated cursor-pointer overflow-hidden"
+                    className="relative h-2 w-full rounded-full bg-elevated cursor-pointer overflow-hidden"
                   >
                     <div
-                      className="h-full rounded-full bg-[#EA580C] transition-[width] duration-100"
+                      className="absolute inset-y-0 left-0 rounded-full bg-white/20 transition-[width] duration-200"
+                      style={{ width: `${bufferedPct}%` }}
+                    />
+                    <div
+                      className="relative h-full rounded-full bg-[#EA580C] transition-[width] duration-100"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
