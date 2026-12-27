@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/Badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
 import { FadeIn, StaggerCard, StaggerContainer } from "@/components/ui/MotionPrimitives";
+import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import { buildPricingJsonLd } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
@@ -114,7 +115,16 @@ export default function PricingPage() {
           <Badge variant="accent">Transparent Pricing & Roadmap</Badge>
         </div>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
-          Free today. No card required.
+          <TypewriterSplitText
+            prefix="Free today. "
+            highlight="No card required."
+            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+            inline
+            showUnderline
+            underlineColorClass="bg-[#EA580C]"
+            charDelayMs={24}
+            startDelayMs={60}
+          />
         </h1>
         <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
           Every core tool—Prompt Studio, Skills Hub, Idea Matcher, exports, and saved history—works right now on the Free plan. Billing isn&apos;t active; Pro and Premium show planned roadmap tiers.

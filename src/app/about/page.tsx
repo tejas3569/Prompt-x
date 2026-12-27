@@ -14,6 +14,7 @@ import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { Badge } from "@/components/ui/Badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
+import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 
 export const metadata: Metadata = {
   title: "About Skillwick AI",
@@ -48,7 +49,16 @@ export default function AboutPage() {
           <Badge variant="accent">About Skillwick AI</Badge>
         </div>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
-          Write clearer prompts. Ship reusable agent skills.
+          <TypewriterSplitText
+            prefix="Write clearer prompts."
+            highlight="Ship reusable agent skills."
+            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+            breakBeforeHighlight
+            showUnderline
+            underlineColorClass="bg-[#EA580C]"
+            charDelayMs={20}
+            startDelayMs={60}
+          />
         </h1>
         <p className="text-base text-ink-secondary leading-relaxed max-w-3xl">
           Skillwick AI grew out of a simple annoyance: getting consistent output from coding assistants and chat models shouldn&apos;t mean guessing phrasing or buying locked prompt packs.

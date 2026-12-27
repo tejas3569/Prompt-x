@@ -8,6 +8,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowFwdIcon } from "@/components/icons/SkillwickIcons";
 import { Reveal } from "@/components/motion/Reveal";
 import { TiltSurface } from "@/components/motion/TiltSurface";
+import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import {
   MODE_AND_TARGET_SUMMARY,
   TOTAL_SKILLS_LABEL,
@@ -127,10 +128,17 @@ export function ScrollStorySection() {
             Easy 3-Step Guide
           </p>
           <h2 className="text-[1.45rem] sm:text-3xl font-bold tracking-tight text-ink leading-[1.24]">
-            How Skillwick works{" "}
-            <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316]">
-              for beginners
-            </span>
+            <TypewriterSplitText
+              prefix="How Skillwick works"
+              highlight="for beginners"
+              breakBeforeHighlight
+              showUnderline
+              underlineColorClass="bg-[#EA580C]"
+              triggerOnView
+              charDelayMs={26}
+              startDelayMs={60}
+              highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+            />
           </h2>
         </Reveal>
 

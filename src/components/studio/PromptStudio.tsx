@@ -38,6 +38,7 @@ import {
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
   TypewriterCycle,
+  TypewriterSplitText,
 } from "@/components/ui/TypewriterText";
 import {
   AI_PLATFORMS,
@@ -555,10 +556,17 @@ export function PromptStudio() {
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.028em] text-ink leading-[1.12]">
-                Prompt{" "}
-                <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal">
-                  Studio
-                </span>
+                <TypewriterSplitText
+                  prefix="Prompt "
+                  highlight="Studio"
+                  highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                  inline
+                  showUnderline
+                  underlineColorClass="bg-[#EA580C]"
+                  charDelayMs={32}
+                  startDelayMs={60}
+                  typingKey="studio"
+                />
               </h1>
               {health && !health.ai?.configured ? (
                 <Badge variant="warning">AI Key Setup Required</Badge>

@@ -72,8 +72,9 @@ export default function HomePage() {
                 highlight="production-ready AI specs."
                 highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
                 breakBeforeHighlight
-                showUnderline={false}
-                charDelayMs={24}
+                showUnderline
+                underlineColorClass="bg-[#EA580C]"
+                charDelayMs={26}
                 startDelayMs={60}
                 typingKey="hero"
               />

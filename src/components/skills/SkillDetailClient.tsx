@@ -38,6 +38,7 @@ import { Button, buttonVariants } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
 import { FloatingWindow } from "@/components/ui/MotionPrimitives";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import {
   SKILL_CATEGORIES,
   SKILL_TARGET_AGENTS,
@@ -325,7 +326,18 @@ export function SkillDetailClient({ id }: { id: string }) {
               name={skill.name}
               size="md"
             />
-            <h1 className="text-2xl font-bold text-ink">{skill.name}</h1>
+            <h1 className="text-2xl font-bold text-ink">
+              <TypewriterSplitText
+                prefix=""
+                highlight={skill.name}
+                highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                inline
+                showUnderline
+                underlineColorClass="bg-[#EA580C]"
+                charDelayMs={24}
+                startDelayMs={60}
+              />
+            </h1>
             <Badge variant="accent">v{skill.version_number}</Badge>
             <Badge variant="outline">{skill.origin_type.replace("_", " ")}</Badge>
           </div>

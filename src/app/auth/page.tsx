@@ -22,6 +22,7 @@ import { Button, buttonVariants } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/FormControls";
 import { FloatingWindow } from "@/components/ui/MotionPrimitives";
+import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import { validateStrongPassword } from "@/lib/security/validation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils/cn";
@@ -207,11 +208,29 @@ export default function AuthPage() {
       <div className="mb-6 flex flex-col items-center text-center gap-2">
         <SkillwickBotAvatar type="clover" color="#EA580C" size={40} state={loading ? "working" : "default"} glasses="round" label="Account bot" />
         <h1 className="text-2xl font-bold tracking-tight text-ink">
-          {forgotMode
-            ? "Reset your password"
-            : tab === "login"
-            ? "Sign in to Skillwick AI"
-            : "Create your workspace"}
+          <TypewriterSplitText
+            key={forgotMode ? "auth-forgot" : tab}
+            prefix={
+              forgotMode
+                ? "Reset your "
+                : tab === "login"
+                  ? "Sign in to "
+                  : "Create your "
+            }
+            highlight={
+              forgotMode
+                ? "password"
+                : tab === "login"
+                  ? "Skillwick AI"
+                  : "workspace"
+            }
+            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+            inline
+            showUnderline
+            underlineColorClass="bg-[#EA580C]"
+            charDelayMs={28}
+            startDelayMs={50}
+          />
         </h1>
         <p className="text-sm text-ink-secondary">
           {forgotMode

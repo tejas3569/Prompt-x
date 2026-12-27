@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/Card";
 import { Input, Select } from "@/components/ui/FormControls";
 import { FadeIn } from "@/components/ui/MotionPrimitives";
+import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import {
   AI_PLATFORMS,
   ENHANCEMENT_MODES,
@@ -106,7 +107,16 @@ export default function SettingsPage() {
         <SkillwickBotAvatar type="clover" color="#EA580C" size={36} state="default" glasses="round" label="Settings bot" />
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
-            Settings
+            <TypewriterSplitText
+              prefix="Account "
+              highlight="Settings"
+              highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+              inline
+              showUnderline
+              underlineColorClass="bg-[#EA580C]"
+              charDelayMs={32}
+              startDelayMs={60}
+            />
           </h1>
           <p className="text-sm text-ink-secondary mt-0.5">
             Manage default studio configuration, profile details, and privacy controls.

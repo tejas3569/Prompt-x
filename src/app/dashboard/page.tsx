@@ -24,6 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Select } from "@/components/ui/FormControls";
 import { FadeIn, StaggerCard, StaggerContainer } from "@/components/ui/MotionPrimitives";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import { PROMPT_CATEGORIES } from "@/lib/constants/prompt-config";
 import { cn } from "@/lib/utils/cn";
 import { copyTextToClipboard, downloadPromptFile } from "@/lib/utils/export";
@@ -218,7 +219,16 @@ export default function DashboardPage() {
           <SkillwickBotAvatar type="clover" color="#EA580C" size={36} state="default" glasses="round" label="Dashboard bot" />
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
-              Prompt Dashboard
+              <TypewriterSplitText
+                prefix="Prompt "
+                highlight="Dashboard"
+                highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                inline
+                showUnderline
+                underlineColorClass="bg-[#EA580C]"
+                charDelayMs={32}
+                startDelayMs={60}
+              />
             </h1>
             <p className="text-sm text-ink-secondary mt-0.5">
               Review recent enhancements, curated saves, and favorite prompt templates.

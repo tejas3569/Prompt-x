@@ -920,10 +920,17 @@ export function SkillsHubClient({
                   </div>
                   <div className="space-y-0.5 min-w-0">
                     <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#F3F5F7]">
-                      {activeSectionMeta?.label ?? "Skills Hub"}{" "}
-                      <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal">
-                        Workspace
-                      </span>
+                      <TypewriterSplitText
+                        key={`hub-title-${section}`}
+                        prefix={`${activeSectionMeta?.label ?? "Skills Hub"} `}
+                        highlight="Workspace"
+                        highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                        inline
+                        showUnderline
+                        underlineColorClass="bg-[#EA580C]"
+                        charDelayMs={26}
+                        startDelayMs={50}
+                      />
                     </h1>
                     <p className="text-xs text-ink-secondary leading-relaxed">
                       {sectionSubtitles[section]}

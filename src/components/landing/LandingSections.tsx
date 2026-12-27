@@ -710,10 +710,17 @@ export function FAQSection() {
               <VaultLockIcon className="h-5 w-5" />
             </div>
             <h3 className="text-[1.3rem] sm:text-2xl font-bold text-ink leading-[1.28]">
-              Ready to try{" "}
-              <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316]">
-                AI Skills &amp; Better Prompts?
-              </span>
+              <TypewriterSplitText
+                prefix="Ready to try"
+                highlight="AI Skills & Better Prompts?"
+                highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                breakBeforeHighlight
+                showUnderline
+                underlineColorClass="bg-[#EA580C]"
+                triggerOnView
+                charDelayMs={24}
+                startDelayMs={60}
+              />
             </h3>
             <p className="mt-2 max-w-xl mx-auto text-sm text-ink-secondary">
               Start in Skills Hub right away or open Skillwick Studio as a guest: no complex setup needed.

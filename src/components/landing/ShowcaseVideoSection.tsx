@@ -20,6 +20,7 @@ import {
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { Reveal } from "@/components/motion/Reveal";
 import { buttonVariants } from "@/components/ui/Button";
+import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import { cn } from "@/lib/utils/cn";
 
 const DESKTOP_SRC = "/video/skillwick-tutorial-desktop-v4.mp4";
@@ -198,10 +199,17 @@ export function ShowcaseVideoSection() {
                 id="showcase-video-heading"
                 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink leading-[1.18]"
               >
-                See Skillwick AI{" "}
-                <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316]">
-                  in action.
-                </span>
+                <TypewriterSplitText
+                  prefix="See Skillwick AI "
+                  highlight="in action."
+                  highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                  inline
+                  showUnderline
+                  underlineColorClass="bg-[#EA580C]"
+                  triggerOnView
+                  charDelayMs={28}
+                  startDelayMs={60}
+                />
               </h2>
               <p className="text-sm text-ink-secondary leading-relaxed">
                 Open the guided video panel to watch every page, panel &amp; tool explained step by step — or jump directly to any chapter below.

@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge } from "@/components/ui/Badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
+import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import { FadeIn, ScrollReveal } from "@/components/ui/MotionPrimitives";
 import { SKILLWICK_GUIDES } from "@/lib/seo/guides";
 import { getSiteUrl, SITE_NAME } from "@/lib/seo/site";
@@ -64,7 +65,16 @@ export default function GuidesHubPage() {
           <Badge variant="outline">Skillwick AI Knowledge Hub</Badge>
         </div>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
-          Skillwick Prompt Engineering Guides
+          <TypewriterSplitText
+            prefix="Skillwick Prompt Engineering "
+            highlight="Guides"
+            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+            inline
+            showUnderline
+            underlineColorClass="bg-[#EA580C]"
+            charDelayMs={24}
+            startDelayMs={60}
+          />
         </h1>
         <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
           Practical prompt guides for ChatGPT, Claude, Gemini, DeepSeek, Copilot, and software workflows—ready to open directly in Skillwick Studio.

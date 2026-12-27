@@ -13,6 +13,7 @@ import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { Badge } from "@/components/ui/Badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
+import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 
 export const metadata: Metadata = {
   title: "Documentation & SKILL.md Spec",
@@ -55,7 +56,16 @@ export default function DocsPage() {
           <Badge variant="accent">Documentation</Badge>
         </div>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
-          Skillwick Documentation &amp; Skill Pack Spec
+          <TypewriterSplitText
+            prefix="Skillwick Documentation & "
+            highlight="Skill Pack Spec"
+            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+            breakBeforeHighlight
+            showUnderline
+            underlineColorClass="bg-[#EA580C]"
+            charDelayMs={22}
+            startDelayMs={60}
+          />
         </h1>
         <p className="text-base text-ink-secondary leading-relaxed max-w-3xl">
           Install paths, folder layout, and the <code className="text-[#FDBA74]">SKILL.md</code> format for Claude Code, Cursor, Codex, and Gemini.

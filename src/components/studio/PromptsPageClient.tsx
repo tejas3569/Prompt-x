@@ -9,6 +9,7 @@ import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { useApp } from "@/components/providers/AppProviders";
 import { PromptLibraryPanel } from "@/components/studio/PromptLibraryPanel";
 import { buttonVariants } from "@/components/ui/Button";
+import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import type { LibraryPrompt } from "@/types/prompt-library";
 
 export function PromptsPageClient() {
@@ -47,7 +48,17 @@ export function PromptsPageClient() {
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-                Prompt <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316]">Library</span>
+                <TypewriterSplitText
+                  prefix="Prompt "
+                  highlight="Library"
+                  highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                  inline
+                  showUnderline
+                  underlineColorClass="bg-[#EA580C]"
+                  charDelayMs={32}
+                  startDelayMs={60}
+                  typingKey="prompts-hub"
+                />
               </h1>
             </div>
             <p className="text-sm text-ink-secondary">
