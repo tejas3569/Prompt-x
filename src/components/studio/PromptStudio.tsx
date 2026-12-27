@@ -17,7 +17,6 @@ import {
   Film,
   Heart,
   Info,
-  Layers,
   RefreshCw,
   RotateCcw,
   SlidersHorizontal,
@@ -1189,65 +1188,54 @@ export function PromptStudio() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.22 }}
-                className="relative flex-1 flex flex-col justify-between gap-6 rounded-xl border border-white/[0.07] bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(234,88,12,0.10),transparent_68%),linear-gradient(to_right,rgba(148,163,184,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.035)_1px,transparent_1px)] [background-size:auto,28px_28px,28px_28px] p-5 sm:p-6 overflow-hidden"
+                className="flex-1 flex flex-col justify-between gap-7 py-2 px-1 sm:px-2"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#EA580C]/40 bg-[#EA580C]/12 text-[#FDBA74]">
-                      <Layers className="h-5 w-5" />
-                    </div>
-                  <div>
-                    <h2 className="text-base font-bold text-ink">
-                      What changes when you enhance
-                    </h2>
-                    <p className="text-xs text-ink-secondary">
-                      Short notes are rebuilt into structured, copy-ready prompts.
-                    </p>
-                  </div>
+                <div className="space-y-1.5">
+                  <h2 className="text-base sm:text-lg font-semibold text-ink tracking-tight">
+                    Your enhanced prompt appears here
+                  </h2>
+                  <p className="text-sm text-ink-secondary leading-relaxed max-w-lg">
+                    Type a short note or paste a rough draft on the left, then click{" "}
+                    <span className="text-ink font-medium">Enhance Prompt</span>{" "}
+                    (or press Ctrl+Enter).
+                  </p>
                 </div>
-              </div>
 
-                {/* Before → After Upgrade Card */}
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
-                  <div className="sm:col-span-5 rounded-xl border border-white/[0.08] bg-[#07090B]/95 p-4 flex flex-col justify-between gap-3">
-                    <span className="self-start rounded-md bg-rose-500/12 border border-rose-500/25 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-rose-300">
-                      Before · Vague
-                    </span>
-                    <p className="font-mono text-xs text-ink-secondary leading-relaxed">
+                {/* Plain Editorial Example — zero gridlines, zero nested boxes */}
+                <div className="space-y-5 border-y border-white/[0.08] py-5">
+                  <div className="space-y-1.5">
+                    <div className="text-[11px] font-medium text-ink-muted">
+                      Example input
+                    </div>
+                    <p className="text-sm text-ink-secondary leading-relaxed">
                       &ldquo;make me a nice portfolio website with dark theme and cool animations&rdquo;
                     </p>
-                    <div className="text-[11px] text-rose-300/80">Generic output &middot; missing rules</div>
                   </div>
 
-                  <div className="sm:col-span-7 rounded-xl border border-[#EA580C]/45 bg-[#07090B]/95 p-4 flex flex-col justify-between gap-3">
-                    <span className="self-start rounded-md bg-emerald-500/12 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-emerald-300">
-                      After · Engineered Spec
-                    </span>
-                    <div className="font-mono text-[11px] text-ink/90 leading-[1.7] space-y-0.5">
-                      <div><span className="text-[#FB923C] font-bold">ROLE:</span> Principal Frontend &amp; Motion Designer</div>
-                      <div><span className="text-[#FB923C] font-bold">STACK:</span> Next.js App Router + Tailwind CSS</div>
-                      <div><span className="text-[#FB923C] font-bold">SECTIONS:</span> Hero, work grid, case study, CTA</div>
-                      <div><span className="text-[#FB923C] font-bold">QUALITY:</span> WCAG AA, 60fps GPU motion only</div>
+                  <div className="space-y-2 border-t border-white/[0.06] pt-4">
+                    <div className="text-[11px] font-medium text-ink-muted">
+                      After enhancing
                     </div>
-                    <div className="text-[11px] text-emerald-300/90">Structured, repeatable &amp; paste-ready</div>
+                    <div className="text-sm text-ink/90 leading-relaxed space-y-1">
+                      <p><span className="font-semibold text-ink">Role:</span> Frontend engineer and UI designer.</p>
+                      <p><span className="font-semibold text-ink">Stack:</span> Next.js App Router, Tailwind CSS, TypeScript.</p>
+                      <p><span className="font-semibold text-ink">Sections:</span> Intro hero, selected work grid, case study view, contact CTA.</p>
+                      <p><span className="font-semibold text-ink">Quality:</span> Mobile-first layout, AA contrast, smooth GPU-only motion.</p>
+                    </div>
                   </div>
                 </div>
 
-                {/* 4-Pillar Anatomy Strip */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-white/[0.07]">
+                {/* Quiet plain-text list of what is added */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-xs">
                   {[
-                    { num: "01", title: "Role & Goal", sub: "Expert framing" },
-                    { num: "02", title: "Scope & Rules", sub: "Clear boundaries" },
-                    { num: "03", title: "Output Format", sub: "Exact structure" },
-                    { num: "04", title: "Quality Check", sub: "Self-verification" },
+                    { title: "Role & goal", sub: "Specific domain perspective instead of generic tone." },
+                    { title: "Scope & constraints", sub: "Clear rules and mistakes to avoid." },
+                    { title: "Output structure", sub: "Exact format ready to copy into your AI." },
+                    { title: "Self-check", sub: "Final verification steps before replying." },
                   ].map((item) => (
-                    <div
-                      key={item.num}
-                      className="rounded-xl border border-white/[0.08] bg-[#07090B]/85 px-3 py-2.5 space-y-0.5"
-                    >
-                      <span className="font-mono text-[10px] font-bold text-[#F97316]">{item.num}</span>
-                      <div className="text-xs font-semibold text-ink">{item.title}</div>
-                      <div className="text-[10px] text-ink-muted">{item.sub}</div>
+                    <div key={item.title} className="space-y-0.5">
+                      <div className="font-medium text-ink">{item.title}</div>
+                      <div className="text-ink-muted leading-relaxed">{item.sub}</div>
                     </div>
                   ))}
                 </div>

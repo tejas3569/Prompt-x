@@ -858,18 +858,18 @@ export function StoryVisualBuilder({
                     </div>
                   </div>
 
-                  {/* Compact Summary Row */}
-                  <div className="grid grid-cols-3 gap-2">
-                    <div className="rounded-lg border border-border-subtle bg-[#07090B] px-3 py-2 min-w-0">
-                      <div className="text-[10px] uppercase tracking-wider text-ink-muted">Style</div>
+                  {/* Quiet Summary Strip — hairline separated, zero nested boxes */}
+                  <div className="grid grid-cols-3 gap-4 border-y border-white/[0.08] py-3.5 text-left">
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="text-[11px] text-ink-muted">Style</div>
                       <div className="text-xs font-medium text-ink truncate">{activeStyleLabel}</div>
                     </div>
-                    <div className="rounded-lg border border-border-subtle bg-[#07090B] px-3 py-2 min-w-0">
-                      <div className="text-[10px] uppercase tracking-wider text-ink-muted">Mood</div>
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="text-[11px] text-ink-muted">Mood</div>
                       <div className="text-xs font-medium text-ink truncate">{activeMoodLabel}</div>
                     </div>
-                    <div className="rounded-lg border border-border-subtle bg-[#07090B] px-3 py-2 min-w-0">
-                      <div className="text-[10px] uppercase tracking-wider text-ink-muted">
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="text-[11px] text-ink-muted">
                         {isImage ? "Count" : "Length"}
                       </div>
                       <div className="text-xs font-medium text-ink truncate">
@@ -878,7 +878,7 @@ export function StoryVisualBuilder({
                     </div>
                   </div>
 
-                  <p className="rounded-lg border border-border-subtle bg-[#07090B]/60 px-3.5 py-2.5 text-xs text-ink-secondary">
+                  <p className="text-xs text-ink-secondary leading-relaxed">
                     <strong className="text-ink">Where to paste:</strong> {activeToolMeta.pasteStep}
                   </p>
                 </div>

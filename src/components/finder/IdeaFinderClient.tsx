@@ -963,23 +963,22 @@ export function IdeaFinderClient() {
                   </div>
                 </div>
 
-                {/* Realistic Sample Result Preview */}
-                <div className="rounded-xl border border-white/[0.08] bg-[#07090B] p-3.5 space-y-2.5">
-                  <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-ink-muted">
-                    <span>Sample Match</span>
-                    <span className="text-emerald-400">Live Preview</span>
+                {/* Clean Sample Result Preview — hairline separated, zero nested boxes */}
+                <div className="border-y border-white/[0.08] py-4 space-y-2.5">
+                  <div className="text-[11px] font-medium text-ink-muted">
+                    Example match
                   </div>
                   <div className="text-xs font-medium text-ink">
                     &ldquo;Build a modern portfolio website&rdquo;
                   </div>
-                  <div className="space-y-1.5 pt-1">
-                    <div className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-[#0E1216] px-2.5 py-2">
-                      <span className="text-[11px] font-medium text-ink truncate">Editorial Portfolio Skill</span>
-                      <span className="font-mono text-[11px] font-bold text-emerald-400 shrink-0 ml-2">96%</span>
+                  <div className="divide-y divide-white/[0.06] pt-1">
+                    <div className="flex items-center justify-between py-2">
+                      <span className="text-xs text-ink-secondary truncate">Editorial Portfolio Skill</span>
+                      <span className="font-mono text-xs font-medium text-emerald-400 shrink-0 ml-2">96%</span>
                     </div>
-                    <div className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-[#0E1216] px-2.5 py-2">
-                      <span className="text-[11px] font-medium text-ink truncate">Portfolio Design Prompt</span>
-                      <span className="font-mono text-[11px] font-bold text-emerald-400 shrink-0 ml-2">100%</span>
+                    <div className="flex items-center justify-between py-2">
+                      <span className="text-xs text-ink-secondary truncate">Portfolio Design Prompt</span>
+                      <span className="font-mono text-xs font-medium text-emerald-400 shrink-0 ml-2">100%</span>
                     </div>
                   </div>
                 </div>
@@ -991,17 +990,17 @@ export function IdeaFinderClient() {
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="h-4 w-4 text-[#F97316] shrink-0 mt-0.5" />
-                    <span>Ranked accurately up to <strong className="text-ink">100% match</strong></span>
+                    <span>Ranked up to <strong className="text-ink">100% match</strong></span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="h-4 w-4 text-[#F97316] shrink-0 mt-0.5" />
-                    <span>Missing? Build a custom pack with <strong className="text-ink">Generate with AI</strong></span>
+                    <span>No match? Create a custom pack with <strong className="text-ink">Generate with AI</strong></span>
                   </li>
                 </ol>
               </div>
 
-              <div className="rounded-xl border border-[#EA580C]/25 bg-[#EA580C]/[0.06] p-3.5 text-[11px] text-ink-secondary leading-relaxed">
-                <strong className="text-[#FDBA74]">Skill</strong> = reusable <span className="font-mono text-ink">SKILL.md</span> rules for your AI.
+              <div className="border-t border-white/[0.08] pt-3.5 text-[11px] text-ink-muted leading-relaxed">
+                <strong className="text-ink-secondary">Skill</strong> = reusable <span className="font-mono text-ink">SKILL.md</span> rules for your AI.
                 <br />
                 <strong className="text-[#FDBA74]">Prompt</strong> = exact text to paste &amp; run now.
               </div>

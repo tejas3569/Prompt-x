@@ -699,63 +699,35 @@ export function SkillGeneratorPanel({
               </div>
             </div>
           ) : !skillMd ? (
-            <div className="relative flex-1 flex flex-col justify-between gap-6 rounded-xl border border-white/[0.07] bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(234,88,12,0.10),transparent_68%),linear-gradient(to_right,rgba(148,163,184,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.035)_1px,transparent_1px)] [background-size:auto,28px_28px,28px_28px] p-5 sm:p-6 overflow-hidden">
-              <div className="text-center space-y-2.5 max-w-md mx-auto pt-3">
-                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl border border-[#EA580C]/35 bg-[#EA580C]/12 text-[#FB923C] shadow-[0_0_24px_rgba(234,88,12,0.2)]">
-                  <Sparkles className="h-5 w-5" />
-                </div>
-                <h3 className="text-base sm:text-lg font-semibold text-[#F3F5F7] tracking-tight">
-                  {mode === "generator" ? (
-                    <>
-                      Your Complete{" "}
-                      <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316]">
-                        SKILL.md Pack
-                      </span>{" "}
-                      Appears Here
-                    </>
-                  ) : (
-                    <>
-                      Live{" "}
-                      <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316]">
-                        SKILL.md Preview
-                      </span>{" "}
-                      Ready
-                    </>
-                  )}
-                </h3>
-                <p className="text-xs text-ink-secondary leading-relaxed">
+            <div className="flex-1 flex flex-col justify-between gap-7 py-2 px-1 sm:px-2">
+              <div className="space-y-1.5">
+                <h3 className="text-base sm:text-lg font-semibold text-ink tracking-tight">
                   {mode === "generator"
-                    ? "Describe any goal or click a starter chip on the left. Skillwick outputs a verified, export-ready agent skill pack."
-                    : "Fill in your specification fields on the left and click Compile to inspect live quality scoring and Markdown output."}
+                    ? "Your SKILL.md pack appears here"
+                    : "Your compiled SKILL.md preview appears here"}
+                </h3>
+                <p className="text-sm text-ink-secondary leading-relaxed max-w-lg">
+                  {mode === "generator"
+                    ? "Describe what your agent should do on the left—or pick a quick example—to generate a clean, export-ready skill file."
+                    : "Fill in the fields on the left and click Compile to preview, score, and export your Markdown file."}
                 </p>
               </div>
 
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-ink-muted">
-                  <span>Included Skill Architecture</span>
-                  <span className="text-[#FDBA74]">6 Sections</span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                  {SKILL_ANATOMY_BLOCKS.map((block) => (
-                    <div
-                      key={block.num}
-                      className="rounded-xl border border-white/[0.08] bg-[#0B0F14]/80 p-3 space-y-1 backdrop-blur-sm"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-semibold text-[#F3F5F7]">
-                          {block.title}
-                        </span>
-                        <span className="font-mono text-[10px] text-[#FB923C]/90">
-                          {block.num}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-ink-muted leading-snug">
-                        {block.desc}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+              <div className="divide-y divide-white/[0.07] border-y border-white/[0.08]">
+                {SKILL_ANATOMY_BLOCKS.map((block) => (
+                  <div
+                    key={block.num}
+                    className="py-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4"
+                  >
+                    <span className="text-sm font-medium text-ink">{block.title}</span>
+                    <span className="text-xs text-ink-muted sm:text-right">{block.desc}</span>
+                  </div>
+                ))}
               </div>
+
+              <p className="text-xs text-ink-muted">
+                Exports cleanly as <span className="font-mono text-ink-secondary">SKILL.md</span> or a full <span className="font-mono text-ink-secondary">.zip</span> bundle for Claude Code, Cursor, Codex, and Gemini.
+              </p>
             </div>
           ) : (
             <>

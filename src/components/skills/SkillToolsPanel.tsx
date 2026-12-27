@@ -944,70 +944,52 @@ export function SkillToolsPanel({
                 </div>
               </div>
             ) : (
-              <div className="relative rounded-xl border border-white/[0.07] bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(234,88,12,0.10),transparent_68%),linear-gradient(to_right,rgba(148,163,184,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.035)_1px,transparent_1px)] [background-size:auto,28px_28px,28px_28px] p-5 sm:p-6 space-y-5 overflow-hidden">
+              <div className="flex flex-col gap-6 py-2 px-1 sm:px-2">
                 {activeTool !== "suggest_names" && liveDraftQuality ? (
-                  <div className="w-full rounded-xl border border-[#EA580C]/30 bg-[#0B0F14]/90 p-3.5 flex items-center justify-between gap-3 text-left shadow-lg shadow-black/35">
+                  <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                     <div className="flex items-center gap-3 min-w-0">
                       <QualityScoreRing score={liveDraftQuality.overallScore} size="sm" />
                       <div className="min-w-0 space-y-1">
-                        <div className="text-xs font-semibold text-[#F3F5F7] truncate">
-                          Live Draft Pre-Check ({liveDraftQuality.overallScore}/100)
+                        <div className="text-sm font-medium text-ink truncate">
+                          Draft pre-check: {liveDraftQuality.overallScore}/100
                         </div>
                         <SafetyStatusBadge warnings={liveDraftSafety} />
                       </div>
                     </div>
-                    <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-mono font-medium text-emerald-300 shrink-0">
-                      Ready
-                    </span>
+                    <span className="text-xs text-ink-muted shrink-0">Ready</span>
                   </div>
                 ) : (
-                  <div className="text-center space-y-2 max-w-md mx-auto pt-2">
-                    <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl border border-[#EA580C]/35 bg-[#EA580C]/12 text-[#FB923C] shadow-[0_0_24px_rgba(234,88,12,0.2)]">
-                      {activeToolMeta.icon}
-                    </div>
-                    <h3 className="text-base font-semibold text-[#F3F5F7]">
-                      {activeToolMeta.label}{" "}
-                      <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316]">
-                        Diagnostics
-                      </span>
+                  <div className="space-y-1.5">
+                    <h3 className="text-base sm:text-lg font-semibold text-ink tracking-tight">
+                      {activeToolMeta.label} results appear here
                     </h3>
-                    <p className="text-xs text-ink-secondary leading-relaxed">
-                      Load a saved skill, paste Markdown, or click <strong className="text-[#FDBA74]">Load Sample</strong> on the left to run full AI analysis.
+                    <p className="text-sm text-ink-secondary leading-relaxed max-w-lg">
+                      {activeToolMeta.purpose} Load a saved skill, paste Markdown, or click{" "}
+                      <span className="text-ink font-medium">Load Sample</span> on the left to start.
                     </p>
                   </div>
                 )}
 
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-ink-muted">
-                    <span>
-                      {activeTool === "compatibility"
-                        ? "Tested AI Agent Runtimes"
-                        : activeTool === "suggest_names"
-                          ? "Naming Deliverables"
-                          : activeTool === "translate"
-                            ? "Preserved Structures"
-                            : "Diagnostic Check Matrix"}
-                    </span>
-                    <span className="text-[#FDBA74]">0–100 Scale</span>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {(activeTool === "compatibility"
-                      ? ["Claude Code", "Cursor", "Codex CLI", "ChatGPT", "Gemini", "Windsurf"]
+                <div className="space-y-2 border-t border-white/[0.08] pt-4">
+                  <div className="text-[11px] font-medium text-ink-muted">
+                    {activeTool === "compatibility"
+                      ? "Agents checked"
                       : activeTool === "suggest_names"
-                        ? ["6 Unique Names", "Clean Slugs", "Short Taglines", "Clash Check", "Category Fit", "Copy Ready"]
+                        ? "What you get"
                         : activeTool === "translate"
-                          ? ["YAML Keys", "Code Blocks", "Headings", "Triggers", "Examples", "Safety Rules"]
-                          : ["Clarity", "Triggers", "Workflow", "Examples", "Safety Hygiene", "Agent Fit"]
-                    ).map((item) => (
-                      <div
-                        key={item}
-                        className="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#0B0F14]/75 px-3 py-2 text-[11px] font-medium text-[#E2E8F0]"
-                      >
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]/80 shrink-0" />
-                        <span className="truncate">{item}</span>
-                      </div>
-                    ))}
+                          ? "Preserved untouched"
+                          : "What gets reviewed"}
                   </div>
+                  <p className="text-sm text-ink-secondary leading-relaxed">
+                    {(activeTool === "compatibility"
+                      ? ["Claude Code", "Cursor", "Codex CLI", "ChatGPT", "Gemini", "Windsurf", "GitHub Copilot"]
+                      : activeTool === "suggest_names"
+                        ? ["6 unique names", "Clean slugs", "Short taglines", "Duplicate check against your library"]
+                        : activeTool === "translate"
+                          ? ["YAML frontmatter keys", "Code blocks", "Markdown headings", "CLI commands & paths"]
+                          : ["Clarity", "Trigger precision", "Workflow depth", "Concrete examples", "Safety checks", "Agent fit"]
+                    ).join(" · ")}
+                  </p>
                 </div>
               </div>
             )}
