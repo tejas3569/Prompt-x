@@ -717,13 +717,14 @@ export function IdeaFinderClient() {
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.028em] text-ink leading-[1.12]">
               <TypewriterSplitText
-                prefix="Find Your Best "
+                prefix="Find Your Best"
                 highlight="Skill & Prompt"
                 highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
-                inline
+                breakBeforeHighlight
                 showUnderline
-                charDelayMs={42}
-                startDelayMs={120}
+                underlineColorClass="bg-[#EA580C]"
+                charDelayMs={30}
+                startDelayMs={60}
                 typingKey="finder"
               />
             </h1>
