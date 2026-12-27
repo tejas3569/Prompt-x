@@ -5,14 +5,11 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowFwdIcon, ShieldBadgeIcon } from "@/components/icons/SkillwickIcons";
-import { CountUp } from "@/components/motion/CountUp";
+import { ArrowFwdIcon } from "@/components/icons/SkillwickIcons";
 import { Reveal } from "@/components/motion/Reveal";
 import { TiltSurface } from "@/components/motion/TiltSurface";
-import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import {
   MODE_AND_TARGET_SUMMARY,
-  TOTAL_SKILLS_COUNT,
   TOTAL_SKILLS_LABEL,
 } from "@/lib/constants/site-stats";
 import { cn } from "@/lib/utils/cn";
@@ -130,17 +127,10 @@ export function ScrollStorySection() {
             Easy 3-Step Guide
           </p>
           <h2 className="text-[1.45rem] sm:text-3xl font-bold tracking-tight text-ink leading-[1.24]">
-            <TypewriterSplitText
-              prefix="How Skillwick works"
-              highlight="for beginners"
-              breakBeforeHighlight
-              showUnderline
-              underlineColorClass="bg-[#EA580C]"
-              triggerOnView
-              charDelayMs={42}
-              startDelayMs={80}
-              highlightClassName="text-[#EA580C]"
-            />
+            How Skillwick works{" "}
+            <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316]">
+              for beginners
+            </span>
           </h2>
         </Reveal>
 
@@ -150,12 +140,11 @@ export function ScrollStorySection() {
             <TiltSurface maxTiltDeg={4}>
               <div className="relative rounded-2xl border border-[#CC5500]/45 bg-surface p-5 sm:p-6 shadow-xl shadow-black/40 space-y-5">
                 <div className="flex items-center justify-between gap-2 pb-3 border-b border-border-subtle/70">
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#f97316]">
-                    Live Output Preview
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-ink-muted">
+                    Example Skill
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
-                    <ShieldBadgeIcon className="h-3 w-3" />
-                    Quality 94/100 · Safe
+                  <span className="text-[11px] font-mono text-emerald-400">
+                    SKILL.md
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
@@ -170,30 +159,30 @@ export function ScrollStorySection() {
                     size="story"
                     className="h-full w-full cursor-grab active:cursor-grabbing"
                   />
-                  <span className="pointer-events-none absolute bottom-2.5 right-3 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-                    Interactive 3D Core
+                  <span className="pointer-events-none absolute bottom-2.5 right-3 font-mono text-[10px] text-ink-muted">
+                    Drag to rotate
                   </span>
                 </div>
 
-                {/* Live CountUp Architecture Counters */}
+                {/* Live Counters */}
                 <div className="grid grid-cols-3 gap-3 border-y border-border-subtle/80 py-3">
                   <div>
                     <div className="text-base sm:text-lg font-bold text-ink tabular-nums">
-                      <CountUp to={TOTAL_SKILLS_COUNT} suffix="+" durationMs={1350} />
+                      {TOTAL_SKILLS_LABEL}
                     </div>
-                    <div className="text-[11px] text-ink-muted">Verified Skills</div>
+                    <div className="text-[11px] text-ink-muted">Tested Skills</div>
                   </div>
                   <div>
                     <div className="text-base sm:text-lg font-bold text-[#FFC63E] tabular-nums">
-                      <CountUp to={5} suffix="" durationMs={900} />
+                      5
                     </div>
-                    <div className="text-[11px] text-ink-muted">AI Fallbacks</div>
+                    <div className="text-[11px] text-ink-muted">AI Models</div>
                   </div>
                   <div>
                     <div className="text-base sm:text-lg font-bold text-ink tabular-nums">
                       Guest
                     </div>
-                    <div className="text-[11px] text-ink-muted">Sign-In Optional</div>
+                    <div className="text-[11px] text-ink-muted">No Login Needed</div>
                   </div>
                 </div>
 

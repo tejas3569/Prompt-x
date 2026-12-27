@@ -58,7 +58,7 @@ export default function DocsPage() {
           Skillwick Documentation &amp; Skill Pack Spec
         </h1>
         <p className="text-base text-ink-secondary leading-relaxed max-w-3xl">
-          Everything you need to craft clear prompts in Prompt Studio, generate reusable skill bundles in Skills Hub, and install exported files into local AI coding tools.
+          Install paths, folder layout, and the <code className="text-[#FDBA74]">SKILL.md</code> format for Claude Code, Cursor, Codex, and Gemini.
         </p>
       </section>
 

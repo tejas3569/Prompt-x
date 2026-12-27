@@ -114,13 +114,10 @@ export default function PricingPage() {
           <Badge variant="accent">Transparent Pricing & Roadmap</Badge>
         </div>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
-          Start free today. Clear distinction between live & planned tiers.
+          Free today. No card required.
         </h1>
         <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
-          All core Prompt Studio features, AI enhancement modes, exports, and saved
-          history are available right now on the Free plan. Paid billing is not
-          active in this release—Pro and Premium tiers outline the planned product
-          roadmap without misleading checkout flows.
+          Every core tool—Prompt Studio, Skills Hub, Idea Matcher, exports, and saved history—works right now on the Free plan. Billing isn&apos;t active; Pro and Premium show planned roadmap tiers.
         </p>
       </FadeIn>
 

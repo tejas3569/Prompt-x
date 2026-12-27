@@ -72,15 +72,15 @@ export default function HomePage() {
                 highlight="production-ready AI specs."
                 highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
                 breakBeforeHighlight
-                showUnderline
-                charDelayMs={52}
-                startDelayMs={160}
+                showUnderline={false}
+                charDelayMs={24}
+                startDelayMs={60}
                 typingKey="hero"
               />
             </h1>
 
             <p className="mx-auto max-w-2xl text-sm sm:text-[15px] xl:text-base text-ink-secondary leading-relaxed">
-              Describe what you need — get the best AI skills and copy-ready prompts in seconds.
+              Describe what you want — get matched skills and ready-to-paste prompts.
             </p>
           </div>
 

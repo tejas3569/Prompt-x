@@ -67,9 +67,7 @@ export default function GuidesHubPage() {
           Skillwick Prompt Engineering Guides
         </h1>
         <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
-          Learn how <strong>Skillwick AI</strong> (Skillwick) transforms rough ideas into
-          structured prompts tailored for every major AI assistant and specialized
-          workflow—free to launch inside Skillwick Studio.
+          Practical prompt guides for ChatGPT, Claude, Gemini, DeepSeek, Copilot, and software workflows—ready to open directly in Skillwick Studio.
         </p>
         <div className="pt-1">
           <LiquidMetalButton borderRadius={12}>

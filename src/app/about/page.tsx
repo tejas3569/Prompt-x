@@ -48,10 +48,10 @@ export default function AboutPage() {
           <Badge variant="accent">About Skillwick AI</Badge>
         </div>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
-          Built to turn plain ideas into repeatable AI instructions.
+          Write clearer prompts. Ship reusable agent skills.
         </h1>
         <p className="text-base text-ink-secondary leading-relaxed max-w-3xl">
-          Skillwick AI started from a practical frustration: getting reliable results out of coding assistants and chat models shouldn&apos;t require memorizing magic phrasing or buying closed prompt templates.
+          Skillwick AI grew out of a simple annoyance: getting consistent output from coding assistants and chat models shouldn&apos;t mean guessing phrasing or buying locked prompt packs.
         </p>
         <div className="flex flex-wrap items-center gap-3 pt-2">
           <LiquidMetalButton borderRadius={12}>
@@ -93,7 +93,7 @@ export default function AboutPage() {
               Automatic Routing Order
             </div>
             <div className="font-mono text-xs text-ink leading-relaxed">
-              Groq (Llama 3.3 70B) -&gt; Google Gemini -&gt; OpenRouter -&gt; Anthropic Claude -&gt; DeepSeek
+              Groq (gpt-oss-120b) &rarr; Google Gemini &rarr; OpenRouter &rarr; Anthropic Claude &rarr; DeepSeek
             </div>
           </div>
         </Card>

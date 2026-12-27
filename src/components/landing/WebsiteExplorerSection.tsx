@@ -398,24 +398,14 @@ export function WebsiteExplorerSection() {
         <Reveal duration={1.1} y={28} delay={0.08}>
           <div className="rounded-2xl border border-[#EA580C]/50 bg-surface overflow-hidden">
             <div className="flex items-center justify-between gap-2 border-b border-border-subtle bg-[#0E1216] px-4 py-2.5 sm:px-6">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#EA580C]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#FFC63E]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#636B7B]/60" />
-                </div>
-                <span className="text-xs font-semibold text-ink truncate">
-                  {overview.tabLabel}
-                </span>
-                <span className="hidden sm:inline-flex rounded-full border border-[#EA580C]/40 bg-[#EA580C]/10 px-2 py-0.5 text-[10px] font-mono text-[#FF9B52]">
-                  {overview.badgeText}
-                </span>
-              </div>
-              <div className="inline-flex items-center gap-2 shrink-0">
-                <span className="hidden sm:inline text-[11px] font-mono text-ink-muted whitespace-nowrap">
-                  Free · Guest Ready
-                </span>
-                <SkillwickBotAvatar
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C] shrink-0" aria-hidden="true" />
+              <span className="text-xs font-semibold text-ink truncate">
+                {overview.tabLabel}
+              </span>
+            </div>
+            <div className="inline-flex items-center gap-2 shrink-0">
+              <SkillwickBotAvatar
                   type={overview.botType}
                   color={overview.botColor}
                   size={22}

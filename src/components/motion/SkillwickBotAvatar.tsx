@@ -584,9 +584,6 @@ export function SkillwickBotRoster({
           ))}
         </div>
       )}
-      <span className="text-[11px] font-mono text-ink-muted whitespace-nowrap pr-0.5">
-        4 Live Agents
-      </span>
     </div>
   );
 }

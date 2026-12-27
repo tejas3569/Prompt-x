@@ -41,7 +41,6 @@ import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import {
   EASE_SMOOTH,
-  WindowDots,
 } from "@/components/ui/MotionPrimitives";
 import {
   TypewriterCycle,
@@ -710,7 +709,7 @@ export function IdeaFinderClient() {
                 phrases={[
                   `${TOTAL_SKILLS_LABEL} Ready Skills`,
                   `${PROMPT_LIBRARY_LABEL} Ready Prompts`,
-                  "AI-Powered Custom Packs",
+                  "Custom Skill + Prompt Packs",
                   "Built for Beginners",
                 ]}
                 className="text-[#F7F5F3]"
@@ -823,7 +822,7 @@ export function IdeaFinderClient() {
                 {/* Command Window Header */}
                 <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#07090B]/90 px-4 py-3 sm:px-5">
                   <div className="flex items-center gap-2.5">
-                    <WindowDots />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" aria-hidden="true" />
                     <span className="text-xs font-semibold text-ink">
                       What would you like to build or create?
                     </span>
@@ -1023,7 +1022,7 @@ export function IdeaFinderClient() {
             <div className="rounded-2xl border border-white/12 bg-[linear-gradient(165deg,rgba(19,24,32,0.98)_0%,rgba(10,13,18,0.99)_100%)] shadow-2xl shadow-black/50 overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-[#07090B] px-5 py-3">
                 <div className="flex items-center gap-2.5">
-                  <WindowDots />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" aria-hidden="true" />
                   <span className="text-xs font-medium text-ink">
                     Step 2 &mdash; Quick questions to tailor your Skill &amp; Prompt
                   </span>

@@ -8,7 +8,6 @@ import React, {
   useState,
   useSyncExternalStore,
 } from "react";
-import Link from "next/link";
 import {
   ArrowRight,
   BarChart3,
@@ -35,7 +34,6 @@ import {
   Scale,
   Search,
   SlidersHorizontal,
-  Star,
   X,
   Zap,
 } from "lucide-react";
@@ -335,7 +333,7 @@ export function PromptLibraryPanel({
   return (
     <div className="space-y-5">
       {/* Clean Single Header Bar (replaces 2 stacked promo banners) */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-0.5">
           <h2 className="text-lg sm:text-xl font-bold tracking-tight text-ink">
             500+ Ready Prompts
@@ -345,7 +343,7 @@ export function PromptLibraryPanel({
           </p>
         </div>
 
-        {onOpenStoryboard ? (
+        {onOpenStoryboard && (
           <button
             type="button"
             onClick={onOpenStoryboard}
@@ -355,15 +353,6 @@ export function PromptLibraryPanel({
             Story → Visuals
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
-        ) : (
-          <Link
-            href="/studio?view=storyboard"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#EA580C]/45 bg-[#EA580C]/14 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#FDBA74] transition-colors hover:bg-[#EA580C] hover:text-white self-start sm:self-auto"
-          >
-            <Film className="h-4 w-4" />
-            Story → Visuals
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
         )}
       </div>
 
@@ -636,7 +625,12 @@ export function PromptLibraryPanel({
             const isCopied = copiedId === item.id;
             const friendlyTopic = FRIENDLY_CATEGORY_LABEL[item.category];
             const bestFor = LLM_META_BY_ID[item.primaryLlm].shortLabel;
-            const desktopSnippet = item.prompt.replace(/\s+/g, " ").trim().slice(0, 125);
+            const desktopSnippet = item.prompt
+              .replace(/\*\*/g, "")
+              .replace(/^#+\s*/gm, "")
+              .replace(/\s+/g, " ")
+              .trim()
+              .slice(0, 125);
 
             return (
               <article
@@ -653,9 +647,8 @@ export function PromptLibraryPanel({
                         {friendlyTopic}
                       </span>
                       {item.source === "skillwick" && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#EA580C]/25 bg-[#EA580C]/15 px-2 py-0.5 text-[11px] font-medium text-[#FB923C]">
-                          <Star className="h-3 w-3 fill-current" />
-                          Best pick
+                        <span className="inline-flex items-center rounded-md border border-[#EA580C]/25 bg-[#EA580C]/10 px-2 py-0.5 text-[11px] font-medium text-[#FDBA74]">
+                          Curated
                         </span>
                       )}
                     </div>

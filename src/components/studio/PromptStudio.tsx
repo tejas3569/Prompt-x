@@ -35,12 +35,10 @@ import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/FormControls";
 import {
   EASE_SMOOTH,
-  WindowDots,
 } from "@/components/ui/MotionPrimitives";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
   TypewriterCycle,
-  TypewriterSplitText,
 } from "@/components/ui/TypewriterText";
 import {
   AI_PLATFORMS,
@@ -551,30 +549,19 @@ export function PromptStudio() {
                   "7 Prompt Modes",
                   `${PROMPT_LIBRARY_LABEL} Ready Prompts`,
                   "Story → Visuals",
-                  "1-Click .md Export",
+                  "Markdown Export",
                 ]}
                 className="text-[#F7F5F3]"
               />
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.028em] text-ink leading-[1.12]">
-                <TypewriterSplitText
-                  prefix="Prompt "
-                  highlight="Studio"
-                  highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
-                  inline
-                  showUnderline
-                  charDelayMs={52}
-                  startDelayMs={160}
-                  typingKey="studio"
-                />
+                Prompt{" "}
+                <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal">
+                  Studio
+                </span>
               </h1>
-              {health?.ai?.configured ? (
-                <Badge variant="success">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Live
-                </Badge>
-              ) : health ? (
+              {health && !health.ai?.configured ? (
                 <Badge variant="warning">AI Key Setup Required</Badge>
               ) : null}
             </div>
@@ -749,8 +736,8 @@ export function PromptStudio() {
         >
           {/* Sleek Window Header with Integrated Mode Switcher */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] bg-[#07090B]/95 px-4 py-2.5">
-            <div className="flex items-center gap-2.5">
-              <WindowDots />
+            <div className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" aria-hidden="true" />
               <span className="text-xs font-semibold text-ink">Composer</span>
             </div>
             <GooeyPills<"create" | "improve">
@@ -784,12 +771,12 @@ export function PromptStudio() {
             />
           </div>
 
-          <div className="p-4 sm:p-5 space-y-4">
+          <div className="p-3.5 sm:p-4 space-y-3">
           {/* Embedded Prompt Composer Box */}
           <div className="rounded-xl border border-white/10 bg-[#07090B] focus-within:border-[#EA580C]/75 focus-within:ring-2 focus-within:ring-[#EA580C]/15 transition-all overflow-hidden">
             <textarea
               id="studio-prompt-input"
-              rows={4}
+              rows={3}
               maxLength={MAX_INPUT_LENGTH}
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -799,7 +786,7 @@ export function PromptStudio() {
                   ? "Paste your rough prompt — Skillwick will sharpen structure, constraints & output format..."
                   : 'Describe what you want AI to build or write (e.g., "Portfolio website with smooth motion")...'
               }
-              className="w-full bg-transparent p-3.5 text-sm text-ink placeholder:text-ink-muted/80 focus:outline-none leading-relaxed resize-y min-h-[112px]"
+              className="w-full bg-transparent p-3 text-sm text-ink placeholder:text-ink-muted/80 focus:outline-none leading-relaxed resize-y min-h-[88px]"
             />
             <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] bg-white/[0.02] px-3 py-2">
               <span className="text-[10px] font-mono text-ink-muted">
@@ -1039,21 +1026,18 @@ export function PromptStudio() {
           aria-label="Enhanced prompt output"
           className="relative lg:col-span-7 w-full rounded-2xl border border-white/12 bg-[linear-gradient(165deg,rgba(19,24,32,0.98)_0%,rgba(10,13,18,0.99)_100%)] overflow-hidden shadow-2xl shadow-black/55 min-h-[560px] flex flex-col [contain:layout_style]"
         >
-          <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#07090B]/90 px-4 py-3 text-[#EFF1F0]">
-            <div className="flex items-center gap-2.5">
-              <WindowDots />
+          <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#07090B]/90 px-4 py-2.5 text-[#EFF1F0]">
+            <div className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-white/35" aria-hidden="true" />
               <span className="text-xs font-semibold tracking-tight">
-                Enhanced Prompt Workspace
+                Output
               </span>
             </div>
             <div className="inline-flex items-center gap-2">
-              <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-mono text-[#FDBA74]">
-                {result ? "Ready" : loading ? "Processing..." : "Standby"}
-              </span>
               <SkillwickBotAvatar
                 type="clover"
                 color="#EA580C"
-                size={26}
+                size={24}
                 state={loading ? "working" : "default"}
                 glasses="round"
                 label={loading ? "Studio agent working" : "Studio agent ready"}
@@ -1212,19 +1196,16 @@ export function PromptStudio() {
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#EA580C]/40 bg-[#EA580C]/12 text-[#FDBA74]">
                       <Layers className="h-5 w-5" />
                     </div>
-                    <div>
-                      <h2 className="text-base font-bold text-ink">
-                        Structured Output Preview
-                      </h2>
-                      <p className="text-xs text-ink-secondary">
-                        Every rough note is rebuilt into a copy-ready engineering spec.
-                      </p>
-                    </div>
+                  <div>
+                    <h2 className="text-base font-bold text-ink">
+                      What changes when you enhance
+                    </h2>
+                    <p className="text-xs text-ink-secondary">
+                      Short notes are rebuilt into structured, copy-ready prompts.
+                    </p>
                   </div>
-                  <span className="self-start sm:self-auto rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
-                    Ready for AI
-                  </span>
                 </div>
+              </div>
 
                 {/* Before → After Upgrade Card */}
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">

@@ -1049,7 +1049,7 @@ export function SkillsHubClient({
                       phrases={[
                         `${TOTAL_SKILLS_LABEL} Ready AI Skills`,
                         "5 Built-In AI Tools",
-                        "1-Click Skill Packs",
+                        "Exportable Skill Packs",
                         "Beginner Skill Hub",
                       ]}
                       className="text-[#F3F5F7]"

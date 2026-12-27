@@ -141,18 +141,10 @@ export function HeroPromptLauncher() {
       >
         <FloatingWindow
           title="Quick Prompt Helper"
-          badge={
-            <Badge
-              variant="outline"
-              className="border-[#636B7B]/60 text-[#EFF1F0] bg-[#121714]"
-            >
-              Beginner Friendly
-            </Badge>
-          }
           rightSlot={
             <div className="inline-flex items-center gap-2">
-              <span className="text-[11px] font-mono text-[#D97706]">
-                Style: {mode}
+              <span className="text-[11px] font-mono text-ink-muted">
+                {mode}
               </span>
               <SkillwickBotAvatar
                 type="clover"
@@ -587,7 +579,7 @@ export function SkillsHubHomeSection() {
                   >
                     <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                       <PackZipIcon className="h-4 w-4 text-[#FFC63E] shrink-0" />
-                      <span>1-Click Download &amp; Save</span>
+                      <span>Download &amp; Save</span>
                     </div>
                     <p className="text-xs text-ink-secondary leading-relaxed">
                       Copy skill files, download a clean .zip bundle, or save your favorite skills in My Skills.
@@ -718,15 +710,10 @@ export function FAQSection() {
               <VaultLockIcon className="h-5 w-5" />
             </div>
             <h3 className="text-[1.3rem] sm:text-2xl font-bold text-ink leading-[1.28]">
-              <TypewriterSplitText
-                prefix="Ready to try"
-                highlight="AI Skills & Better Prompts?"
-                breakBeforeHighlight
-                showUnderline
-                triggerOnView
-                charDelayMs={42}
-                startDelayMs={80}
-              />
+              Ready to try{" "}
+              <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316]">
+                AI Skills &amp; Better Prompts?
+              </span>
             </h3>
             <p className="mt-2 max-w-xl mx-auto text-sm text-ink-secondary">
               Start in Skills Hub right away or open Skillwick Studio as a guest: no complex setup needed.

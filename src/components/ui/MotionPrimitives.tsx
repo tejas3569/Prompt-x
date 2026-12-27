@@ -138,7 +138,7 @@ export function FloatingWindow({
   animateIn = true,
   highlighted = false,
   interactive = false,
-  showDots = true,
+  showDots = false,
   showGlow = false,
 }: {
   children: React.ReactNode;
