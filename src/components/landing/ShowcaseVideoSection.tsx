@@ -2,25 +2,67 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Maximize2, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  BookOpen,
+  Boxes,
+  Compass,
+  Maximize2,
+  Pause,
+  Play,
+  Sparkles,
+  Volume2,
+  VolumeX,
+  Wand2,
+  Wrench,
+  X,
+} from "lucide-react";
+import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { Reveal } from "@/components/motion/Reveal";
 import { buttonVariants } from "@/components/ui/Button";
 import { cn } from "@/lib/utils/cn";
 
-const DESKTOP_SRC = "/video/skillwick-tutorial-desktop-v2.mp4";
-const MOBILE_SRC = "/video/skillwick-tutorial-mobile-v2.mp4";
+const DESKTOP_SRC = "/video/skillwick-tutorial-desktop-v3.mp4";
+const MOBILE_SRC = "/video/skillwick-tutorial-mobile-v3.mp4";
 const DESKTOP_POSTER = "/video/skillwick-tutorial-poster-desktop-v2.jpg";
 const MOBILE_POSTER = "/video/skillwick-tutorial-poster-mobile-v2.jpg";
+
+// Exact chapter start times (matching voiceover manifest)
+const TUTORIAL_CHAPTERS = [
+  { id: 1, label: "Intro", desk: 0, mob: 0 },
+  { id: 2, label: "SKILL.md", desk: 15.8, mob: 15.8 },
+  { id: 3, label: "Navigation", desk: 41.7, mob: 41.7 },
+  { id: 4, label: "Idea Matcher", desk: 60.5, mob: 60.6 },
+  { id: 5, label: "Prompt Studio", desk: 85.6, mob: 85.9 },
+  { id: 6, label: "Story → Visuals", desk: 118.6, mob: 118.9 },
+  { id: 7, label: "Prompt Library", desk: 144.3, mob: 144.6 },
+  { id: 8, label: "Skills Hub", desk: 167.0, mob: 167.3 },
+  { id: 9, label: "5 AI Tools", desk: 193.0, mob: 193.3 },
+  { id: 10, label: "Export & Install", desk: 221.1, mob: 221.4 },
+  { id: 11, label: "All Pages", desk: 240.2, mob: 240.5 },
+  { id: 12, label: "Live Example", desk: 262.1, mob: 262.4 },
+  { id: 13, label: "Outro", desk: 280.3, mob: 280.6 },
+];
+
+const OVERVIEW_PILLS = [
+  { icon: Compass, label: "Idea Matcher", desc: "Top 3 Skills & Prompts" },
+  { icon: Wand2, label: "Prompt Studio", desc: "7 modes · 6 AI apps" },
+  { icon: Sparkles, label: "Story → Visuals", desc: "Images & video scripts" },
+  { icon: BookOpen, label: "500+ Prompts", desc: "16 searchable topics" },
+  { icon: Boxes, label: "1,540+ Skills", desc: "6 Skills Hub panels" },
+  { icon: Wrench, label: "5 AI Skill Tools", desc: "Score, improve & translate" },
+];
 
 export function ShowcaseVideoSection() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isMobile, setIsMobile] = useState<boolean | null>(null);
+  const [open, setOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
-  const [hasStarted, setHasStarted] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
 
-  // Detect mobile (< 768px) cleanly on the client so only the matching video downloads
+  // Detect viewport cleanly so mobile loads ONLY the 9:16 tutorial & desktop ONLY 16:9
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
     const sync = () => setIsMobile(mq.matches);
@@ -29,39 +71,48 @@ export function ShowcaseVideoSection() {
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  // Pause automatically if the user scrolls far past the video
+  // Lock body scroll & close on Escape while modal is open
   useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const openModal = () => {
+    setOpen(true);
+    setProgress(0);
+    setCurrentTime(0);
+    setMuted(false);
+  };
+
+  const closeModal = () => {
     const el = videoRef.current;
-    if (!el || !playing) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry && !entry.isIntersecting && !el.paused) {
-          el.pause();
-          setPlaying(false);
-        }
-      },
-      { threshold: 0.15 }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [playing]);
+    if (el) {
+      el.pause();
+    }
+    setPlaying(false);
+    setOpen(false);
+  };
 
   const togglePlay = () => {
     const el = videoRef.current;
     if (!el) return;
     if (el.paused) {
       el.muted = muted;
-      void el.play().then(() => {
-        setPlaying(true);
-        setHasStarted(true);
-      }).catch(() => {
-        // Fallback to muted if browser blocks unmuted autoplay
+      void el.play().then(() => setPlaying(true)).catch(() => {
         el.muted = true;
         setMuted(true);
-        void el.play().then(() => {
-          setPlaying(true);
-          setHasStarted(true);
-        }).catch(() => null);
+        void el.play().then(() => setPlaying(true)).catch(() => null);
       });
     } else {
       el.pause();
@@ -69,16 +120,24 @@ export function ShowcaseVideoSection() {
     }
   };
 
-  const toggleMute = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const jumpToChapter = (sec: number) => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.currentTime = sec;
+    setCurrentTime(sec);
+    if (el.duration > 0) setProgress((sec / el.duration) * 100);
+    el.muted = muted;
+    void el.play().then(() => setPlaying(true)).catch(() => null);
+  };
+
+  const toggleMute = () => {
     const el = videoRef.current;
     const next = !muted;
     setMuted(next);
     if (el) el.muted = next;
   };
 
-  const handleFullscreen = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleFullscreen = () => {
     const el = videoRef.current;
     if (!el) return;
     if (el.requestFullscreen) {
@@ -87,180 +146,330 @@ export function ShowcaseVideoSection() {
   };
 
   const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
-    e.stopPropagation();
     const el = videoRef.current;
     if (!el || !el.duration) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     el.currentTime = ratio * el.duration;
+    setCurrentTime(el.currentTime);
     setProgress(ratio * 100);
+  };
+
+  const formatTime = (s: number) => {
+    const total = Math.max(0, Math.floor(s));
+    const m = Math.floor(total / 60);
+    const rem = total % 60;
+    return `${m}:${String(rem).padStart(2, "0")}`;
   };
 
   const src = isMobile ? MOBILE_SRC : DESKTOP_SRC;
   const poster = isMobile ? MOBILE_POSTER : DESKTOP_POSTER;
+  const durationLabel = isMobile ? "4:55" : "4:54";
+  const activeChapter = [...TUTORIAL_CHAPTERS]
+    .reverse()
+    .find((ch) => currentTime >= (isMobile ? ch.mob : ch.desk))?.id ?? 1;
 
   return (
     <section
       aria-labelledby="showcase-video-heading"
-      className="relative mx-auto w-full max-w-7xl px-4 pt-10 pb-4 sm:px-6 lg:pt-14 lg:pb-6 lg:px-8"
+      className="relative mx-auto w-full max-w-7xl px-4 pt-10 pb-4 sm:px-6 lg:pt-12 lg:pb-6 lg:px-8"
     >
-      <Reveal duration={0.85} y={20}>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-5">
-          <div className="space-y-1.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#EA580C]/45 bg-[#EA580C]/10 px-3 py-1 text-[11px] font-mono font-semibold uppercase tracking-widest text-[#FF9B52]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" />
-              <span>Full 5-Minute Tutorial</span>
+      <Reveal duration={0.8} y={18}>
+        {/* Compact Launch Card — keeps the homepage clean; opens video in dedicated panel */}
+        <div className="rounded-2xl border border-border-strong bg-[linear-gradient(125deg,rgba(234,88,12,0.10)_0%,rgba(14,18,22,0.98)_45%,rgba(11,14,18,0.98)_100%)] p-5 sm:p-7 shadow-xl shadow-black/40">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="space-y-3 max-w-2xl">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#EA580C]/45 bg-[#EA580C]/12 px-3 py-1 text-[11px] font-mono font-semibold uppercase tracking-widest text-[#FF9B52]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" />
+                <span>Full 5-Minute Animated Tutorial</span>
+              </div>
+              <h2
+                id="showcase-video-heading"
+                className="text-2xl sm:text-3xl font-bold tracking-tight text-ink leading-[1.18]"
+              >
+                See Skillwick AI{" "}
+                <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316]">
+                  in action.
+                </span>
+              </h2>
+              <p className="text-sm text-ink-secondary leading-relaxed">
+                Open the guided video panel to watch every page, panel &amp; tool explained step by step — or jump directly to any chapter below.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <LiquidMetalButton borderRadius={12}>
+                  <button
+                    type="button"
+                    onClick={openModal}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white cursor-pointer whitespace-nowrap"
+                  >
+                    <Play className="h-4 w-4 fill-current" />
+                    Watch Tutorial ({durationLabel})
+                  </button>
+                </LiquidMetalButton>
+                <Link
+                  href="/finder"
+                  className={buttonVariants({
+                    variant: "outline",
+                    size: "sm",
+                    className: "whitespace-nowrap",
+                  })}
+                >
+                  Try Idea Matcher &rarr;
+                </Link>
+              </div>
             </div>
-            <h2
-              id="showcase-video-heading"
-              className="text-2xl sm:text-3xl font-bold tracking-tight text-ink leading-[1.18]"
-            >
-              See Skillwick AI{" "}
-              <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316]">
-                in action.
-              </span>
-            </h2>
-            <p className="text-sm text-ink-secondary">
-              Every page, panel &amp; AI tool — Matcher, Studio, 500+ Prompts, Story → Visuals, 1,540+ Skills &amp; 5 built-in tools.
-            </p>
-          </div>
 
-          <Link
-            href="/finder"
-            className={buttonVariants({
-              variant: "outline",
-              size: "sm",
-              className: "self-start sm:self-auto whitespace-nowrap",
-            })}
-          >
-            Try Idea Matcher &rarr;
-          </Link>
-        </div>
-
-        {/* Responsive Cinema Frame: 9:16 Short on mobile, 16:9 Widescreen on laptop/desktop */}
-        <div
-          className={cn(
-            "relative mx-auto overflow-hidden rounded-2xl border border-border-strong bg-[#07090B] shadow-2xl shadow-black/60",
-            isMobile === true
-              ? "max-w-[340px] aspect-[9/16]"
-              : isMobile === false
-                ? "w-full aspect-video"
-                : "max-w-[340px] aspect-[9/16] md:max-w-none md:w-full md:aspect-video"
-          )}
-        >
-          {isMobile !== null && (
-            <video
-              key={src}
-              ref={videoRef}
-              src={src}
-              poster={poster}
-              playsInline
-              preload="metadata"
-              muted={muted}
-              onClick={togglePlay}
-              onEnded={() => setPlaying(false)}
-              onTimeUpdate={(e) => {
-                const v = e.currentTarget;
-                if (v.duration > 0) {
-                  setProgress((v.currentTime / v.duration) * 100);
-                }
-              }}
-              onPlay={() => setPlaying(true)}
-              onPause={() => setPlaying(false)}
-              className="h-full w-full object-cover cursor-pointer"
-              aria-label="Skillwick AI 5-minute full animated tutorial video"
-            />
-          )}
-
-          {/* Static poster before client hydration */}
-          {isMobile === null && (
-            <picture className="block h-full w-full">
-              <source media="(max-width: 767px)" srcSet={MOBILE_POSTER} />
-              <img
-                src={DESKTOP_POSTER}
-                alt="Skillwick AI 5-minute full animated tutorial"
-                className="h-full w-full object-cover"
-              />
-            </picture>
-          )}
-
-          {/* Center Play Overlay (shown before play or when paused) */}
-          {!playing && (
+            {/* Compact Clickable Poster Preview */}
             <button
               type="button"
-              onClick={togglePlay}
-              aria-label="Play Skillwick AI tour video with sound"
-              className={cn(
-                "group absolute inset-0 flex flex-col items-center gap-3 bg-black/15 transition-colors hover:bg-black/25 cursor-pointer",
-                !hasStarted ? "justify-end pb-10 sm:pb-14" : "justify-center"
-              )}
+              onClick={openModal}
+              aria-label="Open Skillwick AI 5-minute tutorial video panel"
+              className="group relative w-full sm:w-[340px] lg:w-[380px] aspect-video shrink-0 overflow-hidden rounded-xl border border-white/15 bg-[#07090B] shadow-lg shadow-black/50 cursor-pointer"
             >
-              <span className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-[#EA580C] text-white shadow-[0_14px_40px_rgba(234,88,12,0.5)] transition-transform duration-200 group-hover:scale-105">
-                <Play className="h-7 w-7 sm:h-8 sm:w-8 fill-current ml-1" />
-              </span>
-              <span className="rounded-full border border-white/15 bg-[#07090B]/85 px-3.5 py-1 text-xs font-medium text-ink backdrop-blur-sm">
-                {hasStarted
-                  ? "Resume tutorial"
-                  : isMobile
-                    ? "Watch with sound · 4:55"
-                    : "Watch with sound · 4:54"}
+              <img
+                src={DESKTOP_POSTER}
+                alt="Skillwick AI 5-minute full animated tutorial preview"
+                className="h-full w-full object-contain bg-[#07090B] transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+              <span className="absolute inset-0 flex items-end justify-center pb-3.5 bg-black/10 group-hover:bg-black/20 transition-colors">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EA580C] px-3.5 py-1.5 text-xs font-semibold text-white shadow-[0_8px_24px_rgba(234,88,12,0.5)]">
+                  <Play className="h-3 w-3 fill-current" />
+                  Play in panel &middot; {durationLabel}
+                </span>
               </span>
             </button>
-          )}
+          </div>
 
-          {/* Minimal Bottom Controls (shown once started) */}
-          {hasStarted && (
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-3.5 pb-3 pt-8 flex flex-col gap-2">
-              <div
-                onClick={handleSeek}
-                role="slider"
-                aria-label="Video progress"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(progress)}
-                tabIndex={0}
-                className="h-1.5 w-full rounded-full bg-white/20 cursor-pointer overflow-hidden"
-              >
+          {/* Below-button summary pills (always visible even without opening video) */}
+          <div className="mt-6 pt-5 border-t border-border-subtle grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            {OVERVIEW_PILLS.map((item) => {
+              const Icon = item.icon;
+              return (
                 <div
-                  className="h-full rounded-full bg-[#EA580C] transition-[width] duration-100"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-
-              <div className="flex items-center justify-between">
-                <button
-                  type="button"
-                  onClick={togglePlay}
-                  aria-label={playing ? "Pause video" : "Play video"}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-black/55 text-white hover:bg-black/80 cursor-pointer"
+                  key={item.label}
+                  className="rounded-xl border border-border-subtle bg-[#07090B]/70 px-3 py-2.5 space-y-0.5"
                 >
-                  {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current ml-0.5" />}
-                </button>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={toggleMute}
-                    aria-label={muted ? "Unmute sound" : "Mute sound"}
-                    className="flex h-8 items-center gap-1.5 rounded-lg bg-black/55 px-2.5 text-xs font-medium text-white hover:bg-black/80 cursor-pointer"
-                  >
-                    {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-                    <span className="hidden sm:inline">{muted ? "Unmute" : "Sound On"}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleFullscreen}
-                    aria-label="Fullscreen"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-black/55 text-white hover:bg-black/80 cursor-pointer"
-                  >
-                    <Maximize2 className="h-4 w-4" />
-                  </button>
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                    <Icon className="h-3.5 w-3.5 text-[#F97316] shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </div>
+                  <p className="text-[11px] text-ink-muted truncate">{item.desc}</p>
                 </div>
-              </div>
-            </div>
-          )}
+              );
+            })}
+          </div>
         </div>
       </Reveal>
+
+      {/* Dedicated Tutorial Video Modal / Panel */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            key="tutorial-modal-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={closeModal}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/82 backdrop-blur-md p-3 sm:p-6 overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Skillwick AI Full Animated Tutorial"
+          >
+            <motion.div
+              key="tutorial-modal-panel"
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 8 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-5xl max-h-[92dvh] overflow-y-auto rounded-2xl border border-border-strong bg-[#0B0E12] shadow-2xl shadow-black/80"
+            >
+              {/* Modal Header */}
+              <div className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-border-subtle bg-[#0B0E12]/95 backdrop-blur-sm px-4 py-3 sm:px-5">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-[#EA580C] shrink-0" />
+                    <h3 className="text-sm sm:text-base font-bold text-ink truncate">
+                      Skillwick AI — Complete Tutorial ({durationLabel})
+                    </h3>
+                  </div>
+                  <p className="text-[11px] text-ink-muted truncate">
+                    {isMobile ? "9:16 Vertical Edition · Tap any chapter to jump" : "16:9 Widescreen Edition · Click any chapter to jump"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  aria-label="Close video panel"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-surface text-ink-secondary hover:text-ink hover:border-border-strong cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Proper Aspect-Locked Video Container — NEVER zoomed or cropped on mobile or desktop! */}
+              <div className="p-3 sm:p-5 space-y-4">
+                <div className="flex justify-center bg-[#07090B] rounded-xl border border-border-subtle overflow-hidden">
+                  <div
+                    className={cn(
+                      "relative flex items-center justify-center bg-[#07090B] overflow-hidden",
+                      isMobile
+                        ? "w-full max-w-[320px] max-h-[62dvh] aspect-[9/16]"
+                        : "w-full max-h-[62dvh] aspect-video"
+                    )}
+                  >
+                    {isMobile !== null && (
+                      <video
+                        key={src}
+                        ref={videoRef}
+                        src={src}
+                        poster={poster}
+                        playsInline
+                        preload="auto"
+                        autoPlay
+                        muted={muted}
+                        onClick={togglePlay}
+                        onEnded={() => setPlaying(false)}
+                        onPlay={() => setPlaying(true)}
+                        onPause={() => setPlaying(false)}
+                        onTimeUpdate={(e) => {
+                          const v = e.currentTarget;
+                          setCurrentTime(v.currentTime);
+                          if (v.duration > 0) setProgress((v.currentTime / v.duration) * 100);
+                        }}
+                        className="h-full w-full object-contain bg-[#07090B] cursor-pointer"
+                        aria-label="Skillwick AI 5-minute animated tutorial video"
+                      />
+                    )}
+
+                    {!playing && (
+                      <button
+                        type="button"
+                        onClick={togglePlay}
+                        aria-label="Play video"
+                        className="absolute inset-0 flex flex-col items-center justify-end pb-8 bg-black/15 hover:bg-black/25 transition-colors cursor-pointer"
+                      >
+                        <span className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-[#EA580C] text-white shadow-[0_12px_32px_rgba(234,88,12,0.55)]">
+                          <Play className="h-6 w-6 sm:h-7 sm:w-7 fill-current ml-0.5" />
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Custom Controls Bar (outside video frame so subtitles are never covered!) */}
+                <div className="space-y-2 rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5">
+                  <div
+                    onClick={handleSeek}
+                    role="slider"
+                    aria-label="Video timeline"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(progress)}
+                    tabIndex={0}
+                    className="h-2 w-full rounded-full bg-elevated cursor-pointer overflow-hidden"
+                  >
+                    <div
+                      className="h-full rounded-full bg-[#EA580C] transition-[width] duration-100"
+                      style={{ width: `${progress}%` }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={togglePlay}
+                        className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EA580C] text-white hover:bg-[#DC4F08] cursor-pointer"
+                        aria-label={playing ? "Pause" : "Play"}
+                      >
+                        {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current ml-0.5" />}
+                      </button>
+                      <span className="font-mono text-xs text-ink-secondary">
+                        {formatTime(currentTime)} / {durationLabel}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={toggleMute}
+                        className="flex h-8 items-center gap-1.5 rounded-lg border border-border-subtle bg-[#07090B] px-2.5 text-xs font-medium text-ink hover:border-border-strong cursor-pointer"
+                      >
+                        {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                        <span className="hidden sm:inline">{muted ? "Unmute" : "Sound On"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleFullscreen}
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-[#07090B] text-ink hover:border-border-strong cursor-pointer"
+                        aria-label="Fullscreen"
+                      >
+                        <Maximize2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Clickable 13-Chapter Jump List */}
+                <div className="space-y-2">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-ink-muted">
+                    Jump to chapter
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {TUTORIAL_CHAPTERS.map((ch) => {
+                      const t = isMobile ? ch.mob : ch.desk;
+                      const isActive = activeChapter === ch.id;
+                      return (
+                        <button
+                          key={ch.id}
+                          type="button"
+                          onClick={() => jumpToChapter(t)}
+                          className={cn(
+                            "rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap",
+                            isActive
+                              ? "border-[#EA580C] bg-[#EA580C]/20 text-[#FDBA74]"
+                              : "border-border-subtle bg-surface text-ink-secondary hover:text-ink hover:border-border-strong"
+                          )}
+                        >
+                          <span className="font-mono text-[10px] mr-1 opacity-75">
+                            {String(ch.id).padStart(2, "0")}
+                          </span>
+                          {ch.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Quick Summary & Links inside Panel */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border-subtle">
+                  <p className="text-xs text-ink-secondary">
+                    Everything shown is free to try as a guest at{" "}
+                    <span className="font-mono text-[#FDBA74]">promptx.kolab-org.in</span>.
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href="/finder"
+                      onClick={closeModal}
+                      className={buttonVariants({ variant: "primary", size: "sm" })}
+                    >
+                      Open Idea Matcher
+                    </Link>
+                    <Link
+                      href="/studio"
+                      onClick={closeModal}
+                      className={buttonVariants({ variant: "outline", size: "sm" })}
+                    >
+                      Open Studio
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
