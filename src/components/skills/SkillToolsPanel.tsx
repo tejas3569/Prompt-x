@@ -944,9 +944,9 @@ export function SkillToolsPanel({
                 </div>
               </div>
             ) : (
-              <div className="space-y-4">
-                {activeTool !== "suggest_names" && liveDraftQuality && (
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.09] bg-[#0A0E13] px-4 py-3">
+              <div className="flex flex-col justify-between gap-6 rounded-xl border border-dashed border-white/[0.12] bg-[#07090B]/55 p-6 sm:p-8">
+                {activeTool !== "suggest_names" && liveDraftQuality ? (
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.09] bg-[#0E1216] px-4 py-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <QualityScoreRing score={liveDraftQuality.overallScore} size="sm" />
                       <div className="min-w-0 space-y-1">
@@ -958,122 +958,69 @@ export function SkillToolsPanel({
                     </div>
                     <span className="text-[11px] font-mono text-emerald-400 shrink-0">Ready</span>
                   </div>
-                )}
+                ) : null}
 
-                {/* Authentic Miniature Tool Output Preview */}
-                <div className="rounded-xl border border-white/[0.09] bg-[#0A0E13] overflow-hidden shadow-inner shadow-black/40">
-                  <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] bg-white/[0.02] px-4 py-2.5">
-                    <span className="font-mono text-[11px] text-ink-secondary">
-                      Sample output · {activeToolMeta.label}
+                <div className="flex-1 flex flex-col items-center justify-center text-center gap-5 py-4 sm:py-8">
+                  <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#38BDF8]/35 bg-[#0E1216] px-10 py-6 sm:px-14 sm:py-8">
+                    <SkillwickBotAvatar
+                      type="mech"
+                      color="#38BDF8"
+                      size={44}
+                      state="default"
+                      label="Skill diagnostics bot ready"
+                    />
+                    <span className="font-mono text-[11px] font-medium text-ink-secondary">
+                      {activeToolMeta.label}
                     </span>
-                    <button
-                      type="button"
-                      onClick={handleLoadSample}
-                      className="text-[11px] font-semibold text-[#FB923C] hover:text-[#FDBA74] transition-colors cursor-pointer"
-                    >
-                      Load sample &rarr;
-                    </button>
                   </div>
 
-                  {activeTool === "analyze" && (
-                    <div className="p-4 sm:p-5 space-y-4">
-                      <div className="flex items-center gap-3.5">
-                        <QualityScoreRing score={88} size="md" />
-                        <div className="space-y-0.5">
-                          <div className="text-sm font-semibold text-ink">API Endpoint Reviewer</div>
-                          <div className="text-xs text-ink-muted">Clear triggers · missing 1 edge-case example</div>
-                        </div>
-                      </div>
-                      <div className="space-y-2.5">
-                        {[
-                          { label: "Clarity", score: 92, color: "bg-emerald-400" },
-                          { label: "Trigger precision", score: 89, color: "bg-emerald-400" },
-                          { label: "Workflow depth", score: 84, color: "bg-[#EA580C]" },
-                          { label: "Examples coverage", score: 74, color: "bg-amber-400" },
-                          { label: "Safety hygiene", score: 100, color: "bg-emerald-400" },
-                        ].map((row) => (
-                          <div key={row.label} className="grid grid-cols-12 items-center gap-3 text-xs">
-                            <span className="col-span-5 text-ink-secondary">{row.label}</span>
-                            <div className="col-span-5 h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
-                              <div className={`h-full rounded-full ${row.color}`} style={{ width: `${row.score}%` }} />
-                            </div>
-                            <span className="col-span-2 text-right font-mono text-[11px] text-ink tabular-nums">{row.score}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {activeTool === "compatibility" && (
-                    <div className="divide-y divide-white/[0.06] px-4 sm:px-5 py-1">
-                      {[
-                        { agent: "Claude Code", path: ".claude/skills/", score: 96 },
-                        { agent: "Cursor", path: ".cursor/rules/*.mdc", score: 91 },
-                        { agent: "Codex CLI", path: "AGENTS.md", score: 88 },
-                        { agent: "ChatGPT", path: "System prompt", score: 84 },
-                        { agent: "Gemini", path: "Gems instructions", score: 86 },
-                      ].map((row) => (
-                        <div key={row.agent} className="py-2.5 flex items-center justify-between gap-3 text-xs">
-                          <div className="min-w-0">
-                            <div className="font-medium text-ink">{row.agent}</div>
-                            <div className="font-mono text-[10px] text-ink-muted">{row.path}</div>
-                          </div>
-                          <div className="flex items-center gap-3 shrink-0">
-                            <div className="hidden sm:block w-24 h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
-                              <div className="h-full rounded-full bg-emerald-400" style={{ width: `${row.score}%` }} />
-                            </div>
-                            <span className="font-mono text-[11px] text-emerald-300 tabular-nums w-8 text-right">{row.score}%</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {activeTool === "improve" && (
-                    <div className="p-4 sm:p-5 font-mono text-[11px] sm:text-xs leading-[1.8] space-y-1">
-                      <div className="text-rose-300/85 bg-rose-500/[0.07] px-2.5 py-0.5 rounded">- Handle errors properly in API routes.</div>
-                      <div className="text-emerald-300 bg-emerald-500/[0.08] px-2.5 py-0.5 rounded">+ Parse JSON inside try/catch with Zod schemas.</div>
-                      <div className="text-emerald-300 bg-emerald-500/[0.08] px-2.5 py-0.5 rounded">+ Return 400 field errors; never leak stack traces.</div>
-                      <div className="text-ink-muted px-2.5 pt-2 font-sans text-xs">
-                        Turns vague rules into concrete, testable instructions while keeping your YAML frontmatter intact.
-                      </div>
-                    </div>
-                  )}
-
-                  {activeTool === "suggest_names" && (
-                    <div className="divide-y divide-white/[0.06] px-4 sm:px-5 py-1">
-                      {[
-                        { name: "Schema Drift Pilot", slug: "schema-drift-pilot", line: "Catches unsafe SQL changes before deploys." },
-                        { name: "Route Guardrail", slug: "route-guardrail", line: "Audits auth and payload validation in APIs." },
-                        { name: "Ledger Check", slug: "ledger-check", line: "Verifies idempotent billing & DB mutations." },
-                      ].map((row) => (
-                        <div key={row.slug} className="py-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                          <div>
-                            <div className="text-xs font-semibold text-ink">{row.name}</div>
-                            <div className="text-[11px] text-ink-muted">{row.line}</div>
-                          </div>
-                          <span className="font-mono text-[10px] text-[#FDBA74]">/{row.slug}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {activeTool === "translate" && (
-                    <div className="p-4 sm:p-5 font-mono text-[11px] sm:text-xs leading-[1.75] space-y-2.5">
-                      <div className="text-ink-muted">{"// YAML keys & code blocks stay untouched"}</div>
-                      <div className="text-ink-secondary">
-                        <div><span className="text-[#FDBA74]">name:</span> &quot;Revisor de Endpoints API&quot;</div>
-                        <div><span className="text-[#FDBA74]">target_agent:</span> &quot;Claude Code&quot;</div>
-                      </div>
-                      <div className="border-t border-white/[0.06] pt-2.5 text-ink">
-                        Verifica que cada nueva ruta valide los datos con <span className="text-sky-300">Zod</span> antes de consultar la base de datos.
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="border-t border-white/[0.06] bg-white/[0.015] px-4 py-2 text-[11px] text-ink-muted">
-                    Preview only — run the tool on the left for your real SKILL.md result.
+                  <div className="space-y-1.5 max-w-sm">
+                    <h3 className="text-base sm:text-lg font-semibold text-ink tracking-tight">
+                      {activeToolMeta.label} results appear here
+                    </h3>
+                    <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                      {activeTool === "suggest_names" ? (
+                        <>
+                          Describe your skill idea on the left and click{" "}
+                          <strong className="text-ink">Run Name Generator</strong>.
+                        </>
+                      ) : (
+                        <>
+                          Paste your <span className="font-mono text-ink">SKILL.md</span> or click{" "}
+                          <strong className="text-ink">Load Sample</strong> on the left to start.
+                        </>
+                      )}
+                    </p>
                   </div>
+                </div>
+
+                <div className="space-y-3.5">
+                  <div className="grid grid-cols-3 gap-4 border-y border-white/[0.08] py-3.5 text-left">
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="text-[11px] text-ink-muted">Tool</div>
+                      <div className="text-xs font-medium text-ink truncate">{activeToolMeta.label}</div>
+                    </div>
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="text-[11px] text-ink-muted">
+                        {activeTool === "translate" ? "Language" : activeTool === "suggest_names" ? "Category" : "Agent"}
+                      </div>
+                      <div className="text-xs font-medium text-ink truncate">
+                        {activeTool === "translate" ? targetLanguage : activeTool === "suggest_names" ? category : targetAgent}
+                      </div>
+                    </div>
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="text-[11px] text-ink-muted">Status</div>
+                      <div className="text-xs font-medium text-ink truncate">
+                        {activeTool === "suggest_names"
+                          ? nameTopic.trim().length >= 3 ? "Ready" : "Waiting"
+                          : skillMd.trim().length >= 10 ? "Ready" : "Waiting"}
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="text-xs text-ink-secondary leading-relaxed">
+                    <strong className="text-ink">What it does:</strong> {activeToolMeta.purpose}
+                  </p>
                 </div>
               </div>
             )}

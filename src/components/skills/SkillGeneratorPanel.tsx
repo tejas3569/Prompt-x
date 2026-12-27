@@ -167,7 +167,6 @@ export function SkillGeneratorPanel({
     saved?.viewMode ?? "preview"
   );
   const [showEnhancedPrompt, setShowEnhancedPrompt] = useState(false);
-  const [previewFileTab, setPreviewFileTab] = useState<"skill" | "checklist">("skill");
   const [saving, setSaving] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
 
@@ -691,88 +690,67 @@ export function SkillGeneratorPanel({
               </div>
             </div>
           ) : !skillMd ? (
-            <div className="flex-1 flex flex-col justify-between rounded-xl border border-white/[0.09] bg-[#0A0E13] overflow-hidden shadow-inner shadow-black/40">
-              {/* Realistic Code/Markdown File Tabs */}
-              <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] bg-white/[0.02] px-2 sm:px-3">
-                <div className="flex items-center">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewFileTab("skill")}
-                    className={`px-3 py-2.5 font-mono text-[11px] border-b-2 transition-colors cursor-pointer ${
-                      previewFileTab === "skill"
-                        ? "border-[#EA580C] text-[#F3F5F7]"
-                        : "border-transparent text-ink-muted hover:text-ink"
-                    }`}
-                  >
-                    SKILL.md
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewFileTab("checklist")}
-                    className={`px-3 py-2.5 font-mono text-[11px] border-b-2 transition-colors cursor-pointer ${
-                      previewFileTab === "checklist"
-                        ? "border-[#EA580C] text-[#F3F5F7]"
-                        : "border-transparent text-ink-muted hover:text-ink"
-                    }`}
-                  >
-                    references/checklist.md
-                  </button>
+            <div className="flex-1 flex flex-col justify-between gap-6 rounded-xl border border-dashed border-white/[0.12] bg-[#07090B]/55 p-6 sm:p-8">
+              <div className="flex-1 flex flex-col items-center justify-center text-center gap-5 py-6 sm:py-10">
+                <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#F59E0B]/35 bg-[#0E1216] px-10 py-6 sm:px-14 sm:py-8">
+                  <SkillwickBotAvatar
+                    type="droid"
+                    color="#F59E0B"
+                    size={44}
+                    state="default"
+                    headphones
+                    label="Skill builder bot ready"
+                  />
+                  <span className="font-mono text-[11px] font-medium text-ink-secondary">
+                    {mode === "generator" ? "AI Skill Builder" : "Manual SKILL.md"}
+                  </span>
                 </div>
-                {mode === "generator" && (
-                  <button
-                    type="button"
-                    onClick={() => setGoalPrompt(SKILL_STARTERS[0].prompt)}
-                    className="hidden sm:inline text-[11px] font-semibold text-[#FB923C] hover:text-[#FDBA74] transition-colors pr-1 cursor-pointer"
-                  >
-                    Try this example &rarr;
-                  </button>
-                )}
+
+                <div className="space-y-1.5 max-w-sm">
+                  <h3 className="text-base sm:text-lg font-semibold text-ink tracking-tight">
+                    {mode === "generator"
+                      ? "Your SKILL.md pack appears here"
+                      : "Your compiled skill appears here"}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                    {mode === "generator" ? (
+                      <>
+                        Describe what your agent should do on the left and click{" "}
+                        <strong className="text-ink">Generate SKILL.md</strong>.
+                      </>
+                    ) : (
+                      <>
+                        Fill in the fields on the left and click{" "}
+                        <strong className="text-ink">Compile into SKILL.md</strong>.
+                      </>
+                    )}
+                  </p>
+                </div>
               </div>
 
-              {/* Syntax-Tinted File Preview Content */}
-              {previewFileTab === "skill" ? (
-                <div className="flex-1 p-4 sm:p-5 font-mono text-[11px] sm:text-xs leading-[1.75] space-y-4 overflow-x-auto">
-                  <div className="space-y-0.5 border-l-2 border-white/[0.12] pl-3.5 text-ink-secondary">
-                    <div className="text-ink-muted">---</div>
-                    <div><span className="text-[#FDBA74]">name:</span> <span className="text-emerald-300">&quot;API Security Auditor&quot;</span></div>
-                    <div><span className="text-[#FDBA74]">target_agent:</span> <span className="text-emerald-300">&quot;Claude Code&quot;</span></div>
-                    <div><span className="text-[#FDBA74]">tags:</span> [<span className="text-sky-300">&quot;security&quot;</span>, <span className="text-sky-300">&quot;nextjs&quot;</span>, <span className="text-sky-300">&quot;zod&quot;</span>]</div>
-                    <div className="text-ink-muted">---</div>
+              <div className="space-y-3.5">
+                <div className="grid grid-cols-3 gap-4 border-y border-white/[0.08] py-3.5 text-left">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="text-[11px] text-ink-muted">Agent</div>
+                    <div className="text-xs font-medium text-ink truncate">{targetAgent}</div>
                   </div>
-                  <div className="space-y-1.5">
-                    <div className="text-[#F3F5F7] font-semibold">## Trigger Conditions</div>
-                    <div className="text-ink-secondary">- When adding or modifying <span className="text-sky-300">app/api/**/route.ts</span></div>
-                    <div className="text-ink-secondary">- Do <span className="text-[#FDBA74]">not</span> run on static docs or CSS-only changes</div>
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="text-[11px] text-ink-muted">Category</div>
+                    <div className="text-xs font-medium text-ink truncate">{category}</div>
                   </div>
-                  <div className="space-y-1.5">
-                    <div className="text-[#F3F5F7] font-semibold">## Core Instructions</div>
-                    <div className="text-ink-secondary">- Parse JSON in try/catch and validate every field with Zod</div>
-                    <div className="text-ink-secondary">- Verify session auth before any database mutation</div>
-                    <div className="text-ink-secondary">- Return safe JSON errors with zero stack traces</div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <div className="text-[#F3F5F7] font-semibold">## Verification</div>
-                    <div className="text-ink-secondary">1. Test unauthenticated 401 &amp; invalid payload 400 paths</div>
-                    <div className="text-ink-secondary">2. Run typecheck before reporting findings</div>
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="text-[11px] text-ink-muted">
+                      {mode === "generator" ? "Complexity" : "Export"}
+                    </div>
+                    <div className="text-xs font-medium text-ink truncate capitalize">
+                      {mode === "generator" ? complexity : ".md / .zip"}
+                    </div>
                   </div>
                 </div>
-              ) : (
-                <div className="flex-1 p-4 sm:p-5 font-mono text-[11px] sm:text-xs leading-[1.85] space-y-2 text-ink-secondary">
-                  <div className="text-[#F3F5F7] font-semibold mb-2"># Pre-Deploy Security Checklist</div>
-                  <div><span className="text-emerald-400">[x]</span> Auth check executes before reading DB records</div>
-                  <div><span className="text-emerald-400">[x]</span> Request body validated with strict Zod schema</div>
-                  <div><span className="text-emerald-400">[x]</span> Per-user ownership filter enforced on queries</div>
-                  <div><span className="text-ink-muted">[ ]</span> Rate limiting configured for public POST routes</div>
-                  <div><span className="text-ink-muted">[ ]</span> Error responses omit internal stack traces</div>
-                  <div className="pt-3 text-[11px] text-ink-muted font-sans">
-                    Supporting checklist files bundle automatically when you export as <span className="font-mono text-ink-secondary">.zip</span>.
-                  </div>
-                </div>
-              )}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] bg-white/[0.015] px-4 py-2.5 text-[11px] text-ink-muted">
-                <span>Sample output · generated packs follow this structure</span>
-                <span className="font-mono text-[10px]">6 sections + refs</span>
+                <p className="text-xs text-ink-secondary leading-relaxed">
+                  <strong className="text-ink">Includes:</strong> Frontmatter, trigger rules, step workflow, examples, and safety checks — ready to download as <span className="font-mono text-ink">SKILL.md</span> or <span className="font-mono text-ink">.zip</span>.
+                </p>
               </div>
             </div>
           ) : (
