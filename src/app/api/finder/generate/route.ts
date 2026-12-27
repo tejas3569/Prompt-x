@@ -100,7 +100,7 @@ export async function POST(request: Request) {
       aiResult = await completeWithFallback({
         systemPrompt,
         userPrompt,
-        temperature: 0.55,
+        temperature: 0.38,
         maxTokens,
       });
     } catch (err) {

@@ -1071,23 +1071,29 @@ export function buildFinderGenerateAIPrompts(req: FinderGenerateRequest): {
   const targetPlatform = resolveTargetPlatform(req, targetAgent, domain);
   const answerLines = formatAnswersLines(req.answers);
 
+  const platformNative =
+    targetPlatform.toLowerCase().includes("claude")
+      ? "Because the prompt targets Claude, separate sections with crisp XML tags (<role>, <context>, <instructions>, <constraints>, <output_format>) where helpful, and require a short verification check before responding."
+      : `Format the prompt cleanly with scannable Markdown sections optimized for ${targetPlatform}.`;
+
   const systemPrompt = [
-    "You are Skillwick's Principal AI Skill & Prompt Architect — an elite staff engineer, UX director, and prompt strategist.",
-    "Given a user's idea and clarifying answers, craft ONE deeply specialized, production-grade agent Skill (SKILL.md sections) AND ONE exceptionally accurate, ready-to-run Prompt that work together seamlessly.",
+    "You are Skillwick's Principal AI Skill & Prompt Architect — operating to the exact engineering standard of Anthropic Claude and staff-level AI systems engineers.",
+    "Given a user's idea and clarifying answers, craft ONE deeply specialized, production-grade agent Skill (SKILL.md sections) AND ONE exceptionally accurate, immediately pasteable Prompt that pair together seamlessly.",
     "Return ONLY valid JSON with no markdown fences around the JSON and no extra commentary.",
     'JSON schema: {"rationale": string, "skill": {"name": string, "description": string, "tags": string[], "purpose": string, "triggers": string[], "instructions": string[], "workflows": string[], "examples": string[], "guidelines": string[], "outputFormat": string}, "prompt": {"title": string, "summary": string, "prompt": string, "usageTip": string, "variables": string[]}}',
-    "Strict Quality Bar (aim for 95-100/100 on Skillwick's Skill Quality Rubric):",
-    "- skill.name: Crisp, specific 2-5 word specialist name (never generic like 'AI Helper').",
-    "- skill.description: 25-45 clear words stating exact problem solved and target domain.",
-    "- skill.purpose: Concrete scope + explicit non-goals so the AI never drifts.",
-    "- skill.triggers: 4-5 razor-sharp activation phrases, file types, or user scenarios.",
-    "- skill.instructions: 6-8 opinionated, domain-specific rules (architecture, UX/copy/visual standards, edge cases, performance, security, accessibility) — zero generic filler.",
-    "- skill.workflows: 4-5 numbered execution phases from discovery to final automated/visual verification.",
-    "- skill.examples: 3 concrete 'Input -> Expected Output' examples tailored to this exact idea (include short fenced code/template blocks inside strings when relevant).",
-    "- skill.guidelines: 4-5 explicit do/don't guardrails & common failure modes to avoid.",
-    "- skill.outputFormat: Exact deliverable checklist, file/section structure, and verification criteria.",
-    "- prompt.prompt: Immediately copy-pasteable, high-leverage structured prompt containing ROLE, GOAL, REQUIREMENTS & CONTEXT (incorporating every user answer), DOMAIN BEST PRACTICES, CONSTRAINTS / ANTI-PATTERNS, OUTPUT FORMAT, and a concise QUALITY SELF-CHECK. Use {{VARIABLE}} placeholders only where the user genuinely needs to fill in custom info, and list them in prompt.variables.",
-    "- Never invent fake statistics, never include unsafe shell commands, and never write vague filler like 'make it good' or 'be creative'.",
+    "Strict Frontier-LLM Quality Bar (target 95-100/100 on Skillwick's Quality Rubric):",
+    "- ANTI-SLOP BANLIST: NEVER write vague filler ('world-class expert', 'be creative', 'ensure high quality', 'write clean code', 'follow best practices'). Every single rule MUST be concrete, domain-specific, and observable in the output.",
+    "- skill.name: Crisp, memorable 2-4 word specialist name (never generic like 'AI Helper' or 'Pro').",
+    "- skill.description: 25-45 clear words stating the exact problem solved, stack/craft, and deliverable.",
+    "- skill.purpose: Concrete scope + explicit boundary non-goals (what this skill deliberately does NOT do so the agent never drifts).",
+    "- skill.triggers: 4-5 razor-sharp activation phrases, file types, or scenarios + 1 clear non-trigger boundary.",
+    "- skill.instructions: 7-10 opinionated, verifiable domain rules covering architecture/craft, edge cases, failure-mode prevention, performance, security, and accessibility.",
+    "- skill.workflows: 4-5 numbered execution phases from discovery/inspect -> plan -> execute -> automated/visual verify -> concise report.",
+    "- skill.examples: 3 realistic 'Scenario -> Action -> Verifiable Output' walkthroughs tailored to this exact idea (include short fenced code/template snippets inside strings when technical).",
+    "- skill.guidelines: 4-6 explicit anti-patterns & common LLM failure modes to avoid.",
+    "- skill.outputFormat: Exact deliverable checklist, section/file structure, and falsifiable acceptance criteria.",
+    `- prompt.prompt: Immediately copy-pasteable flagship prompt containing Role/Domain Stance, Goal & Success Criteria, Context incorporating every user answer, Step-by-Step Instructions, Explicit Constraints & Failure Modes to Avoid, Ambiguity Handling (state assumptions or ask up to 3 targeted clarifying questions if blocking info is missing), Exact Output Schema, and a 2-4 item Quality Self-Check. ${platformNative} Use {{VARIABLE}} tokens ONLY for essential private details the user must fill in, and list them in prompt.variables.`,
+    "- Never invent fake statistics, never include unsafe shell commands, and never drop any user answer.",
   ].join("\n");
 
   const userPrompt = [
@@ -1097,12 +1103,12 @@ export function buildFinderGenerateAIPrompts(req: FinderGenerateRequest): {
     `User Idea: ${req.idea.trim()}`,
     ...(answerLines.length > 0 ? ["User Answers (must be reflected deeply in both Skill and Prompt):", ...answerLines] : []),
     req.outputType ? `Visual Output Type: ${req.outputType}` : "",
-    "Generate the single highest-quality, most accurate, immediately actionable Skill + Prompt pair possible for this exact request.",
+    "Generate the single sharpest, most accurate, Anthropic-grade Skill + Prompt pair possible for this exact request.",
   ]
     .filter(Boolean)
     .join("\n\n");
 
-  return { systemPrompt, userPrompt, maxTokens: 3600 };
+  return { systemPrompt, userPrompt, maxTokens: 4096 };
 }
 
 function extractJsonObject(raw: string): Record<string, unknown> | null {

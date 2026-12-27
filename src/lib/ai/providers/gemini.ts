@@ -49,11 +49,11 @@ async function discoverFlashModels(apiKey: string): Promise<string[]> {
           !name.includes("thinking-exp")
       );
 
-    // Prefer lite / latest flash models first for low latency
+    // Prefer full flash models ahead of lite variants for higher-accuracy prompts and skills
     return models.sort((a, b) => {
       const aLite = a.includes("lite") ? 1 : 0;
       const bLite = b.includes("lite") ? 1 : 0;
-      if (aLite !== bLite) return bLite - aLite;
+      if (aLite !== bLite) return aLite - bLite;
       return b.localeCompare(a);
     });
   } catch {
@@ -84,13 +84,18 @@ async function callGeminiModel(
   )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   const isGemini3 = model.toLowerCase().startsWith("gemini-3");
+  const expectsXml =
+    input.systemPrompt.includes("<IMPROVED_SKILL_MD>") ||
+    input.systemPrompt.includes("<TRANSLATED_SKILL_MD>");
   const generationConfig: Record<string, unknown> = {
     temperature: input.temperature,
-    maxOutputTokens: Math.max(input.maxTokens, 2048),
-    responseMimeType: "application/json",
+    maxOutputTokens: Math.max(input.maxTokens, 2400),
   };
+  if (!expectsXml) {
+    generationConfig.responseMimeType = "application/json";
+  }
 
-  if (isGemini3 && useThinkingLow) {
+  if (isGemini3 && useThinkingLow && input.maxTokens <= 1600) {
     generationConfig.thinkingConfig = {
       thinkingLevel: "LOW",
     };

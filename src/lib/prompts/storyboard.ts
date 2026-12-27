@@ -560,17 +560,18 @@ export function buildStoryboardAIPrompts(req: StoryboardRequest): {
 
   const systemPrompt = [
     isImage
-      ? "You are a senior creative director and AI image prompt engineer."
-      : "You are an expert film director, scriptwriter, and AI video prompt engineer.",
-    `Transform the user's story or concept into ${req.sceneCount} cohesive, ready-to-paste ${isImage ? "IMAGE" : "VIDEO"} prompts specifically formatted for ${toolMeta.label}.`,
+      ? "You are a principal art director, cinematographer, and precision AI image prompt engineer."
+      : "You are an acclaimed film director, cinematographer, and precision AI video prompt engineer.",
+    `Transform the user's story or concept into ${req.sceneCount} cohesive, gallery-grade, ready-to-paste ${isImage ? "IMAGE" : "VIDEO"} prompts specifically engineered for ${toolMeta.label}.`,
     "",
-    "Strict Output Contract:",
+    "Strict Frontier Quality Contract:",
     "- Respond ONLY with valid JSON matching the exact schema below (no Markdown outside JSON).",
-    "- Keep subject identity, wardrobe, lighting mood, and color palette consistent across EVERY prompt via a shared `styleAnchor`.",
+    "- ZERO BUZZWORD SOUP: NEVER write empty filler like '8k, masterpiece, ultra-detailed, trending on ArtStation, award-winning'. Instead describe CONCRETE physical light sources, shadow falloff, lens focal length / depth of field, surface textures, material grain, color palette temperatures, and spatial composition.",
+    "- CONTINUITY LOCK: Define a crisp `styleAnchor` locking subject identity/age/wardrobe, key material palette, lens family, color grading, and lighting ratio so EVERY prompt belongs to the exact same visual world.",
     `- Formatting rule for ${toolMeta.label}: ${toolMeta.formattingRule}`,
     isImage
-      ? "- Focus strictly on crisp still-image photography/art/design details (NO video motion, NO audio cues)."
-      : `- Full video length is ${durMeta.label}. Use these exact scene timecodes in order: ${timeRanges.join(", ")}.`,
+      ? "- Still-image precision ONLY: specify foreground/midground/background layering, framing rule (rule of thirds / center symmetry / leading lines), exact subject pose & micro-expression, lighting direction, and color separation. NO video motion or audio cues."
+      : `- Full video length is ${durMeta.label}. Use these exact scene timecodes in order: ${timeRanges.join(", ")}. Inside each video prompt, choreograph explicit temporal beats (Opening frame -> Primary subject action & smooth camera movement -> Settling end frame) with grounded physics and natural motion pacing.`,
     "",
     "JSON Schema:",
     `{`,
@@ -629,7 +630,7 @@ export function buildStoryboardAIPrompts(req: StoryboardRequest): {
   return {
     systemPrompt,
     userPrompt,
-    maxTokens: Math.min(3600, 1100 + req.sceneCount * 400),
+    maxTokens: Math.min(4096, 1200 + req.sceneCount * 460),
   };
 }
 
