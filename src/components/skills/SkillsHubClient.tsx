@@ -75,6 +75,7 @@ const SkillToolsPanel = dynamic(
     ),
   }
 );
+import { BotEmptyPanel } from "@/components/motion/BotEmptyPanel";
 import { GooeyPills } from "@/components/motion/GooeyPills";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import {
@@ -1414,16 +1415,33 @@ export function SkillsHubClient({
                   ))}
                 </div>
               ) : discoverSkills.length === 0 ? (
-                <FloatingWindow showDots={false} animateIn={false} title="No Matches Found">
-                  <div className="p-10 text-center space-y-2">
-                    <p className="text-sm font-medium text-ink">
-                      No marketplace skills matched that query.
-                    </p>
-                    <p className="text-xs text-ink-secondary">
-                      Try another keyword, clear filters, or generate your own skill in the AI Skill Generator.
-                    </p>
-                  </div>
-                </FloatingWindow>
+                <BotEmptyPanel
+                  botType="mech"
+                  botColor="#38BDF8"
+                  botLabel="Catalog search bot"
+                  frameCaption="No Matches"
+                  title="No skills matched that search"
+                  description="Try a simpler keyword, clear filters, or generate a custom skill in the AI Skill Generator."
+                  actions={
+                    <>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setSearchQuery("");
+                          setSelectedCategory("all");
+                          setSortBy("popular");
+                          setPage(1);
+                        }}
+                      >
+                        Clear filters
+                      </Button>
+                      <Button size="sm" onClick={() => selectSection("generator")}>
+                        Generate with AI
+                      </Button>
+                    </>
+                  }
+                />
               ) : (
                 <>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:[contain:layout_style]">
@@ -1592,31 +1610,27 @@ export function SkillsHubClient({
           {section === "my-skills" && (
             <div className="space-y-5">
               {!user ? (
-                <FloatingWindow highlighted showDots={false} animateIn={false} title="Skillwick Account Sync">
-                  <div className="relative p-8 sm:p-10 text-center space-y-4 overflow-hidden bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,rgba(234,88,12,0.12),transparent_70%)]">
-                    <div className="mx-auto w-fit">
-                      <SkillwickBotAvatar type="droid" color="#EA580C" size={44} headphones label="Cloud sync assistant" />
-                    </div>
-                    <div className="space-y-1.5">
-                      <h3 className="text-lg font-semibold text-[#F3F5F7]">
-                        Sign in to Manage Your Saved{" "}
-                        <span className="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316]">
-                          Skillwick Library
-                        </span>
-                      </h3>
-                      <p className="text-xs text-ink-secondary max-w-md mx-auto leading-relaxed">
-                        You can still discover, rewrite, generate, and download skills as a guest. Sign in to sync versions, imports, and favorites across devices.
-                      </p>
-                    </div>
-                    <div className="pt-1 flex justify-center">
-                      <LiquidMetalButton borderRadius={10}>
-                        <Link href="/auth" className={buttonVariants({ size: "sm" })}>
-                          Sign in / Create Account
-                        </Link>
-                      </LiquidMetalButton>
-                    </div>
-                  </div>
-                </FloatingWindow>
+                <BotEmptyPanel
+                  botType="droid"
+                  botColor="#EA580C"
+                  headphones
+                  botLabel="Cloud sync assistant"
+                  frameCaption="My Skills Sync"
+                  title="Sign in to save your Skillwick library"
+                  description="You can still browse, generate, and download skills as a guest. Sign in to sync versions, imports, and favorites across devices."
+                  meta={[
+                    { label: "Access", value: "Guest ok" },
+                    { label: "Cloud sync", value: "Optional" },
+                    { label: "Export", value: ".md / .zip" },
+                  ]}
+                  actions={
+                    <LiquidMetalButton borderRadius={10}>
+                      <Link href="/auth" className={buttonVariants({ size: "sm" })}>
+                        Sign in / Create Account
+                      </Link>
+                    </LiquidMetalButton>
+                  }
+                />
               ) : (
                 <>
                   <FloatingWindow
@@ -1675,28 +1689,25 @@ export function SkillsHubClient({
                       ))}
                     </div>
                   ) : filteredMySkills.length === 0 ? (
-                    <FloatingWindow showDots={false} animateIn={false} title="Skill Library">
-                      <div className="p-10 text-center space-y-3">
-                        <p className="text-sm font-medium text-ink">
-                          No skills found in this view yet.
-                        </p>
-                        <div className="flex flex-wrap justify-center gap-2">
-                          <Button
-                            size="sm"
-                            onClick={() => selectSection("discover")}
-                          >
-                            Discover &amp; Customize
+                    <BotEmptyPanel
+                      botType="droid"
+                      botColor="#F59E0B"
+                      headphones
+                      botLabel="My skills library bot"
+                      frameCaption="Empty Library"
+                      title="No saved skills here yet"
+                      description="Save a skill from Discover Skills, import from GitHub, or generate your own custom SKILL.md pack."
+                      actions={
+                        <>
+                          <Button size="sm" onClick={() => selectSection("discover")}>
+                            Discover Skills
                           </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => selectSection("generator")}
-                          >
+                          <Button size="sm" variant="outline" onClick={() => selectSection("generator")}>
                             Generate New Skill
                           </Button>
-                        </div>
-                      </div>
-                    </FloatingWindow>
+                        </>
+                      }
+                    />
                   ) : (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       {filteredMySkills.map(renderSavedSkillCard)}

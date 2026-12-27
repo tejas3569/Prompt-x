@@ -37,6 +37,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { BotEmptyPanel } from "@/components/motion/BotEmptyPanel";
 import { PromptDetailModal } from "@/components/studio/PromptDetailModal";
 import { GooeyPills } from "@/components/motion/GooeyPills";
 import { Button } from "@/components/ui/Button";
@@ -602,22 +603,25 @@ export function PromptLibraryPanel({
 
       {/* 4. Spacious, Easy-to-Read Prompt Cards (3 per row on desktop) */}
       {catalogResult.items.length === 0 ? (
-        <div className="rounded-2xl border border-border-subtle bg-surface p-12 text-center space-y-3">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-border-subtle bg-elevated text-ink-muted">
-            {onlySaved ? <Bookmark className="h-5 w-5" /> : <Search className="h-5 w-5" />}
-          </div>
-          <h3 className="text-base font-semibold text-ink">
-            {onlySaved ? "No saved prompts yet" : "No prompts found"}
-          </h3>
-          <p className="mx-auto max-w-sm text-sm text-ink-secondary">
-            {onlySaved
-              ? "Tap the bookmark icon on any prompt you like to keep it here."
-              : "Try a simpler word or clear your filters to browse all prompts."}
-          </p>
-          <Button size="sm" variant="outline" onClick={resetAll}>
-            Show all prompts
-          </Button>
-        </div>
+        <BotEmptyPanel
+          botType={onlySaved ? "droid" : "clover"}
+          botColor={onlySaved ? "#F59E0B" : "#EA580C"}
+          headphones={onlySaved}
+          glasses={!onlySaved ? "round" : "none"}
+          botLabel={onlySaved ? "Saved prompts bot" : "Prompt search bot"}
+          frameCaption={onlySaved ? "Saved Prompts" : "Prompt Search"}
+          title={onlySaved ? "No saved prompts yet" : "No prompts found"}
+          description={
+            onlySaved
+              ? "Tap the bookmark icon on any prompt you like to keep it here for quick reuse."
+              : "Try a simpler keyword or clear your filters to browse every prompt."
+          }
+          actions={
+            <Button size="sm" variant="outline" onClick={resetAll}>
+              Show all prompts
+            </Button>
+          }
+        />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
           {catalogResult.items.map((item) => {

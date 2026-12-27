@@ -31,6 +31,7 @@ import {
 } from "@/components/skills/SkillQualityBadge";
 import { scanSkillSafety } from "@/lib/skills/parser";
 import { evaluateSkillQualityDeterministic } from "@/lib/skills/quality";
+import { BotEmptyPanel } from "@/components/motion/BotEmptyPanel";
 import { CopyMorph } from "@/components/motion/CopyMorph";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
@@ -266,26 +267,41 @@ export function SkillDetailClient({ id }: { id: string }) {
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-16 text-center space-y-4">
-        <h1 className="text-2xl font-bold text-ink">Sign in Required</h1>
-        <p className="text-sm text-ink-secondary">
-          Sign in to open, edit, version, and manage saved skills in your Skillwick library.
-        </p>
-        <Link href="/auth" className={buttonVariants()}>
-          Sign in
-        </Link>
+      <div className="mx-auto max-w-2xl px-4 py-12">
+        <BotEmptyPanel
+          botType="droid"
+          botColor="#EA580C"
+          headphones
+          botLabel="Skill editor bot"
+          frameCaption="Skill Editor"
+          title="Sign in to open saved skills"
+          description="Sign in to open, edit, version, and manage saved skills in your Skillwick library."
+          actions={
+            <Link href="/auth" className={buttonVariants()}>
+              Sign in
+            </Link>
+          }
+        />
       </div>
     );
   }
 
   if (error || !skill) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-16 text-center space-y-4">
-        <h1 className="text-xl font-semibold text-ink">Skill Unavailable</h1>
-        <p className="text-sm text-ink-secondary">{error ?? "Skill not found."}</p>
-        <Link href="/skills" className={buttonVariants({ variant: "outline" })}>
-          Back to Skills Hub
-        </Link>
+      <div className="mx-auto max-w-2xl px-4 py-12">
+        <BotEmptyPanel
+          botType="mech"
+          botColor="#38BDF8"
+          botLabel="Skill lookup bot"
+          frameCaption="Not Found"
+          title="Skill unavailable"
+          description={error ?? "We couldn't find that saved skill."}
+          actions={
+            <Link href="/skills" className={buttonVariants({ variant: "outline" })}>
+              Back to Skills Hub
+            </Link>
+          }
+        />
       </div>
     );
   }

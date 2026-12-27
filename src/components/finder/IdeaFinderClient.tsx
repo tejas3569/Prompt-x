@@ -27,9 +27,9 @@ import {
   X,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
+import { BotEmptyPanel } from "@/components/motion/BotEmptyPanel";
 import { GooeyPills } from "@/components/motion/GooeyPills";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
-import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import {
   downloadSkillMarkdownFile,
@@ -941,69 +941,30 @@ export function IdeaFinderClient() {
               </div>
             </div>
 
-            {/* Right Sidebar — Realistic Live Output Preview + 3-Step Summary */}
-            <aside className="lg:col-span-4 flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-[linear-gradient(165deg,rgba(16,21,28,0.96)_0%,rgba(9,12,16,0.98)_100%)] p-5">
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#EA580C]/35 bg-[#07090B] shrink-0">
-                    <SkillwickBotAvatar
-                      type="clover"
-                      color="#EA580C"
-                      size={28}
-                      state="default"
-                      glasses="round"
-                      label="Idea matcher assistant"
-                    />
-                  </div>
-                  <div>
-                    <h2 className="text-sm font-bold text-ink">
-                      What you&apos;ll get
-                    </h2>
-                    <p className="text-xs text-ink-muted">Scans {TOTAL_SKILLS_LABEL} skills &amp; {PROMPT_LIBRARY_LABEL} prompts</p>
-                  </div>
-                </div>
-
-                {/* Clean Sample Result Preview — hairline separated, zero nested boxes */}
-                <div className="border-y border-white/[0.08] py-4 space-y-2.5">
-                  <div className="text-[11px] font-medium text-ink-muted">
-                    Example match
-                  </div>
-                  <div className="text-xs font-medium text-ink">
-                    &ldquo;Build a modern portfolio website&rdquo;
-                  </div>
-                  <div className="divide-y divide-white/[0.06] pt-1">
-                    <div className="flex items-center justify-between py-2">
-                      <span className="text-xs text-ink-secondary truncate">Editorial Portfolio Skill</span>
-                      <span className="font-mono text-xs font-medium text-emerald-400 shrink-0 ml-2">96%</span>
-                    </div>
-                    <div className="flex items-center justify-between py-2">
-                      <span className="text-xs text-ink-secondary truncate">Portfolio Design Prompt</span>
-                      <span className="font-mono text-xs font-medium text-emerald-400 shrink-0 ml-2">100%</span>
-                    </div>
-                  </div>
-                </div>
-
-                <ol className="space-y-2.5 text-xs text-ink-secondary">
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-[#F97316] shrink-0 mt-0.5" />
-                    <span>Top <strong className="text-ink">3 best Skills</strong> + Top <strong className="text-ink">3 Prompts</strong></span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-[#F97316] shrink-0 mt-0.5" />
-                    <span>Ranked up to <strong className="text-ink">100% match</strong></span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-[#F97316] shrink-0 mt-0.5" />
-                    <span>No match? Create a custom pack with <strong className="text-ink">Generate with AI</strong></span>
-                  </li>
-                </ol>
-              </div>
-
-              <div className="border-t border-white/[0.08] pt-3.5 text-[11px] text-ink-muted leading-relaxed">
-                <strong className="text-ink-secondary">Skill</strong> = reusable <span className="font-mono text-ink">SKILL.md</span> rules for your AI.
-                <br />
-                <strong className="text-[#FDBA74]">Prompt</strong> = exact text to paste &amp; run now.
-              </div>
+            {/* Right Sidebar — Clean Animated Bot Panel */}
+            <aside className="lg:col-span-4 flex">
+              <BotEmptyPanel
+                compact
+                botType="clover"
+                botColor="#EA580C"
+                glasses="round"
+                botLabel="Idea matcher assistant"
+                frameCaption="Top 3 + AI Match"
+                title="Ready to match your idea"
+                description="Tell us what you want to build or create. We scan our whole catalog and rank your best matches."
+                meta={[
+                  { label: "Skills", value: TOTAL_SKILLS_LABEL },
+                  { label: "Prompts", value: PROMPT_LIBRARY_LABEL },
+                  { label: "Output", value: "Top 3 each" },
+                ]}
+                tip={
+                  <>
+                    <strong className="text-ink">Skill</strong> = reusable <span className="font-mono text-ink">SKILL.md</span> rules.{" "}
+                    <strong className="text-ink">Prompt</strong> = text to paste &amp; run.
+                  </>
+                }
+                className="w-full"
+              />
             </aside>
           </motion.section>
         )}

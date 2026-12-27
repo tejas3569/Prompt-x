@@ -9,12 +9,12 @@ import {
   Copy,
   FileCode2,
   Heart,
-  Layers,
   Search,
   Sparkles,
   Trash2,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
+import { BotEmptyPanel } from "@/components/motion/BotEmptyPanel";
 import { GooeyPills } from "@/components/motion/GooeyPills";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
@@ -165,45 +165,47 @@ export default function DashboardPage() {
 
   if (!supabaseEnabled || !user) {
     return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-        <Card className="p-8 text-center space-y-5">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#EA580C]/35 bg-[#07090B]">
-            <SkillwickBotAvatar type="clover" color="#EA580C" size={38} state="default" glasses="round" label="Dashboard assistant" />
-          </div>
-          <div className="space-y-2">
-            <h1 className="text-2xl font-bold text-ink">
-              {supabaseEnabled
-                ? "Sign in to access your Dashboard"
-                : "Supabase Database Setup Required for Saved History"}
-            </h1>
-            <p className="text-sm text-ink-secondary max-w-lg mx-auto leading-relaxed">
-              {supabaseEnabled
-                ? "Track your enhanced prompts, organize favorites, and revisit your saved library anytime."
-                : "Prompt Studio works right away without a database. To unlock user authentication, saved prompts, and favorites, add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local and run supabase/schema.sql."}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            {supabaseEnabled && (
+      <div className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6 lg:px-8">
+        <BotEmptyPanel
+          botType="clover"
+          botColor="#EA580C"
+          glasses="round"
+          botLabel="Dashboard assistant"
+          frameCaption="Dashboard"
+          title={
+            supabaseEnabled
+              ? "Sign in to access your Dashboard"
+              : "Database setup needed for saved history"
+          }
+          description={
+            supabaseEnabled
+              ? "Track your enhanced prompts, organize favorites, and revisit your saved library anytime."
+              : "Prompt Studio works right away without a database. Add Supabase keys to .env.local to save prompts and favorites."
+          }
+          actions={
+            <>
+              {supabaseEnabled && (
+                <LiquidMetalButton borderRadius={12}>
+                  <Link href="/auth" className={buttonVariants({ size: "lg" })}>
+                    Sign in / Create Account
+                  </Link>
+                </LiquidMetalButton>
+              )}
               <LiquidMetalButton borderRadius={12}>
-                <Link href="/auth" className={buttonVariants({ size: "lg" })}>
-                  Sign in / Create Account
+                <Link
+                  href="/studio"
+                  className={buttonVariants({
+                    size: "lg",
+                    variant: supabaseEnabled ? "outline" : "primary",
+                  })}
+                >
+                  <Sparkles className="h-4 w-4" />
+                  Open Prompt Studio
                 </Link>
               </LiquidMetalButton>
-            )}
-            <LiquidMetalButton borderRadius={12}>
-              <Link
-                href="/studio"
-                className={buttonVariants({
-                  size: "lg",
-                  variant: supabaseEnabled ? "outline" : "primary",
-                })}
-              >
-                <Sparkles className="h-4 w-4" />
-                Open Prompt Studio
-              </Link>
-            </LiquidMetalButton>
-          </div>
-        </Card>
+            </>
+          }
+        />
       </div>
     );
   }
@@ -361,23 +363,25 @@ export default function DashboardPage() {
           <Skeleton className="h-52 rounded-2xl" />
         </div>
       ) : filteredPrompts.length === 0 ? (
-        <Card className="p-10 text-center space-y-3">
-          <Layers className="mx-auto h-10 w-10 text-ink-muted" />
-          <h2 className="text-lg font-semibold text-ink">
-            No matching prompts yet
-          </h2>
-          <p className="text-sm text-ink-secondary max-w-md mx-auto">
-            {prompts.length === 0
-              ? "Enhance your first idea in the Prompt Studio and it will appear here automatically."
-              : "Try clearing your search filter or switching tabs."}
-          </p>
-          <div className="pt-2">
+        <BotEmptyPanel
+          botType="clover"
+          botColor="#F59E0B"
+          glasses="round"
+          botLabel="Prompt history bot"
+          frameCaption="Saved Prompts"
+          title="No matching prompts yet"
+          description={
+            prompts.length === 0
+              ? "Enhance your first idea in Prompt Studio and it will appear here automatically."
+              : "Try clearing your search filter or switching tabs."
+          }
+          actions={
             <Link href="/studio" className={buttonVariants()}>
               <Sparkles className="h-4 w-4" />
               Go to Prompt Studio
             </Link>
-          </div>
-        </Card>
+          }
+        />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {filteredPrompts.map((item, idx) => (
