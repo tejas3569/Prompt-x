@@ -114,12 +114,40 @@ export const openAIProvider: AIProvider = {
           Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(55_000),
+        signal: AbortSignal.timeout(26_000),
       });
     };
 
     let usedModel = primaryModel;
     let response = await callOnce(usedModel);
+
+    // If an OpenAI-compatible provider rejects response_format: json_object (400/422), retry without it
+    if (!expectsXml && (response.status === 400 || response.status === 422)) {
+      const errPeek = await response.text().catch(() => "");
+      if (errPeek.toLowerCase().includes("response_format") || errPeek.toLowerCase().includes("json")) {
+        response = await fetch(`${baseUrl}/chat/completions`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            model: usedModel,
+            temperature: input.temperature,
+            max_tokens: input.maxTokens,
+            messages: [
+              { role: "system", content: input.systemPrompt },
+              { role: "user", content: input.userPrompt },
+            ],
+          }),
+          signal: AbortSignal.timeout(26_000),
+        });
+      } else {
+        throw new Error(
+          `OpenAI API error (${response.status} via ${host}): ${errPeek.slice(0, 300) || response.statusText}`
+        );
+      }
+    }
 
     if (response.status === 404 && host.includes("groq.com")) {
       const errPeek = await response.text().catch(() => "");

@@ -60,7 +60,7 @@ export const deepseekProvider: AIProvider = {
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(55_000),
+      signal: AbortSignal.timeout(26_000),
     });
 
     if (!response.ok) {

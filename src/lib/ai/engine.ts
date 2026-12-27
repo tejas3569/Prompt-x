@@ -74,6 +74,7 @@ export const enhancePromptWithAI: EnhancePromptHandler = async (
     // Avoid leaking sensitive credentials in error messages
     const safeMsg = rawMsg
       .replace(/sk-[a-zA-Z0-9_-]+/g, "[REDACTED]")
+      .replace(/gsk_[a-zA-Z0-9_-]+/g, "[REDACTED]")
       .replace(/AIza[a-zA-Z0-9_-]+/g, "[REDACTED]")
       .replace(/AQ\.[a-zA-Z0-9_-]+/g, "[REDACTED]");
 
@@ -82,7 +83,7 @@ export const enhancePromptWithAI: EnhancePromptHandler = async (
         ok: false,
         code: "PROVIDER_ERROR",
         status: 502,
-        message: `${provider.label} rejected requests from this server's hosting region ("User location is not supported for the API use").`,
+        message: "A configured AI provider rejected requests from this server's hosting region.",
         setupHint:
           "Host the app in a supported region (such as Vercel US/EU), or configure an OpenAI-compatible provider (OpenAI, OpenRouter, Groq) or Anthropic/DeepSeek in .env.local.",
       };
@@ -92,7 +93,7 @@ export const enhancePromptWithAI: EnhancePromptHandler = async (
       ok: false,
       code: "PROVIDER_ERROR",
       status: 502,
-      message: `Unable to reach ${provider.label} right now: ${safeMsg}`,
+      message: `All configured AI providers failed right now: ${safeMsg}`,
     };
   }
 };

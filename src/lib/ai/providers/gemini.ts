@@ -206,14 +206,14 @@ export const geminiProvider: AIProvider = {
     }
 
     const primaryModel = this.getModel();
-    const deadline = Date.now() + 52_000;
+    const deadline = Date.now() + 26_000;
 
-    // 1. Try configured primary model (with 16s timeout so we still have budget to fall back)
+    // 1. Try configured primary model (with 12s timeout so fallback providers still fit inside Vercel 60s budget)
     const primaryAttempt = await callGeminiModel(
       apiKey,
       primaryModel,
       input,
-      16_000,
+      12_000,
       true
     );
 

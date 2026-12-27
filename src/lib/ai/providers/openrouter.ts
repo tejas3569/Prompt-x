@@ -67,7 +67,7 @@ export const openRouterProvider: AIProvider = {
       method: "POST",
       headers,
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(55_000),
+      signal: AbortSignal.timeout(26_000),
     });
 
     // Some free community models on OpenRouter reject response_format: json_object; retry without it
@@ -77,7 +77,7 @@ export const openRouterProvider: AIProvider = {
         method: "POST",
         headers,
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(55_000),
+        signal: AbortSignal.timeout(26_000),
       });
     }
 

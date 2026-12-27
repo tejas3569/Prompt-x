@@ -75,7 +75,7 @@ export function resolveProviderChain(): AIProvider[] {
     return typeof until === "number" && until > now;
   };
 
-  if (!isCoolingDown(primary.name) || preferred === primary.name) {
+  if (!isCoolingDown(primary.name)) {
     chain.push(primary);
   }
 
@@ -90,11 +90,49 @@ export function resolveProviderChain(): AIProvider[] {
     }
   }
 
+  // If every configured provider is cooling down, fall back to primary (then others) so requests still attempt recovery
   if (chain.length === 0) {
+    chain.push(primary);
+    for (const name of AUTO_ORDER) {
+      const candidate = PROVIDERS[name];
+      if (candidate.name !== primary.name && candidate.isConfigured()) {
+        chain.push(candidate);
+      }
+    }
+  }
+
+  // Keep preferred provider as final last-resort fallback if it was skipped due to cooldown
+  if (preferred === primary.name && !chain.some((p) => p.name === primary.name)) {
     chain.push(primary);
   }
 
   return chain;
+}
+
+function redactSecretTokens(raw: string): string {
+  return raw
+    .replace(/sk-[a-zA-Z0-9_-]+/g, "[REDACTED]")
+    .replace(/gsk_[a-zA-Z0-9_-]+/g, "[REDACTED]")
+    .replace(/AIza[a-zA-Z0-9_-]+/g, "[REDACTED]")
+    .replace(/AQ\.[a-zA-Z0-9_-]+/g, "[REDACTED]");
+}
+
+function shouldCoolDownProvider(msg: string): boolean {
+  const lower = msg.toLowerCase();
+  return (
+    msg.includes("429") ||
+    msg.includes("402") ||
+    msg.includes("403") ||
+    msg.includes("401") ||
+    lower.includes("quota") ||
+    lower.includes("rate") ||
+    lower.includes("credit balance") ||
+    lower.includes("insufficient balance") ||
+    lower.includes("insufficient_quota") ||
+    lower.includes("billing") ||
+    msg.includes("User location is not supported") ||
+    lower.includes("api key not valid")
+  );
 }
 
 export async function completeWithFallback(
@@ -116,28 +154,18 @@ export async function completeWithFallback(
       return await provider.complete(input);
     } catch (err) {
       lastErr = err;
-      const msg = (err instanceof Error ? err.message : String(err))
-        .replace(/sk-[a-zA-Z0-9_-]+/g, "[REDACTED]")
-        .replace(/gsk_[a-zA-Z0-9_-]+/g, "[REDACTED]")
-        .replace(/AIza[a-zA-Z0-9_-]+/g, "[REDACTED]");
+      const msg = redactSecretTokens(err instanceof Error ? err.message : String(err));
       console.warn(
         `[AI Fallback] Provider "${provider.name}" (${provider.getModel()}) failed; trying next provider. Reason: ${msg.slice(0, 220)}`
       );
-      if (
-        msg.includes("429") ||
-        msg.toLowerCase().includes("quota") ||
-        msg.toLowerCase().includes("rate") ||
-        msg.includes("User location is not supported") ||
-        msg.includes("403") ||
-        msg.includes("401")
-      ) {
+      if (shouldCoolDownProvider(msg)) {
         providerCooldownUntil.set(provider.name, Date.now() + COOLDOWN_MS);
       }
     }
   }
 
   throw lastErr instanceof Error
-    ? lastErr
+    ? new Error(redactSecretTokens(lastErr.message))
     : new Error("All configured AI providers failed.");
 }
 

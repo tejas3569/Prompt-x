@@ -641,7 +641,8 @@ export async function runSkillToolWithAI(
         input.targetAgent
       );
       try {
-        const completion = await completeWithFallback(
+        let timerId: ReturnType<typeof setTimeout> | undefined;
+        const aiPromise = completeWithFallback(
           {
             systemPrompt: `You are a strict principal AI agent auditor evaluating SKILL.md quality for ${input.targetAgent}. Score honestly (0-100): penalize vague/unmeasurable rules (like 'write clean code' or 'ensure quality'), missing boundary non-goals, missing concrete examples, missing verification steps, or unsafe shell commands. Reward falsifiable rules, crisp triggers, phased workflows, real code/output examples, and safe guardrails. Return ONLY JSON: { "overallScore": 0-100, "dimensions": { "clarity": 0-100, "triggerPrecision": 0-100, "workflowDepth": 0-100, "examplesCoverage": 0-100, "safetyHygiene": 0-100 }, "strengths": ["specific strength"], "gaps": ["specific weakness"], "recommendations": ["concrete edit to fix a gap"] }`,
             userPrompt: `Skill: ${input.name}\n\n${input.skillMd.slice(0, 15000)}`,
@@ -650,6 +651,12 @@ export async function runSkillToolWithAI(
           },
           providerOverride
         );
+        const timeoutPromise = new Promise<never>((_, reject) => {
+          timerId = setTimeout(() => reject(new Error("Analyzer AI budget exceeded")), 18_000);
+        });
+        const completion = await Promise.race([aiPromise, timeoutPromise]).finally(() => {
+          if (timerId) clearTimeout(timerId);
+        });
         const json = extractJsonObject(completion.rawText);
         if (!json) {
           return { ok: true, data: baseline };

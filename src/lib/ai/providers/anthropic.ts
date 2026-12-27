@@ -4,22 +4,33 @@ import type {
   AIProviderCompletionResult,
 } from "@/lib/ai/types";
 
+function cleanEnv(raw?: string): string {
+  const s = (raw ?? "").trim();
+  if (
+    (s.startsWith('"') && s.endsWith('"')) ||
+    (s.startsWith("'") && s.endsWith("'"))
+  ) {
+    return s.slice(1, -1).trim();
+  }
+  return s;
+}
+
 export const anthropicProvider: AIProvider = {
   name: "anthropic",
   label: "Anthropic Claude",
 
   isConfigured(): boolean {
-    return Boolean(process.env.ANTHROPIC_API_KEY?.trim());
+    return Boolean(cleanEnv(process.env.ANTHROPIC_API_KEY));
   },
 
   getModel(): string {
-    return process.env.ANTHROPIC_MODEL?.trim() || "claude-3-5-haiku-latest";
+    return cleanEnv(process.env.ANTHROPIC_MODEL) || "claude-3-5-haiku-latest";
   },
 
   async complete(
     input: AIProviderCompletionInput
   ): Promise<AIProviderCompletionResult> {
-    const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
+    const apiKey = cleanEnv(process.env.ANTHROPIC_API_KEY);
     if (!apiKey) {
       throw new Error("ANTHROPIC_API_KEY is not configured.");
     }
@@ -40,7 +51,7 @@ export const anthropicProvider: AIProvider = {
         system: input.systemPrompt,
         messages: [{ role: "user", content: input.userPrompt }],
       }),
-      signal: AbortSignal.timeout(55_000),
+      signal: AbortSignal.timeout(26_000),
     });
 
     if (!response.ok) {
