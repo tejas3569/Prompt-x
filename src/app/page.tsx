@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Compass } from "lucide-react";
 import { SkillGridIcon, WickSparkIcon } from "@/components/icons/SkillwickIcons";
 import { HeroFluxBackground } from "@/components/FluxLines/HeroFluxBackground";
 import {
@@ -77,15 +78,24 @@ export default function HomePage() {
             />
           </h1>
 
-          <p className="mx-auto mt-2.5 xl:mt-3.5 max-w-[60ch] text-sm sm:text-[15px] xl:text-base text-ink-secondary leading-relaxed">
-            Pick from {TOTAL_SKILLS_LABEL} audited AI agent skills, generate portable SKILL.md packs, and convert short notes into structured prompts for ChatGPT, Claude, Cursor, Gemini, and DeepSeek.
+          <p className="mx-auto mt-2.5 xl:mt-3.5 max-w-2xl text-sm sm:text-[15px] xl:text-base text-ink-secondary leading-relaxed">
+            Describe what you need — get the best AI skills and copy-ready prompts in seconds.
           </p>
 
-          <div className="mt-3.5 xl:mt-5 flex flex-wrap items-center justify-center gap-3 w-full">
+          <div className="mt-4 xl:mt-5 mx-auto flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-3 w-full">
+            <LiquidMetalButton borderRadius={12}>
+              <Link
+                href="/finder"
+                className="inline-flex min-w-[224px] sm:min-w-0 min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#EA580C] bg-[#EA580C] px-5 py-2 text-sm font-semibold text-[#F3F5F7] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] hover:bg-[#F97316] active:translate-y-0 active:scale-[0.985] whitespace-nowrap"
+              >
+                <Compass className="h-4 w-4 text-[#FDBA74] shrink-0" />
+                <span>Try Idea Matcher</span>
+              </Link>
+            </LiquidMetalButton>
             <LiquidMetalButton borderRadius={12}>
               <Link
                 href="/skills"
-                className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-[#EA580C] bg-[#EA580C] px-5 py-2 text-sm font-semibold text-[#F3F5F7] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] hover:bg-[#F97316] active:translate-y-0 active:scale-[0.985] whitespace-nowrap"
+                className="inline-flex min-w-[224px] sm:min-w-0 min-h-[44px] items-center justify-center gap-2 rounded-xl border border-transparent bg-[#0E1216] px-5 py-2 text-sm font-semibold text-[#F3F5F7] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] hover:bg-[#14191F] active:translate-y-0 active:scale-[0.985] whitespace-nowrap"
               >
                 <SkillGridIcon className="h-4 w-4 shrink-0" />
                 <span>Explore Skills Hub</span>
@@ -94,7 +104,7 @@ export default function HomePage() {
             <LiquidMetalButton borderRadius={12}>
               <Link
                 href="/studio"
-                className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-transparent bg-[#0E1216] px-5 py-2 text-sm font-semibold text-[#F3F5F7] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] hover:bg-[#14191F] active:translate-y-0 active:scale-[0.985] whitespace-nowrap"
+                className="inline-flex min-w-[224px] sm:min-w-0 min-h-[44px] items-center justify-center gap-2 rounded-xl border border-transparent bg-[#0E1216] px-5 py-2 text-sm font-semibold text-[#F3F5F7] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] hover:bg-[#14191F] active:translate-y-0 active:scale-[0.985] whitespace-nowrap"
               >
                 <WickSparkIcon className="h-4 w-4 text-[#FFC63E] shrink-0" />
                 <span>Open Skillwick Studio</span>
