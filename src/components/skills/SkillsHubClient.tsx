@@ -72,6 +72,7 @@ const SkillToolsPanel = dynamic(
     ),
   }
 );
+import { GooeyPills } from "@/components/motion/GooeyPills";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { SkillwickBotRoster } from "@/components/motion/SkillwickBotAvatar";
 import { Badge } from "@/components/ui/Badge";
@@ -913,23 +914,12 @@ export function SkillsHubClient({
               className="lg:shadow-md"
             >
               <div className="p-2.5">
-                <nav aria-label="Skills Hub Navigation" className="rounded-xl border border-border-subtle bg-elevated/35 p-1.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
-                    {SIDEBAR_ITEMS.map((item) => {
-                      const active = section === item.id;
-                      const isAiHighlight =
-                        (item.id === "generator" || item.id === "tools") && !active;
-                      const tabBtn = (
-                        <button
-                          type="button"
-                          onClick={() => selectSection(item.id)}
-                          className={`relative w-full min-w-0 flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-2 text-[11px] sm:text-xs font-medium transition-colors text-left ${
-                            active
-                              ? "bg-[#CC5500]/15 text-[#CC5500] border border-[#CC5500]/30"
-                              : isAiHighlight
-                                ? "border border-[#FFC63E]/55 bg-[#FFC63E]/12 text-[#FFC63E] hover:bg-[#FFC63E]/20 font-semibold shadow-sm shadow-[#FFC63E]/10"
-                                : "text-ink-secondary hover:bg-elevated/60 hover:text-ink border border-transparent"
-                          }`}
-                        >
+                <nav aria-label="Skills Hub Navigation">
+                  <GooeyPills<HubSection>
+                    items={SIDEBAR_ITEMS.map((item) => ({
+                      id: item.id,
+                      label: (
+                        <span className="w-full min-w-0 flex items-center justify-between gap-1.5 text-left">
                           <span className="flex items-center gap-1.5 min-w-0">
                             <span className="shrink-0">{item.icon}</span>
                             <span className="truncate">{item.label}</span>
@@ -949,11 +939,17 @@ export function SkillsHubClient({
                               {mySkills.length}
                             </span>
                           )}
-                        </button>
-                      );
-
-                      return <React.Fragment key={item.id}>{tabBtn}</React.Fragment>;
-                    })}
+                        </span>
+                      ),
+                    }))}
+                    activeId={section}
+                    onSelect={selectSection}
+                    fill="#EA580C"
+                    radius={10}
+                    className="rounded-xl border border-border-subtle bg-elevated/35 p-1.5"
+                    itemsClassName="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5"
+                    buttonClassName="w-full rounded-[10px] px-2.5 py-2 text-[11px] sm:text-xs font-medium"
+                  />
                 </nav>
               </div>
             </FloatingWindow>

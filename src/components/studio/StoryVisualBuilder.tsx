@@ -500,28 +500,19 @@ export function StoryVisualBuilder({
               Paste into
             </h3>
 
-            <div className="flex flex-wrap gap-1.5">
-              {toolOptions.map((tool) => {
-                const active = activeToolId === tool.id;
-                return (
-                  <button
-                    key={tool.id}
-                    type="button"
-                    onClick={() =>
-                      isImage ? setImageTool(tool.id) : setVideoTool(tool.id)
-                    }
-                    className={cn(
-                      "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
-                      active
-                        ? "border-[#EA580C] bg-[#EA580C] text-white"
-                        : "border-border-subtle bg-[#07090B] text-ink-secondary hover:border-border-strong hover:text-ink"
-                    )}
-                  >
-                    {tool.shortLabel}
-                  </button>
-                );
-              })}
-            </div>
+            <GooeyPills<VisualAIToolId>
+              items={toolOptions.map((tool) => ({
+                id: tool.id,
+                label: tool.shortLabel,
+              }))}
+              activeId={activeToolId}
+              onSelect={(id) => (isImage ? setImageTool(id) : setVideoTool(id))}
+              fill="#EA580C"
+              radius={8}
+              className="rounded-xl border border-border-subtle bg-[#07090B] p-1"
+              itemsClassName="flex flex-wrap gap-1"
+              buttonClassName="rounded-lg px-3 py-1.5 text-xs font-medium"
+            />
           </div>
 
           {/* Step 3: Core Settings Only (Clean & Uncluttered) */}

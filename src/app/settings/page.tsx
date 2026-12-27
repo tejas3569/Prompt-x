@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Save, Shield, User as UserIcon } from "lucide-react";
 import { useApp } from "@/components/providers/AppProviders";
+import { GooeyPills } from "@/components/motion/GooeyPills";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { Badge } from "@/components/ui/Badge";
@@ -193,20 +194,24 @@ export default function SettingsPage() {
                       ))}
                     </Select>
 
-                    <Select
-                      label="Default Detail"
-                      value={defaultDetail}
-                      onChange={(e) =>
-                        setDefaultDetail(e.target.value as OutputDetailLevel)
-                      }
-                      disabled={loadingProfile}
-                    >
-                      {OUTPUT_DETAIL_LEVELS.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.label}
-                        </option>
-                      ))}
-                    </Select>
+                    <div className="space-y-1.5">
+                      <span className="block text-xs font-medium uppercase tracking-wider text-ink-secondary">
+                        Default Detail
+                      </span>
+                      <GooeyPills<OutputDetailLevel>
+                        items={OUTPUT_DETAIL_LEVELS.map((d) => ({
+                          id: d.id,
+                          label: d.label,
+                        }))}
+                        activeId={defaultDetail}
+                        onSelect={setDefaultDetail}
+                        fill="#EA580C"
+                        radius={8}
+                        className="rounded-xl border border-border-subtle bg-elevated/60 p-1"
+                        itemsClassName="grid grid-cols-3 gap-1"
+                        buttonClassName="w-full rounded-lg py-1.5 text-xs font-medium"
+                      />
+                    </div>
                   </div>
                 </>
               )}

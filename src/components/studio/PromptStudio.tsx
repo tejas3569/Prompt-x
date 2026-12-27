@@ -753,24 +753,35 @@ export function PromptStudio() {
               <WindowDots />
               <span className="text-xs font-semibold text-ink">Composer</span>
             </div>
-            <div className="inline-flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5">
-              {(["create", "improve"] as const).map((wf) => (
-                <button
-                  key={wf}
-                  type="button"
-                  onClick={() => setWorkflowType(wf)}
-                  className={cn(
-                    "inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-all cursor-pointer",
-                    workflowType === wf
-                      ? "bg-[#EA580C] text-white shadow-sm"
-                      : "text-ink-muted hover:text-ink"
-                  )}
-                >
-                  {wf === "create" ? <Sparkles className="h-3 w-3" /> : <Wand2 className="h-3 w-3" />}
-                  {wf === "create" ? "New Idea" : "Improve Draft"}
-                </button>
-              ))}
-            </div>
+            <GooeyPills<"create" | "improve">
+              items={[
+                {
+                  id: "create",
+                  label: (
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                      <Sparkles className="h-3 w-3" />
+                      New Idea
+                    </span>
+                  ),
+                },
+                {
+                  id: "improve",
+                  label: (
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                      <Wand2 className="h-3 w-3" />
+                      Improve Draft
+                    </span>
+                  ),
+                },
+              ]}
+              activeId={workflowType}
+              onSelect={setWorkflowType}
+              fill="#EA580C"
+              radius={6}
+              className="rounded-lg border border-white/10 bg-white/[0.03] p-0.5"
+              itemsClassName="flex items-center gap-0.5"
+              buttonClassName="rounded-md px-2.5 py-1 text-[11px] font-semibold"
+            />
           </div>
 
           <div className="p-4 sm:p-5 space-y-4">
@@ -824,38 +835,33 @@ export function PromptStudio() {
             ))}
           </div>
 
-          {/* Target AI App — Tactile Pills */}
+          {/* Target AI App — Liquid Bubble Pills */}
           <div className="space-y-1.5">
             <span className="block text-[10px] font-mono uppercase tracking-wider text-ink-muted">
               Target AI Platform
             </span>
-            <div className="flex flex-wrap gap-1.5">
-              {AI_PLATFORMS.map((p) => {
-                const active = platform === p.id;
+            <GooeyPills<AIPlatformTarget>
+              items={AI_PLATFORMS.map((p) => {
                 const shortName = p.label
                   .replace("Google ", "")
                   .replace("Microsoft ", "")
                   .replace(" AI", "");
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setPlatform(p.id)}
-                    className={cn(
-                      "rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all cursor-pointer",
-                      active
-                        ? "border-[#EA580C] bg-[#EA580C]/18 text-[#FDBA74]"
-                        : "border-white/[0.09] bg-[#07090B]/80 text-ink-secondary hover:border-white/25 hover:text-ink"
-                    )}
-                  >
-                    {shortName === "Universal" ? "Any AI" : shortName}
-                  </button>
-                );
+                return {
+                  id: p.id,
+                  label: shortName === "Universal" ? "Any AI" : shortName,
+                };
               })}
-            </div>
+              activeId={platform}
+              onSelect={setPlatform}
+              fill="#EA580C"
+              radius={8}
+              className="rounded-xl border border-white/[0.09] bg-[#07090B]/85 p-1"
+              itemsClassName="flex flex-wrap gap-1"
+              buttonClassName="rounded-lg px-2.5 py-1.5 text-xs font-medium"
+            />
           </div>
 
-          {/* Style Mode — Tactile Pills */}
+          {/* Style Mode — Liquid Bubble Pills */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
@@ -865,26 +871,19 @@ export function PromptStudio() {
                 {activeModeDef.shortLabel}
               </span>
             </div>
-            <div className="flex flex-wrap gap-1.5">
-              {ENHANCEMENT_MODES.map((m) => {
-                const active = mode === m.id;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setMode(m.id)}
-                    className={cn(
-                      "rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all cursor-pointer",
-                      active
-                        ? "border-[#EA580C] bg-[#EA580C] text-white"
-                        : "border-white/[0.09] bg-[#07090B]/80 text-ink-secondary hover:border-white/25 hover:text-ink"
-                    )}
-                  >
-                    {m.shortLabel}
-                  </button>
-                );
-              })}
-            </div>
+            <GooeyPills<EnhancementMode>
+              items={ENHANCEMENT_MODES.map((m) => ({
+                id: m.id,
+                label: m.shortLabel,
+              }))}
+              activeId={mode}
+              onSelect={setMode}
+              fill="#EA580C"
+              radius={8}
+              className="rounded-xl border border-white/[0.09] bg-[#07090B]/85 p-1"
+              itemsClassName="flex flex-wrap gap-1"
+              buttonClassName="rounded-lg px-2.5 py-1.5 text-xs font-medium"
+            />
             <AnimatePresence mode="wait">
               <motion.p
                 key={activeModeDef.id}
