@@ -1,0 +1,392 @@
+1
+00:00:00,800 --> 00:00:03,964
+Have you ever asked an AI to build something,
+
+2
+00:00:03,964 --> 00:00:06,566
+and got back a messy, generic answer?
+
+3
+00:00:06,566 --> 00:00:10,081
+The problem usually isn't the AI. It's the prompt.
+
+4
+00:00:10,081 --> 00:00:10,503
+Today,
+
+5
+00:00:10,503 --> 00:00:14,581
+I'll show you how Skillwick AI fixes that—completely free.
+
+6
+00:00:16,381 --> 00:00:20,227
+Skillwick AI brings together structured prompts and
+
+7
+00:00:20,227 --> 00:00:23,394
+reusable AI Skills in one clean workspace.
+
+8
+00:00:23,394 --> 00:00:28,144
+Think of a prompt as a one-time message you paste into ChatGPT,
+
+9
+00:00:28,144 --> 00:00:29,501
+Claude, or Gemini.
+
+10
+00:00:29,501 --> 00:00:33,120
+An AI Skill—saved as a simple SKILL.md file—is a
+
+11
+00:00:33,120 --> 00:00:36,966
+reusable playbook of rules your AI remembers across
+
+12
+00:00:36,966 --> 00:00:37,644
+projects,
+
+13
+00:00:37,644 --> 00:00:40,509
+so results stay consistent every time.
+
+14
+00:00:42,309 --> 00:00:45,541
+Right at the top, there are only five simple pages:
+
+15
+00:00:45,541 --> 00:00:48,646
+Matcher, Studio, Prompts, Skills Hub, and Guides.
+
+16
+00:00:48,646 --> 00:00:51,307
+No clutter, and no signup needed to start.
+
+17
+00:00:51,307 --> 00:00:53,588
+Scroll down to the Start Here panel,
+
+18
+00:00:53,588 --> 00:00:57,010
+where you can click each tab to preview sample outputs
+
+19
+00:00:57,010 --> 00:00:59,291
+and jump straight to the right tool.
+
+20
+00:01:01,091 --> 00:01:03,596
+Not sure which prompt or skill to pick?
+
+21
+00:01:03,596 --> 00:01:04,752
+Open Idea Matcher.
+
+22
+00:01:04,752 --> 00:01:08,285
+Write your idea in plain words—or click a quick starter
+
+23
+00:01:08,285 --> 00:01:09,634
+like Build a website.
+
+24
+00:01:09,634 --> 00:01:13,810
+Skillwick asks a couple of simple follow-up questions about type,
+
+25
+00:01:13,810 --> 00:01:14,837
+style, and tool,
+
+26
+00:01:14,837 --> 00:01:18,113
+then returns your top three matching Skills and top
+
+27
+00:01:18,113 --> 00:01:19,591
+three matching Prompts.
+
+28
+00:01:19,591 --> 00:01:21,582
+And if nothing matches closely,
+
+29
+00:01:21,582 --> 00:01:24,216
+it can generate a custom pair right away.
+
+30
+00:01:26,216 --> 00:01:27,833
+Next is Prompt Studio.
+
+31
+00:01:27,833 --> 00:01:30,919
+Choose Enhance Idea to start from scratch,
+
+32
+00:01:30,919 --> 00:01:34,961
+or Improve Draft to sharpen a prompt you already wrote.
+
+33
+00:01:34,961 --> 00:01:38,709
+Pick your Target AI App—from Universal AI, ChatGPT,
+
+34
+00:01:38,709 --> 00:01:40,546
+Gemini, Claude, DeepSeek,
+
+35
+00:01:40,546 --> 00:01:44,001
+or Copilot—and choose one of seven style modes,
+
+36
+00:01:44,001 --> 00:01:47,087
+like Professional, Developer, or Creative.
+
+37
+00:01:47,087 --> 00:01:50,174
+Open More options for topic, length, tone,
+
+38
+00:01:50,174 --> 00:01:53,113
+and custom rules. Then copy your result,
+
+39
+00:01:53,113 --> 00:01:54,804
+review why it improved,
+
+40
+00:01:54,804 --> 00:01:57,229
+or export Markdown or text files.
+
+41
+00:01:59,229 --> 00:02:02,780
+Need images or videos? Switch to Story to Visuals.
+
+42
+00:02:02,780 --> 00:02:06,331
+Pick Images for clean photography and art prompts,
+
+43
+00:02:06,331 --> 00:02:09,314
+or Video for timed scene-by-scene scripts.
+
+44
+00:02:09,314 --> 00:02:12,724
+Choose your AI app—ChatGPT, Gemini, Claude, AGY,
+
+45
+00:02:12,724 --> 00:02:16,133
+or Any AI—then set Style, Mood, Size, and Count.
+
+46
+00:02:16,133 --> 00:02:17,340
+Right at the top,
+
+47
+00:02:17,340 --> 00:02:20,963
+click Find Skill and Prompt to grab matching visual
+
+48
+00:02:20,963 --> 00:02:22,951
+Skills and Prompts together.
+
+49
+00:02:24,851 --> 00:02:27,857
+The Prompt Library gives you over five hundred
+
+50
+00:02:27,857 --> 00:02:30,666
+ready-to-use prompts across sixteen topics,
+
+51
+00:02:30,666 --> 00:02:33,737
+from Images and Videos to Coding and Marketing.
+
+52
+00:02:33,737 --> 00:02:34,978
+Search any keyword,
+
+53
+00:02:34,978 --> 00:02:37,395
+filter by AI app or difficulty level,
+
+54
+00:02:37,395 --> 00:02:39,486
+and sort by Trending or Popular.
+
+55
+00:02:39,486 --> 00:02:42,034
+click Use Prompt to fill in the blanks,
+
+56
+00:02:42,034 --> 00:02:43,929
+switch your target app, copy,
+
+57
+00:02:43,929 --> 00:02:45,758
+and bookmark your favorites.
+
+58
+00:02:47,558 --> 00:02:48,742
+In the Skills Hub,
+
+59
+00:02:48,742 --> 00:02:52,362
+you'll find over fifteen hundred forty audited AI agent
+
+60
+00:02:52,362 --> 00:02:54,928
+skills organized into six clear panels.
+
+61
+00:02:54,928 --> 00:02:58,613
+Start in Overview to browse Featured and Trending picks.
+
+62
+00:02:58,613 --> 00:03:01,113
+Use Discover Skills to search, filter,
+
+63
+00:03:01,113 --> 00:03:02,692
+and open any skill pack.
+
+64
+00:03:02,692 --> 00:03:06,312
+AI Generator creates a custom SKILL.md from plain text.
+
+65
+00:03:06,312 --> 00:03:09,009
+Create New gives you a structured editor,
+
+66
+00:03:09,009 --> 00:03:11,707
+and My Skills stores your saved versions.
+
+67
+00:03:13,607 --> 00:03:14,720
+Inside AI Tools,
+
+68
+00:03:14,720 --> 00:03:18,058
+you get five built-in utilities for any SKILL.md
+
+69
+00:03:18,058 --> 00:03:19,588
+file—just paste yours,
+
+70
+00:03:19,588 --> 00:03:21,953
+upload a file, or load the sample.
+
+71
+00:03:21,953 --> 00:03:25,639
+Quality Analyzer scores your skill out of one hundred
+
+72
+00:03:25,639 --> 00:03:26,891
+and checks safety.
+
+73
+00:03:26,891 --> 00:03:29,325
+Skill Improver sharpens weak rules.
+
+74
+00:03:29,325 --> 00:03:32,941
+Agent Compatibility tests across nine coding agents.
+
+75
+00:03:32,941 --> 00:03:35,445
+Name Generator suggests clean names,
+
+76
+00:03:35,445 --> 00:03:39,826
+and AI Translator converts languages while keeping code intact.
+
+77
+00:03:41,726 --> 00:03:44,812
+Ready to use a skill outside the browser?
+
+78
+00:03:44,812 --> 00:03:48,274
+Open Documentation to see exact install paths.
+
+79
+00:03:48,274 --> 00:03:52,715
+Drop exported zip bundles into Claude Code's skills folder,
+
+80
+00:03:52,715 --> 00:03:54,371
+save rules for Cursor,
+
+81
+00:03:54,371 --> 00:03:59,113
+or simply copy and paste into ChatGPT Projects and Gemini Gems.
+
+82
+00:04:00,813 --> 00:04:02,286
+Rounding out the site:
+
+83
+00:04:02,286 --> 00:04:06,841
+Guides offers nine practical playbooks for popular models and modes.
+
+84
+00:04:06,841 --> 00:04:10,593
+Sign in on the auth page to unlock Dashboard history and
+
+85
+00:04:10,593 --> 00:04:11,798
+Settings defaults,
+
+86
+00:04:11,798 --> 00:04:14,076
+backed by strict privacy controls.
+
+87
+00:04:14,076 --> 00:04:17,358
+Pricing clearly marks what's free and live today,
+
+88
+00:04:17,358 --> 00:04:20,909
+and About explains the five-provider fallback engine.
+
+89
+00:04:22,709 --> 00:04:24,545
+Let's try one full example.
+
+90
+00:04:24,545 --> 00:04:27,402
+Say you want to build a portfolio website.
+
+91
+00:04:27,402 --> 00:04:29,170
+Type it into Idea Matcher,
+
+92
+00:04:29,170 --> 00:04:31,687
+pick Portfolio and Minimal and Clean,
+
+93
+00:04:31,687 --> 00:04:34,748
+and instantly you have matched design skills,
+
+94
+00:04:34,748 --> 00:04:35,700
+ready prompts,
+
+95
+00:04:35,700 --> 00:04:38,965
+and a downloadable SKILL.md pack—ready to paste.
+
+96
+00:04:40,865 --> 00:04:44,959
+Ready to get better answers from AI in less time?
+
+97
+00:04:44,959 --> 00:04:50,223
+Try Skillwick AI completely free today at promptx.kolab-org.in.
+
+98
+00:04:50,223 --> 00:04:51,894
+Thanks for watching.
+

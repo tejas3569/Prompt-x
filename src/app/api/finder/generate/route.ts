@@ -3,7 +3,6 @@ import { z } from "zod";
 import { completeWithFallback, SETUP_REQUIRED_MESSAGE } from "@/lib/ai/registry";
 import {
   buildFinderGenerateAIPrompts,
-  buildInstantGeneratedPack,
   parseFinderGeneratedAIOutput,
 } from "@/lib/finder/matcher";
 import { parseRequestJsonBody, unexpectedApiErrorResponse } from "@/lib/security/api-error";
@@ -52,7 +51,6 @@ const GenerateRequestSchema = z.object({
   outputType: z.enum(["image", "video", "both"]).optional(),
   targetAgent: TargetAgentEnum.optional(),
   targetPlatform: z.string().max(40).optional(),
-  mode: z.enum(["ai", "instant"]).optional(),
 });
 
 export async function POST(request: Request) {
@@ -95,12 +93,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Explicit deterministic Instant Blueprint path (no API key needed)
-    if (parsed.data.mode === "instant") {
-      const blueprint = buildInstantGeneratedPack(parsed.data);
-      return NextResponse.json(blueprint, { status: 200, headers: rateHeaders });
-    }
-
     const { systemPrompt, userPrompt, maxTokens } = buildFinderGenerateAIPrompts(parsed.data);
 
     let aiResult;
@@ -108,7 +100,7 @@ export async function POST(request: Request) {
       aiResult = await completeWithFallback({
         systemPrompt,
         userPrompt,
-        temperature: 0.6,
+        temperature: 0.55,
         maxTokens,
       });
     } catch (err) {
@@ -125,7 +117,7 @@ export async function POST(request: Request) {
       }
       return NextResponse.json(
         {
-          error: "Could not reach live AI right now. Try Instant Blueprint for an immediate tailored Skill + Prompt.",
+          error: "Could not reach live AI right now. Please try Generate with AI again.",
           code: "AI_FAILED",
         },
         { status: 502, headers: rateHeaders }
@@ -147,7 +139,7 @@ export async function POST(request: Request) {
     if (!structured) {
       return NextResponse.json(
         {
-          error: "AI returned an incomplete Skill + Prompt pair. Please retry or use Instant Blueprint.",
+          error: "AI returned an incomplete Skill + Prompt pair. Please retry Generate with AI.",
           code: "INVALID_JSON",
         },
         { status: 502, headers: rateHeaders }

@@ -180,19 +180,19 @@ export function LiquidMetalButton({
     const base = PRESETS[preset]?.modes.dark ?? PRESETS.chromatic.modes.dark;
     setSharedPresetMode({
       ...base,
-      speed: 2.0,
-      repetition: 2.5,
-      distortion: 0.24,
-      contour: 0.72,
-      shiftRed: 0.95,
-      shiftBlue: 0.95,
+      speed: 2.25,
+      repetition: 2.8,
+      distortion: 0.28,
+      contour: 0.78,
+      shiftRed: 1.0,
+      shiftBlue: 1.0,
     });
     setGlowConfig({
       ...GLOW_DEFAULTS,
-      baseOp: 0.62,
-      peakOp: 0.95,
-      haloOpMul: 2.35,
-      minDwellMs: 750,
+      baseOp: 0.68,
+      peakOp: 1.0,
+      haloOpMul: 2.55,
+      minDwellMs: 700,
     });
   }, [mounted, preset, webglReady]);
 
@@ -271,8 +271,8 @@ export function LiquidMetalButton({
             variant="button"
             theme="dark"
             strength={strength}
-            glowGain={1.45}
-            ringCssPx={3}
+            glowGain={1.6}
+            ringCssPx={3.2}
             innerShadow
             paused={!inView || !pageVisible}
             borderRadius={borderRadius}

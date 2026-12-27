@@ -7,10 +7,10 @@ import { Reveal } from "@/components/motion/Reveal";
 import { buttonVariants } from "@/components/ui/Button";
 import { cn } from "@/lib/utils/cn";
 
-const DESKTOP_SRC = "/video/skillwick-ad.mp4";
-const MOBILE_SRC = "/video/skillwick-ad-short.mp4";
-const DESKTOP_POSTER = "/video/skillwick-poster-wide.jpg";
-const MOBILE_POSTER = "/video/skillwick-poster-short.jpg";
+const DESKTOP_SRC = "/video/skillwick-tutorial-desktop-v2.mp4";
+const MOBILE_SRC = "/video/skillwick-tutorial-mobile-v2.mp4";
+const DESKTOP_POSTER = "/video/skillwick-tutorial-poster-desktop-v2.jpg";
+const MOBILE_POSTER = "/video/skillwick-tutorial-poster-mobile-v2.jpg";
 
 export function ShowcaseVideoSection() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -109,7 +109,7 @@ export function ShowcaseVideoSection() {
           <div className="space-y-1.5 max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#EA580C]/45 bg-[#EA580C]/10 px-3 py-1 text-[11px] font-mono font-semibold uppercase tracking-widest text-[#FF9B52]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" />
-              <span>Full 60-Second Tour</span>
+              <span>Full 5-Minute Tutorial</span>
             </div>
             <h2
               id="showcase-video-heading"
@@ -157,8 +157,8 @@ export function ShowcaseVideoSection() {
               playsInline
               preload="metadata"
               muted={muted}
-              loop
               onClick={togglePlay}
+              onEnded={() => setPlaying(false)}
               onTimeUpdate={(e) => {
                 const v = e.currentTarget;
                 if (v.duration > 0) {
@@ -168,7 +168,7 @@ export function ShowcaseVideoSection() {
               onPlay={() => setPlaying(true)}
               onPause={() => setPlaying(false)}
               className="h-full w-full object-cover cursor-pointer"
-              aria-label="Skillwick AI 60-second full product tour video"
+              aria-label="Skillwick AI 5-minute full animated tutorial video"
             />
           )}
 
@@ -178,7 +178,7 @@ export function ShowcaseVideoSection() {
               <source media="(max-width: 767px)" srcSet={MOBILE_POSTER} />
               <img
                 src={DESKTOP_POSTER}
-                alt="Skillwick AI 60-second full product tour"
+                alt="Skillwick AI 5-minute full animated tutorial"
                 className="h-full w-full object-cover"
               />
             </picture>
@@ -190,13 +190,20 @@ export function ShowcaseVideoSection() {
               type="button"
               onClick={togglePlay}
               aria-label="Play Skillwick AI tour video with sound"
-              className="group absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/25 transition-colors hover:bg-black/35 cursor-pointer"
+              className={cn(
+                "group absolute inset-0 flex flex-col items-center gap-3 bg-black/15 transition-colors hover:bg-black/25 cursor-pointer",
+                !hasStarted ? "justify-end pb-10 sm:pb-14" : "justify-center"
+              )}
             >
               <span className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-[#EA580C] text-white shadow-[0_14px_40px_rgba(234,88,12,0.5)] transition-transform duration-200 group-hover:scale-105">
                 <Play className="h-7 w-7 sm:h-8 sm:w-8 fill-current ml-1" />
               </span>
               <span className="rounded-full border border-white/15 bg-[#07090B]/85 px-3.5 py-1 text-xs font-medium text-ink backdrop-blur-sm">
-                {hasStarted ? "Resume film" : "Watch with sound · 1:00"}
+                {hasStarted
+                  ? "Resume tutorial"
+                  : isMobile
+                    ? "Watch with sound · 4:55"
+                    : "Watch with sound · 4:54"}
               </span>
             </button>
           )}

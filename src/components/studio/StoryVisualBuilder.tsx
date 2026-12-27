@@ -23,7 +23,6 @@ import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import {
-  buildTemplateStoryboard,
   IMAGE_AI_TOOLS,
   IMAGE_FRAMING_OPTIONS,
   IMAGE_STORY_EXAMPLES,
@@ -293,16 +292,6 @@ export function StoryVisualBuilder({
     includeNegative,
   });
 
-  const handleUseTemplate = () => {
-    if (story.trim().length < 10) {
-      onToast("Please describe your idea in at least a short sentence.", "error");
-      return;
-    }
-    setErrorMsg(null);
-    setResult(buildTemplateStoryboard(buildPayload()));
-    onToast(`Ready! Paste these into ${activeToolMeta.shortLabel}.`, "success");
-  };
-
   const handleGenerate = async () => {
     if (story.trim().length < 10) {
       onToast("Please describe your idea in at least 10 characters.", "error");
@@ -323,7 +312,7 @@ export function StoryVisualBuilder({
       if (!parsed.ok || !parsed.data) {
         setErrorMsg(
           parsed.error ??
-            "Live AI is unavailable right now. You can use the Instant Template button below."
+            "Live AI is unavailable right now. Please try generating again."
         );
         return;
       }
@@ -332,7 +321,7 @@ export function StoryVisualBuilder({
       onToast(`Prompts ready for ${activeToolMeta.shortLabel}!`, "success");
     } catch {
       setErrorMsg(
-        "Could not connect right now. Try again or use Instant Template below."
+        "Could not connect right now. Please try again."
       );
     } finally {
       setLoading(false);
@@ -774,25 +763,17 @@ export function StoryVisualBuilder({
               </Button>
             </LiquidMetalButton>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={loading}
-                onClick={handleUseTemplate}
-                className="flex-1 rounded-xl border border-border-subtle bg-[#07090B] py-2 text-xs font-medium text-ink-secondary hover:border-border-strong hover:text-ink transition-colors cursor-pointer"
-              >
-                Quick Draft (Instant)
-              </button>
-              {(story.trim() || result) && (
+            {(story.trim() || result) && (
+              <div className="flex justify-end">
                 <button
                   type="button"
                   onClick={handleStartOver}
-                  className="rounded-xl border border-border-subtle px-3 py-2 text-xs text-ink-muted hover:text-ink transition-colors cursor-pointer"
+                  className="rounded-xl border border-border-subtle px-3 py-1.5 text-xs text-ink-muted hover:text-ink transition-colors cursor-pointer"
                 >
                   Clear
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </section>
 
@@ -804,8 +785,8 @@ export function StoryVisualBuilder({
           {errorMsg && !loading && (
             <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-amber-200 leading-relaxed">{errorMsg}</p>
-              <Button size="sm" variant="outline" onClick={handleUseTemplate}>
-                Use Instant Template
+              <Button size="sm" variant="primary" onClick={() => void handleGenerate()}>
+                Retry with AI
               </Button>
             </div>
           )}
@@ -926,9 +907,7 @@ export function StoryVisualBuilder({
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant={result.sourceMode === "ai" ? "success" : "warning"}>
-                          {result.sourceMode === "ai" ? "AI Generated" : "Instant Template"}
-                        </Badge>
+                        <Badge variant="success">AI Generated</Badge>
                         <span className="text-xs text-ink-muted">
                           {result.scenes.length}{" "}
                           {result.outputType === "image"

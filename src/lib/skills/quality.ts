@@ -46,11 +46,14 @@ export function evaluateSkillQualityDeterministic(
   // 2. Trigger Precision
   const triggerCount = parsed.sections.triggers.length;
   let triggerPrecision = 20;
-  if (triggerCount >= 3) {
-    triggerPrecision = 92;
+  if (triggerCount >= 4) {
+    triggerPrecision = 100;
+    strengths.push(`Specifies ${triggerCount} clear trigger conditions for activation.`);
+  } else if (triggerCount >= 3) {
+    triggerPrecision = 96;
     strengths.push(`Specifies ${triggerCount} clear trigger conditions for activation.`);
   } else if (triggerCount >= 1) {
-    triggerPrecision = 65;
+    triggerPrecision = 70;
     recommendations.push("Expand Trigger Conditions to 3+ concrete user scenarios.");
   } else {
     gaps.push("Missing Trigger Conditions / When-to-Use section.");
@@ -80,7 +83,8 @@ export function evaluateSkillQualityDeterministic(
 
   // 4. Examples Coverage
   const exCount = parsed.sections.examples.length;
-  let examplesCoverage = 18 + Math.min(52, exCount * 22) + Math.min(30, codeBlockCount * 15);
+  let examplesCoverage = 18 + Math.min(72, exCount * 24) + Math.min(28, codeBlockCount * 14);
+  if (exCount >= 3) examplesCoverage = Math.max(examplesCoverage, 96);
   if (exCount > 0 || codeBlockCount > 0) {
     strengths.push("Includes concrete examples or code patterns for agent grounding.");
   } else {

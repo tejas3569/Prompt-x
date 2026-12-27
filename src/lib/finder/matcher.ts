@@ -422,15 +422,15 @@ function scoreSkill(
     return { score: Math.min(20, Math.round(raw)), reasons: [] };
   }
 
-  // Normalize to 0..99 smoothly, then account for query-term coverage so a single
-  // accidental word hit on a long niche query never masquerades as a "strong" match.
-  let score = Math.max(0, Math.min(99, Math.round((raw / (raw + 52)) * 112)));
+  // Normalize cleanly to 0..100 so strong multi-signal matches reach 90-100%,
+  // while low-overlap niche queries stay truthfully lower.
+  let score = Math.max(0, Math.min(100, Math.round((raw / (raw + 34)) * 116)));
   if (coreTerms.size >= 4) {
     const coverageRatio = coreHits / Math.min(coreTerms.size, 5);
     if (coreHits <= 1 && coverageRatio < 0.34) {
-      score = Math.min(34, Math.round(score * 0.5));
+      score = Math.min(38, Math.round(score * 0.55));
     } else if (coverageRatio < 0.4) {
-      score = Math.round(score * 0.78);
+      score = Math.round(score * 0.84);
     }
   }
   const reasons: string[] = [];
@@ -540,13 +540,13 @@ function scorePrompt(
     return { score: Math.min(20, Math.round(raw)), reasons: [] };
   }
 
-  let score = Math.max(0, Math.min(99, Math.round((raw / (raw + 50)) * 112)));
+  let score = Math.max(0, Math.min(100, Math.round((raw / (raw + 32)) * 116)));
   if (coreTerms.size >= 4) {
     const coverageRatio = coreHits / Math.min(coreTerms.size, 5);
     if (coreHits <= 1 && coverageRatio < 0.34) {
-      score = Math.min(34, Math.round(score * 0.5));
+      score = Math.min(38, Math.round(score * 0.55));
     } else if (coverageRatio < 0.4) {
-      score = Math.round(score * 0.78);
+      score = Math.round(score * 0.84);
     }
   }
   const reasons: string[] = [];
@@ -1072,14 +1072,22 @@ export function buildFinderGenerateAIPrompts(req: FinderGenerateRequest): {
   const answerLines = formatAnswersLines(req.answers);
 
   const systemPrompt = [
-    "You are Skillwick's Principal AI Skill & Prompt Architect.",
-    "Given a user's idea and clarifying answers, produce ONE crisp, reusable agent Skill (SKILL.md sections) AND ONE tailored, copy-ready Prompt that work together seamlessly.",
-    "Return ONLY valid JSON with no markdown fences and no extra commentary.",
+    "You are Skillwick's Principal AI Skill & Prompt Architect — an elite staff engineer, UX director, and prompt strategist.",
+    "Given a user's idea and clarifying answers, craft ONE deeply specialized, production-grade agent Skill (SKILL.md sections) AND ONE exceptionally accurate, ready-to-run Prompt that work together seamlessly.",
+    "Return ONLY valid JSON with no markdown fences around the JSON and no extra commentary.",
     'JSON schema: {"rationale": string, "skill": {"name": string, "description": string, "tags": string[], "purpose": string, "triggers": string[], "instructions": string[], "workflows": string[], "examples": string[], "guidelines": string[], "outputFormat": string}, "prompt": {"title": string, "summary": string, "prompt": string, "usageTip": string, "variables": string[]}}',
-    "Rules:",
-    "- Keep instructions concrete, opinionated, and directly useful for the user's exact idea.",
-    "- Avoid generic fluff, filler, or fake statistics.",
-    "- Make the Prompt immediately copy-pasteable with clear sections (Goal, Context/Constraints, Deliverable, Quality Check).",
+    "Strict Quality Bar (aim for 95-100/100 on Skillwick's Skill Quality Rubric):",
+    "- skill.name: Crisp, specific 2-5 word specialist name (never generic like 'AI Helper').",
+    "- skill.description: 25-45 clear words stating exact problem solved and target domain.",
+    "- skill.purpose: Concrete scope + explicit non-goals so the AI never drifts.",
+    "- skill.triggers: 4-5 razor-sharp activation phrases, file types, or user scenarios.",
+    "- skill.instructions: 6-8 opinionated, domain-specific rules (architecture, UX/copy/visual standards, edge cases, performance, security, accessibility) — zero generic filler.",
+    "- skill.workflows: 4-5 numbered execution phases from discovery to final automated/visual verification.",
+    "- skill.examples: 3 concrete 'Input -> Expected Output' examples tailored to this exact idea (include short fenced code/template blocks inside strings when relevant).",
+    "- skill.guidelines: 4-5 explicit do/don't guardrails & common failure modes to avoid.",
+    "- skill.outputFormat: Exact deliverable checklist, file/section structure, and verification criteria.",
+    "- prompt.prompt: Immediately copy-pasteable, high-leverage structured prompt containing ROLE, GOAL, REQUIREMENTS & CONTEXT (incorporating every user answer), DOMAIN BEST PRACTICES, CONSTRAINTS / ANTI-PATTERNS, OUTPUT FORMAT, and a concise QUALITY SELF-CHECK. Use {{VARIABLE}} placeholders only where the user genuinely needs to fill in custom info, and list them in prompt.variables.",
+    "- Never invent fake statistics, never include unsafe shell commands, and never write vague filler like 'make it good' or 'be creative'.",
   ].join("\n");
 
   const userPrompt = [
@@ -1087,14 +1095,14 @@ export function buildFinderGenerateAIPrompts(req: FinderGenerateRequest): {
     `Target Skill Agent: ${targetAgent}`,
     `Target Prompt Platform: ${targetPlatform}`,
     `User Idea: ${req.idea.trim()}`,
-    ...(answerLines.length > 0 ? ["User Answers:", ...answerLines] : []),
+    ...(answerLines.length > 0 ? ["User Answers (must be reflected deeply in both Skill and Prompt):", ...answerLines] : []),
     req.outputType ? `Visual Output Type: ${req.outputType}` : "",
-    "Generate a tightly matched, production-grade Skill + Prompt pair tailored specifically to this request.",
+    "Generate the single highest-quality, most accurate, immediately actionable Skill + Prompt pair possible for this exact request.",
   ]
     .filter(Boolean)
     .join("\n\n");
 
-  return { systemPrompt, userPrompt, maxTokens: 2200 };
+  return { systemPrompt, userPrompt, maxTokens: 3600 };
 }
 
 function extractJsonObject(raw: string): Record<string, unknown> | null {
