@@ -23,6 +23,7 @@ import {
   SkillwickBotRoster,
 } from "@/components/motion/SkillwickBotAvatar";
 import { useApp } from "@/components/providers/AppProviders";
+import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import { buttonVariants } from "@/components/ui/Button";
 import { EASE_SMOOTH } from "@/components/ui/MotionPrimitives";
 import { TOTAL_SKILLS_LABEL } from "@/lib/constants/site-stats";
@@ -372,7 +373,17 @@ export function WebsiteExplorerSection() {
                 id="explorer-heading"
                 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink leading-[1.2]"
               >
-                Everything here, explained simply
+                <TypewriterSplitText
+                  prefix="Everything here, "
+                  highlight="explained simply"
+                  highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                  inline
+                  showUnderline
+                  underlineColorClass="bg-[#EA580C]"
+                  triggerOnView
+                  charDelayMs={26}
+                  startDelayMs={60}
+                />
               </h2>
               <p className="mt-1.5 text-sm text-ink-secondary">
                 Pick a panel to see every tool inside it. Free guest access.

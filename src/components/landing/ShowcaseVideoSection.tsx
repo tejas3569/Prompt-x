@@ -204,8 +204,7 @@ export function ShowcaseVideoSection() {
                   highlight="in action."
                   highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
                   inline
-                  showUnderline
-                  underlineColorClass="bg-[#EA580C]"
+                  showUnderline={false}
                   triggerOnView
                   charDelayMs={28}
                   startDelayMs={60}
