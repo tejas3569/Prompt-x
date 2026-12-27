@@ -69,7 +69,6 @@ const STORY_STEPS = [
  */
 export function ScrollStorySection() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -101,12 +100,6 @@ export function ScrollStorySection() {
           end: "bottom 42%",
           scrub: 0.35,
           onUpdate: (self) => {
-            if (progressBarRef.current) {
-              progressBarRef.current.style.transform = `scaleY(${Math.max(
-                0.08,
-                self.progress
-              )})`;
-            }
             const nextIdx = Math.min(
               cards.length - 1,
               Math.floor(self.progress * cards.length)
@@ -213,15 +206,26 @@ export function ScrollStorySection() {
 
           {/* Right Scroll-Scrubbed 01 -> 02 -> 03 Timeline Progression */}
           <div className="lg:col-span-7 relative flex gap-4 sm:gap-6">
-            {/* ScrollTrigger vertical scrub progress rail */}
+            {/* Animated Indian-flag tricolour gradient rail (desktop/laptop) */}
             <div
               aria-hidden="true"
-              className="hidden sm:block relative w-1 shrink-0 rounded-full bg-border-subtle overflow-hidden"
+              className="hidden sm:flex relative w-3 shrink-0 justify-center py-2"
             >
-              <div
-                ref={progressBarRef}
-                className="h-full w-full origin-top rounded-full bg-gradient-to-b from-[#EA580C] via-[#FFC63E] to-[#6EE7B7] scale-y-[0.15]"
-              />
+              {/* Soft ambient outer glow matching saffron -> white -> green */}
+              <div className="pointer-events-none absolute inset-y-2 left-1/2 -translate-x-1/2 w-2.5 rounded-full opacity-35 blur-[5px] bg-[linear-gradient(180deg,#FF9933_0%,#FF9933_32%,#FFFFFF_45%,#FFFFFF_55%,#138808_68%,#138808_100%)]" />
+
+              {/* Main tricolour bar with traveling light sweep */}
+              <div className="relative h-full w-[6px] rounded-full overflow-hidden ring-1 ring-white/15 tricolor-rail shadow-[0_0_12px_rgba(255,255,255,0.18)]">
+                <div className="tricolor-sweep absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-transparent via-white/75 to-transparent" />
+              </div>
+
+              {/* Centered Ashoka-Chakra-inspired navy dot inside the middle white band */}
+              <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+                <span className="tricolor-dot-halo absolute h-4 w-4 rounded-full border border-[#3B82F6]/80 bg-[#1D4ED8]/25" />
+                <span className="relative flex h-3 w-3 items-center justify-center rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.9)] ring-1 ring-[#000080]/30">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#000080]" />
+                </span>
+              </div>
             </div>
 
             <div className="flex-1 space-y-4">

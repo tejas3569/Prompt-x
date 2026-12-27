@@ -340,3 +340,62 @@ p {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.48);
 }
+
+/* Indian tricolour animated divider rail (ScrollStorySection desktop) */
+@keyframes tricolor-sweep {
+  0% {
+    transform: translate3d(0, -100%, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(0, 320%, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes tricolor-dot-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.tricolor-rail {
+  background-image: linear-gradient(
+    180deg,
+    #ff9933 0%,
+    #ff9933 32%,
+    #ffffff 42%,
+    #ffffff 58%,
+    #138808 68%,
+    #138808 100%
+  );
+  background-size: 100% 100%;
+}
+
+.tricolor-sweep {
+  animation: tricolor-sweep 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.tricolor-dot-halo {
+  animation: tricolor-dot-pulse 2.4s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tricolor-rail,
+  .tricolor-sweep,
+  .tricolor-dot-halo {
+    animation: none;
+  }
+}

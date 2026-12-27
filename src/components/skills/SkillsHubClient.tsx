@@ -1087,15 +1087,17 @@ export function SkillsHubClient({
                       <span className="truncate">Generate Skill</span>
                     </Button>
                   </LiquidMetalButton>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => selectSection("tools")}
-                    className="w-full border-white/12 bg-white/[0.03] hover:border-[#EA580C]/50 hover:bg-[#EA580C]/10 hover:text-[#FDBA74] px-3"
-                  >
-                    <Wrench className="h-3.5 w-3.5 shrink-0" />
-                    <span className="truncate">Open AI Tools</span>
-                  </Button>
+                  <LiquidMetalButton fullWidth borderRadius={10}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => selectSection("tools")}
+                      className="w-full border-transparent bg-[#0E1216] hover:bg-[#161C24] hover:text-[#FDBA74] px-3"
+                    >
+                      <Wrench className="h-3.5 w-3.5 shrink-0 text-[#FDBA74]" />
+                      <span className="truncate">Open AI Tools</span>
+                    </Button>
+                  </LiquidMetalButton>
                 </div>
               </div>
 
