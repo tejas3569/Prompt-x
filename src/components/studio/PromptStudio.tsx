@@ -741,180 +741,175 @@ export function PromptStudio() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         {/* LEFT COLUMN: Original Idea & Controls */}
         <motion.section
-          initial={{ opacity: 0, y: 18, scale: 0.99 }}
+          initial={{ opacity: 0, y: 16, scale: 0.99 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
           aria-label="Prompt configuration and input"
-          className="relative lg:col-span-5 rounded-2xl border border-white/12 bg-[linear-gradient(165deg,rgba(19,24,32,0.98)_0%,rgba(10,13,18,0.99)_100%)] overflow-hidden shadow-2xl shadow-black/50 [contain:layout_style]"
+          className="relative lg:col-span-5 rounded-2xl border border-white/12 bg-[linear-gradient(165deg,rgba(18,23,31,0.98)_0%,rgba(9,12,17,0.99)_100%)] overflow-hidden shadow-2xl shadow-black/55 [contain:layout_style]"
         >
-          <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#07090B]/90 px-4 py-3 text-[#EFF1F0]">
+          {/* Sleek Window Header with Integrated Mode Switcher */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] bg-[#07090B]/95 px-4 py-2.5">
             <div className="flex items-center gap-2.5">
               <WindowDots />
-              <span className="text-xs font-semibold tracking-tight">
-                Write Your Idea
-              </span>
+              <span className="text-xs font-semibold text-ink">Composer</span>
             </div>
-            <span className="rounded-md border border-[#EA580C]/30 bg-[#EA580C]/10 px-2 py-0.5 text-[10px] font-mono text-[#FDBA74]">
-              {workflowType === "improve" ? "Improve Draft" : "New Prompt"}
-            </span>
-          </div>
-          <div className="p-4 sm:p-5 space-y-5">
-          {/* Workflow Toggle */}
-          <GooeyPills<"create" | "improve">
-            items={[
-              {
-                id: "create",
-                label: (
-                  <span className="inline-flex items-center justify-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    Enhance Idea
-                  </span>
-                ),
-              },
-              {
-                id: "improve",
-                label: (
-                  <span className="inline-flex items-center justify-center gap-1.5">
-                    <Wand2 className="h-3.5 w-3.5" />
-                    Improve Draft
-                  </span>
-                ),
-              },
-            ]}
-            activeId={workflowType}
-            onSelect={setWorkflowType}
-            fill="#EA580C"
-            radius={8}
-            className="rounded-xl bg-elevated p-1 border border-border-subtle"
-            itemsClassName="grid grid-cols-2 gap-1"
-            buttonClassName="w-full rounded-lg py-2 px-3 text-xs sm:text-sm font-medium flex items-center justify-center"
-          />
-
-          {/* Quick Example Chips */}
-          <div className="space-y-1.5">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-              Quick examples
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {QUICK_IDEAS.map((sample) => (
+            <div className="inline-flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5">
+              {(["create", "improve"] as const).map((wf) => (
                 <button
-                  key={sample.label}
+                  key={wf}
                   type="button"
-                  onClick={() => {
-                    setInput(sample.idea);
-                    setCategory(sample.category);
-                    setMode(sample.mode);
-                    setWorkflowType("create");
-                  }}
-                  className="min-h-[34px] rounded-lg border border-border-subtle bg-elevated/60 px-3 py-1.5 text-xs text-ink-secondary hover:text-ink hover:border-border-strong transition-colors cursor-pointer"
+                  onClick={() => setWorkflowType(wf)}
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-all cursor-pointer",
+                    workflowType === wf
+                      ? "bg-[#EA580C] text-white shadow-sm"
+                      : "text-ink-muted hover:text-ink"
+                  )}
                 >
-                  {sample.label}
+                  {wf === "create" ? <Sparkles className="h-3 w-3" /> : <Wand2 className="h-3 w-3" />}
+                  {wf === "create" ? "New Idea" : "Improve Draft"}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Input Textarea */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label
-                htmlFor="studio-prompt-input"
-                className="text-xs font-medium uppercase tracking-wider text-ink-secondary"
-              >
-                {workflowType === "improve"
-                  ? "Existing Prompt to Improve"
-                  : "Your Idea or Instruction"}
-              </label>
-              <span
-                className={cn(
-                  "text-[11px] font-mono",
-                  input.length > MAX_INPUT_LENGTH * 0.9
-                    ? "text-amber-500"
-                    : "text-ink-muted"
-                )}
-              >
-                {input.length} / {MAX_INPUT_LENGTH}
-              </span>
-            </div>
+          <div className="p-4 sm:p-5 space-y-4">
+          {/* Embedded Prompt Composer Box */}
+          <div className="rounded-xl border border-white/10 bg-[#07090B] focus-within:border-[#EA580C]/75 focus-within:ring-2 focus-within:ring-[#EA580C]/15 transition-all overflow-hidden">
             <textarea
               id="studio-prompt-input"
-              rows={7}
+              rows={4}
               maxLength={MAX_INPUT_LENGTH}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleEditorKeyDown}
               placeholder={
                 workflowType === "improve"
-                  ? "Paste your existing prompt here. Skillwick AI will audit gaps, sharpen structure, and strengthen constraints..."
-                  : 'Describe what you want the AI to accomplish (e.g., "Make a portfolio website" or "Design a customer churn analysis plan")...'
+                  ? "Paste your rough prompt — Skillwick will sharpen structure, constraints & output format..."
+                  : 'Describe what you want AI to build or write (e.g., "Portfolio website with smooth motion")...'
               }
-              className="w-full rounded-xl border border-border-subtle bg-elevated/60 p-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-border-strong focus:bg-surface focus:outline-none focus:ring-2 focus:ring-zinc-500/25 leading-relaxed resize-y min-h-[150px]"
+              className="w-full bg-transparent p-3.5 text-sm text-ink placeholder:text-ink-muted/80 focus:outline-none leading-relaxed resize-y min-h-[112px]"
             />
-            <p className="text-[11px] text-ink-muted">
-              Tip: Press <kbd className="rounded bg-elevated px-1.5 py-0.5 font-mono text-[10px] border border-border-subtle">Ctrl/Cmd + Enter</kbd> to enhance.
-            </p>
-          </div>
-
-          {/* Core Selectors — Only the 2 essentials visible by default */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Select
-              label="Target AI App"
-              value={platform}
-              onChange={(e) => setPlatform(e.target.value as AIPlatformTarget)}
-            >
-              {AI_PLATFORMS.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.label}
-                </option>
-              ))}
-            </Select>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="studio-mode-select"
-                className="block text-xs font-medium uppercase tracking-wider text-ink-secondary"
+            <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] bg-white/[0.02] px-3 py-2">
+              <span className="text-[10px] font-mono text-ink-muted">
+                <kbd className="rounded border border-white/12 bg-[#0E1216] px-1.5 py-0.5 mr-1">Ctrl</kbd>+<kbd className="rounded border border-white/12 bg-[#0E1216] px-1.5 py-0.5 ml-1">Enter</kbd> to enhance
+              </span>
+              <span
+                className={cn(
+                  "text-[10px] font-mono",
+                  input.length > MAX_INPUT_LENGTH * 0.9 ? "text-amber-400" : "text-ink-muted"
+                )}
               >
-                Style Mode
-              </label>
-              <select
-                id="studio-mode-select"
-                value={mode}
-                onChange={(e) => setMode(e.target.value as EnhancementMode)}
-                className="w-full h-10 rounded-xl border border-border-subtle bg-elevated/60 px-3 text-sm text-ink focus:border-border-strong focus:bg-surface focus:outline-none focus:ring-2 focus:ring-zinc-500/25 cursor-pointer"
-              >
-                {ENHANCEMENT_MODES.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
+                {input.length} / {MAX_INPUT_LENGTH}
+              </span>
             </div>
           </div>
 
-          <AnimatePresence mode="wait">
-            <motion.p
-              key={activeModeDef.id}
-              initial={{ opacity: 0, y: 2 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -2 }}
-              transition={{ duration: 0.14 }}
-              className="text-xs text-ink-muted leading-snug -mt-2"
-            >
-              {activeModeDef.description}
-            </motion.p>
-          </AnimatePresence>
+          {/* Sleek Single-Row Quick Examples */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1">
+            {QUICK_IDEAS.map((sample) => (
+              <button
+                key={sample.label}
+                type="button"
+                onClick={() => {
+                  setInput(sample.idea);
+                  setCategory(sample.category);
+                  setMode(sample.mode);
+                  setWorkflowType("create");
+                }}
+                className="shrink-0 rounded-full border border-white/10 bg-[#07090B]/90 px-3 py-1 text-[11px] font-medium text-ink-secondary hover:border-[#EA580C]/55 hover:text-ink transition-colors cursor-pointer"
+              >
+                {sample.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Target AI App — Tactile Pills */}
+          <div className="space-y-1.5">
+            <span className="block text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+              Target AI Platform
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {AI_PLATFORMS.map((p) => {
+                const active = platform === p.id;
+                const shortName = p.label
+                  .replace("Google ", "")
+                  .replace("Microsoft ", "")
+                  .replace(" AI", "");
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setPlatform(p.id)}
+                    className={cn(
+                      "rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all cursor-pointer",
+                      active
+                        ? "border-[#EA580C] bg-[#EA580C]/18 text-[#FDBA74]"
+                        : "border-white/[0.09] bg-[#07090B]/80 text-ink-secondary hover:border-white/25 hover:text-ink"
+                    )}
+                  >
+                    {shortName === "Universal" ? "Any AI" : shortName}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Style Mode — Tactile Pills */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                Style Mode
+              </span>
+              <span className="text-[11px] text-ink-muted truncate max-w-[230px]">
+                {activeModeDef.shortLabel}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {ENHANCEMENT_MODES.map((m) => {
+                const active = mode === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setMode(m.id)}
+                    className={cn(
+                      "rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all cursor-pointer",
+                      active
+                        ? "border-[#EA580C] bg-[#EA580C] text-white"
+                        : "border-white/[0.09] bg-[#07090B]/80 text-ink-secondary hover:border-white/25 hover:text-ink"
+                    )}
+                  >
+                    {m.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={activeModeDef.id}
+                initial={{ opacity: 0, y: 2 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -2 }}
+                transition={{ duration: 0.14 }}
+                className="text-[11px] text-ink-muted leading-snug pt-0.5"
+              >
+                {activeModeDef.description}
+              </motion.p>
+            </AnimatePresence>
+          </div>
 
           {/* More Options (Tucks Category, Detail Length & Advanced away cleanly) */}
-          <div className="rounded-xl border border-border-subtle bg-elevated/35 overflow-hidden">
+          <div className="rounded-xl border border-white/[0.09] bg-[#07090B]/60 overflow-hidden">
             <button
               type="button"
               onClick={() => setShowAdvanced((prev) => !prev)}
               aria-expanded={showAdvanced}
-              className="flex w-full items-center justify-between px-3.5 py-2.5 text-xs font-medium text-ink-secondary hover:text-ink cursor-pointer"
+              className="flex w-full items-center justify-between px-3.5 py-2 text-xs font-medium text-ink-secondary hover:text-ink cursor-pointer"
             >
               <span className="inline-flex items-center gap-2">
                 <SlidersHorizontal className="h-3.5 w-3.5 text-ink-muted" />
-                More options (length, topic, tone &amp; rules)
+                More options (topic, length, tone &amp; rules)
               </span>
               <ChevronDown
                 className={cn(
@@ -1203,7 +1198,7 @@ export function PromptStudio() {
               </motion.div>
             )}
 
-            {/* Empty State — Realistic Before → After Preview */}
+            {/* Empty State — Rich Prompt Workbench Preview */}
             {!loading && !result && !errorBanner && (
               <motion.div
                 key="studio-empty"
@@ -1211,40 +1206,70 @@ export function PromptStudio() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.22 }}
-                className="flex-1 flex flex-col justify-center gap-5 px-2 sm:px-5 py-8"
+                className="relative flex-1 flex flex-col justify-between gap-6 rounded-xl border border-white/[0.07] bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(234,88,12,0.10),transparent_68%),linear-gradient(to_right,rgba(148,163,184,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.035)_1px,transparent_1px)] [background-size:auto,28px_28px,28px_28px] p-5 sm:p-6 overflow-hidden"
               >
-                <div className="text-center space-y-2 max-w-md mx-auto">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#EA580C]/35 bg-[#EA580C]/12 text-[#FDBA74]">
-                    <Layers className="h-6 w-6" />
-                  </div>
-                  <h2 className="text-base sm:text-lg font-bold text-ink">
-                    Your engineered prompt appears here
-                  </h2>
-                  <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
-                    Write a rough note on the left and tap <strong className="text-ink">Enhance Prompt</strong> — see how Skillwick upgrades it automatically:
-                  </p>
-                </div>
-
-                {/* Live Before → After Illustration */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto w-full">
-                  <div className="rounded-xl border border-white/[0.08] bg-[#07090B] p-4 space-y-2">
-                    <span className="inline-flex items-center rounded-md bg-rose-500/12 border border-rose-500/25 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-rose-300">
-                      Before · Rough Note
-                    </span>
-                    <p className="font-mono text-xs text-ink-secondary leading-relaxed">
-                      &ldquo;make me a nice portfolio website with dark theme&rdquo;
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-[#EA580C]/40 bg-[#EA580C]/[0.06] p-4 space-y-2">
-                    <span className="inline-flex items-center rounded-md bg-emerald-500/12 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-emerald-300">
-                      After · Structured Spec
-                    </span>
-                    <div className="font-mono text-[11px] text-ink/90 leading-relaxed space-y-0.5">
-                      <div><span className="text-[#FB923C] font-semibold">ROLE:</span> Principal Frontend Designer</div>
-                      <div><span className="text-[#FB923C] font-semibold">LAYOUT:</span> Hero, work grid, case study</div>
-                      <div><span className="text-[#FB923C] font-semibold">QUALITY:</span> WCAG AA &middot; 60fps motion</div>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#EA580C]/40 bg-[#EA580C]/12 text-[#FDBA74]">
+                      <Layers className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h2 className="text-base font-bold text-ink">
+                        Structured Output Preview
+                      </h2>
+                      <p className="text-xs text-ink-secondary">
+                        Every rough note is rebuilt into a copy-ready engineering spec.
+                      </p>
                     </div>
                   </div>
+                  <span className="self-start sm:self-auto rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                    Ready for AI
+                  </span>
+                </div>
+
+                {/* Before → After Upgrade Card */}
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
+                  <div className="sm:col-span-5 rounded-xl border border-white/[0.08] bg-[#07090B]/95 p-4 flex flex-col justify-between gap-3">
+                    <span className="self-start rounded-md bg-rose-500/12 border border-rose-500/25 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-rose-300">
+                      Before · Vague
+                    </span>
+                    <p className="font-mono text-xs text-ink-secondary leading-relaxed">
+                      &ldquo;make me a nice portfolio website with dark theme and cool animations&rdquo;
+                    </p>
+                    <div className="text-[11px] text-rose-300/80">Generic output &middot; missing rules</div>
+                  </div>
+
+                  <div className="sm:col-span-7 rounded-xl border border-[#EA580C]/45 bg-[#07090B]/95 p-4 flex flex-col justify-between gap-3">
+                    <span className="self-start rounded-md bg-emerald-500/12 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-emerald-300">
+                      After · Engineered Spec
+                    </span>
+                    <div className="font-mono text-[11px] text-ink/90 leading-[1.7] space-y-0.5">
+                      <div><span className="text-[#FB923C] font-bold">ROLE:</span> Principal Frontend &amp; Motion Designer</div>
+                      <div><span className="text-[#FB923C] font-bold">STACK:</span> Next.js App Router + Tailwind CSS</div>
+                      <div><span className="text-[#FB923C] font-bold">SECTIONS:</span> Hero, work grid, case study, CTA</div>
+                      <div><span className="text-[#FB923C] font-bold">QUALITY:</span> WCAG AA, 60fps GPU motion only</div>
+                    </div>
+                    <div className="text-[11px] text-emerald-300/90">Structured, repeatable &amp; paste-ready</div>
+                  </div>
+                </div>
+
+                {/* 4-Pillar Anatomy Strip */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-white/[0.07]">
+                  {[
+                    { num: "01", title: "Role & Goal", sub: "Expert framing" },
+                    { num: "02", title: "Scope & Rules", sub: "Clear boundaries" },
+                    { num: "03", title: "Output Format", sub: "Exact structure" },
+                    { num: "04", title: "Quality Check", sub: "Self-verification" },
+                  ].map((item) => (
+                    <div
+                      key={item.num}
+                      className="rounded-xl border border-white/[0.08] bg-[#07090B]/85 px-3 py-2.5 space-y-0.5"
+                    >
+                      <span className="font-mono text-[10px] font-bold text-[#F97316]">{item.num}</span>
+                      <div className="text-xs font-semibold text-ink">{item.title}</div>
+                      <div className="text-[10px] text-ink-muted">{item.sub}</div>
+                    </div>
+                  ))}
                 </div>
               </motion.div>
             )}
