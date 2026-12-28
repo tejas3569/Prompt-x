@@ -34,6 +34,7 @@ ${SITE_DESCRIPTION}
 - [Skillwick Guides Hub](${siteUrl}/guides): Dedicated guides for ${guideNames}.
 ${SKILLWICK_GUIDES.map((g) => `  - [${g.title}](${siteUrl}/guides/${g.slug})`).join("\n")}
 - [Pricing & Roadmap](${siteUrl}/pricing): Free plan (available today) and planned Pro/Premium tiers.
+- [Legal Document](${siteUrl}/legal): Terms of Use, Privacy Policy, AI & Content Disclaimer, licensing attribution, security practices, and creator contact (Tejas Kommana).
 - [Full Reference](${siteUrl}/llms-full.txt): Detailed technical and feature specification for AI answer engines.
 `;
 

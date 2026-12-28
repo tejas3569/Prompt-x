@@ -27,6 +27,7 @@ export interface FluxLinesProps
   maxFps?: number;
   dpr?: number;
   mixBlendMode?: CSSProperties["mixBlendMode"];
+  onContextLost?: () => void;
   className?: string;
   style?: CSSProperties;
 }

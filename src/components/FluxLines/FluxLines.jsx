@@ -127,7 +127,7 @@ void main() {
   float reveal = smoothstep(0.2, 0.85, pull);
   float shimmer = vn(p + dir * (t * spd * 0.5), 60.0, 12.0) * uShimmer * (1.0 - reveal * 0.75);
   float lit = clamp(band - shimmer, 0.0, 1.0);
-  float glow = pow(lit, uSharpness) * uGlow * (1.0 + reveal * 0.25);
+  float glow = pow(max(lit, 1e-5), uSharpness) * uGlow * (1.0 + reveal * 0.25);
   float core = uLine > 0.0 ? smoothstep(uLine + 0.75, uLine - 0.75, pixels) * max(smoothstep(0.08, 0.6, glow), reveal) : 0.0;
   float shine = clamp(glow, 0.0, 1.0);
   float energy = max(shine * shine, core * 0.85) * uReveal;
@@ -209,6 +209,7 @@ const FluxLines = ({
   maxFps = 60,
   dpr,
   mixBlendMode,
+  onContextLost: onContextLostProp,
   className = '',
   style,
   ...rest
@@ -240,7 +241,8 @@ const FluxLines = ({
     backgroundColor,
     paused,
     maxFps: Math.max(10, maxFps),
-    dpr
+    dpr,
+    onContextLost: onContextLostProp
   };
   const settingsRef = useRef(settings);
 
@@ -257,21 +259,32 @@ const FluxLines = ({
       premultipliedAlpha: true,
       antialias: false,
       depth: false,
-      stencil: false
+      stencil: false,
+      powerPreference: 'low-power',
+      failIfMajorPerformanceCaveat: true
     });
-    if (!container || !canvas || !gl) return undefined;
+    if (!container || !canvas || !gl) {
+      settingsRef.current.onContextLost?.();
+      return undefined;
+    }
 
-    const program = link(gl);
-    if (!program) return undefined;
-    const u = program.uniforms;
+    let program = link(gl);
+    if (!program) {
+      settingsRef.current.onContextLost?.();
+      return undefined;
+    }
+    let u = program.uniforms;
 
-    const buffer = gl.createBuffer();
-    const vao = gl.createVertexArray();
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    let buffer = gl.createBuffer();
+    let vao = gl.createVertexArray();
+    const uploadQuad = () => {
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    };
+    uploadQuad();
 
     const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     const cache = new Map();
@@ -310,8 +323,19 @@ const FluxLines = ({
       contextLost = true;
       cancelAnimationFrame(raf);
       raf = 0;
+      settingsRef.current.onContextLost?.();
     };
     const onContextRestored = () => {
+      const rebuilt = link(gl);
+      if (!rebuilt) {
+        settingsRef.current.onContextLost?.();
+        return;
+      }
+      program = rebuilt;
+      u = rebuilt.uniforms;
+      buffer = gl.createBuffer();
+      vao = gl.createVertexArray();
+      uploadQuad();
       contextLost = false;
       last = 0;
       wake();
@@ -407,9 +431,9 @@ const FluxLines = ({
       const s = settingsRef.current;
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
-      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(width * ratio));
-      canvas.height = Math.max(1, Math.round(height * ratio));
+      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.min(1280, Math.max(1, Math.round(width * ratio)));
+      canvas.height = Math.min(960, Math.max(1, Math.round(height * ratio)));
       render();
       wake();
     };
@@ -517,10 +541,6 @@ const FluxLines = ({
       }
     };
   }, []);
-
-  useEffect(() => {
-    wakeRef.current?.();
-  });
 
   return (
     <div

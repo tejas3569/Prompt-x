@@ -61,6 +61,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.75,
     },
+    {
+      url: `${siteUrl}/legal`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.65,
+    },
   ];
 
   const guideRoutes: MetadataRoute.Sitemap = SKILLWICK_GUIDES.map((guide) => ({

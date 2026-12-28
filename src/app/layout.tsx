@@ -121,7 +121,7 @@ export default function RootLayout({
       <body className="min-h-[100dvh] flex flex-col bg-canvas text-ink pb-[env(safe-area-inset-bottom)]">
         <AppProviders>
           <Navbar />
-          <main className="flex-1 flex flex-col w-full">{children}</main>
+          <main className="flex-1 flex flex-col w-full bg-[#07090B]">{children}</main>
           <Footer />
         </AppProviders>
       </body>

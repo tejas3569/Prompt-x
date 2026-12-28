@@ -124,6 +124,21 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/legal" className="hover:text-ink transition-colors">
+                  Legal Document
+                </Link>
+              </li>
+              <li>
+                <a
+                  href="https://www.linkedin.com/in/tejas-kommana-224019437"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-ink transition-colors"
+                >
+                  Creator LinkedIn (Tejas Kommana)
+                </a>
+              </li>
+              <li>
                 <Link href="/#faq" className="hover:text-ink transition-colors">
                   FAQ
                 </Link>
@@ -134,9 +149,23 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-border-subtle pt-6 text-xs text-ink-muted sm:flex-row sm:items-center">
           <p>
-            © 2026 Skillwick AI. Model-agnostic prompt &amp; agent skill workspace.
+            © 2026 Skillwick AI · Built by{" "}
+            <a
+              href="https://www.linkedin.com/in/tejas-kommana-224019437"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-ink-secondary underline decoration-white/25 underline-offset-2 hover:text-ink transition-colors"
+            >
+              Tejas Kommana
+            </a>
+            .
           </p>
-          <p>Free guest access · Model-agnostic workspace</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/legal" className="hover:text-ink transition-colors">
+              Legal
+            </Link>
+            <p>Free guest access · Model-agnostic workspace</p>
+          </div>
         </div>
       </div>
     </footer>
