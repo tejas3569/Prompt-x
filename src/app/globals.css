@@ -3,12 +3,13 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================================
-   Skillwick AI — Archival Cotton Paper & Letterpress Design System
-   Warm, calm, human-crafted stationery palette (no neon, no liquid metal):
-     - Desk Parchment:   #F3EAD9 (sun-warmed cotton rag background)
+   Skillwick AI — Archival Cotton Paper & Editorial Print Design System
+   Fonts: Fraunces (Display Serif) · Hanken Grotesk (Body/UI) · IBM Plex Mono
+   Palette:
+     - Desk Parchment:   #F3EAD9 (sun-warmed cotton rag desk)
      - Ivory Sheet:      #FCFAF4 (heavyweight 300gsm card paper)
      - Uncoated Kraft:   #ECE1CE (recessed input / code / folder stock)
-     - Linen Band:       #E4D6C1 (alternating editorial section paper)
+     - Linen Band:       #E7DAC5 (alternating editorial section paper)
      - Folded Rule:      #D8C7B1 (hairline crease border)
      - Cardstock Rule:   #BBA489 (firm structural rule)
      - Espresso Ink:     #1F1711 (primary letterpress ink)
@@ -24,8 +25,8 @@
   --bg-surface: #fcfaf4;
   --bg-elevated: #ece1ce;
   --bg-paper-hover: #f5ece0;
-  --bg-paper-deep: #e4d6c1;
-  --bg-glass: rgba(243, 234, 217, 0.93);
+  --bg-paper-deep: #e7dac5;
+  --bg-glass: rgba(243, 234, 217, 0.98);
   --border-subtle: #d8c7b1;
   --border-strong: #bba489;
   --text-primary: #1f1711;
@@ -40,18 +41,21 @@
   --accent-slate: #695747;
   --paper-shadow-rest:
     0 1px 1px rgba(46, 30, 16, 0.05),
-    0 6px 18px -10px rgba(46, 30, 16, 0.14);
+    0 6px 16px -10px rgba(46, 30, 16, 0.13);
   --paper-shadow-lift:
     0 2px 3px rgba(46, 30, 16, 0.06),
-    0 14px 28px -14px rgba(46, 30, 16, 0.22);
+    0 14px 26px -14px rgba(46, 30, 16, 0.2);
   --paper-shadow-folio:
     0 1px 2px rgba(46, 30, 16, 0.06),
     0 4px 0 -1px #efe4d3,
     0 5px 0 -1px #c7b298,
-    0 14px 30px -14px rgba(46, 30, 16, 0.18),
+    0 12px 26px -14px rgba(46, 30, 16, 0.17),
     inset 0 1px 0 rgba(255, 254, 250, 0.95);
   --obsidian: #1f1711;
   --alabaster: #fcfaf4;
+  --font-inter: var(--font-hanken);
+  --font-jetbrains-mono: var(--font-plex-mono);
+  --font-editorial: var(--font-fraunces);
   --ease-paper: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -74,7 +78,7 @@
   --text-display: clamp(1.75rem, 4.2vw, 3.35rem);
 }
 
-/* Inline editorial underline (draws subtly darker on hover) */
+/* Inline editorial underline */
 .link-editorial {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -120,17 +124,15 @@
   animation: motion-caret-blink 1.05s steps(1, end) infinite;
 }
 
-/* Authentic Letterpress & Soft Paper Animations (no harsh clip-path cuts) */
+/* Zero-lag GPU-only letterpress & paper animations (no filter: blur!) */
 @keyframes paper-ink-settle {
   from {
     opacity: 0;
     transform: translate3d(0, 12px, 0);
-    filter: blur(3px);
   }
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
-    filter: blur(0px);
   }
 }
 
@@ -145,24 +147,24 @@
   }
 }
 
-@keyframes paper-settle-in {
+@keyframes paper-card-laydown {
   from {
     opacity: 0;
-    transform: translate3d(0, 14px, 0) rotate(-0.35deg);
+    transform: translate3d(0, 18px, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) rotate(0deg);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes paper-stamp-pop {
   0% {
-    transform: scale(1.16) rotate(-1.5deg);
-    opacity: 0.7;
+    transform: scale(1.16) rotate(-2deg);
+    opacity: 0.72;
   }
   65% {
-    transform: scale(0.97) rotate(0deg);
+    transform: scale(0.96) rotate(0deg);
     opacity: 1;
   }
   100% {
@@ -176,22 +178,25 @@
   80%,
   100% {
     opacity: 0.3;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
   40% {
     opacity: 1;
-    transform: translateY(-2px);
+    transform: translate3d(0, -2px, 0);
   }
 }
 
 .paper-ink-wait {
   opacity: 0;
   transform: translate3d(0, 12px, 0);
-  filter: blur(3px);
 }
 
 .paper-ink-play {
-  animation: paper-ink-settle 980ms var(--ease-paper) both;
+  animation: paper-ink-settle 920ms var(--ease-paper) both;
+}
+
+.paper-card-in {
+  animation: paper-card-laydown 720ms var(--ease-paper) both;
 }
 
 .sw-underline-wait {
@@ -200,7 +205,7 @@
 }
 
 .sw-underline-play {
-  animation: paper-rule-draw 860ms var(--ease-paper) both;
+  animation: paper-rule-draw 840ms var(--ease-paper) both;
 }
 
 .paper-stamp-active {
@@ -236,9 +241,9 @@
   --color-accent-link: var(--accent-link);
   --color-amber-brand: var(--accent-amber);
   --color-slate-brand: var(--accent-slate);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
-  --font-editorial: var(--font-editorial), Georgia, serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-editorial: var(--font-fraunces), Georgia, serif;
 }
 
 html {
@@ -248,25 +253,26 @@ html {
 
 body {
   background-color: var(--bg-canvas);
-  /* Overhead warm reading light + delicate matte cotton fiber flecks (no feTurbulence) */
+  /* Subtle warm overhead light + tactile matte cotton-rag fiber texture (zero feTurbulence) */
   background-image:
     radial-gradient(ellipse 90% 42% at 50% 0%, rgba(255, 253, 246, 0.72) 0%, rgba(243, 234, 217, 0) 70%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Ccircle cx='14' cy='19' r='0.65' fill='%235a3e28' fill-opacity='0.042'/%3E%3Ccircle cx='51' cy='11' r='0.5' fill='%23785336' fill-opacity='0.032'/%3E%3Ccircle cx='81' cy='34' r='0.6' fill='%235a3e28' fill-opacity='0.038'/%3E%3Ccircle cx='28' cy='58' r='0.55' fill='%23785336' fill-opacity='0.034'/%3E%3Ccircle cx='66' cy='72' r='0.7' fill='%235a3e28' fill-opacity='0.04'/%3E%3Ccircle cx='12' cy='83' r='0.5' fill='%238c6241' fill-opacity='0.03'/%3E%3Cpath d='M36 27l5 1M69 52l-4 1M19 67l4 -1M77 16l3 1' stroke='%2363452c' stroke-opacity='0.028' stroke-width='0.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Ccircle cx='14' cy='19' r='0.65' fill='%235a3e28' fill-opacity='0.045'/%3E%3Ccircle cx='51' cy='11' r='0.5' fill='%23785336' fill-opacity='0.035'/%3E%3Ccircle cx='81' cy='34' r='0.6' fill='%235a3e28' fill-opacity='0.04'/%3E%3Ccircle cx='28' cy='58' r='0.55' fill='%23785336' fill-opacity='0.036'/%3E%3Ccircle cx='66' cy='72' r='0.7' fill='%235a3e28' fill-opacity='0.042'/%3E%3Ccircle cx='12' cy='83' r='0.5' fill='%238c6241' fill-opacity='0.032'/%3E%3Cpath d='M36 27l5 1M69 52l-4 1M19 67l4 -1M77 16l3 1' stroke='%2363452c' stroke-opacity='0.032' stroke-width='0.6' stroke-linecap='round'/%3E%3C/svg%3E");
   background-size: 100% 640px, 96px 96px;
   background-repeat: no-repeat, repeat;
   color: var(--text-primary);
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
   text-rendering: optimizeLegibility;
   caret-color: #b83c0e;
 }
 
-::selection {
-  background-color: rgba(184, 60, 14, 0.16);
-  color: #1f1711;
+/* Editorial serif voice on primary headings — warm, authoritative, unmistakably human */
+h1,
+h2 {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-variation-settings: "opsz" 72, "SOFT" 50;
+  text-wrap: balance;
 }
 
-h1,
-h2,
 h3 {
   text-wrap: balance;
 }
@@ -275,23 +281,43 @@ p {
   text-wrap: pretty;
 }
 
+::selection {
+  background-color: rgba(184, 60, 14, 0.16);
+  color: #1f1711;
+}
+
 /* === Tactile Cotton Paper Surfaces === */
 
-/* Single resting cotton card */
 .paper-sheet {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--paper-shadow-rest);
 }
 
-/* Stepped stacked folio (looks like crisp archival sheets resting on a desk) */
 .paper-folio {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-strong);
   box-shadow: var(--paper-shadow-folio);
 }
 
-/* Rotated backing-sheet wrapper: reveals an angled cotton sheet beneath on hover */
+/* Subtle engraved inner bookplate frame on signature showcase folios */
+.paper-bookplate {
+  outline: 1px solid rgba(187, 164, 137, 0.36);
+  outline-offset: -7px;
+}
+
+/* Alternating subtle laid-paper linen band */
+.paper-linen {
+  background-color: rgba(231, 218, 197, 0.52);
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(100% - 1px),
+    rgba(120, 88, 60, 0.04) 100%
+  );
+  background-size: 100% 28px;
+}
+
+/* Rotated backing-sheet stack: gently fans open on hover (pure GPU transform!) */
 .paper-desk-stack {
   position: relative;
 }
@@ -303,16 +329,15 @@ p {
   border-radius: inherit;
   background-color: #ede2cf;
   border: 1px solid #cbb69c;
-  transform: translate(0px, 4px) rotate(-0.55deg);
-  transition: transform 340ms var(--ease-paper), background-color 340ms var(--ease-paper);
+  transform: translate3d(0px, 4px, 0) rotate(-0.5deg);
+  transition: transform 320ms var(--ease-paper);
   z-index: 0;
   pointer-events: none;
 }
 
 .paper-desk-stack:hover::before,
 .paper-desk-stack:focus-within::before {
-  transform: translate(3px, 6px) rotate(-1.05deg);
-  background-color: #e9dcc7;
+  transform: translate3d(3px, 6px, 0) rotate(-0.95deg);
 }
 
 .paper-desk-stack > * {
@@ -320,7 +345,7 @@ p {
   z-index: 1;
 }
 
-/* Folded corner micro-detail (curls gently deeper on hover like flipping a card) */
+/* Zero-lag GPU-scaled folded corner micro-detail (animates transform: scale, NOT border-width!) */
 .paper-fold {
   position: relative;
 }
@@ -330,44 +355,39 @@ p {
   position: absolute;
   top: 0;
   right: 0;
-  width: 0;
-  height: 0;
-  border-style: solid;
-  border-width: 0 12px 12px 0;
-  border-color: transparent var(--bg-canvas) transparent transparent;
+  width: 14px;
+  height: 14px;
+  background: linear-gradient(225deg, var(--bg-canvas) 48%, #c9b59b 49%, #efe5d5 53%);
   box-shadow: -1px 1px 2px rgba(46, 30, 16, 0.14);
-  background: linear-gradient(225deg, transparent 50%, #e5d7c2 50%);
-  transition: border-width 240ms var(--ease-paper), box-shadow 240ms var(--ease-paper);
+  transform-origin: top right;
+  transform: scale(0.9);
+  transition: transform 240ms var(--ease-paper);
   pointer-events: none;
   z-index: 15;
 }
 
 .paper-fold:hover::after,
 .paper-fold:focus-within::after {
-  border-width: 0 17px 17px 0;
-  box-shadow: -2px 2px 4px rgba(46, 30, 16, 0.18);
+  transform: scale(1.28);
 }
 
-/* Subtle interactive sheet lift (no 3D tilt, pure physical lift) */
+/* Smooth GPU paper lift (no layout/paint thrash!) */
 .paper-lift {
   transition:
     transform 240ms var(--ease-paper),
-    border-color 220ms var(--ease-paper),
-    box-shadow 240ms var(--ease-paper),
-    background-color 220ms var(--ease-paper);
+    border-color 220ms var(--ease-paper);
 }
 
 .paper-lift:hover {
   transform: translate3d(0, -3px, 0);
   border-color: #b49a7e;
-  box-shadow: var(--paper-shadow-lift);
 }
 
 .paper-lift:active {
   transform: translate3d(0, -1px, 0);
 }
 
-/* Tactile manila index folder tab rising gently above desk folios */
+/* Tactile manila index folder tab rising gently on hover */
 .paper-folder-tab {
   display: inline-flex;
   align-items: center;
@@ -385,9 +405,15 @@ p {
   position: relative;
   margin-bottom: -1px;
   z-index: 2;
+  transition: transform 220ms var(--ease-paper), background-color 220ms var(--ease-paper);
 }
 
-/* Fine horizontal ledger rules + quiet left margin line strictly for writing/prompt sheets */
+.paper-folder-tab:hover {
+  transform: translate3d(0, -1.5px, 0);
+  background-color: #e6d7bf;
+}
+
+/* Fine horizontal ledger rules + quiet margin rule strictly for writing/prompt sheets */
 .paper-ruled {
   background-color: #f8f2e7;
   background-image:
@@ -408,12 +434,12 @@ p {
   padding-left: 1.75rem !important;
 }
 
-/* Tactile letterpress editorial rule kicker (replaces generic AI rounded pill dots) */
+/* Editorial rule kicker (replaces AI rounded pill dots) */
 .editorial-kicker {
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
-  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.09em;
@@ -430,23 +456,22 @@ p {
   flex-shrink: 0;
 }
 
-/* Subtle horizontal double-rule divider used between print sections */
+/* Subtle horizontal double-rule divider */
 .editorial-rule {
   height: 3px;
   border-top: 1px solid #cbb69c;
   border-bottom: 1px solid #dfd0bc;
 }
 
-/* Architectural hairline drafting grid (for spec/docs backgrounds) */
+/* Architectural hairline drafting grid */
 .bg-grid-subtle {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M48 0H0v48' fill='none' stroke='rgba(120,90,62,0.075)' stroke-width='1'/%3E%3C/svg%3E");
   background-size: 48px 48px;
 }
 
+/* Solid crisp matte parchment sticky header — zero backdrop-filter scroll lag! */
 .glass-panel {
-  background: rgba(243, 234, 217, 0.94);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(243, 234, 217, 0.98);
 }
 
 /* Warm sepia paper scrollbars */
@@ -472,7 +497,7 @@ p {
   background-clip: content-box;
 }
 
-/* Calm matte silk tricolour bookmark thread (ScrollStorySection desktop) */
+/* Calm matte silk tricolour bookmark thread */
 @keyframes tricolor-sweep {
   0% {
     transform: translate3d(0, -100%, 0);
@@ -511,6 +536,7 @@ p {
   .tricolor-rail,
   .tricolor-sweep,
   .paper-ink-play,
+  .paper-card-in,
   .sw-underline-play,
   .paper-stamp-active,
   .paper-dot-1,
@@ -520,7 +546,6 @@ p {
   }
   .paper-ink-wait {
     transform: none;
-    filter: none;
     opacity: 1;
   }
   .sw-underline-wait {

@@ -184,9 +184,7 @@ export function SkillwickBotAvatar({
 
     const unsubScroll = subscribeScroll(({ scrolling: activeScroll }) => {
       markRectDirty();
-      if (isFinePointer && window.innerWidth >= 1024) {
-        scrolling = activeScroll;
-      }
+      scrolling = activeScroll;
     });
     const resizeObs =
       typeof ResizeObserver !== "undefined"
@@ -239,12 +237,11 @@ export function SkillwickBotAvatar({
 
     let stepAccum = isFinePointer ? -(seedFromKey(`${type}-${resolvedColor}`) * 0.032) : 0;
     const unsubRaf = subscribeRaf((now, dt) => {
-      if (paused || !inViewRef.current || !isPageVisible()) return;
-      if (isFinePointer && scrolling) return;
+      if (paused || !inViewRef.current || !isPageVisible() || scrolling) return;
       flushPointer();
       stepAccum += dt;
       const isHot = stateRef.current !== "default" || now - lastActiveMs < 650;
-      const minStep = isHot ? 0.025 : isFinePointer ? 0.05 : 0.036;
+      const minStep = isHot ? 0.032 : 0.095;
       if (stepAccum < minStep) return;
       const elapsed = Math.min(0.05, stepAccum);
       stepAccum = 0;
