@@ -100,22 +100,6 @@
   animation: hero-aura-drift 15s ease-in-out infinite;
 }
 
-@keyframes hero-flux-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.72;
-  }
-  50% {
-    transform: translate3d(0, 12px, 0) scale(1.03);
-    opacity: 0.92;
-  }
-}
-
-.hero-flux-ribbons {
-  animation: hero-flux-drift 18s ease-in-out infinite;
-}
-
 @keyframes motion-caret-blink {
   0%,
   49% {

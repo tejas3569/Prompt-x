@@ -69,12 +69,6 @@ export function SkillwickBeamOverlay({
     () => true
   );
 
-  const isDesktop = useSyncExternalStore(
-    (cb) => subscribeResize(() => cb()),
-    () => window.innerWidth >= 1024,
-    () => false
-  );
-
   useEffect(() => {
     if (active !== undefined) return;
     return subscribeScroll(({ scrolling: isAct }) => {
@@ -101,32 +95,6 @@ export function SkillwickBeamOverlay({
   const activeStrength = compact ? 0.9 : 0.98;
   const durationSec = energized ? 2.2 : 3.2;
   const isBeamActive = active !== undefined ? active : inView && pageVisible && !scrolling;
-
-  if (isDesktop) {
-    return (
-      <div
-        ref={overlayRef}
-        aria-hidden="true"
-        className={cn(
-          "skillwick-beam-layer pointer-events-none absolute inset-0 z-20",
-          !isBeamActive && "skillwick-gpu-beam-paused",
-          className
-        )}
-        style={
-          {
-            borderRadius,
-            "--sw-beam-dur": `${durationSec}s`,
-            "--sw-beam-glow-op": energized ? "0.62" : "0.4",
-          } as React.CSSProperties
-        }
-      >
-        <div className="skillwick-gpu-beam-ring">
-          <div className="skillwick-gpu-beam-spinner" />
-        </div>
-        <div className="skillwick-gpu-beam-glow" />
-      </div>
-    );
-  }
 
   return (
     <div

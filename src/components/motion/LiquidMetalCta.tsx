@@ -136,7 +136,6 @@ export function LiquidMetalButton({
   const [inView, setInView] = useState(false);
   const [hasEnteredView, setHasEnteredView] = useState(false);
   const [finePointer, setFinePointer] = useState(true);
-  const [isDesktop, setIsDesktop] = useState(true);
   const [webglReady, setWebglReady] = useState(true);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const pageVisible = useSyncExternalStore(
@@ -147,29 +146,16 @@ export function LiquidMetalButton({
 
   useEffect(() => {
     const mq = window.matchMedia(FINE_POINTER_MEDIA);
-    const mqDesk = window.matchMedia("(min-width: 1024px)");
-    const sync = () => {
-      setFinePointer(mq.matches);
-      setIsDesktop(mqDesk.matches);
-    };
+    const sync = () => setFinePointer(mq.matches);
     sync();
     mq.addEventListener("change", sync);
-    mqDesk.addEventListener("change", sync);
-    return () => {
-      mq.removeEventListener("change", sync);
-      mqDesk.removeEventListener("change", sync);
-    };
+    return () => mq.removeEventListener("change", sync);
   }, []);
 
   useEffect(() => {
     let cancelled = false;
     const mountMetal = () => {
       if (cancelled) return;
-      if (window.innerWidth >= 1024) {
-        setIsDesktop(true);
-        setMounted(true);
-        return;
-      }
       const isFine = window.matchMedia(FINE_POINTER_MEDIA).matches;
       setWebglReady(canRunMetalFxWebGL(isFine));
       setMounted(true);
@@ -188,7 +174,7 @@ export function LiquidMetalButton({
   }, []);
 
   useEffect(() => {
-    if (!mounted || !webglReady || isDesktop || sharedPresetTuned) return;
+    if (!mounted || !webglReady || sharedPresetTuned) return;
     sharedPresetTuned = true;
     ensureDesktopScrollPacer();
     const base = PRESETS[preset]?.modes.dark ?? PRESETS.chromatic.modes.dark;
@@ -208,7 +194,7 @@ export function LiquidMetalButton({
       haloOpMul: 2.55,
       minDwellMs: 700,
     });
-  }, [isDesktop, mounted, preset, webglReady]);
+  }, [mounted, preset, webglReady]);
 
   useEffect(() => {
     const el = hostRef.current;
@@ -225,17 +211,16 @@ export function LiquidMetalButton({
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [isDesktop, mounted, webglReady]);
+  }, []);
 
   const layoutClass = cn(fullWidth ? "block w-full" : "inline-flex", className);
 
   const fallbackButton = (
     <div
-      ref={hostRef}
       data-liquid-metal-fallback="true"
       className={cn(
         layoutClass,
-        "relative p-[2.5px] overflow-hidden active:scale-[0.98] transition-transform duration-150"
+        "relative p-[2.5px] overflow-hidden active:scale-[0.98] transition-transform duration-150 lg:[contain:layout_style_paint] lg:[transform:translateZ(0)]"
       )}
       style={{
         borderRadius,
@@ -247,7 +232,7 @@ export function LiquidMetalButton({
         aria-hidden="true"
         className={cn(
           "mfx-fallback-ring",
-          (!pageVisible || !inView) && "[animation-play-state:paused]"
+          !pageVisible && "[animation-play-state:paused]"
         )}
       />
       <div
@@ -263,12 +248,11 @@ export function LiquidMetalButton({
     </div>
   );
 
-  // On desktop/laptop (>= 1024px), use the smooth pure-CSS GPU liquid-metal ring instead of
-  // mounting a shared WebGL2 OffscreenCanvas with synchronous gl.readPixels() GPU stalls and
-  // 3 extra 2D canvases per button (preventing desktop freezes & WebGL context crashes).
-  const shouldMountMetal = mounted && !isDesktop && hasEnteredView && webglReady;
+  // Mount genuine Libraries.dev `MetalFx` lazily once entered view (zero bottom-button startup cost),
+  // then keep paused offscreen so scrolling back and forth never reallocates WebGL2 shaders mid-scroll.
+  const shouldMountMetal = mounted && hasEnteredView;
 
-  if (isDesktop || (mounted && !webglReady)) {
+  if (mounted && !webglReady) {
     return fallbackButton;
   }
 

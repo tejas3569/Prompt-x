@@ -187,7 +187,6 @@ function KineticSkillEmblem({
   const chromeRingRef = useRef<THREE.Group | null>(null);
   const shadowRef = useRef<THREE.Mesh | null>(null);
   const enteredRef = useRef(0);
-  const startMsRef = useRef<number | null>(null);
   const firstFrameFired = useRef(false);
 
   const assets = useMemo(() => {
@@ -288,17 +287,15 @@ function KineticSkillEmblem({
     };
   }, [assets]);
 
-  useFrame((_state, delta) => {
+  useFrame(({ clock }, delta) => {
     if (!firstFrameFired.current) {
       firstFrameFired.current = true;
       onFirstFrame();
     }
     if (paused) return;
 
-    const nowMs = performance.now();
-    if (startMsRef.current === null) startMsRef.current = nowMs;
     const dt = Math.min(delta, 0.05);
-    const t = (nowMs - startMsRef.current) / 1000;
+    const t = clock.elapsedTime;
     enteredRef.current = Math.min(1, enteredRef.current + dt * 2.2);
     const ease = 1 - (1 - enteredRef.current) ** 3;
 
@@ -560,8 +557,8 @@ export function SkillwickPrismStage({
   }, [wantCanvas, hasMountedCanvas, scrolling]);
 
   const showCanvas = webglSupported && !contextLost && hasMountedCanvas;
-  // Pause WebGL frames while offscreen, tab-hidden, or actively scrolling to avoid GPU stalls
-  const activeLoop = inView && pageVisible && !scrolling;
+  // Keep the 3D emblem spinning smoothly even while scrolling
+  const activeLoop = inView && pageVisible;
 
   return (
     <div
@@ -576,7 +573,7 @@ export function SkillwickPrismStage({
         pointerOffset.current = { x: 0, y: 0 };
       }}
       aria-hidden="true"
-      className={`relative select-none overflow-hidden bg-[#0E1216] ${className}`}
+      className={`relative select-none overflow-hidden ${className}`}
     >
       {/* Instant WebP poster fallback while WebGL loads or on unsupported devices */}
       {!(ready && showCanvas) && (
@@ -608,7 +605,7 @@ export function SkillwickPrismStage({
           }
         >
           <Canvas
-            dpr={isCompact ? [1, 1.25] : [1, 1.5]}
+            dpr={isCompact ? [1, 1.75] : [1, 2]}
             frameloop="demand"
             camera={{ position: [0, 0, isCompact ? 5.3 : 4.95], fov: 38 }}
             gl={{
@@ -616,8 +613,7 @@ export function SkillwickPrismStage({
               antialias: true,
               stencil: false,
               preserveDrawingBuffer: false,
-              powerPreference: "low-power",
-              failIfMajorPerformanceCaveat: true,
+              powerPreference: "high-performance",
               toneMapping: THREE.ACESFilmicToneMapping,
               toneMappingExposure: 1.22,
             }}
@@ -628,12 +624,16 @@ export function SkillwickPrismStage({
                 setContextLost(true);
                 setReady(false);
               };
+              const onRestored = () => {
+                setContextLost(false);
+              };
               canvas.addEventListener("webglcontextlost", onLost, false);
+              canvas.addEventListener("webglcontextrestored", onRestored, false);
             }}
             style={{ width: "100%", height: "100%" }}
           >
             <StudioReflectionRig />
-            <DemandLoopPacer active={activeLoop} minIntervalMs={33} />
+            <DemandLoopPacer active={activeLoop} minIntervalMs={isCompact ? 24 : 16} />
 
             <ambientLight intensity={0.48} />
             <directionalLight position={[4.5, 5.5, 5]} intensity={3.1} color="#FFF6E8" />
