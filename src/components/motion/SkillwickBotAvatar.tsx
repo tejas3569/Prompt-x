@@ -174,7 +174,6 @@ export function SkillwickBotAvatar({
 
     let cachedRect: DOMRect | null = null;
     let rectDirty = true;
-    let scrolling = false;
     let pendingPointer: { x: number; y: number } | null = null;
 
     const markRectDirty = () => {
@@ -194,9 +193,9 @@ export function SkillwickBotAvatar({
         : null;
     observer?.observe(canvas);
 
-    const unsubScroll = subscribeScroll(({ scrolling: activeScroll }) => {
+    // Keep animating continuously while scrolling; only mark rect dirty for pointer tracking.
+    const unsubScroll = subscribeScroll(() => {
       markRectDirty();
-      scrolling = activeScroll;
     });
     const resizeObs =
       typeof ResizeObserver !== "undefined"
@@ -206,7 +205,7 @@ export function SkillwickBotAvatar({
 
     let lastActiveMs = 0;
     const handlePointerMove = (e: PointerEvent) => {
-      if (!interactive || pausedRef.current || !inViewRef.current || scrolling) return;
+      if (!interactive || pausedRef.current || !inViewRef.current) return;
       pendingPointer = { x: e.clientX, y: e.clientY };
       lastActiveMs = performance.now();
     };
@@ -249,7 +248,7 @@ export function SkillwickBotAvatar({
 
     let stepAccum = 0;
     const unsubRaf = subscribeRaf((now, dt) => {
-      if (pausedRef.current || !inViewRef.current || !isPageVisible() || scrolling) return;
+      if (pausedRef.current || !inViewRef.current || !isPageVisible()) return;
       if (!hasInitialDraw) {
         ensureInitialDraw();
         return;
@@ -436,7 +435,6 @@ function BotAvatarStage({
 
     let cachedRect: DOMRect | null = null;
     let rectDirty = true;
-    let scrolling = false;
     let lastActiveMs = 0;
     let pendingPointer: { x: number; y: number } | null = null;
     const markDirty = () => {
@@ -456,16 +454,16 @@ function BotAvatarStage({
         : null;
     observer?.observe(canvas);
 
-    const unsubScroll = subscribeScroll(({ scrolling: activeScroll }) => {
+    // Keep all 4 roster bots animating continuously while scrolling.
+    const unsubScroll = subscribeScroll(() => {
       markDirty();
-      scrolling = activeScroll;
     });
     const resizeObs =
       typeof ResizeObserver !== "undefined" ? new ResizeObserver(markDirty) : null;
     resizeObs?.observe(canvas);
 
     const onPointerMove = (e: PointerEvent) => {
-      if (!inViewRef.current || scrolling) return;
+      if (!inViewRef.current) return;
       pendingPointer = { x: e.clientX, y: e.clientY };
       lastActiveMs = performance.now();
     };
@@ -481,7 +479,7 @@ function BotAvatarStage({
 
     let accum = 0;
     const unsubRaf = subscribeRaf((now, dt) => {
-      if (!inViewRef.current || !isPageVisible() || scrolling) return;
+      if (!inViewRef.current || !isPageVisible()) return;
       if (!hasInitialDraw) {
         ensureInitialDraw();
         return;

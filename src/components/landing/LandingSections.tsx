@@ -12,7 +12,6 @@ import {
   PackZipIcon,
   SculptWandIcon,
   SkillGridIcon,
-  VaultLockIcon,
   WickSparkIcon,
 } from "@/components/icons/SkillwickIcons";
 import { useApp } from "@/components/providers/AppProviders";
@@ -26,6 +25,10 @@ import {
   RevealStagger,
 } from "@/components/motion/Reveal";
 import { ScrollStorySection } from "@/components/motion/ScrollStorySection";
+import {
+  SkillwickBotAvatar,
+  SkillwickBotRoster,
+} from "@/components/motion/SkillwickBotAvatar";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { TiltSurface } from "@/components/motion/TiltSurface";
@@ -146,8 +149,18 @@ export function HeroPromptLauncher() {
         <FloatingWindow
           title="Write your idea in plain words"
           rightSlot={
-            <span className="text-[11px] font-mono text-ink-muted">
-              mode: {mode}
+            <span className="inline-flex items-center gap-2">
+              <span className="text-[11px] font-mono text-ink-muted">
+                mode: {mode}
+              </span>
+              <SkillwickBotAvatar
+                type="clover"
+                color="#EA580C"
+                size={24}
+                state={loading ? "working" : "default"}
+                glasses="round"
+                label="Prompt helper bot"
+              />
             </span>
           }
           highlighted
@@ -701,8 +714,8 @@ export function FAQSection() {
           }
         >
           <div className="p-8 sm:p-10 text-center">
-            <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-border-strong bg-elevated/70 text-[#231812]">
-              <VaultLockIcon className="h-5 w-5" />
+            <div className="mb-4 flex justify-center">
+              <SkillwickBotRoster size={26} />
             </div>
             <h3 className="text-[1.3rem] sm:text-2xl font-bold text-ink leading-[1.28]">
               <TypewriterSplitText

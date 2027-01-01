@@ -1208,35 +1208,6 @@ export function PromptStudio() {
                     </p>
                   </div>
                 </div>
-
-                <div className="space-y-3.5">
-                  <div className="grid grid-cols-3 gap-4 border-y border-[#D6BFA8] py-3.5 text-left">
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="text-[11px] text-ink-muted">Platform</div>
-                      <div className="text-xs font-medium text-ink truncate">
-                        {AI_PLATFORMS.find((p) => p.id === platform)?.label ?? "Any AI"}
-                      </div>
-                    </div>
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="text-[11px] text-ink-muted">Style</div>
-                      <div className="text-xs font-medium text-ink truncate">
-                        {ENHANCEMENT_MODES.find((m) => m.id === mode)?.shortLabel ?? mode}
-                      </div>
-                    </div>
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="text-[11px] text-ink-muted">Detail</div>
-                      <div className="text-xs font-medium text-ink truncate capitalize">
-                        {detailLevel}
-                      </div>
-                    </div>
-                  </div>
-
-                  <p className="text-xs text-ink-secondary leading-relaxed">
-                    <strong className="text-ink">Tip:</strong> Press{" "}
-                    <kbd className="rounded border border-[#C1A68C] bg-[#FBF5EC] px-1.5 py-0.5 font-mono text-[10px]">Ctrl+Enter</kbd>{" "}
-                    anytime to run faster. You can copy, edit, or download as <span className="font-mono text-ink">.md</span> / <span className="font-mono text-ink">.txt</span>.
-                  </p>
-                </div>
               </motion.div>
             )}
 

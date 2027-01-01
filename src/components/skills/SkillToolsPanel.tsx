@@ -462,15 +462,10 @@ export function SkillToolsPanel({
               <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-[#C2410C]/35 bg-[#C2410C]/12 text-[#B83B07]">
                 {activeToolMeta.icon}
               </span>
-              <div className="min-w-0 space-y-0.5">
-                <p className="text-xs text-ink leading-snug">
-                  <strong className="text-ink">{activeToolMeta.label}:</strong>{" "}
-                  {activeToolMeta.purpose}
-                </p>
-                <p className="text-[11px] text-ink-muted leading-snug">
-                  {activeToolMeta.howToUse}
-                </p>
-              </div>
+              <p className="text-xs text-ink leading-snug pt-0.5">
+                <strong className="text-ink">{activeToolMeta.label}:</strong>{" "}
+                {activeToolMeta.purpose}
+              </p>
             </div>
           </motion.div>
         </AnimatePresence>
@@ -999,35 +994,6 @@ export function SkillToolsPanel({
                       )}
                     </p>
                   </div>
-                </div>
-
-                <div className="space-y-3.5">
-                  <div className="grid grid-cols-3 gap-4 border-y border-[#D6BFA8] py-3.5 text-left">
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="text-[11px] text-ink-muted">Tool</div>
-                      <div className="text-xs font-medium text-ink truncate">{activeToolMeta.label}</div>
-                    </div>
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="text-[11px] text-ink-muted">
-                        {activeTool === "translate" ? "Language" : activeTool === "suggest_names" ? "Category" : "Agent"}
-                      </div>
-                      <div className="text-xs font-medium text-ink truncate">
-                        {activeTool === "translate" ? targetLanguage : activeTool === "suggest_names" ? category : targetAgent}
-                      </div>
-                    </div>
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="text-[11px] text-ink-muted">Status</div>
-                      <div className="text-xs font-medium text-ink truncate">
-                        {activeTool === "suggest_names"
-                          ? nameTopic.trim().length >= 3 ? "Ready" : "Waiting"
-                          : skillMd.trim().length >= 10 ? "Ready" : "Waiting"}
-                      </div>
-                    </div>
-                  </div>
-
-                  <p className="text-xs text-ink-secondary leading-relaxed">
-                    <strong className="text-ink">What it does:</strong> {activeToolMeta.purpose}
-                  </p>
                 </div>
               </div>
             )}

@@ -11,6 +11,7 @@ import {
 } from "@/components/icons/SkillwickIcons";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { Reveal } from "@/components/motion/Reveal";
+import { SkillwickBotRoster } from "@/components/motion/SkillwickBotAvatar";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
 import { TypewriterSplitText } from "@/components/ui/TypewriterText";
@@ -76,6 +77,7 @@ export default function AboutPage() {
               <ArrowFwdIcon className="h-3.5 w-3.5" />
             </Link>
           </LiquidMetalButton>
+          <SkillwickBotRoster size={24} />
         </div>
       </Reveal>
 

@@ -938,18 +938,7 @@ export function IdeaFinderClient() {
                 botLabel="Idea matcher assistant"
                 frameCaption="Top 3 + AI Match"
                 title="Ready to match your idea"
-                description="Tell us what you want to build or create. We scan our whole catalog and rank your best matches."
-                meta={[
-                  { label: "Skills", value: TOTAL_SKILLS_LABEL },
-                  { label: "Prompts", value: PROMPT_LIBRARY_LABEL },
-                  { label: "Output", value: "Top 3 each" },
-                ]}
-                tip={
-                  <>
-                    <strong className="text-ink">Skill</strong> = reusable <span className="font-mono text-ink">SKILL.md</span> rules.{" "}
-                    <strong className="text-ink">Prompt</strong> = text to paste &amp; run.
-                  </>
-                }
+                description="Tell us what you want to build or create to get your best matches."
                 className="w-full"
               />
             </aside>

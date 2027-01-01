@@ -857,30 +857,6 @@ export function StoryVisualBuilder({
                       </p>
                     </div>
                   </div>
-
-                  {/* Quiet Summary Strip — hairline separated, zero nested boxes */}
-                  <div className="grid grid-cols-3 gap-4 border-y border-[#D6BFA8] py-3.5 text-left">
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="text-[11px] text-ink-muted">Style</div>
-                      <div className="text-xs font-medium text-ink truncate">{activeStyleLabel}</div>
-                    </div>
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="text-[11px] text-ink-muted">Mood</div>
-                      <div className="text-xs font-medium text-ink truncate">{activeMoodLabel}</div>
-                    </div>
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="text-[11px] text-ink-muted">
-                        {isImage ? "Count" : "Length"}
-                      </div>
-                      <div className="text-xs font-medium text-ink truncate">
-                        {isImage ? `${imageCount} image${imageCount === 1 ? "" : "s"}` : activeDurationLabel}
-                      </div>
-                    </div>
-                  </div>
-
-                  <p className="text-xs text-ink-secondary leading-relaxed">
-                    <strong className="text-ink">Where to paste:</strong> {activeToolMeta.pasteStep}
-                  </p>
                 </div>
               </motion.div>
             )}

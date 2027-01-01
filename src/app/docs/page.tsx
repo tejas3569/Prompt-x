@@ -10,6 +10,7 @@ import {
 } from "@/components/icons/SkillwickIcons";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { Reveal } from "@/components/motion/Reveal";
+import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
 import { TypewriterSplitText } from "@/components/ui/TypewriterText";
@@ -51,16 +52,25 @@ export default function DocsPage() {
     <div className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6 lg:px-8 space-y-12">
       <Reveal className="space-y-4">
         <p className="editorial-kicker">Documentation &middot; Technical Spec</p>
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-ink">
-          <TypewriterSplitText
-            prefix="Skillwick Documentation & "
-            highlight="Skill Pack Spec"
-            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[1.1em] text-[#A6340B] tracking-normal"
-            breakBeforeHighlight
-            showUnderline
-            underlineColorClass="bg-[#B83C0E]/80"
+        <div className="flex items-center gap-3">
+          <SkillwickBotAvatar
+            type="mech"
+            color="#38BDF8"
+            size={34}
+            state="default"
+            label="Documentation assistant"
           />
-        </h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-ink">
+            <TypewriterSplitText
+              prefix="Skillwick Documentation & "
+              highlight="Skill Pack Spec"
+              highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[1.1em] text-[#A6340B] tracking-normal"
+              breakBeforeHighlight
+              showUnderline
+              underlineColorClass="bg-[#B83C0E]/80"
+            />
+          </h1>
+        </div>
         <p className="text-base text-ink-secondary leading-relaxed max-w-3xl">
           Install paths, folder layout, and the <code className="text-[#9A3412]">SKILL.md</code> format for Claude Code, Cursor, Codex, and Gemini.
         </p>

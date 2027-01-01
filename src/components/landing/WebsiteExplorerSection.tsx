@@ -18,6 +18,7 @@ import {
   RevealItem,
   RevealStagger,
 } from "@/components/motion/Reveal";
+import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { useApp } from "@/components/providers/AppProviders";
 import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import { buttonVariants } from "@/components/ui/Button";
@@ -418,6 +419,16 @@ export function WebsiteExplorerSection() {
               <span className="text-[11px] font-mono text-ink-muted">
                 Guest ready
               </span>
+              <SkillwickBotAvatar
+                key={overview.id}
+                type={overview.botType}
+                color={overview.botColor}
+                size={24}
+                state="default"
+                glasses={overview.botType === "clover" ? "round" : "none"}
+                headphones={overview.botType === "droid"}
+                label={`${overview.tabLabel} bot`}
+              />
             </div>
             </div>
 

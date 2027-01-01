@@ -409,20 +409,6 @@ export function SkillGeneratorPanel({
         className="lg:col-span-5 lg:shadow-md lg:[contain:layout_style]"
       >
         <div className="p-5 space-y-3.5">
-          <div className="flex items-start gap-2.5 rounded-xl border border-[#DECBB7] bg-[#EBDACA]/35 px-3 py-2.5 text-[11px] text-ink-secondary leading-relaxed">
-            <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C2410C] shadow-[0_0_8px_rgba(234,88,12,0.8)]" />
-            <span>
-              {mode === "generator" ? (
-                <>
-                  Enhanced in <strong className="text-ink">Skillwick Engine</strong> first, then compiled into a complete <code>SKILL.md</code> pack.
-                </>
-              ) : (
-                <>
-                  Fill your structured fields below, click <em className="text-[#9A3412]">Compile into SKILL.md</em>, then preview, score, or export.
-                </>
-              )}
-            </span>
-          </div>
           {mode === "generator" ? (
             <>
               <div className="space-y-2">
@@ -733,31 +719,6 @@ export function SkillGeneratorPanel({
                     )}
                   </p>
                 </div>
-              </div>
-
-              <div className="space-y-3.5">
-                <div className="grid grid-cols-3 gap-4 border-y border-[#D6BFA8] py-3.5 text-left">
-                  <div className="min-w-0 space-y-0.5">
-                    <div className="text-[11px] text-ink-muted">Agent</div>
-                    <div className="text-xs font-medium text-ink truncate">{targetAgent}</div>
-                  </div>
-                  <div className="min-w-0 space-y-0.5">
-                    <div className="text-[11px] text-ink-muted">Category</div>
-                    <div className="text-xs font-medium text-ink truncate">{category}</div>
-                  </div>
-                  <div className="min-w-0 space-y-0.5">
-                    <div className="text-[11px] text-ink-muted">
-                      {mode === "generator" ? "Complexity" : "Export"}
-                    </div>
-                    <div className="text-xs font-medium text-ink truncate capitalize">
-                      {mode === "generator" ? complexity : ".md / .zip"}
-                    </div>
-                  </div>
-                </div>
-
-                <p className="text-xs text-ink-secondary leading-relaxed">
-                  <strong className="text-ink">Includes:</strong> Frontmatter, trigger rules, step workflow, examples, and safety checks — ready to download as <span className="font-mono text-ink">SKILL.md</span> or <span className="font-mono text-ink">.zip</span>.
-                </p>
               </div>
             </div>
           ) : (

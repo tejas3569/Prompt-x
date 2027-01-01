@@ -1050,9 +1050,6 @@ export function SkillsHubClient({
                     <div className="text-[11px] text-ink-muted">9 compatible runtimes</div>
                   </div>
                 </div>
-                <p className="text-xs text-ink-secondary leading-relaxed">
-                  Every built-in skill includes clear triggers, structured workflows, and clean SKILL.md ZIP exports.
-                </p>
                 <button
                   type="button"
                   onClick={() => selectSection("generator")}
@@ -1106,12 +1103,6 @@ export function SkillsHubClient({
                   </p>
                   <div className="flex flex-wrap items-center gap-3 pt-1">
                     <SkillwickBotRoster busy={discoverLoading} size={26} />
-                    <span className="hidden sm:inline-block h-4 w-px bg-[#EBDACA]" aria-hidden="true" />
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-ink-muted">
-                      <span className="rounded-md border border-[#D6BFA8] bg-[#EBDACA]/45 px-2 py-0.5 tabular-nums text-ink">1,540+ Skills</span>
-                      <span className="rounded-md border border-[#D6BFA8] bg-[#EBDACA]/45 px-2 py-0.5 text-[#9A3412]">5 AI Tools</span>
-                      <span className="rounded-md border border-[#D6BFA8] bg-[#EBDACA]/45 px-2 py-0.5 text-ink">SKILL.md + ZIP</span>
-                    </div>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 sm:flex sm:flex-col items-stretch sm:w-[172px] gap-2.5 shrink-0">
@@ -1651,11 +1642,6 @@ export function SkillsHubClient({
                   frameCaption="My Skills Sync"
                   title="Sign in to save your Skillwick library"
                   description="You can still browse, generate, and download skills as a guest. Sign in to sync versions, imports, and favorites across devices."
-                  meta={[
-                    { label: "Access", value: "Guest ok" },
-                    { label: "Cloud sync", value: "Optional" },
-                    { label: "Export", value: ".md / .zip" },
-                  ]}
                   actions={
                     <LiquidMetalButton borderRadius={10}>
                       <Link href="/auth" className={buttonVariants({ size: "sm" })}>

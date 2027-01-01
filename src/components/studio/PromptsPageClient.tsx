@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Film, Sparkles } from "lucide-react";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { Reveal } from "@/components/motion/Reveal";
+import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { useApp } from "@/components/providers/AppProviders";
 import { PromptLibraryPanel } from "@/components/studio/PromptLibraryPanel";
 import { buttonVariants } from "@/components/ui/Button";
@@ -36,7 +37,14 @@ export function PromptsPageClient() {
       <Reveal className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
           <p className="editorial-kicker">Prompt Library &middot; 500+ Ready Templates</p>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-ink">
+          <h1 className="flex items-center gap-3 text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-ink">
+            <SkillwickBotAvatar
+              type="star"
+              color="#34D399"
+              size={30}
+              state="default"
+              label="Prompt library assistant"
+            />
             <TypewriterSplitText
               prefix="Prompt "
               highlight="Library"
