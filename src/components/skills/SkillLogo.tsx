@@ -52,21 +52,21 @@ type LogoPalette =
 
 const PALETTE_STYLES: Record<LogoPalette, string> = {
   orange:
-    "border-[#CC5500]/55 bg-[#CC5500]/15 text-[#CC5500] shadow-[#CC5500]/15",
+    "border-[#C2410C]/55 bg-[#C2410C]/15 text-[#C2410C] shadow-[#CC5500]/15",
   gold:
-    "border-[#FFC63E]/45 bg-[#FFC63E]/15 text-[#FFC63E] shadow-[#FFC63E]/15",
+    "border-[#C99B52]/55 bg-[#EED9B3]/65 text-[#925107] shadow-[#925107]/10",
   emerald:
-    "border-emerald-400/40 bg-emerald-500/15 text-emerald-400 shadow-emerald-500/10",
+    "border-[#15803D]/35 bg-emerald-500/15 text-[#166534] shadow-emerald-500/10",
   cyan:
     "border-cyan-400/40 bg-cyan-500/15 text-cyan-400 shadow-cyan-500/10",
   violet:
     "border-violet-400/40 bg-violet-500/15 text-violet-300 shadow-violet-500/10",
   rose:
-    "border-rose-400/40 bg-rose-500/15 text-rose-400 shadow-rose-500/10",
+    "border-[#BE123C]/35 bg-rose-500/15 text-[#9F1239] shadow-rose-500/10",
   blue:
     "border-blue-400/40 bg-blue-500/15 text-blue-400 shadow-blue-500/10",
   amber:
-    "border-amber-400/40 bg-amber-500/15 text-amber-300 shadow-amber-500/10",
+    "border-amber-400/40 bg-amber-500/15 text-[#92400E] shadow-amber-500/10",
 };
 
 interface LogoSpec {

@@ -159,7 +159,7 @@ export function Navbar() {
                   <motion.span
                     layoutId="navbar-active-pill"
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 rounded-lg bg-elevated border border-border-subtle -z-10"
+                    className="absolute inset-0 rounded-lg bg-surface border border-border-strong shadow-[0_1px_2px_rgba(66,41,24,0.06)] -z-10"
                   />
                 )}
                 {link.label}
@@ -248,7 +248,7 @@ export function Navbar() {
       {/* Mobile Drawer (CSS grid-rows accordion: compositor-only opacity + transform items) */}
       <div
         className={cn(
-          "grid border-t border-border-subtle bg-[#0E1216] transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden",
+          "grid border-t border-border-subtle bg-[#FBF5EC] transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden shadow-lg shadow-[#422918]/10",
           mobileOpen
             ? "grid-rows-[1fr] opacity-100"
             : "grid-rows-[0fr] opacity-0 border-t-transparent pointer-events-none"
@@ -283,10 +283,10 @@ export function Navbar() {
                         : "text-ink-secondary hover:bg-elevated/60 hover:text-ink"
                     )}
                   >
-                      {link.href === "/finder" && <WickSparkIcon className="h-4 w-4 text-[#FB923C]" />}
-                      {link.href === "/studio" && <WickSparkIcon className="h-4 w-4 text-[#EA580C]" />}
-                      {link.href === "/prompts" && <GuideBookIcon className="h-4 w-4 text-[#FB923C]" />}
-                      {link.href === "/skills" && <SkillGridIcon className="h-4 w-4 text-[#D97706]" />}
+                      {link.href === "/finder" && <WickSparkIcon className="h-4 w-4 text-[#C2410C]" />}
+                      {link.href === "/studio" && <WickSparkIcon className="h-4 w-4 text-[#C2410C]" />}
+                      {link.href === "/prompts" && <GuideBookIcon className="h-4 w-4 text-[#925107]" />}
+                      {link.href === "/skills" && <SkillGridIcon className="h-4 w-4 text-[#925107]" />}
                       {link.href === "/docs" && <PackZipIcon className="h-4 w-4 text-ink-secondary" />}
                       {link.href === "/guides" && <GuideBookIcon className="h-4 w-4 text-ink-secondary" />}
                       {link.href === "/dashboard" && (

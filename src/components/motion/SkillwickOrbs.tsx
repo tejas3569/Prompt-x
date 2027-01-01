@@ -17,7 +17,7 @@ const DynamicThinkingOrb = dynamic(
 export function SkillwickOrb({
   state = "working",
   size = 64,
-  color = "#EA580C",
+  color = "#C2410C",
   speed = 1,
   className,
   label,
@@ -37,7 +37,7 @@ export function SkillwickOrb({
       <DynamicThinkingOrb
         state={state}
         size={size}
-        theme="dark"
+        theme="light"
         color={color}
         speed={speed}
         aria-label={label ?? "AI thinking indicator"}

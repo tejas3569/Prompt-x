@@ -25,7 +25,7 @@ const SkillwickPrismStage = dynamic(
 const STORY_STEPS = [
   {
     step: "01",
-    accent: "bg-[#EA580C]",
+    accent: "bg-[#C2410C]",
     tag: "STEP 01 · BROWSE",
     title: "Pick a Ready Skill or Prompt",
     detail:
@@ -37,7 +37,7 @@ const STORY_STEPS = [
   },
   {
     step: "02",
-    accent: "bg-[#FFC63E]",
+    accent: "bg-[#B7791F]",
     tag: "STEP 02 · CREATE",
     title: "Build in Studio & Story → Visuals",
     detail:
@@ -49,7 +49,7 @@ const STORY_STEPS = [
   },
   {
     step: "03",
-    accent: "bg-[#6EE7B7]",
+    accent: "bg-[#15803D]",
     tag: "STEP 03 · AUDIT & EXPORT",
     title: "Run 5 AI Tools, Copy & Ship",
     detail:
@@ -120,11 +120,11 @@ export function ScrollStorySection() {
   return (
     <section
       ref={sectionRef}
-      className="relative border-y border-border-subtle bg-[#0a0d0b]/75 overflow-x-clip"
+      className="relative border-y border-border-subtle bg-[#EDE0D0]/60 overflow-x-clip"
     >
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20 lg:px-8">
         <Reveal duration={0.95} y={24} className="max-w-2xl mb-10">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-[#FFC63E] mb-2">
+          <p className="font-mono text-[11px] uppercase tracking-widest text-[#925107] mb-2">
             Easy 3-Step Guide
           </p>
           <h2 className="text-[1.45rem] sm:text-3xl font-bold tracking-tight text-ink leading-[1.24]">
@@ -133,11 +133,11 @@ export function ScrollStorySection() {
               highlight="for beginners"
               breakBeforeHighlight
               showUnderline
-              underlineColorClass="bg-[#EA580C]"
+              underlineColorClass="bg-[#C2410C]"
               triggerOnView
               charDelayMs={26}
               startDelayMs={60}
-              highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+              highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
             />
           </h2>
         </Reveal>
@@ -146,12 +146,12 @@ export function ScrollStorySection() {
           {/* Left Sticky Asymmetric 3D + Live Spec Visual Column */}
           <Reveal duration={1.08} y={28} className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
             <TiltSurface maxTiltDeg={4}>
-              <div className="relative rounded-2xl border border-[#CC5500]/45 bg-surface p-5 sm:p-6 shadow-xl shadow-black/40 space-y-5">
-                <div className="flex items-center justify-between gap-2 pb-3 border-b border-border-subtle/70">
+              <div className="relative rounded-2xl paper-folio p-5 sm:p-6 space-y-5">
+                <div className="flex items-center justify-between gap-2 pb-3 border-b border-border-subtle">
                   <span className="font-mono text-[10px] uppercase tracking-widest text-ink-muted">
                     Example Skill
                   </span>
-                  <span className="text-[11px] font-mono text-emerald-400">
+                  <span className="text-[11px] font-mono font-medium text-[#166534]">
                     SKILL.md
                   </span>
                 </div>
@@ -161,8 +161,8 @@ export function ScrollStorySection() {
                   </span>
                 </div>
 
-                {/* Compact Three.js Interactive 3D Emblem Stage */}
-                <div className="relative h-52 sm:h-56 w-full rounded-xl border border-border-subtle bg-[radial-gradient(circle_at_50%_45%,rgba(234,88,12,0.16),rgba(14,18,22,0.92)_72%)] overflow-hidden">
+                {/* Compact Three.js Interactive 3D Emblem Stage on warm studio paper */}
+                <div className="relative h-52 sm:h-56 w-full rounded-xl border border-border-subtle bg-[radial-gradient(circle_at_50%_42%,#FFF9F0_0%,#F1E1CE_58%,#E5D0B8_100%)] overflow-hidden">
                   <SkillwickPrismStage
                     size="story"
                     className="h-full w-full cursor-grab active:cursor-grabbing"
@@ -173,7 +173,7 @@ export function ScrollStorySection() {
                 </div>
 
                 {/* Live Counters */}
-                <div className="grid grid-cols-3 gap-3 border-y border-border-subtle/80 py-3">
+                <div className="grid grid-cols-3 gap-3 border-y border-border-subtle py-3">
                   <div>
                     <div className="text-base sm:text-lg font-bold text-ink tabular-nums">
                       {TOTAL_SKILLS_LABEL}
@@ -181,7 +181,7 @@ export function ScrollStorySection() {
                     <div className="text-[11px] text-ink-muted">Tested Skills</div>
                   </div>
                   <div>
-                    <div className="text-base sm:text-lg font-bold text-[#FFC63E] tabular-nums">
+                    <div className="text-base sm:text-lg font-bold text-[#925107] tabular-nums">
                       5
                     </div>
                     <div className="text-[11px] text-ink-muted">AI Models</div>
@@ -195,7 +195,7 @@ export function ScrollStorySection() {
                 </div>
 
                 <p className="text-xs text-ink-secondary leading-relaxed">
-                  Checks <code className="font-mono text-[#FFD29A]">useEffect</code> dependencies, cleanup teardowns, and context memoization cleanly before you ship.
+                  Checks <code className="rounded bg-elevated px-1 py-0.5 font-mono text-[#9A3412]">useEffect</code> dependencies, cleanup teardowns, and context memoization cleanly before you ship.
                 </p>
               </div>
             </TiltSurface>
@@ -209,10 +209,10 @@ export function ScrollStorySection() {
               className="hidden sm:flex relative w-3 shrink-0 justify-center py-2"
             >
               {/* Soft ambient outer glow matching saffron -> white -> green */}
-              <div className="pointer-events-none absolute inset-y-2 left-1/2 -translate-x-1/2 w-2.5 rounded-full opacity-35 blur-[5px] bg-[linear-gradient(180deg,#FF9933_0%,#FF9933_32%,#FFFFFF_45%,#FFFFFF_55%,#138808_68%,#138808_100%)]" />
+              <div className="pointer-events-none absolute inset-y-2 left-1/2 -translate-x-1/2 w-2.5 rounded-full opacity-25 blur-[4px] bg-[linear-gradient(180deg,#EA7A1C_0%,#EA7A1C_32%,#FFFAF2_45%,#FFFAF2_55%,#138808_68%,#138808_100%)]" />
 
               {/* Main tricolour bar with traveling light sweep */}
-              <div className="relative h-full w-[6px] rounded-full overflow-hidden ring-1 ring-white/15 tricolor-rail shadow-[0_0_12px_rgba(255,255,255,0.18)]">
+              <div className="relative h-full w-[6px] rounded-full overflow-hidden ring-1 ring-[#BA9E84]/45 tricolor-rail shadow-[0_1px_4px_rgba(66,41,24,0.14)]">
                 <div className="tricolor-sweep absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-transparent via-white/75 to-transparent" />
               </div>
             </div>
@@ -224,7 +224,7 @@ export function ScrollStorySection() {
                     <div
                       data-story-step
                       data-active={idx === 0 ? "true" : undefined}
-                      className="rounded-2xl border border-border-subtle bg-surface/75 data-[active=true]:border-[#EA580C]/60 data-[active=true]:bg-surface data-[active=true]:shadow-lg data-[active=true]:shadow-black/30 hover:border-[#EA580C]/60 p-5 sm:p-6 transition-colors duration-200 flex flex-col gap-3"
+                      className="rounded-2xl border border-border-subtle bg-surface/85 data-[active=true]:border-[#C2410C]/55 data-[active=true]:bg-surface data-[active=true]:shadow-[0_10px_26px_-12px_rgba(66,41,24,0.18)] hover:border-[#C2410C]/55 p-5 sm:p-6 transition-[border-color,background-color,box-shadow] duration-200 flex flex-col gap-3"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5">

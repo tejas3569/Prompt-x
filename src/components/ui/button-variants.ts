@@ -11,15 +11,15 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#EA580C] text-[#F3F5F7] font-semibold shadow-sm shadow-black/25 hover:bg-[#D97706] active:bg-[#b34700] border border-[#EA580C]/60",
+    "bg-[#C2410C] text-[#FFFBF5] font-semibold shadow-[0_2px_6px_rgba(66,41,24,0.18)] hover:bg-[#A63608] active:bg-[#8C2B05] border border-[#A63608]/40",
   secondary:
-    "bg-[#07090B] text-[#F3F5F7] dark:bg-[#14191F] dark:text-[#F3F5F7] hover:bg-[#1E242B] border border-border-strong shadow-xs",
+    "bg-[#2B1E16] text-[#FBF5EC] hover:bg-[#3B2A1F] border border-[#231812] shadow-[0_1px_3px_rgba(35,24,18,0.16)]",
   outline:
-    "bg-[#0E1216] text-ink border border-border-subtle hover:border-border-strong hover:bg-elevated",
+    "bg-[#FBF5EC] text-[#231812] border border-[#C7AF97] hover:border-[#A88B6F] hover:bg-[#F3E6D6] shadow-[0_1px_2px_rgba(66,41,24,0.05)]",
   ghost:
-    "bg-transparent text-ink-secondary hover:text-ink hover:bg-elevated/80",
+    "bg-transparent text-ink-secondary hover:text-ink hover:bg-[#E7D5C1]/70",
   danger:
-    "bg-[#2A1215] text-[#FF897D] border border-rose-500/30 hover:bg-rose-600/20",
+    "bg-[#FCEAE7] text-[#9F1239] border border-[#E2B5AD] hover:bg-[#F7D7D2]",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -38,7 +38,7 @@ export function buttonVariants({
   className?: string;
 } = {}): string {
   return cn(
-    "inline-flex items-center justify-center font-medium transition-[color,background-color,border-color,transform,opacity] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.985] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CC5500] focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none",
+    "inline-flex items-center justify-center font-medium transition-[color,background-color,border-color,transform,opacity] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.985] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C2410C] focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none",
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],
     className

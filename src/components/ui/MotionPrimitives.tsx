@@ -111,7 +111,7 @@ export function SpotlightCard({
         style={{
           opacity: coords ? 1 : 0,
           background: coords
-            ? `radial-gradient(240px circle at ${coords.x}px ${coords.y}px, rgba(234, 88, 12, 0.1), transparent 72%)`
+            ? `radial-gradient(240px circle at ${coords.x}px ${coords.y}px, rgba(194, 65, 12, 0.08), transparent 72%)`
             : undefined,
         }}
       />
@@ -122,9 +122,9 @@ export function SpotlightCard({
 export function WindowDots() {
   return (
     <div className="flex items-center gap-1.5" aria-hidden="true">
-      <span className="h-2.5 w-2.5 rounded-full bg-[#CC5500] ring-1 ring-black/15 dark:ring-white/10" />
-      <span className="h-2.5 w-2.5 rounded-full bg-[#FFC63E] ring-1 ring-black/15 dark:ring-white/10" />
-      <span className="h-2.5 w-2.5 rounded-full bg-[#636B7B] ring-1 ring-black/15 dark:ring-white/10" />
+      <span className="h-2.5 w-2.5 rounded-full bg-[#C2410C] ring-1 ring-[#231812]/12" />
+      <span className="h-2.5 w-2.5 rounded-full bg-[#C6892C] ring-1 ring-[#231812]/12" />
+      <span className="h-2.5 w-2.5 rounded-full bg-[#9C846E] ring-1 ring-[#231812]/12" />
     </div>
   );
 }
@@ -154,12 +154,10 @@ export function FloatingWindow({
 }) {
   const containerClassName = cn(
     "relative rounded-2xl overflow-hidden flex flex-col [contain:layout_style] transition-[transform,border-color,box-shadow] duration-300 ease-out",
-    "bg-[linear-gradient(165deg,rgba(19,24,32,0.97)_0%,rgba(10,13,18,0.99)_100%)]",
-    highlighted
-      ? "border border-white/12 shadow-2xl shadow-black/55 ring-1 ring-inset ring-white/[0.04]"
-      : "border border-white/[0.09] shadow-xl shadow-black/45 ring-1 ring-inset ring-white/[0.03]",
+    "bg-[linear-gradient(170deg,#FFFBF5_0%,#FBF5EC_58%,#F5EBDD_100%)]",
+    highlighted ? "paper-folio" : "paper-sheet",
     interactive &&
-      "hover:-translate-y-0.5 hover:border-[#EA580C]/50 hover:shadow-[0_14px_34px_rgba(234,88,12,0.13),0_20px_42px_rgba(0,0,0,0.65)]",
+      "hover:-translate-y-0.5 hover:border-[#C2410C]/45 hover:shadow-[0_14px_30px_-12px_rgba(66,41,24,0.22),0_4px_0_-2px_#EFE1D1,0_4px_0_-1px_#C7AF97]",
     className
   );
 
@@ -169,7 +167,7 @@ export function FloatingWindow({
       {highlighted && (
         <div
           aria-hidden="true"
-          className="h-[1px] w-full shrink-0 bg-gradient-to-r from-transparent via-[#EA580C]/75 to-transparent"
+          className="h-[1px] w-full shrink-0 bg-gradient-to-r from-transparent via-[#C2410C]/45 to-transparent"
         />
       )}
       {(title || badge || rightSlot) && (
@@ -177,8 +175,8 @@ export function FloatingWindow({
           className={cn(
             "flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 shrink-0",
             highlighted
-              ? "bg-[#07090B]/90 text-[#F3F5F7] border-white/[0.08]"
-              : "bg-[#07090B]/60 text-ink border-white/[0.06]"
+              ? "bg-[#EFE2D1]/90 text-[#231812] border-[#D2B9A0]"
+              : "bg-[#F3E7D7]/75 text-ink border-[#DCC7B2]"
           )}
         >
           <div className="flex items-center gap-2 min-w-0 flex-wrap">
@@ -187,14 +185,14 @@ export function FloatingWindow({
             ) : (
               <span
                 aria-hidden="true"
-                className="h-1.5 w-1.5 rounded-full bg-[#EA580C] shrink-0 shadow-[0_0_8px_rgba(234,88,12,0.75)]"
+                className="h-1.5 w-1.5 rounded-full bg-[#C2410C] shrink-0"
               />
             )}
             {title && (
               <span
                 className={cn(
-                  "text-[11px] font-medium tracking-tight break-words",
-                  highlighted ? "text-[#E2E8F0]" : "text-ink-secondary"
+                  "text-[11px] font-semibold tracking-tight break-words",
+                  highlighted ? "text-[#231812]" : "text-ink-secondary"
                 )}
               >
                 {title}

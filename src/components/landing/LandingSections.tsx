@@ -148,7 +148,7 @@ export function HeroPromptLauncher() {
               </span>
               <SkillwickBotAvatar
                 type="clover"
-                color="#EA580C"
+                color="#C2410C"
                 size={24}
                 state={loading ? "working" : "default"}
                 glasses="round"
@@ -186,7 +186,7 @@ export function HeroPromptLauncher() {
               <p
                 id="hero-prompt-error"
                 role="alert"
-                className="mt-1 px-2 text-xs text-amber-300"
+                className="mt-1 px-2 text-xs font-medium text-[#9A3412]"
               >
                 {validationError}
               </p>
@@ -201,7 +201,7 @@ export function HeroPromptLauncher() {
                   }))}
                   activeId={mode}
                   onSelect={setMode}
-                  fill="#EA580C"
+                  fill="#C2410C"
                   radius={8}
                   itemsClassName="flex flex-nowrap items-center gap-1 min-w-max"
                   buttonClassName="rounded-lg px-2.5 py-2 sm:py-1.5 min-h-[38px] text-xs font-medium whitespace-nowrap"
@@ -222,7 +222,7 @@ export function HeroPromptLauncher() {
                       <SkillwickOrb
                         state="working"
                         size={20}
-                        color="#F3F5F7"
+                        color="#FFFBF5"
                         label="Enhancing prompt"
                       />
                     ) : (
@@ -276,7 +276,7 @@ export function HeroPromptLauncher() {
                 {errorMsg ? (
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <p className="text-sm font-medium text-amber-300">
+                      <p className="text-sm font-medium text-[#9A3412]">
                         AI Setup Required or Unavailable
                       </p>
                       <p className="text-xs text-ink-secondary mt-1">{errorMsg}</p>
@@ -291,7 +291,7 @@ export function HeroPromptLauncher() {
                     </Button>
                   </div>
                 ) : result ? (
-                  <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border-subtle bg-elevated/60 p-3.5 font-mono text-xs text-ink leading-relaxed">
+                  <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border-subtle paper-ruled p-3.5 font-mono text-xs text-ink leading-relaxed">
                     {result.enhancedPrompt}
                   </pre>
                 ) : null}
@@ -354,7 +354,7 @@ export function BeforeAfterShowcase() {
               }))}
               activeId={selectedId}
               onSelect={setSelectedId}
-              fill="#EA580C"
+              fill="#C2410C"
               radius={8}
               className="rounded-xl border border-border-subtle bg-surface p-1"
               itemsClassName="flex flex-wrap items-center gap-1 sm:flex-nowrap sm:gap-2"
@@ -433,7 +433,7 @@ export function BeforeAfterShowcase() {
               badge={
                 <Badge
                   variant="outline"
-                  className="border-[#636B7B]/60 text-[#FFC63E] bg-[#121714]"
+                  className="border-[#BA9E84] text-[#925107] bg-[#F5E8D8]"
                 >
                   Mode: {current.mode}
                 </Badge>
@@ -445,7 +445,7 @@ export function BeforeAfterShowcase() {
                   </Button>
                   <Link
                     href={`/studio?idea=${encodeURIComponent(current.rawInput)}&mode=${current.mode}`}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#EA580C] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#dc4f08] whitespace-nowrap"
+                    className="inline-flex items-center gap-1 rounded-full bg-[#C2410C] px-3 py-1.5 text-xs font-semibold text-[#FFFBF5] transition-colors hover:bg-[#A63608] whitespace-nowrap"
                   >
                     Try in Studio
                     <ArrowFwdIcon className="h-3.5 w-3.5" />
@@ -458,7 +458,7 @@ export function BeforeAfterShowcase() {
                 <pre
                   tabIndex={0}
                   aria-label="Enhanced output prompt"
-                  className="h-72 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border-subtle bg-elevated/60 p-4 font-mono text-xs sm:text-[13px] text-ink leading-relaxed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C]"
+                  className="h-72 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border-subtle paper-ruled p-4 font-mono text-xs sm:text-[13px] text-ink leading-relaxed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C2410C]"
                 >
                   <span ref={streamTextRef}>{current.plainPreview}</span>
                   <TypeStreamCaret caretRef={streamCaretRef} />
@@ -487,7 +487,7 @@ export function SkillsHubHomeSection() {
           <div className="bg-surface p-5 sm:p-8 space-y-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-2xl space-y-2">
-                <p className="font-mono text-[11px] uppercase tracking-widest text-[#f97316]">
+                <p className="font-mono text-[11px] uppercase tracking-widest text-[#B83B07]">
                   HOW IT WORKS
                 </p>
                 <h2 className="text-[1.25rem] sm:text-2xl lg:text-3xl font-bold tracking-tight text-ink leading-[1.26]">
@@ -509,7 +509,7 @@ export function SkillsHubHomeSection() {
                 <LiquidMetalButton borderRadius={12}>
                   <Link
                     href="/skills"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#CC5500] bg-[#CC5500] px-4 py-2.5 text-sm font-bold text-[#EFF1F0] shadow-sm transition-colors hover:bg-[#df620a] whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#C2410C] bg-[#C2410C] px-4 py-2.5 text-sm font-bold text-[#FFFBF5] shadow-sm transition-colors hover:bg-[#A63608] whitespace-nowrap"
                   >
                     <SkillGridIcon className="h-4 w-4" />
                     Open Skills Hub
@@ -543,10 +543,10 @@ export function SkillsHubHomeSection() {
                 <TiltSurface maxTiltDeg={4} className="h-full">
                   <Link
                     href="/skills?section=generator"
-                    className="block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
+                    className="block h-full rounded-xl border border-[#B8925A]/45 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#925107]/70 hover:bg-[#EBD5B8]/60"
                   >
                     <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                      <SculptWandIcon className="h-4 w-4 text-[#FFC63E] shrink-0" />
+                      <SculptWandIcon className="h-4 w-4 text-[#925107] shrink-0" />
                       <span>Create With AI</span>
                     </div>
                     <p className="text-xs text-ink-secondary leading-relaxed">
@@ -575,10 +575,10 @@ export function SkillsHubHomeSection() {
                 <TiltSurface maxTiltDeg={4} className="h-full">
                   <Link
                     href="/skills?section=my-skills"
-                    className="block h-full rounded-xl border border-[#FFC63E]/30 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#FFC63E]/70 hover:bg-[#FFC63E]/10"
+                    className="block h-full rounded-xl border border-[#B8925A]/45 bg-elevated/45 p-4 space-y-1.5 transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#925107]/70 hover:bg-[#EBD5B8]/60"
                   >
                     <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                      <PackZipIcon className="h-4 w-4 text-[#FFC63E] shrink-0" />
+                      <PackZipIcon className="h-4 w-4 text-[#925107] shrink-0" />
                       <span>Download &amp; Save</span>
                     </div>
                     <p className="text-xs text-ink-secondary leading-relaxed">
@@ -601,7 +601,7 @@ export function FeaturesAndHowItWorks() {
       <ScrollStorySection />
 
       {/* Supported Platforms Marquee Strip */}
-      <section className="border-y border-border-subtle bg-[#0a0d0b]">
+      <section className="border-y border-border-subtle bg-[#EBDACA]/65">
         <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 lg:px-8">
           <Reveal duration={0.95} y={18}>
             <p className="text-center font-mono text-[11px] uppercase tracking-widest text-ink-muted mb-5">
@@ -613,7 +613,7 @@ export function FeaturesAndHowItWorks() {
               {SUPPORTED_PLATFORMS.map((platform) => (
                 <div
                   key={platform.name}
-                  className="relative overflow-hidden flex min-w-[148px] sm:min-w-[164px] flex-col items-center justify-center rounded-xl border border-border-subtle bg-surface px-4 py-3.5 text-center hover:border-border-strong hover:bg-elevated/60 transition-colors"
+                  className="relative overflow-hidden flex min-w-[148px] sm:min-w-[164px] flex-col items-center justify-center rounded-xl border border-border-subtle bg-surface px-4 py-3.5 text-center shadow-[0_1px_2px_rgba(66,41,24,0.05)] hover:border-border-strong hover:bg-[#F6EBDD] transition-colors"
                 >
                   <span className="text-sm font-semibold text-ink whitespace-nowrap">
                     {platform.name}
@@ -652,7 +652,7 @@ export function FAQSection() {
             const panelId = `faq-answer-${idx}`;
             return (
               <RevealItem key={item.q} y={20} duration={0.9}>
-                <div className="rounded-2xl border border-border-subtle bg-surface overflow-hidden transition-colors hover:border-border-strong">
+                <div className="rounded-2xl border border-border-subtle bg-surface overflow-hidden shadow-[0_1px_2px_rgba(66,41,24,0.05)] transition-colors hover:border-border-strong">
                   <button
                     type="button"
                     onClick={() => setOpenIndex(isOpen ? null : idx)}
@@ -699,24 +699,24 @@ export function FAQSection() {
           badge={
             <Badge
               variant="outline"
-              className="border-[#636B7B]/60 text-[#FFC63E] bg-[#121714]"
+              className="border-[#BA9E84] text-[#925107] bg-[#F5E8D8]"
             >
               Free to Try
             </Badge>
           }
         >
           <div className="p-8 sm:p-10 text-center">
-            <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-border-subtle bg-elevated text-ink">
+            <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-border-strong bg-elevated/70 text-[#231812]">
               <VaultLockIcon className="h-5 w-5" />
             </div>
             <h3 className="text-[1.3rem] sm:text-2xl font-bold text-ink leading-[1.28]">
               <TypewriterSplitText
                 prefix="Ready to try"
                 highlight="AI Skills & Better Prompts?"
-                highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
                 breakBeforeHighlight
                 showUnderline
-                underlineColorClass="bg-[#EA580C]"
+                underlineColorClass="bg-[#C2410C]"
                 triggerOnView
                 charDelayMs={24}
                 startDelayMs={60}
@@ -731,7 +731,7 @@ export function FAQSection() {
                   href="/skills"
                   className={buttonVariants({
                     size: "lg",
-                    className: "border border-[#FFC63E]/70 bg-[#CC5500] text-[#EFF1F0] hover:bg-[#df620a]",
+                    className: "border border-[#C2410C] bg-[#C2410C] text-[#FFFBF5] hover:bg-[#A63608]",
                   })}
                 >
                   <SkillGridIcon className="h-4 w-4" />
@@ -744,10 +744,10 @@ export function FAQSection() {
                   className={buttonVariants({
                     variant: "outline",
                     size: "lg",
-                    className: "border-transparent bg-[#0E1216] text-[#F3F5F7] hover:bg-[#14191F]",
+                    className: "border-transparent bg-[#FBF5EC] text-[#231812] hover:bg-[#F1E2D1]",
                   })}
                 >
-                  <WickSparkIcon className="h-4 w-4 text-[#FFC63E]" />
+                  <WickSparkIcon className="h-4 w-4 text-[#925107]" />
                   Open Skillwick Studio
                 </Link>
               </LiquidMetalButton>

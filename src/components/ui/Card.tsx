@@ -11,7 +11,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-sm",
+        "relative overflow-hidden rounded-2xl paper-sheet",
         className
       )}
       {...props}

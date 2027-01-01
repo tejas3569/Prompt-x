@@ -4,7 +4,7 @@ import { BrandLogo } from "@/components/layout/BrandLogo";
 
 export function Footer() {
   return (
-    <footer className="cv-auto border-t border-border-subtle bg-surface/60">
+    <footer className="cv-auto border-t border-border-strong bg-[#E9D7C4]/85">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div className="space-y-3">
@@ -154,7 +154,7 @@ export function Footer() {
               href="https://www.linkedin.com/in/tejas-kommana-224019437"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-ink-secondary underline decoration-white/25 underline-offset-2 hover:text-ink transition-colors"
+              className="text-ink underline decoration-[#675243]/50 underline-offset-2 hover:text-[#C2410C] transition-colors"
             >
               Tejas Kommana
             </a>

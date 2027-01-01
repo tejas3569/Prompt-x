@@ -466,26 +466,26 @@ export function IdeaFinderClient() {
             <Badge variant={skill.score >= 75 ? "success" : skill.score >= 50 ? "warning" : "default"}>
               {skill.score}% match
             </Badge>
-            <span className="rounded-md border border-border-subtle bg-[#07090B] px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
+            <span className="rounded-md border border-border-subtle bg-[#EFE2D3] px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
               {skill.category}
             </span>
           </div>
           {skill.isCurated && (
-            <span className="rounded-full bg-[#EA580C]/15 border border-[#EA580C]/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#FDBA74] shrink-0">
+            <span className="rounded-full bg-[#C2410C]/15 border border-[#C2410C]/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#9A3412] shrink-0">
               Curated
             </span>
           )}
         </div>
 
         {/* Visual Match Confidence Meter */}
-        <div className="h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
+        <div className="h-1.5 w-full rounded-full bg-[#D6BFA8]/55 overflow-hidden">
           <div
             className={cn(
               "h-full rounded-full transition-all duration-500",
               skill.score >= 75
-                ? "bg-gradient-to-r from-emerald-500 to-emerald-400"
+                ? "bg-gradient-to-r from-emerald-500 to-[#15803D]"
                 : skill.score >= 50
-                  ? "bg-gradient-to-r from-[#EA580C] to-[#F59E0B]"
+                  ? "bg-gradient-to-r from-[#C2410C] to-[#F59E0B]"
                   : "bg-ink-muted"
             )}
             style={{ width: `${Math.min(100, Math.max(8, skill.score))}%` }}
@@ -574,26 +574,26 @@ export function IdeaFinderClient() {
               <Badge variant={item.score >= 75 ? "success" : item.score >= 50 ? "warning" : "default"}>
                 {item.score}% match
               </Badge>
-              <span className="rounded-md border border-border-subtle bg-[#07090B] px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
+              <span className="rounded-md border border-border-subtle bg-[#EFE2D3] px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
                 {catMeta?.shortLabel ?? p.category}
               </span>
             </div>
             {p.source === "skillwick" && (
-              <span className="rounded-full bg-[#EA580C]/15 border border-[#EA580C]/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#FDBA74] shrink-0">
+              <span className="rounded-full bg-[#C2410C]/15 border border-[#C2410C]/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#9A3412] shrink-0">
                 Flagship
               </span>
             )}
           </div>
 
           {/* Visual Match Confidence Meter */}
-          <div className="h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-[#D6BFA8]/55 overflow-hidden">
             <div
               className={cn(
                 "h-full rounded-full transition-all duration-500",
                 item.score >= 75
-                  ? "bg-gradient-to-r from-emerald-500 to-emerald-400"
+                  ? "bg-gradient-to-r from-emerald-500 to-[#15803D]"
                   : item.score >= 50
-                    ? "bg-gradient-to-r from-[#EA580C] to-[#F59E0B]"
+                    ? "bg-gradient-to-r from-[#C2410C] to-[#F59E0B]"
                     : "bg-ink-muted"
               )}
               style={{ width: `${Math.min(100, Math.max(8, item.score))}%` }}
@@ -623,7 +623,7 @@ export function IdeaFinderClient() {
           )}
 
           {expanded && (
-            <div className="space-y-3 rounded-xl border border-border-subtle bg-[#07090B] p-3.5">
+            <div className="space-y-3 rounded-xl border border-border-subtle bg-[#EFE2D3] p-3.5">
               {p.variables.length > 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pb-2.5 border-b border-border-subtle">
                   {p.variables.map((v) => (
@@ -644,7 +644,7 @@ export function IdeaFinderClient() {
                           }))
                         }
                         placeholder={v.placeholder || v.defaultValue || v.key}
-                        className="h-9 w-full rounded-lg border border-border-subtle bg-surface px-2.5 text-xs text-ink placeholder:text-ink-muted focus:border-[#EA580C]/70 focus:outline-none"
+                        className="h-9 w-full rounded-lg border border-border-subtle bg-surface px-2.5 text-xs text-ink placeholder:text-ink-muted focus:border-[#C2410C]/70 focus:outline-none"
                       />
                     </label>
                   ))}
@@ -695,15 +695,15 @@ export function IdeaFinderClient() {
       {/* Subtle atmospheric glow behind header */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[340px] bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,rgba(234,88,12,0.14),transparent_72%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[340px] bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,rgba(194,65,12,0.065),transparent_72%)]"
       />
 
       <div className="relative mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8 flex flex-col gap-7">
         {/* Page Header — Editorial & Centered on desktop */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2 min-w-0">
-            <div className="inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full border border-[#EA580C]/35 bg-[#EA580C]/10 px-3 py-1 text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-wider text-[#FDBA74]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C] shrink-0" />
+            <div className="inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full border border-[#C2410C]/35 bg-[#C2410C]/10 px-3 py-1 text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-wider text-[#9A3412]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#C2410C] shrink-0" />
               <span className="shrink-0">Idea Matcher &middot;</span>
               <TypewriterCycle
                 phrases={[
@@ -719,10 +719,10 @@ export function IdeaFinderClient() {
               <TypewriterSplitText
                 prefix="Find Your Best"
                 highlight="Skill & Prompt"
-                highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
                 breakBeforeHighlight
                 showUnderline
-                underlineColorClass="bg-[#EA580C]"
+                underlineColorClass="bg-[#C2410C]"
                 charDelayMs={30}
                 startDelayMs={60}
                 typingKey="finder"
@@ -742,7 +742,7 @@ export function IdeaFinderClient() {
         </div>
 
         {/* Connected Guided Stepper */}
-        <div className="flex items-center gap-0 rounded-2xl border border-border-subtle bg-[#0B0E12]/90 p-1.5">
+        <div className="flex items-center gap-0 rounded-2xl border border-border-subtle bg-[#FBF5EC]/90 p-1.5">
           {[
             { id: "idea" as const, num: 1, label: "Describe Idea", short: "Idea", sub: "One sentence" },
             { id: "questions" as const, num: 2, label: "Quick Questions", short: "Style", sub: "Tailor style" },
@@ -767,7 +767,7 @@ export function IdeaFinderClient() {
                   className={cn(
                     "flex-1 min-w-0 flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2.5 rounded-xl px-2 sm:px-3 py-2 text-left transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed",
                     active
-                      ? "bg-[#EA580C]/16 border border-[#EA580C]/55 text-ink"
+                      ? "bg-[#C2410C]/16 border border-[#C2410C]/55 text-ink"
                       : completed
                         ? "border border-emerald-500/35 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/15"
                         : "border border-transparent text-ink-muted hover:text-ink-secondary"
@@ -777,7 +777,7 @@ export function IdeaFinderClient() {
                     className={cn(
                       "flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full text-[10px] sm:text-[11px] font-bold",
                       active
-                        ? "bg-[#EA580C] text-white"
+                        ? "bg-[#C2410C] text-white"
                         : completed
                           ? "bg-emerald-500 text-black"
                           : "bg-elevated text-ink-secondary"
@@ -819,23 +819,23 @@ export function IdeaFinderClient() {
             className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
           >
             <div className="lg:col-span-8 flex flex-col">
-              <div className="flex-1 flex flex-col rounded-2xl border border-white/12 bg-[linear-gradient(165deg,rgba(19,24,32,0.98)_0%,rgba(10,13,18,0.99)_100%)] shadow-2xl shadow-black/55 overflow-hidden">
+              <div className="flex-1 flex flex-col rounded-2xl border border-[#CBB39B] bg-[linear-gradient(170deg,#FFFBF5_0%,#FBF5EC_58%,#F4E8D9_100%)] shadow-[0_14px_34px_-16px_rgba(66,41,24,0.2),0_5px_0_-2px_#EFE1D1,0_5px_0_-1px_#C7AF97] overflow-hidden">
                 {/* Command Window Header */}
-                <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#07090B]/90 px-4 py-3 sm:px-5">
+                <div className="flex items-center justify-between border-b border-[#DECBB7] bg-[#EFE2D1]/95 px-4 py-3 sm:px-5">
                   <div className="flex items-center gap-2.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" aria-hidden="true" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#C2410C]" aria-hidden="true" />
                     <span className="text-xs font-semibold text-ink">
                       What would you like to build or create?
                     </span>
                   </div>
-                  <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-mono text-ink-muted">
+                  <span className="rounded-md border border-[#D2B9A0] bg-[#EBDACA]/55 px-2 py-0.5 text-[10px] font-mono text-ink-muted">
                     {idea.length}/2000
                   </span>
                 </div>
 
                 {/* Integrated Composer Surface */}
                 <div className="flex-1 flex flex-col justify-between p-5 sm:p-6 gap-5">
-                  <div className="rounded-xl border border-white/10 bg-[#07090B] focus-within:border-[#EA580C]/75 focus-within:ring-2 focus-within:ring-[#EA580C]/15 transition-all overflow-hidden">
+                  <div className="rounded-xl border border-[#D2B9A0] bg-[#EFE2D3] focus-within:border-[#C2410C]/75 focus-within:ring-2 focus-within:ring-[#C2410C]/15 transition-all overflow-hidden">
                     <textarea
                       rows={4}
                       maxLength={2000}
@@ -850,11 +850,11 @@ export function IdeaFinderClient() {
                       placeholder="Try: &quot;Build a sleek dark portfolio website with smooth animations&quot; or &quot;Create a 60-second product launch video script&quot;..."
                       className="w-full bg-transparent px-4 pt-4 pb-3 text-sm sm:text-base text-ink placeholder:text-ink-muted/80 focus:outline-none leading-relaxed resize-none"
                     />
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E1D0BE] bg-[#EBDACA]/45 px-3.5 py-2.5">
                       <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono text-ink-muted">
-                        <kbd className="rounded border border-white/12 bg-[#0E1216] px-1.5 py-0.5 text-[10px]">Ctrl</kbd>
+                        <kbd className="rounded border border-[#CBB39B] bg-[#FBF5EC] px-1.5 py-0.5 text-[10px]">Ctrl</kbd>
                         +
-                        <kbd className="rounded border border-white/12 bg-[#0E1216] px-1.5 py-0.5 text-[10px]">Enter</kbd>
+                        <kbd className="rounded border border-[#CBB39B] bg-[#FBF5EC] px-1.5 py-0.5 text-[10px]">Enter</kbd>
                         to continue
                       </span>
                       <div className="flex items-center gap-2 ml-auto w-full sm:w-auto">
@@ -862,7 +862,7 @@ export function IdeaFinderClient() {
                           type="button"
                           disabled={matching}
                           onClick={handleQuickSkipToMatch}
-                          className="flex-1 sm:flex-none rounded-lg border border-white/12 bg-[#0E1216] px-3.5 py-2 text-xs font-semibold text-ink-secondary hover:text-ink hover:border-white/25 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
+                          className="flex-1 sm:flex-none rounded-lg border border-[#CBB39B] bg-[#FBF5EC] px-3.5 py-2 text-xs font-semibold text-ink-secondary hover:text-ink hover:border-[#A88B6F] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
                         >
                           {matching ? "Matching..." : "Skip & Match"}
                         </button>
@@ -871,7 +871,7 @@ export function IdeaFinderClient() {
                             type="button"
                             onClick={handleAnalyzeIdea}
                             disabled={matching}
-                            className="inline-flex w-full items-center justify-center gap-1.5 rounded-[10px] bg-[#EA580C] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#F97316] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
+                            className="inline-flex w-full items-center justify-center gap-1.5 rounded-[10px] bg-[#C2410C] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#A63608] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
                           >
                             <Sparkles className="h-3.5 w-3.5" />
                             <span>Next Step</span>
@@ -912,8 +912,8 @@ export function IdeaFinderClient() {
                             className={cn(
                               "group flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all cursor-pointer",
                               isPicked
-                                ? "border-[#EA580C] bg-[#EA580C]/14 text-ink"
-                                : "border-white/[0.08] bg-[#07090B]/80 text-ink-secondary hover:border-[#EA580C]/45 hover:bg-[#10151C] hover:text-ink"
+                                ? "border-[#C2410C] bg-[#C2410C]/14 text-ink"
+                                : "border-[#D6BFA8] bg-[#F3E6D6]/90 text-ink-secondary hover:border-[#C2410C]/45 hover:bg-[#F3E5D5] hover:text-ink"
                             )}
                           >
                             <div className="min-w-0">
@@ -921,7 +921,7 @@ export function IdeaFinderClient() {
                                 <span
                                   className={cn(
                                     "h-1.5 w-1.5 rounded-full shrink-0",
-                                    isPicked ? "bg-[#EA580C]" : "bg-white/25 group-hover:bg-[#F97316]"
+                                    isPicked ? "bg-[#C2410C]" : "bg-[#BA9E84]/40 group-hover:bg-[#A63608]"
                                   )}
                                 />
                                 <span className="text-xs sm:text-[13px] font-semibold truncate">
@@ -932,7 +932,7 @@ export function IdeaFinderClient() {
                                 {chip.idea}
                               </p>
                             </div>
-                            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-ink-muted group-hover:text-[#FB923C] group-hover:translate-x-0.5 transition-all" />
+                            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-ink-muted group-hover:text-[#B83B07] group-hover:translate-x-0.5 transition-all" />
                           </button>
                         );
                       })}
@@ -980,22 +980,22 @@ export function IdeaFinderClient() {
             transition={{ duration: 0.28, ease: EASE_SMOOTH }}
             className="mx-auto w-full max-w-5xl space-y-5"
           >
-            <div className="rounded-2xl border border-white/12 bg-[linear-gradient(165deg,rgba(19,24,32,0.98)_0%,rgba(10,13,18,0.99)_100%)] shadow-2xl shadow-black/50 overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-[#07090B] px-5 py-3">
+            <div className="rounded-2xl border border-[#CBB39B] bg-[linear-gradient(170deg,#FFFBF5_0%,#FBF5EC_58%,#F4E8D9_100%)] shadow-[0_14px_34px_-16px_rgba(66,41,24,0.18),0_5px_0_-2px_#EFE1D1,0_5px_0_-1px_#C7AF97] overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-[#EFE2D3] px-5 py-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" aria-hidden="true" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#C2410C]" aria-hidden="true" />
                   <span className="text-xs font-medium text-ink">
                     Step 2 &mdash; Quick questions to tailor your Skill &amp; Prompt
                   </span>
                 </div>
-                <span className="rounded-full border border-[#EA580C]/40 bg-[#EA580C]/12 px-2.5 py-0.5 text-[11px] font-medium text-[#FB923C]">
+                <span className="rounded-full border border-[#C2410C]/40 bg-[#C2410C]/12 px-2.5 py-0.5 text-[11px] font-medium text-[#B83B07]">
                   Detected: {activeDomainMeta.label}
                 </span>
               </div>
 
               <div className="p-5 sm:p-6 space-y-6">
                 {/* Summary of user's idea + collapsible domain override */}
-                <div className="rounded-xl border border-border-subtle bg-[#07090B] p-4 space-y-2.5">
+                <div className="rounded-xl border border-border-subtle bg-[#EFE2D3] p-4 space-y-2.5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="space-y-0.5 min-w-0">
                       <span className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
@@ -1014,7 +1014,7 @@ export function IdeaFinderClient() {
                       <button
                         type="button"
                         onClick={() => setStep("idea")}
-                        className="text-xs font-medium text-[#FB923C] hover:underline cursor-pointer"
+                        className="text-xs font-medium text-[#B83B07] hover:underline cursor-pointer"
                       >
                         Edit idea
                       </button>
@@ -1035,7 +1035,7 @@ export function IdeaFinderClient() {
                           className={cn(
                             "rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer",
                             domain === d.id
-                              ? "border-[#EA580C] bg-[#EA580C]/18 text-ink"
+                              ? "border-[#C2410C] bg-[#C2410C]/18 text-ink"
                               : "border-border-subtle bg-surface text-ink-muted hover:text-ink"
                           )}
                         >
@@ -1052,7 +1052,7 @@ export function IdeaFinderClient() {
                     <div key={q.id} className="space-y-2.5">
                       <div className="space-y-0.5">
                         <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
-                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#EA580C]/20 text-[11px] font-bold text-[#FB923C]">
+                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#C2410C]/20 text-[11px] font-bold text-[#B83B07]">
                             {idx + 1}
                           </span>
                           {q.label}
@@ -1079,8 +1079,8 @@ export function IdeaFinderClient() {
                                 className={cn(
                                   "flex flex-col items-start gap-0.5 rounded-xl border px-3.5 py-2.5 text-left transition-colors cursor-pointer",
                                   selected
-                                    ? "border-[#EA580C] bg-[#EA580C]/15 text-ink"
-                                    : "border-border-subtle bg-[#07090B] text-ink-secondary hover:border-border-strong hover:text-ink"
+                                    ? "border-[#C2410C] bg-[#C2410C]/15 text-ink"
+                                    : "border-border-subtle bg-[#EFE2D3] text-ink-secondary hover:border-border-strong hover:text-ink"
                                 )}
                               >
                                 <span className="text-xs sm:text-sm font-medium text-ink">
@@ -1110,7 +1110,7 @@ export function IdeaFinderClient() {
                               }))
                             }
                             placeholder={q.placeholder}
-                            className="h-11 w-full rounded-xl border border-border-subtle bg-[#07090B] px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-[#EA580C]/70 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20"
+                            className="h-11 w-full rounded-xl border border-border-subtle bg-[#EFE2D3] px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-[#C2410C]/70 focus:outline-none focus:ring-2 focus:ring-[#C2410C]/20"
                           />
                         </div>
                       )}
@@ -1161,7 +1161,7 @@ export function IdeaFinderClient() {
                   ? "border-emerald-500/35 bg-emerald-500/[0.06]"
                   : matchResult.coverage === "partial"
                     ? "border-amber-500/35 bg-amber-500/[0.06]"
-                    : "border-[#EA580C]/45 bg-[#EA580C]/[0.08]"
+                    : "border-[#C2410C]/45 bg-[#C2410C]/[0.08]"
               )}
             >
               <div className="space-y-1 max-w-2xl">
@@ -1222,7 +1222,7 @@ export function IdeaFinderClient() {
 
             {genError && !generating && (
               <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs sm:text-sm text-amber-200">{genError}</p>
+                <p className="text-xs sm:text-sm text-[#92400E]">{genError}</p>
                 <Button
                   size="sm"
                   variant="primary"
@@ -1280,7 +1280,7 @@ export function IdeaFinderClient() {
                 ]}
                 activeId={resultsTab}
                 onSelect={setResultsTab}
-                fill="#EA580C"
+                fill="#C2410C"
                 radius={9}
                 className="rounded-xl border border-border-subtle bg-surface p-1 max-w-full overflow-x-auto"
                 itemsClassName="flex items-center gap-1"
@@ -1292,7 +1292,7 @@ export function IdeaFinderClient() {
                   href="/studio?view=storyboard"
                   className={buttonVariants({ size: "sm", variant: "outline" })}
                 >
-                  <Film className="h-3.5 w-3.5 text-[#FB923C]" />
+                  <Film className="h-3.5 w-3.5 text-[#B83B07]" />
                   Open Story → Visuals
                 </Link>
               )}
@@ -1317,7 +1317,7 @@ export function IdeaFinderClient() {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <h2 className="text-base font-semibold text-ink flex items-center gap-2">
-                      <Boxes className="h-4 w-4 text-[#EA580C]" />
+                      <Boxes className="h-4 w-4 text-[#C2410C]" />
                       Matching Skills in Skillwick
                     </h2>
                     <span className="text-xs text-ink-muted">
@@ -1348,7 +1348,7 @@ export function IdeaFinderClient() {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <h2 className="text-base font-semibold text-ink flex items-center gap-2">
-                      <BookOpen className="h-4 w-4 text-[#FB923C]" />
+                      <BookOpen className="h-4 w-4 text-[#B83B07]" />
                       Matching Prompts in Skillwick
                     </h2>
                     <span className="text-xs text-ink-muted">
@@ -1395,7 +1395,7 @@ export function IdeaFinderClient() {
             {/* GENERATED CUSTOM PACK TAB */}
             {!generating && resultsTab === "generated" && generatedPack && (
               <div className="space-y-5">
-                <div className="rounded-2xl border border-[#EA580C]/35 bg-surface p-5 flex flex-wrap items-center justify-between gap-3">
+                <div className="rounded-2xl border border-[#C2410C]/35 bg-surface p-5 flex flex-wrap items-center justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant="success">AI Generated</Badge>
@@ -1429,9 +1429,9 @@ export function IdeaFinderClient() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
                   {/* Custom Skill Card */}
                   <div className="rounded-2xl border border-border-strong bg-surface overflow-hidden">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-[#07090B] px-4 py-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-[#EFE2D3] px-4 py-3">
                       <div className="flex items-center gap-2 min-w-0">
-                        <Boxes className="h-4 w-4 text-[#EA580C] shrink-0" />
+                        <Boxes className="h-4 w-4 text-[#C2410C] shrink-0" />
                         <span className="text-xs font-semibold text-ink truncate">
                           Custom Skill: {generatedPack.skill.name}
                         </span>
@@ -1441,7 +1441,7 @@ export function IdeaFinderClient() {
 
                     <div className="p-5 space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-1 rounded-lg border border-border-subtle bg-[#07090B] p-1">
+                        <div className="flex items-center gap-1 rounded-lg border border-border-subtle bg-[#EFE2D3] p-1">
                           <button
                             type="button"
                             onClick={() => setSkillViewMode("preview")}
@@ -1517,7 +1517,7 @@ export function IdeaFinderClient() {
                         </div>
                       </div>
 
-                      <div className="rounded-xl border border-border-subtle bg-[#07090B] p-4 max-h-[460px] overflow-y-auto">
+                      <div className="rounded-xl border border-border-subtle bg-[#EFE2D3] p-4 max-h-[460px] overflow-y-auto">
                         {skillViewMode === "preview" ? (
                           <SafeSkillMarkdownPreview content={generatedPack.skill.skillMd} />
                         ) : (
@@ -1542,9 +1542,9 @@ export function IdeaFinderClient() {
 
                   {/* Custom Prompt Card */}
                   <div className="rounded-2xl border border-border-strong bg-surface overflow-hidden">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-[#07090B] px-4 py-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-[#EFE2D3] px-4 py-3">
                       <div className="flex items-center gap-2 min-w-0">
-                        <BookOpen className="h-4 w-4 text-[#FB923C] shrink-0" />
+                        <BookOpen className="h-4 w-4 text-[#B83B07] shrink-0" />
                         <span className="text-xs font-semibold text-ink truncate">
                           Custom Prompt: {generatedPack.prompt.title}
                         </span>
@@ -1563,7 +1563,7 @@ export function IdeaFinderClient() {
                         rows={16}
                         value={editableCustomPrompt}
                         onChange={(e) => setEditableCustomPrompt(e.target.value)}
-                        className="w-full rounded-xl border border-border-subtle bg-[#07090B] p-4 font-mono text-xs sm:text-sm text-ink leading-relaxed focus:border-[#EA580C]/70 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 resize-y"
+                        className="w-full rounded-xl border border-border-subtle bg-[#EFE2D3] p-4 font-mono text-xs sm:text-sm text-ink leading-relaxed focus:border-[#C2410C]/70 focus:outline-none focus:ring-2 focus:ring-[#C2410C]/20 resize-y"
                       />
 
                       <div className="flex flex-wrap items-center gap-2">
@@ -1641,7 +1641,7 @@ export function IdeaFinderClient() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#231812]/55 p-4 backdrop-blur-xs"
             onClick={() => setPreviewSkill(null)}
           >
             <motion.div
@@ -1652,7 +1652,7 @@ export function IdeaFinderClient() {
               onClick={(e) => e.stopPropagation()}
               className="flex max-h-[85vh] w-full max-w-3xl flex-col rounded-2xl border border-border-strong bg-surface overflow-hidden shadow-2xl"
             >
-              <div className="flex items-center justify-between gap-3 border-b border-border-subtle bg-[#07090B] px-5 py-3.5">
+              <div className="flex items-center justify-between gap-3 border-b border-border-subtle bg-[#EFE2D3] px-5 py-3.5">
                 <div className="min-w-0">
                   <h3 className="text-base font-semibold text-ink truncate">
                     {previewSkill.summary.name}
@@ -1686,7 +1686,7 @@ export function IdeaFinderClient() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border-subtle bg-[#07090B] px-5 py-3">
+              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border-subtle bg-[#EFE2D3] px-5 py-3">
                 {previewSkill.detail?.skillMdContent && (
                   <>
                     <Button

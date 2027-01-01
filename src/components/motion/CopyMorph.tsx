@@ -24,7 +24,7 @@ export function CopyMorph({
             animate={{ scale: 1, opacity: 1, rotate: 0 }}
             exit={{ scale: 0.75, opacity: 0 }}
             transition={{ type: "spring", stiffness: 420, damping: 22 }}
-            className="inline-flex items-center justify-center text-emerald-400"
+            className="inline-flex items-center justify-center text-[#166534]"
           >
             <CheckMarkIcon className="h-3.5 w-3.5" />
           </motion.span>

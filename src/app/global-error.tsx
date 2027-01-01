@@ -11,7 +11,7 @@ export default function GlobalErrorBoundary({
   reset: () => void;
 }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="light">
       <body
         style={{
           margin: 0,
@@ -19,8 +19,8 @@ export default function GlobalErrorBoundary({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#020403",
-          color: "#EFF1F0",
+          backgroundColor: "#F2E4D4",
+          color: "#231812",
           fontFamily: "system-ui, -apple-system, sans-serif",
           padding: "24px",
         }}
@@ -30,12 +30,14 @@ export default function GlobalErrorBoundary({
             width: "100%",
             maxWidth: "460px",
             borderRadius: "16px",
-            border: "1px solid #636B7B",
-            backgroundColor: "#0a0d0b",
+            border: "1px solid #BA9E84",
+            backgroundColor: "#FBF5EC",
+            boxShadow:
+              "0 1px 2px rgba(66,41,24,0.06), 0 5px 0 -2px #EFE1D1, 0 5px 0 -1px #C7AF97, 0 18px 36px -16px rgba(66,41,24,0.2)",
             overflow: "hidden",
           }}
         >
-          <div style={{ height: "2px", backgroundColor: "#CC5500" }} />
+          <div style={{ height: "2px", backgroundColor: "#C2410C" }} />
           <div style={{ padding: "28px", textAlign: "center" }}>
             <h1 style={{ fontSize: "20px", fontWeight: 700, margin: "0 0 8px" }}>
               Skillwick Application Error
@@ -43,7 +45,7 @@ export default function GlobalErrorBoundary({
             <p
               style={{
                 fontSize: "13px",
-                color: "#b4bcc8",
+                color: "#4F3D31",
                 lineHeight: 1.6,
                 margin: "0 0 18px",
               }}
@@ -51,7 +53,7 @@ export default function GlobalErrorBoundary({
               An unexpected error interrupted loading. Click below to restore cleanly.
             </p>
             {error?.digest && (
-              <p style={{ fontSize: "11px", color: "#8a93a3", marginBottom: "18px" }}>
+              <p style={{ fontSize: "11px", color: "#675243", marginBottom: "18px" }}>
                 Error Ref: {error.digest}
               </p>
             )}
@@ -62,8 +64,8 @@ export default function GlobalErrorBoundary({
                 style={{
                   border: "none",
                   borderRadius: "10px",
-                  backgroundColor: "#CC5500",
-                  color: "#EFF1F0",
+                  backgroundColor: "#C2410C",
+                  color: "#FFFBF5",
                   fontWeight: 600,
                   fontSize: "13px",
                   padding: "10px 18px",
@@ -75,10 +77,10 @@ export default function GlobalErrorBoundary({
               <Link
                 href="/"
                 style={{
-                  border: "1px solid #636B7B",
+                  border: "1px solid #BA9E84",
                   borderRadius: "10px",
-                  backgroundColor: "transparent",
-                  color: "#EFF1F0",
+                  backgroundColor: "#FBF5EC",
+                  color: "#231812",
                   fontWeight: 500,
                   fontSize: "13px",
                   padding: "10px 18px",

@@ -535,14 +535,14 @@ export function PromptStudio() {
       {/* Subtle atmospheric glow behind Studio header */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[340px] bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,rgba(234,88,12,0.13),transparent_72%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[340px] bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,rgba(194,65,12,0.06),transparent_72%)]"
       />
       <div className="relative mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8 flex flex-col gap-6">
         {/* Studio Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2 min-w-0">
-            <div className="inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full border border-[#EA580C]/35 bg-[#EA580C]/10 px-3 py-1 text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-wider text-[#FDBA74]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C] shrink-0" />
+            <div className="inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full border border-[#C2410C]/35 bg-[#C2410C]/10 px-3 py-1 text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-wider text-[#9A3412]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#C2410C] shrink-0" />
               <span className="shrink-0">Full Studio &middot;</span>
               <TypewriterCycle
                 phrases={[
@@ -559,10 +559,10 @@ export function PromptStudio() {
                 <TypewriterSplitText
                   prefix="Prompt "
                   highlight="Studio"
-                  highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                  highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
                   inline
                   showUnderline
-                  underlineColorClass="bg-[#EA580C]"
+                  underlineColorClass="bg-[#C2410C]"
                   charDelayMs={32}
                   startDelayMs={60}
                   typingKey="studio"
@@ -614,7 +614,7 @@ export function PromptStudio() {
                     <BookOpen className="h-3.5 w-3.5 shrink-0" />
                     <span className="sm:hidden">Prompts</span>
                     <span className="hidden sm:inline">Ready Prompts</span>
-                    <span className="hidden sm:inline-block ml-0.5 rounded-md bg-black/25 px-1.5 py-0.5 font-mono text-[10px]">
+                    <span className="hidden sm:inline-block ml-0.5 rounded-md bg-[#231812]/10 px-1.5 py-0.5 font-mono text-[10px]">
                       {PROMPT_LIBRARY_LABEL}
                     </span>
                   </span>
@@ -651,7 +651,7 @@ export function PromptStudio() {
                 window.history.replaceState({}, "", url.toString());
               }
             }}
-            fill="#EA580C"
+            fill="#C2410C"
             radius={9}
             className="w-full sm:w-auto rounded-xl border border-border-subtle bg-surface p-1"
             itemsClassName="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1"
@@ -696,7 +696,7 @@ export function PromptStudio() {
         <>
           {/* Quick Return Banner when coming from Story -> Visuals */}
           {storyboardReturnLabel && (
-            <div className="rounded-2xl border border-[#EA580C]/40 bg-[#EA580C]/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-2xl border border-[#C2410C]/40 bg-[#C2410C]/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs sm:text-sm text-ink">
                 Improving <strong>{storyboardReturnLabel}</strong> from{" "}
                 <strong>Story → Visuals</strong>. Your generated story and scenes are still saved.
@@ -704,7 +704,7 @@ export function PromptStudio() {
               <button
                 type="button"
                 onClick={handleReturnToStoryboard}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#EA580C] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#DC4F08] transition-colors cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#C2410C] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#DC4F08] transition-colors cursor-pointer shrink-0"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Back to My Story
@@ -716,7 +716,7 @@ export function PromptStudio() {
         <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 flex items-start gap-3">
           <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
           <div className="text-xs sm:text-sm space-y-1">
-            <p className="font-semibold text-amber-700 dark:text-amber-300">
+            <p className="font-semibold text-[#92400E]">
               AI Provider API Key Not Configured
             </p>
             <p className="text-ink-secondary leading-relaxed">
@@ -739,12 +739,12 @@ export function PromptStudio() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
           aria-label="Prompt configuration and input"
-          className="relative lg:col-span-5 rounded-2xl border border-white/12 bg-[linear-gradient(165deg,rgba(18,23,31,0.98)_0%,rgba(9,12,17,0.99)_100%)] overflow-hidden shadow-2xl shadow-black/55 [contain:layout_style]"
+          className="relative lg:col-span-5 rounded-2xl border border-[#CBB39B] bg-[linear-gradient(170deg,#FFFBF5_0%,#FBF5EC_58%,#F4E8D9_100%)] overflow-hidden shadow-[0_14px_34px_-16px_rgba(66,41,24,0.2),0_5px_0_-2px_#EFE1D1,0_5px_0_-1px_#C7AF97] [contain:layout_style]"
         >
           {/* Sleek Window Header with Integrated Mode Switcher */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] bg-[#07090B]/95 px-4 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DECBB7] bg-[#EFE2D3]/95 px-4 py-2.5">
             <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" aria-hidden="true" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#C2410C]" aria-hidden="true" />
               <span className="text-xs font-semibold text-ink">Composer</span>
             </div>
             <GooeyPills<"create" | "improve">
@@ -770,9 +770,9 @@ export function PromptStudio() {
               ]}
               activeId={workflowType}
               onSelect={setWorkflowType}
-              fill="#EA580C"
+              fill="#C2410C"
               radius={6}
-              className="rounded-lg border border-white/10 bg-white/[0.03] p-0.5"
+              className="rounded-lg border border-[#D2B9A0] bg-[#EBDACA]/45 p-0.5"
               itemsClassName="flex items-center gap-0.5"
               buttonClassName="rounded-md px-2.5 py-1 text-[11px] font-semibold"
             />
@@ -780,7 +780,7 @@ export function PromptStudio() {
 
           <div className="p-3.5 sm:p-4 space-y-3">
           {/* Embedded Prompt Composer Box */}
-          <div className="rounded-xl border border-white/10 bg-[#07090B] focus-within:border-[#EA580C]/75 focus-within:ring-2 focus-within:ring-[#EA580C]/15 transition-all overflow-hidden">
+          <div className="rounded-xl border border-[#D2B9A0] bg-[#EFE2D3] focus-within:border-[#C2410C]/75 focus-within:ring-2 focus-within:ring-[#C2410C]/15 transition-all overflow-hidden">
             <textarea
               id="studio-prompt-input"
               rows={3}
@@ -795,9 +795,9 @@ export function PromptStudio() {
               }
               className="w-full bg-transparent p-3 text-sm text-ink placeholder:text-ink-muted/80 focus:outline-none leading-relaxed resize-y min-h-[88px]"
             />
-            <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] bg-white/[0.02] px-3 py-2">
+            <div className="flex items-center justify-between gap-2 border-t border-[#E1D0BE] bg-[#EBDACA]/45 px-3 py-2">
               <span className="text-[10px] font-mono text-ink-muted">
-                <kbd className="rounded border border-white/12 bg-[#0E1216] px-1.5 py-0.5 mr-1">Ctrl</kbd>+<kbd className="rounded border border-white/12 bg-[#0E1216] px-1.5 py-0.5 ml-1">Enter</kbd> to enhance
+                <kbd className="rounded border border-[#CBB39B] bg-[#FBF5EC] px-1.5 py-0.5 mr-1">Ctrl</kbd>+<kbd className="rounded border border-[#CBB39B] bg-[#FBF5EC] px-1.5 py-0.5 ml-1">Enter</kbd> to enhance
               </span>
               <span
                 className={cn(
@@ -822,7 +822,7 @@ export function PromptStudio() {
                   setMode(sample.mode);
                   setWorkflowType("create");
                 }}
-                className="shrink-0 rounded-full border border-white/10 bg-[#07090B]/90 px-3 py-1 text-[11px] font-medium text-ink-secondary hover:border-[#EA580C]/55 hover:text-ink transition-colors cursor-pointer"
+                className="shrink-0 rounded-full border border-[#D2B9A0] bg-[#EFE2D1]/95 px-3 py-1 text-[11px] font-medium text-ink-secondary hover:border-[#C2410C]/55 hover:text-ink transition-colors cursor-pointer"
               >
                 {sample.label}
               </button>
@@ -847,9 +847,9 @@ export function PromptStudio() {
               })}
               activeId={platform}
               onSelect={setPlatform}
-              fill="#EA580C"
+              fill="#C2410C"
               radius={8}
-              className="rounded-xl border border-white/[0.09] bg-[#07090B]/85 p-1"
+              className="rounded-xl border border-[#D2B9A0] bg-[#EFE2D3]/85 p-1"
               itemsClassName="flex flex-wrap gap-1"
               buttonClassName="rounded-lg px-2.5 py-1.5 text-xs font-medium"
             />
@@ -872,9 +872,9 @@ export function PromptStudio() {
               }))}
               activeId={mode}
               onSelect={setMode}
-              fill="#EA580C"
+              fill="#C2410C"
               radius={8}
-              className="rounded-xl border border-white/[0.09] bg-[#07090B]/85 p-1"
+              className="rounded-xl border border-[#D2B9A0] bg-[#EFE2D3]/85 p-1"
               itemsClassName="flex flex-wrap gap-1"
               buttonClassName="rounded-lg px-2.5 py-1.5 text-xs font-medium"
             />
@@ -893,7 +893,7 @@ export function PromptStudio() {
           </div>
 
           {/* More Options (Tucks Category, Detail Length & Advanced away cleanly) */}
-          <div className="rounded-xl border border-white/[0.09] bg-[#07090B]/60 overflow-hidden">
+          <div className="rounded-xl border border-[#D2B9A0] bg-[#EFE2D3]/60 overflow-hidden">
             <button
               type="button"
               onClick={() => setShowAdvanced((prev) => !prev)}
@@ -946,7 +946,7 @@ export function PromptStudio() {
                         }))}
                         activeId={detailLevel}
                         onSelect={setDetailLevel}
-                        fill="#EA580C"
+                        fill="#C2410C"
                         radius={8}
                         className="rounded-lg border border-border-subtle bg-elevated/60 p-1"
                         itemsClassName="grid grid-cols-3 gap-1"
@@ -1031,11 +1031,11 @@ export function PromptStudio() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
           aria-label="Enhanced prompt output"
-          className="relative lg:col-span-7 w-full rounded-2xl border border-white/12 bg-[linear-gradient(165deg,rgba(19,24,32,0.98)_0%,rgba(10,13,18,0.99)_100%)] overflow-hidden shadow-2xl shadow-black/55 min-h-[560px] flex flex-col [contain:layout_style]"
+          className="relative lg:col-span-7 w-full rounded-2xl border border-[#CBB39B] bg-[linear-gradient(170deg,#FFFBF5_0%,#FBF5EC_58%,#F4E8D9_100%)] overflow-hidden shadow-[0_14px_34px_-16px_rgba(66,41,24,0.2),0_5px_0_-2px_#EFE1D1,0_5px_0_-1px_#C7AF97] min-h-[560px] flex flex-col [contain:layout_style]"
         >
-          <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#07090B]/90 px-4 py-2.5 text-[#EFF1F0]">
+          <div className="flex items-center justify-between border-b border-[#DECBB7] bg-[#EFE2D1]/95 px-4 py-2.5 text-ink">
             <div className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-white/35" aria-hidden="true" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#BA9E84]/45" aria-hidden="true" />
               <span className="text-xs font-semibold tracking-tight">
                 Output
               </span>
@@ -1074,7 +1074,7 @@ export function PromptStudio() {
               ]}
               activeId={activeTab}
               onSelect={setActiveTab}
-              fill="#EA580C"
+              fill="#C2410C"
               radius={8}
               className="rounded-xl border border-border-subtle bg-surface p-1 max-w-full"
               buttonClassName="rounded-lg px-3 py-1.5 text-xs font-medium"
@@ -1134,7 +1134,7 @@ export function PromptStudio() {
           {/* Error Banner */}
           {errorBanner && !loading && (
             <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm space-y-1.5">
-              <p className="font-semibold text-rose-600 dark:text-rose-300">
+              <p className="font-semibold text-[#9F1239]">
                 {errorBanner.message}
               </p>
               {errorBanner.setupHint && (
@@ -1196,10 +1196,10 @@ export function PromptStudio() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.22 }}
-                className="flex-1 flex flex-col justify-between gap-6 rounded-xl border border-dashed border-white/[0.12] bg-[#07090B]/55 p-6 sm:p-8"
+                className="flex-1 flex flex-col justify-between gap-6 rounded-xl border border-dashed border-[#C5AB92] bg-[#EFE2D3]/65 p-6 sm:p-8"
               >
                 <div className="flex-1 flex flex-col items-center justify-center text-center gap-5 py-6 sm:py-10">
-                  <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#EA580C]/35 bg-[#0E1216] px-10 py-6 sm:px-14 sm:py-8">
+                  <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#C2410C]/35 bg-[#FBF5EC] px-10 py-6 sm:px-14 sm:py-8">
                     <SkillwickBotAvatar
                       type="clover"
                       color="#EA580C"
@@ -1225,7 +1225,7 @@ export function PromptStudio() {
                 </div>
 
                 <div className="space-y-3.5">
-                  <div className="grid grid-cols-3 gap-4 border-y border-white/[0.08] py-3.5 text-left">
+                  <div className="grid grid-cols-3 gap-4 border-y border-[#D6BFA8] py-3.5 text-left">
                     <div className="min-w-0 space-y-0.5">
                       <div className="text-[11px] text-ink-muted">Platform</div>
                       <div className="text-xs font-medium text-ink truncate">
@@ -1248,7 +1248,7 @@ export function PromptStudio() {
 
                   <p className="text-xs text-ink-secondary leading-relaxed">
                     <strong className="text-ink">Tip:</strong> Press{" "}
-                    <kbd className="rounded border border-white/15 bg-[#0E1216] px-1.5 py-0.5 font-mono text-[10px]">Ctrl+Enter</kbd>{" "}
+                    <kbd className="rounded border border-[#C1A68C] bg-[#FBF5EC] px-1.5 py-0.5 font-mono text-[10px]">Ctrl+Enter</kbd>{" "}
                     anytime to run faster. You can copy, edit, or download as <span className="font-mono text-ink">.md</span> / <span className="font-mono text-ink">.txt</span>.
                   </p>
                 </div>

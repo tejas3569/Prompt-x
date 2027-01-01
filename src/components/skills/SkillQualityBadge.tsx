@@ -58,7 +58,7 @@ export function SafetyStatusBadge({
   const count = warnings?.length ?? 0;
   if (count === 0) {
     return (
-      <span className="inline-flex w-fit items-center gap-1 rounded bg-[#0C221A] px-2 py-0.5 text-[11px] font-medium text-[#6EE7B7]">
+      <span className="inline-flex w-fit items-center gap-1 rounded bg-[#E2EFE4] px-2 py-0.5 text-[11px] font-medium text-[#166534]">
         <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
         Safety Check Passed
       </span>
@@ -66,7 +66,7 @@ export function SafetyStatusBadge({
   }
 
   return (
-    <span className="inline-flex w-fit items-center gap-1 rounded bg-[#2A1215] px-2 py-0.5 text-[11px] font-medium text-[#FF897D]">
+    <span className="inline-flex w-fit items-center gap-1 rounded bg-[#FBEAE7] px-2 py-0.5 text-[11px] font-medium text-[#9F1239]">
       <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
       {count} Safety Warning{count === 1 ? "" : "s"}
     </span>

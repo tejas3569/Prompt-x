@@ -53,10 +53,10 @@ export default function LegalPage() {
           <TypewriterSplitText
             prefix="Skillwick AI "
             highlight="Legal Document"
-            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
             inline
             showUnderline
-            underlineColorClass="bg-[#EA580C]"
+            underlineColorClass="bg-[#C2410C]"
             charDelayMs={22}
             startDelayMs={60}
           />
@@ -67,10 +67,10 @@ export default function LegalPage() {
         </p>
 
         {/* Creator & Direct Contact Banner */}
-        <Card className="p-5 sm:p-6 border-[#EA580C]/45 bg-surface flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <Card className="p-5 sm:p-6 border-[#C2410C]/45 bg-surface flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#FDBA74]">
-              <UserCheck className="h-3.5 w-3.5 text-[#EA580C]" />
+            <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#9A3412]">
+              <UserCheck className="h-3.5 w-3.5 text-[#C2410C]" />
               <span>Creator &amp; Legal Operator</span>
             </div>
             <p className="text-lg font-bold text-ink">{CREATOR_NAME}</p>
@@ -82,7 +82,7 @@ export default function LegalPage() {
             href={CREATOR_LINKEDIN_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#EA580C] bg-[#EA580C] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#F97316] whitespace-nowrap"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#C2410C] bg-[#C2410C] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#A63608] whitespace-nowrap"
           >
             <span>Connect on LinkedIn</span>
             <ArrowUpRight className="h-4 w-4" />
@@ -95,7 +95,7 @@ export default function LegalPage() {
             <a
               key={s.id}
               href={`#${s.id}`}
-              className="rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary hover:border-[#EA580C]/60 hover:text-ink transition-colors"
+              className="rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary hover:border-[#C2410C]/60 hover:text-ink transition-colors"
             >
               {s.label}
             </a>
@@ -106,7 +106,7 @@ export default function LegalPage() {
       {/* 1. Terms of Use */}
       <Card id="terms" className="scroll-mt-24 p-6 sm:p-8 bg-surface space-y-4">
         <div className="flex items-center gap-2.5">
-          <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#EA580C]">
+          <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#C2410C]">
             <Scale className="h-4 w-4" />
           </div>
           <h2 className="text-xl font-bold text-ink">1. Terms of Use</h2>
@@ -130,7 +130,7 @@ export default function LegalPage() {
       {/* 2. Privacy Policy */}
       <Card id="privacy" className="scroll-mt-24 p-6 sm:p-8 bg-surface space-y-4">
         <div className="flex items-center gap-2.5">
-          <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#FFC63E]">
+          <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#925107]">
             <Lock className="h-4 w-4" />
           </div>
           <h2 className="text-xl font-bold text-ink">2. Privacy Policy</h2>
@@ -147,7 +147,7 @@ export default function LegalPage() {
           </p>
           <p>
             <strong className="text-ink">Your Controls:</strong> You can review your privacy preferences and history settings anytime on the{" "}
-            <Link href="/settings" className="text-[#FDBA74] underline underline-offset-4 hover:text-[#F97316]">
+            <Link href="/settings" className="text-[#9A3412] underline underline-offset-4 hover:text-[#9A3412]">
               Preferences &amp; Privacy
             </Link>{" "}
             page, or contact {CREATOR_NAME} via LinkedIn to request account or data deletion.
@@ -158,14 +158,14 @@ export default function LegalPage() {
       {/* 3. AI & Content Disclaimer */}
       <Card id="ai-disclaimer" className="scroll-mt-24 p-6 sm:p-8 bg-surface space-y-4">
         <div className="flex items-center gap-2.5">
-          <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#38BDF8]">
+          <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#0369A1]">
             <FileText className="h-4 w-4" />
           </div>
           <h2 className="text-xl font-bold text-ink">3. AI Output &amp; Third-Party Disclaimer</h2>
         </div>
         <div className="space-y-3 text-sm text-ink-secondary leading-relaxed">
           <p>
-            AI-generated prompts, code snippets, quality scores, and <code className="font-mono text-[#FDBA74]">SKILL.md</code> packs may contain inaccuracies or outdated recommendations. Always inspect and test generated instructions before deploying them to production systems or relying on them for critical decisions.
+            AI-generated prompts, code snippets, quality scores, and <code className="font-mono text-[#9A3412]">SKILL.md</code> packs may contain inaccuracies or outdated recommendations. Always inspect and test generated instructions before deploying them to production systems or relying on them for critical decisions.
           </p>
           <p>
             Nothing on {SITE_NAME} constitutes formal legal, medical, financial, or security certification advice.
@@ -179,14 +179,14 @@ export default function LegalPage() {
       {/* 4. Skill Licensing & Attribution */}
       <Card id="licensing" className="scroll-mt-24 p-6 sm:p-8 bg-surface space-y-4">
         <div className="flex items-center gap-2.5">
-          <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#34D399]">
+          <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#166534]">
             <FileText className="h-4 w-4" />
           </div>
           <h2 className="text-xl font-bold text-ink">4. Open-Source &amp; Skill Licensing</h2>
         </div>
         <div className="space-y-3 text-sm text-ink-secondary leading-relaxed">
           <p>
-            Curated and imported agent skills preserve original author credit, repository source URLs, and declared license identifiers (such as MIT, Apache-2.0, or repository-specific terms) in metadata and exported <code className="font-mono text-[#FDBA74]">LICENSE.txt</code> files wherever specified.
+            Curated and imported agent skills preserve original author credit, repository source URLs, and declared license identifiers (such as MIT, Apache-2.0, or repository-specific terms) in metadata and exported <code className="font-mono text-[#9A3412]">LICENSE.txt</code> files wherever specified.
           </p>
           <p>
             When exporting or reusing any third-party skill pack in your own projects, you are responsible for complying with its original license terms. If you are a copyright holder or maintainer who needs an attribution update or content removal, please message {CREATOR_NAME} directly on LinkedIn with the skill name and source URL.
@@ -197,7 +197,7 @@ export default function LegalPage() {
       {/* 5. Security Practices */}
       <Card id="security" className="scroll-mt-24 p-6 sm:p-8 bg-surface space-y-4">
         <div className="flex items-center gap-2.5">
-          <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#EA580C]">
+          <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#C2410C]">
             <ShieldCheck className="h-4 w-4" />
           </div>
           <h2 className="text-xl font-bold text-ink">5. Security Practices</h2>
@@ -211,7 +211,7 @@ export default function LegalPage() {
       </Card>
 
       {/* 6. Contact & Creator Information */}
-      <Card id="contact" className="scroll-mt-24 p-6 sm:p-8 bg-surface border-[#EA580C]/40 space-y-4">
+      <Card id="contact" className="scroll-mt-24 p-6 sm:p-8 bg-surface border-[#C2410C]/40 space-y-4">
         <h2 className="text-xl font-bold text-ink">6. Creator, Ownership &amp; Updates</h2>
         <div className="space-y-3 text-sm text-ink-secondary leading-relaxed">
           <p>
@@ -228,7 +228,7 @@ export default function LegalPage() {
               href={CREATOR_LINKEDIN_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#F97316] hover:text-[#FDBA74] transition-colors"
+              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#B83B07] hover:text-[#9A3412] transition-colors"
             >
               <span>Open LinkedIn Profile</span>
               <ArrowUpRight className="h-4 w-4" />

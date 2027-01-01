@@ -388,7 +388,7 @@ export function SkillImportModal({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.14, ease: EASE_SMOOTH }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 p-3 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#231812]/56 backdrop-blur-xs p-3 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label="Inspect and use skill"
@@ -426,14 +426,14 @@ export function SkillImportModal({
           {initialMode === "marketplace" ? (
             loadingMarketplace ? (
               <div className="space-y-3 py-8 text-center">
-                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#CC5500] border-t-transparent" />
+                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#C2410C] border-t-transparent" />
                 <p className="text-sm text-ink-secondary">
                   Loading full SKILL.md specification...
                 </p>
               </div>
             ) : marketplaceError || !marketplaceSkill ? (
               <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-5 space-y-3">
-                <div className="flex items-center gap-2 text-rose-300 font-medium text-sm">
+                <div className="flex items-center gap-2 text-[#9F1239] font-medium text-sm">
                   <AlertTriangle className="h-4 w-4" />
                   Skill unavailable
                 </div>
@@ -499,13 +499,13 @@ export function SkillImportModal({
 
                 {marketplaceSkill.uses && marketplaceSkill.uses.length > 0 && (
                   <div className="rounded-xl border border-border-subtle bg-elevated/40 p-4 space-y-2">
-                    <div className="text-xs font-semibold uppercase tracking-wider text-[#FFC63E]">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[#925107]">
                       Where &amp; Why to Use This Skill
                     </div>
                     <ul className="space-y-1.5 text-xs text-ink-secondary">
                       {marketplaceSkill.uses.map((useCase, idx) => (
                         <li key={idx} className="flex items-start gap-2">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-[#CC5500] shrink-0 mt-0.5" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-[#C2410C] shrink-0 mt-0.5" />
                           <span>{useCase}</span>
                         </li>
                       ))}
@@ -530,11 +530,11 @@ export function SkillImportModal({
 
                 {marketplaceSkill.safetyWarnings.length > 0 && (
                   <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-3.5 space-y-1.5">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-amber-300">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#92400E]">
                       <ShieldAlert className="h-4 w-4" />
                       Security Advisory
                     </div>
-                    <ul className="space-y-1 pl-5 text-xs text-amber-200/90 list-disc">
+                    <ul className="space-y-1 pl-5 text-xs text-[#92400E] list-disc">
                       {marketplaceSkill.safetyWarnings.map((w, idx) => (
                         <li key={idx}>{w}</li>
                       ))}
@@ -544,7 +544,7 @@ export function SkillImportModal({
 
                 {!marketplaceSkill.isEligibleForImport ? (
                   <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="text-xs text-amber-200">
+                    <div className="text-xs text-[#92400E]">
                       {marketplaceSkill.eligibilityReason}
                     </div>
                     {isSafeHttpUrl(marketplaceSkill.purchaseUrl || marketplaceSkill.sourceUrl) && (
@@ -552,7 +552,7 @@ export function SkillImportModal({
                         href={marketplaceSkill.purchaseUrl || marketplaceSkill.sourceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#CC5500] px-3.5 py-2 text-xs font-semibold text-[#EFF1F0] hover:bg-[#df620a]"
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#C2410C] px-3.5 py-2 text-xs font-semibold text-[#FFFBF5] hover:bg-[#A63608]"
                       >
                         View Source Listing
                         <ExternalLink className="h-3.5 w-3.5" />
@@ -692,7 +692,7 @@ export function SkillImportModal({
                       setTab(next);
                       setError(null);
                     }}
-                    fill="#EA580C"
+                    fill="#C2410C"
                     radius={10}
                     className="block max-w-full rounded-xl bg-elevated p-1 border border-border-subtle"
                     buttonClassName="rounded-[10px] px-3.5 py-2 text-xs font-medium"
@@ -714,10 +714,10 @@ export function SkillImportModal({
                   />
 
                   {githubSkills.length >= 2 && (
-                    <div className="rounded-xl border border-[#CC5500]/35 bg-[#CC5500]/5 p-4 space-y-3">
+                    <div className="rounded-xl border border-[#C2410C]/35 bg-[#C2410C]/5 p-4 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <div className="text-xs font-semibold text-[#CC5500]">
+                          <div className="text-xs font-semibold text-[#C2410C]">
                             Detected {githubSkills.length} Individual Skills in Repository
                           </div>
                           <p className="text-[11px] text-ink-secondary">
@@ -766,7 +766,7 @@ export function SkillImportModal({
                 <div className="space-y-4">
                   <div className="rounded-xl border border-dashed border-border-strong bg-elevated/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <FileText className="h-5 w-5 text-[#CC5500]" />
+                      <FileText className="h-5 w-5 text-[#C2410C]" />
                       <div>
                         <div className="text-sm font-medium text-ink">
                           Select any SKILL.md, Markdown, or .zip skill pack
@@ -789,16 +789,16 @@ export function SkillImportModal({
                   </div>
 
                   {uploadNotice && (
-                    <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs text-emerald-300">
+                    <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs text-[#166534]">
                       {uploadNotice}
                     </div>
                   )}
 
                   {extractedZipSkills.length >= 2 && (
-                    <div className="rounded-xl border border-[#CC5500]/35 bg-[#CC5500]/5 p-4 space-y-3">
+                    <div className="rounded-xl border border-[#C2410C]/35 bg-[#C2410C]/5 p-4 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <div className="text-xs font-semibold text-[#CC5500]">
+                          <div className="text-xs font-semibold text-[#C2410C]">
                             Detected {extractedZipSkills.length} Separate Skills Inside ZIP
                           </div>
                           <p className="text-[11px] text-ink-secondary">
@@ -916,7 +916,7 @@ export function SkillImportModal({
               )}
 
               {error && (
-                <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-rose-300">
+                <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-[#9F1239]">
                   {error}
                 </div>
               )}

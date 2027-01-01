@@ -7,7 +7,6 @@ import React, {
   useState,
   useSyncExternalStore,
 } from "react";
-import Image from "next/image";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import {
@@ -94,9 +93,9 @@ function createContactShadowTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext("2d");
   if (ctx) {
     const grad = ctx.createRadialGradient(64, 64, 8, 64, 64, 60);
-    grad.addColorStop(0, "rgba(0, 0, 0, 0.58)");
-    grad.addColorStop(0.45, "rgba(0, 0, 0, 0.24)");
-    grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    grad.addColorStop(0, "rgba(74, 48, 28, 0.34)");
+    grad.addColorStop(0.45, "rgba(74, 48, 28, 0.14)");
+    grad.addColorStop(1, "rgba(74, 48, 28, 0)");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
   }
@@ -201,46 +200,46 @@ function KineticSkillEmblem({
     const shadowGeo = new THREE.PlaneGeometry(3.2, 0.9);
 
     const faceMat = new THREE.MeshPhysicalMaterial({
-      color: "#F97316",
-      emissive: "#9A3412",
-      emissiveIntensity: 0.28,
-      metalness: 0.88,
-      roughness: 0.18,
+      color: "#D94E0F",
+      emissive: "#7C2D12",
+      emissiveIntensity: 0.18,
+      metalness: 0.85,
+      roughness: 0.2,
       roughnessMap: brushedTex,
       bumpMap: brushedTex,
       bumpScale: 0.004,
-      clearcoat: 0.92,
-      clearcoatRoughness: 0.1,
-      envMapIntensity: 1.7,
+      clearcoat: 0.88,
+      clearcoatRoughness: 0.12,
+      envMapIntensity: 1.45,
     });
 
     const chamferMat = new THREE.MeshStandardMaterial({
-      color: "#E8B968",
-      metalness: 0.96,
-      roughness: 0.18,
-      envMapIntensity: 1.75,
+      color: "#C99646",
+      metalness: 0.94,
+      roughness: 0.2,
+      envMapIntensity: 1.5,
     });
 
     const obsidianMat = new THREE.MeshStandardMaterial({
-      color: "#1B212A",
-      metalness: 0.92,
-      roughness: 0.28,
+      color: "#2C2018",
+      metalness: 0.88,
+      roughness: 0.3,
       roughnessMap: brushedTex,
-      envMapIntensity: 1.55,
+      envMapIntensity: 1.35,
     });
 
     const chromeMat = new THREE.MeshStandardMaterial({
-      color: "#CBD5E1",
-      metalness: 0.96,
-      roughness: 0.2,
-      envMapIntensity: 1.7,
+      color: "#8E7A68",
+      metalness: 0.92,
+      roughness: 0.22,
+      envMapIntensity: 1.45,
     });
 
     const brassMat = new THREE.MeshStandardMaterial({
-      color: "#D8A44D",
-      metalness: 0.95,
-      roughness: 0.22,
-      envMapIntensity: 1.65,
+      color: "#B88435",
+      metalness: 0.92,
+      roughness: 0.24,
+      envMapIntensity: 1.45,
     });
 
     const shadowMat = new THREE.MeshBasicMaterial({
@@ -439,6 +438,55 @@ class PrismErrorBoundary extends React.Component<
   }
 }
 
+function ParchmentEmblemFallback() {
+  return (
+    <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_50%_42%,#FFF9F0_0%,#F1E1CE_58%,#E5D0B8_100%)]">
+      <svg
+        viewBox="0 0 240 160"
+        className="h-full w-full max-w-[260px]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="sw-fallback-bolt" x1="120" y1="30" x2="120" y2="128" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#F59E0B" />
+            <stop offset="100%" stopColor="#C2410C" />
+          </linearGradient>
+        </defs>
+        <ellipse
+          cx="120"
+          cy="80"
+          rx="62"
+          ry="44"
+          transform="rotate(-22 120 80)"
+          fill="none"
+          stroke="#B88435"
+          strokeWidth="2.4"
+          opacity="0.82"
+        />
+        <ellipse
+          cx="120"
+          cy="80"
+          rx="74"
+          ry="34"
+          transform="rotate(24 120 80)"
+          fill="none"
+          stroke="#7A6552"
+          strokeWidth="1.6"
+          opacity="0.65"
+        />
+        <circle cx="120" cy="80" r="46" fill="none" stroke="#2C2018" strokeWidth="3.2" opacity="0.88" />
+        <path
+          d="M137 33C117 44 103 65 88 94H116L115 129C131 114 143 97 150 79H122C124 63 129 47 137 33Z"
+          fill="url(#sw-fallback-bolt)"
+          stroke="#2C2018"
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
+  );
+}
+
 /**
  * Photorealistic brushed-metal Skillwick 3D emblem built with raw Three.js + React Three Fiber
  * (zero `@react-three/drei` bundle overhead). Lazy-mounts near viewport, pauses offscreen /
@@ -575,35 +623,11 @@ export function SkillwickPrismStage({
       aria-hidden="true"
       className={`relative select-none overflow-hidden ${className}`}
     >
-      {/* Instant WebP poster fallback while WebGL loads or on unsupported devices */}
-      {!(ready && showCanvas) && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <Image
-            src="/images/skillwick-3d-poster.webp"
-            alt=""
-            fill
-            sizes="(max-width: 640px) 100vw, 440px"
-            className="object-cover"
-            priority={false}
-          />
-        </div>
-      )}
+      {/* Instant warm parchment emblem fallback while WebGL loads or on unsupported devices */}
+      {!(ready && showCanvas) && <ParchmentEmblemFallback />}
 
       {showCanvas && (
-        <PrismErrorBoundary
-          fallback={
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <Image
-                src="/images/skillwick-3d-poster.webp"
-                alt=""
-                fill
-                sizes="(max-width: 640px) 100vw, 440px"
-                className="object-cover"
-                priority={false}
-              />
-            </div>
-          }
-        >
+        <PrismErrorBoundary fallback={<ParchmentEmblemFallback />}>
           <Canvas
             dpr={isCompact ? [1, 1.75] : [1, 2]}
             frameloop="demand"

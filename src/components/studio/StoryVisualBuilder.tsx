@@ -333,10 +333,10 @@ export function StoryVisualBuilder({
   return (
     <div className="space-y-6">
       {/* Dedicated Image vs Video Mode Switcher with Liquid Bubble Animation (Unified mobile & laptop) */}
-      <section className="rounded-2xl border border-border-subtle bg-[linear-gradient(120deg,rgba(234,88,12,0.07)_0%,rgba(14,18,22,1)_40%,rgba(14,18,22,1)_100%)] p-4 sm:p-5 lg:px-6 lg:py-4">
+      <section className="rounded-2xl border border-border-subtle bg-[linear-gradient(125deg,rgba(194,65,12,0.06)_0%,#FBF5EC_45%,#F5EADD_100%)] p-4 sm:p-5 lg:px-6 lg:py-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
           <div className="flex items-center gap-3 max-w-xl">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-[#07090B]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-[#EFE2D3]">
               <SkillwickBotAvatar
                 type={isImage ? "star" : "droid"}
                 color={isImage ? "#F97316" : "#F43F5E"}
@@ -352,7 +352,7 @@ export function StoryVisualBuilder({
                 <h2 className="text-lg sm:text-xl lg:text-lg font-bold tracking-tight text-ink">
                   {isImage ? "Story to Image Prompts" : "Story to Video Prompts"}
                 </h2>
-                <span className="inline-flex items-center rounded-full border border-[#EA580C]/30 bg-[#EA580C]/10 px-2 py-0.5 font-mono text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#FB923C]">
+                <span className="inline-flex items-center rounded-full border border-[#C2410C]/30 bg-[#C2410C]/10 px-2 py-0.5 font-mono text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#B83B07]">
                   {isImage ? "Image Studio" : "Storyboard Studio"}
                 </span>
               </div>
@@ -388,9 +388,9 @@ export function StoryVisualBuilder({
               ]}
               activeId={outputType}
               onSelect={switchMode}
-              fill="#EA580C"
+              fill="#C2410C"
               radius={11}
-              className="rounded-2xl border border-border-subtle bg-[#07090B] p-1.5 w-full"
+              className="rounded-2xl border border-border-subtle bg-[#EFE2D3] p-1.5 w-full"
               itemsClassName="grid grid-cols-2 gap-1.5"
               buttonClassName="w-full rounded-xl py-2.5 px-4 text-sm font-semibold"
             />
@@ -421,7 +421,7 @@ export function StoryVisualBuilder({
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="flex items-center gap-2.5 text-sm font-semibold text-ink">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EA580C] text-xs font-bold text-white">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#C2410C] text-xs font-bold text-white">
                   1
                 </span>
                 {isImage ? "Describe your image idea" : "Tell your video story"}
@@ -454,7 +454,7 @@ export function StoryVisualBuilder({
                         setMood(ex.mood);
                         setAspectRatio(ex.aspectRatio);
                       }}
-                      className="min-h-[34px] rounded-lg border border-border-subtle bg-[#07090B] px-3 py-1.5 text-xs text-ink-secondary hover:border-border-strong hover:text-ink transition-colors cursor-pointer"
+                      className="min-h-[34px] rounded-lg border border-border-subtle bg-[#EFE2D3] px-3 py-1.5 text-xs text-ink-secondary hover:border-border-strong hover:text-ink transition-colors cursor-pointer"
                     >
                       {ex.label}
                     </button>
@@ -470,7 +470,7 @@ export function StoryVisualBuilder({
                         setAspectRatio(ex.aspectRatio);
                         setVideoDuration(ex.videoDuration);
                       }}
-                      className="min-h-[34px] rounded-lg border border-border-subtle bg-[#07090B] px-3 py-1.5 text-xs text-ink-secondary hover:border-border-strong hover:text-ink transition-colors cursor-pointer"
+                      className="min-h-[34px] rounded-lg border border-border-subtle bg-[#EFE2D3] px-3 py-1.5 text-xs text-ink-secondary hover:border-border-strong hover:text-ink transition-colors cursor-pointer"
                     >
                       {ex.label}
                     </button>
@@ -487,14 +487,14 @@ export function StoryVisualBuilder({
                   ? "Example: Minimalist matte-black headphones resting on dark stone with soft amber rim light..."
                   : "Example: A glowing paper boat floating gently down a quiet futuristic canal at dusk..."
               }
-              className="w-full rounded-xl border border-border-subtle bg-[#07090B] p-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-[#EA580C]/70 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 leading-relaxed resize-y"
+              className="w-full rounded-xl border border-border-subtle bg-[#EFE2D3] p-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-[#C2410C]/70 focus:outline-none focus:ring-2 focus:ring-[#C2410C]/20 leading-relaxed resize-y"
             />
           </div>
 
           {/* Step 2: Clean AI App Pills */}
           <div className="space-y-2">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#EA580C] text-[11px] font-bold text-white">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#C2410C] text-[11px] font-bold text-white">
                 2
               </span>
               Paste into
@@ -507,9 +507,9 @@ export function StoryVisualBuilder({
               }))}
               activeId={activeToolId}
               onSelect={(id) => (isImage ? setImageTool(id) : setVideoTool(id))}
-              fill="#EA580C"
+              fill="#C2410C"
               radius={8}
-              className="rounded-xl border border-border-subtle bg-[#07090B] p-1"
+              className="rounded-xl border border-border-subtle bg-[#EFE2D3] p-1"
               itemsClassName="flex flex-wrap gap-1"
               buttonClassName="rounded-lg px-3 py-1.5 text-xs font-medium"
             />
@@ -518,7 +518,7 @@ export function StoryVisualBuilder({
           {/* Step 3: Core Settings Only (Clean & Uncluttered) */}
           <div className="space-y-2.5">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#EA580C] text-[11px] font-bold text-white">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#C2410C] text-[11px] font-bold text-white">
                 3
               </span>
               {isImage ? "Style & Size" : "Style, Size & Length"}
@@ -531,7 +531,7 @@ export function StoryVisualBuilder({
                   <select
                     value={imageStyle}
                     onChange={(e) => setImageStyle(e.target.value as ImageStyleId)}
-                    className="h-9 w-full rounded-lg border border-border-subtle bg-[#07090B] px-2.5 text-xs sm:text-sm text-ink focus:outline-none cursor-pointer"
+                    className="h-9 w-full rounded-lg border border-border-subtle bg-[#EFE2D3] px-2.5 text-xs sm:text-sm text-ink focus:outline-none cursor-pointer"
                   >
                     {IMAGE_STYLES.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -546,7 +546,7 @@ export function StoryVisualBuilder({
                   <select
                     value={videoStyle}
                     onChange={(e) => setVideoStyle(e.target.value as VideoStyleId)}
-                    className="h-9 w-full rounded-lg border border-border-subtle bg-[#07090B] px-2.5 text-xs sm:text-sm text-ink focus:outline-none cursor-pointer"
+                    className="h-9 w-full rounded-lg border border-border-subtle bg-[#EFE2D3] px-2.5 text-xs sm:text-sm text-ink focus:outline-none cursor-pointer"
                   >
                     {VIDEO_STYLES.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -562,7 +562,7 @@ export function StoryVisualBuilder({
                 <select
                   value={mood}
                   onChange={(e) => setMood(e.target.value as VisualMoodId)}
-                  className="h-9 w-full rounded-lg border border-border-subtle bg-[#07090B] px-2.5 text-xs sm:text-sm text-ink focus:outline-none cursor-pointer"
+                  className="h-9 w-full rounded-lg border border-border-subtle bg-[#EFE2D3] px-2.5 text-xs sm:text-sm text-ink focus:outline-none cursor-pointer"
                 >
                   {VISUAL_MOODS.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -577,7 +577,7 @@ export function StoryVisualBuilder({
                 <select
                   value={aspectRatio}
                   onChange={(e) => setAspectRatio(e.target.value as VisualAspectRatio)}
-                  className="h-9 w-full rounded-lg border border-border-subtle bg-[#07090B] px-2.5 text-xs sm:text-sm text-ink focus:outline-none cursor-pointer"
+                  className="h-9 w-full rounded-lg border border-border-subtle bg-[#EFE2D3] px-2.5 text-xs sm:text-sm text-ink focus:outline-none cursor-pointer"
                 >
                   {VISUAL_ASPECT_RATIOS.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -593,7 +593,7 @@ export function StoryVisualBuilder({
                   <select
                     value={imageCount}
                     onChange={(e) => setImageCount(Number(e.target.value))}
-                    className="h-9 w-full rounded-lg border border-border-subtle bg-[#07090B] px-2.5 text-xs sm:text-sm text-ink focus:outline-none cursor-pointer"
+                    className="h-9 w-full rounded-lg border border-border-subtle bg-[#EFE2D3] px-2.5 text-xs sm:text-sm text-ink focus:outline-none cursor-pointer"
                   >
                     <option value={1}>1 image</option>
                     <option value={2}>2 images</option>
@@ -609,7 +609,7 @@ export function StoryVisualBuilder({
                     onChange={(e) =>
                       setVideoDuration(e.target.value as VideoDurationId)
                     }
-                    className="h-9 w-full rounded-lg border border-border-subtle bg-[#07090B] px-2.5 text-xs sm:text-sm text-ink focus:outline-none cursor-pointer"
+                    className="h-9 w-full rounded-lg border border-border-subtle bg-[#EFE2D3] px-2.5 text-xs sm:text-sm text-ink focus:outline-none cursor-pointer"
                   >
                     {VIDEO_DURATIONS.map((d) => (
                       <option key={d.id} value={d.id}>
@@ -623,7 +623,7 @@ export function StoryVisualBuilder({
           </div>
 
           {/* Optional Extra Details (Secondary controls tucked cleanly away) */}
-          <div className="rounded-xl border border-border-subtle bg-[#07090B]/60 overflow-hidden">
+          <div className="rounded-xl border border-border-subtle bg-[#EFE2D3]/60 overflow-hidden">
             <button
               type="button"
               onClick={() => setShowMore((prev) => !prev)}
@@ -775,7 +775,7 @@ export function StoryVisualBuilder({
         >
           {errorMsg && !loading && (
             <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-amber-200 leading-relaxed">{errorMsg}</p>
+              <p className="text-sm text-[#92400E] leading-relaxed">{errorMsg}</p>
               <Button size="sm" variant="primary" onClick={() => void handleGenerate()}>
                 Retry with AI
               </Button>
@@ -811,11 +811,11 @@ export function StoryVisualBuilder({
                 exit={{ opacity: 0 }}
                 className="rounded-2xl border border-border-subtle bg-surface overflow-hidden"
               >
-                <div className="flex items-center justify-between gap-2 border-b border-border-subtle bg-[#07090B]/90 px-4 py-2.5 sm:px-5">
+                <div className="flex items-center justify-between gap-2 border-b border-border-subtle bg-[#EFE2D1]/95 px-4 py-2.5 sm:px-5">
                   <span className="text-xs font-semibold text-ink">
                     Ready for {activeToolMeta.shortLabel}
                   </span>
-                  <span className="rounded-full border border-[#EA580C]/30 bg-[#EA580C]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#FB923C]">
+                  <span className="rounded-full border border-[#C2410C]/30 bg-[#C2410C]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#B83B07]">
                     {isImage
                       ? `${previewCount} Image${previewCount === 1 ? "" : "s"}`
                       : `${previewCount} Scenes · ${activeDurationLabel}`}
@@ -823,10 +823,10 @@ export function StoryVisualBuilder({
                 </div>
 
                 <div className="p-5 sm:p-6 space-y-4">
-                  <div className="flex flex-col items-center justify-center text-center gap-3 rounded-xl border border-dashed border-border-strong bg-[#07090B]/70 p-6 min-h-[190px]">
+                  <div className="flex flex-col items-center justify-center text-center gap-3 rounded-xl border border-dashed border-border-strong bg-[#EFE2D3]/70 p-6 min-h-[190px]">
                     <div
                       className={cn(
-                        "flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#EA580C]/35 bg-[#0E1216] p-3.5 transition-all duration-200",
+                        "flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#C2410C]/35 bg-[#FBF5EC] p-3.5 transition-all duration-200",
                         framePreviewClass
                       )}
                     >
@@ -859,7 +859,7 @@ export function StoryVisualBuilder({
                   </div>
 
                   {/* Quiet Summary Strip — hairline separated, zero nested boxes */}
-                  <div className="grid grid-cols-3 gap-4 border-y border-white/[0.08] py-3.5 text-left">
+                  <div className="grid grid-cols-3 gap-4 border-y border-[#D6BFA8] py-3.5 text-left">
                     <div className="min-w-0 space-y-0.5">
                       <div className="text-[11px] text-ink-muted">Style</div>
                       <div className="text-xs font-medium text-ink truncate">{activeStyleLabel}</div>
@@ -894,7 +894,7 @@ export function StoryVisualBuilder({
                 className="space-y-4"
               >
                 {/* Header + Paste Guide (border glow removed for smooth performance) */}
-                <div className="rounded-2xl border border-[#EA580C]/40 bg-surface p-5 sm:p-6 space-y-4">
+                <div className="rounded-2xl border border-[#C2410C]/40 bg-surface p-5 sm:p-6 space-y-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -967,11 +967,11 @@ export function StoryVisualBuilder({
                   </div>
 
                   {/* Crystal-Clear Paste Guide */}
-                  <div className="rounded-xl border border-[#EA580C]/35 bg-[#EA580C]/10 p-4 space-y-2">
+                  <div className="rounded-xl border border-[#C2410C]/35 bg-[#C2410C]/10 p-4 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="text-sm font-semibold text-ink">
                         Paste into:{" "}
-                        <span className="text-[#FB923C]">
+                        <span className="text-[#B83B07]">
                           {VISUAL_TOOL_BY_ID[result.targetTool].label}
                         </span>
                       </div>
@@ -980,7 +980,7 @@ export function StoryVisualBuilder({
                           href={VISUAL_TOOL_BY_ID[result.targetTool].url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#EA580C]/40 bg-[#07090B] px-3 py-1.5 text-xs font-medium text-ink hover:border-[#EA580C] transition-colors"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#C2410C]/40 bg-[#EFE2D3] px-3 py-1.5 text-xs font-medium text-ink hover:border-[#C2410C] transition-colors"
                         >
                           Open {VISUAL_TOOL_BY_ID[result.targetTool].shortLabel}
                           <ExternalLink className="h-3 w-3" />
@@ -993,7 +993,7 @@ export function StoryVisualBuilder({
                   </div>
 
                   {/* Consistency Guide */}
-                  <div className="rounded-xl border border-border-subtle bg-[#07090B] p-4 space-y-1.5">
+                  <div className="rounded-xl border border-border-subtle bg-[#EFE2D3] p-4 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-ink">
                         Consistency guide (keeps every shot matching)
@@ -1003,7 +1003,7 @@ export function StoryVisualBuilder({
                         onClick={() =>
                           void handleCopy("anchor", result.styleAnchor, "Consistency guide")
                         }
-                        className="text-xs font-medium text-[#FB923C] hover:underline cursor-pointer"
+                        className="text-xs font-medium text-[#B83B07] hover:underline cursor-pointer"
                       >
                         {copiedKey === "anchor" ? "Copied!" : "Copy"}
                       </button>
@@ -1024,14 +1024,14 @@ export function StoryVisualBuilder({
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-full bg-[#EA580C]/18 px-2.5 py-0.5 text-xs font-semibold text-[#FB923C]">
+                            <span className="rounded-full bg-[#C2410C]/18 px-2.5 py-0.5 text-xs font-semibold text-[#B83B07]">
                               {result.outputType === "image" ? "Image" : "Scene"}{" "}
                               {scene.sceneNumber}
                             </span>
                             <h4 className="text-base font-semibold text-ink">
                               {scene.label}
                             </h4>
-                            <span className="rounded-md border border-border-subtle bg-[#07090B] px-2 py-0.5 text-[11px] font-mono text-ink-secondary">
+                            <span className="rounded-md border border-border-subtle bg-[#EFE2D3] px-2 py-0.5 text-[11px] font-mono text-ink-secondary">
                               {scene.duration}
                             </span>
                           </div>
@@ -1040,13 +1040,13 @@ export function StoryVisualBuilder({
                           </p>
                         </div>
 
-                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-[#07090B] px-2.5 py-1 text-[11px] font-medium text-ink-secondary shrink-0">
+                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-[#EFE2D3] px-2.5 py-1 text-[11px] font-medium text-ink-secondary shrink-0">
                           Paste into{" "}
                           <strong className="text-ink">{scene.pasteIntoLabel}</strong>
                         </span>
                       </div>
 
-                      <div className="rounded-xl border border-border-subtle bg-[#07090B] p-4 space-y-3">
+                      <div className="rounded-xl border border-border-subtle bg-[#EFE2D3] p-4 space-y-3">
                         <p className="text-sm text-ink leading-relaxed">
                           {scene.prompt}
                         </p>
@@ -1078,7 +1078,7 @@ export function StoryVisualBuilder({
                               `${result.outputType === "image" ? "Image" : "Scene"} ${scene.sceneNumber}`
                             )
                           }
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary hover:text-[#FB923C] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary hover:text-[#B83B07] transition-colors cursor-pointer"
                         >
                           <Wand2 className="h-3.5 w-3.5" />
                           Improve with AI
@@ -1093,7 +1093,7 @@ export function StoryVisualBuilder({
                               `${result.outputType === "image" ? "Image" : "Scene"} ${scene.sceneNumber} prompt`
                             )
                           }
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#EA580C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#DC4F08] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#C2410C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#DC4F08] transition-colors cursor-pointer"
                         >
                           {copiedKey === `scene-${scene.sceneNumber}` ? (
                             <Check className="h-3.5 w-3.5" />

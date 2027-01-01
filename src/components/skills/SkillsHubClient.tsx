@@ -667,18 +667,18 @@ export function SkillsHubClient({
               <Lock className="h-3 w-3" /> Paid
             </Badge>
           ) : item.tags[0]?.startsWith("#") ? (
-            <span className="rounded-md border border-[#EA580C]/40 bg-[#EA580C]/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#FF944D] tabular-nums">
+            <span className="rounded-md border border-[#C2410C]/40 bg-[#C2410C]/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#9A3412] tabular-nums">
               {item.tags[0]}
             </span>
           ) : undefined
         }
         rightSlot={
           <span className="inline-flex items-center gap-1 text-[11px] text-ink-muted">
-            <Star className="h-3 w-3 text-[#FFC63E]" />
+            <Star className="h-3 w-3 text-[#925107]" />
             {item.githubStars.toLocaleString()}
           </span>
         }
-        className="group w-full justify-between lg:shadow-md lg:hover:shadow-[0_10px_24px_rgba(234,88,12,0.14),0_12px_26px_rgba(0,0,0,0.5)]"
+        className="group w-full justify-between lg:shadow-[0_4px_12px_-6px_rgba(66,41,24,0.12)] lg:hover:shadow-[0_14px_28px_-12px_rgba(66,41,24,0.22)]"
       >
         <div className="p-4 flex-1 flex flex-col justify-between gap-4 min-w-0">
           <div className="space-y-2.5 min-w-0">
@@ -691,7 +691,7 @@ export function SkillsHubClient({
                 size="md"
               />
               <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-semibold text-ink group-hover:text-[#CC5500] transition-colors line-clamp-2 break-words leading-snug">
+                <h3 className="text-sm font-semibold text-ink group-hover:text-[#B83B07] transition-colors line-clamp-2 break-words leading-snug">
                   {item.name}
                 </h3>
                 <p className="mt-1 text-xs text-ink-secondary line-clamp-3 break-words leading-relaxed">
@@ -701,8 +701,8 @@ export function SkillsHubClient({
             </div>
 
             {item.uses && item.uses.length > 0 && (
-              <div className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-2.5 space-y-1 min-w-0">
-                <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#FDBA74]">
+              <div className="rounded-xl border border-[#E1D0BE] bg-[#EBDACA]/35 p-2.5 space-y-1 min-w-0">
+                <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#9A3412]">
                   Key Uses
                 </div>
                 <ul className="space-y-1 text-[11px] text-ink-secondary leading-snug">
@@ -719,7 +719,7 @@ export function SkillsHubClient({
               {item.platforms.slice(0, 4).map((plat) => (
                 <span
                   key={plat}
-                  className="rounded-md bg-white/[0.04] px-2 py-0.5 text-[10px] text-ink-secondary border border-white/[0.07]"
+                  className="rounded-md bg-[#EBDACA]/55 px-2 py-0.5 text-[10px] text-ink-secondary border border-[#DECBB7]"
                 >
                   {plat}
                 </span>
@@ -727,14 +727,14 @@ export function SkillsHubClient({
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-3 pt-3 border-t border-white/[0.07]">
+          <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#DECBB7]">
             <span className="flex-1 text-[11px] text-ink-muted truncate min-w-0">
               {item.isCurated ? "Skillwick Studio" : `${item.author} · ${item.license}`}
             </span>
             <Button
               size="sm"
               variant="outline"
-              className="shrink-0 border-white/15 bg-white/[0.03] hover:border-[#EA580C]/60 hover:bg-[#EA580C]/15 hover:text-[#FDBA74] transition-colors"
+              className="shrink-0 border-[#C1A68C] bg-[#EBDACA]/45 hover:border-[#C2410C]/60 hover:bg-[#C2410C]/15 hover:text-[#9A3412] transition-colors"
               onClick={() => void handleOpenMarketplaceInspect(item.slug)}
             >
               View &amp; Use
@@ -760,7 +760,7 @@ export function SkillsHubClient({
             )}
           </div>
         }
-        className="w-full justify-between lg:shadow-md lg:hover:shadow-[0_10px_24px_rgba(234,88,12,0.14),0_12px_26px_rgba(0,0,0,0.5)]"
+        className="w-full justify-between lg:shadow-[0_4px_12px_-6px_rgba(66,41,24,0.12)] lg:hover:shadow-[0_14px_28px_-12px_rgba(66,41,24,0.22)]"
       >
         <div className="p-4 flex-1 flex flex-col justify-between gap-3.5 min-w-0">
           <div className="space-y-2 min-w-0">
@@ -774,7 +774,7 @@ export function SkillsHubClient({
               <div className="min-w-0 flex-1">
                 <Link
                   href={`/skills/${skill.id}`}
-                  className="block text-base font-semibold text-ink hover:text-[#CC5500] transition-colors break-words leading-snug"
+                  className="block text-base font-semibold text-ink hover:text-[#9A3412] transition-colors break-words leading-snug"
                 >
                   {skill.name}
                 </Link>
@@ -837,7 +837,7 @@ export function SkillsHubClient({
                 title="Delete skill"
                 onClick={() => void handleDeleteSkill(skill)}
               >
-                <Trash2 className="h-3.5 w-3.5 text-rose-400" />
+                <Trash2 className="h-3.5 w-3.5 text-[#9F1239]" />
               </Button>
               <Link
                 href={`/skills/${skill.id}`}
@@ -868,7 +868,7 @@ export function SkillsHubClient({
     <div className="relative overflow-x-clip">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[340px] bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,rgba(234,88,12,0.13),transparent_72%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[340px] bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,rgba(194,65,12,0.06),transparent_72%)]"
       />
       <motion.div
         initial={{ opacity: 0, y: 12 }}
@@ -886,10 +886,10 @@ export function SkillsHubClient({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3, ease: EASE_SMOOTH }}
             >
-              <div className="mx-auto w-full max-w-5xl rounded-2xl border border-white/12 bg-[radial-gradient(ellipse_70%_80%_at_100%_0%,rgba(234,88,12,0.11),transparent_65%),linear-gradient(165deg,rgba(19,24,32,0.98)_0%,rgba(10,13,18,0.99)_100%)] shadow-2xl shadow-black/50 overflow-hidden">
+              <div className="mx-auto w-full max-w-5xl rounded-2xl border border-[#CBB39B] bg-[radial-gradient(ellipse_70%_80%_at_100%_0%,rgba(194,65,12,0.06),transparent_65%),linear-gradient(170deg,#FFFBF5_0%,#FBF5EC_58%,#F3E6D6_100%)] shadow-[0_14px_34px_-16px_rgba(66,41,24,0.18),0_5px_0_-2px_#EFE1D1,0_5px_0_-1px_#C7AF97] overflow-hidden">
                 <div
                   aria-hidden="true"
-                  className="h-[1px] w-full bg-gradient-to-r from-transparent via-[#EA580C]/70 to-transparent"
+                  className="h-[1px] w-full bg-gradient-to-r from-transparent via-[#C2410C]/70 to-transparent"
                 />
                 <div className="px-4 py-3.5 sm:px-5 flex flex-col gap-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -898,17 +898,17 @@ export function SkillsHubClient({
                         size="sm"
                         variant="outline"
                         onClick={() => selectSection("overview")}
-                        className="border-[#EA580C]/45 bg-[#EA580C]/10 text-[#FDBA74] hover:bg-[#EA580C]/20 hover:border-[#EA580C]/70 font-semibold shrink-0"
+                        className="border-[#C2410C]/45 bg-[#C2410C]/10 text-[#9A3412] hover:bg-[#C2410C]/20 hover:border-[#C2410C]/70 font-semibold shrink-0"
                       >
                         <ArrowLeft className="h-3.5 w-3.5" />
                         Back to Hub
                       </Button>
-                      <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#EA580C]/35 bg-[#EA580C]/10 px-2.5 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-[#FDBA74]">
+                      <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#C2410C]/35 bg-[#C2410C]/10 px-2.5 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-[#9A3412]">
                         {activeSectionMeta?.icon}
                         <span>Skills Hub</span>
                       </span>
                     </div>
-                    <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] sm:text-[11px] font-medium text-[#E2E8F0] tabular-nums shrink-0">
+                    <span className="rounded-full border border-[#D2B9A0] bg-[#EBDACA]/55 px-2.5 py-1 font-mono text-[10px] sm:text-[11px] font-medium text-ink tabular-nums shrink-0">
                       {section === "discover"
                         ? `${(totalAvailable || 1540).toLocaleString()} skills`
                         : section === "tools"
@@ -919,15 +919,15 @@ export function SkillsHubClient({
                     </span>
                   </div>
                   <div className="space-y-0.5 min-w-0">
-                    <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#F3F5F7]">
+                    <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
                       <TypewriterSplitText
                         key={`hub-title-${section}`}
                         prefix={`${activeSectionMeta?.label ?? "Skills Hub"} `}
                         highlight="Workspace"
-                        highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                        highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
                         inline
                         showUnderline
-                        underlineColorClass="bg-[#EA580C]"
+                        underlineColorClass="bg-[#C2410C]"
                         charDelayMs={26}
                         startDelayMs={50}
                       />
@@ -971,12 +971,12 @@ export function SkillsHubClient({
                             <span className="truncate">{item.label}</span>
                           </span>
                           {item.id === "generator" && (
-                            <span className="hidden lg:inline-flex shrink-0 whitespace-nowrap rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#FFC63E]">
+                            <span className="hidden lg:inline-flex shrink-0 whitespace-nowrap rounded-full bg-[#B7791F]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#925107]">
                               AI
                             </span>
                           )}
                           {item.id === "tools" && (
-                            <span className="hidden lg:inline-flex shrink-0 whitespace-nowrap rounded-full bg-[#FFC63E]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#FFC63E]">
+                            <span className="hidden lg:inline-flex shrink-0 whitespace-nowrap rounded-full bg-[#B7791F]/20 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#925107]">
                               5
                             </span>
                           )}
@@ -990,7 +990,7 @@ export function SkillsHubClient({
                     }))}
                     activeId={section}
                     onSelect={selectSection}
-                    fill="#EA580C"
+                    fill="#C2410C"
                     radius={10}
                     className="rounded-xl border border-border-subtle bg-elevated/35 p-1.5"
                     itemsClassName="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5"
@@ -1005,7 +1005,7 @@ export function SkillsHubClient({
                 <div className="flex items-center gap-2.5">
                   <SkillwickBotAvatar type="droid" color="#EA580C" size={28} label="Skillwick library bot" />
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-[#F3F5F7]">Engineered for Agents</div>
+                    <div className="text-xs font-semibold text-ink">Engineered for Agents</div>
                     <div className="text-[11px] text-ink-muted">9 compatible runtimes</div>
                   </div>
                 </div>
@@ -1015,7 +1015,7 @@ export function SkillsHubClient({
                 <button
                   type="button"
                   onClick={() => selectSection("generator")}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FB923C] hover:text-[#FDBA74] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B83B07] hover:text-[#9A3412] transition-colors cursor-pointer"
                 >
                   Create Custom Skill with AI
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -1044,14 +1044,14 @@ export function SkillsHubClient({
           {section === "overview" && (
             <div className="space-y-6">
               {/* Skills Hub Welcome Hero Strip */}
-              <div className="relative overflow-hidden rounded-2xl border border-white/12 bg-[radial-gradient(ellipse_70%_75%_at_100%_0%,rgba(234,88,12,0.14),transparent_62%),linear-gradient(165deg,rgba(19,24,32,0.98)_0%,rgba(10,13,18,0.99)_100%)] shadow-2xl shadow-black/50 px-5 py-5 sm:px-6 sm:py-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative overflow-hidden rounded-2xl border border-[#CBB39B] bg-[radial-gradient(ellipse_70%_75%_at_100%_0%,rgba(194,65,12,0.07),transparent_62%),linear-gradient(170deg,#FFFBF5_0%,#FBF5EC_58%,#F3E6D6_100%)] shadow-[0_14px_34px_-16px_rgba(66,41,24,0.18),0_5px_0_-2px_#EFE1D1,0_5px_0_-1px_#C7AF97] px-5 py-5 sm:px-6 sm:py-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#EA580C]/75 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#C2410C]/75 to-transparent"
                 />
                 <div className="space-y-2.5 min-w-0">
-                  <div className="inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full border border-[#EA580C]/35 bg-[#EA580C]/10 px-3 py-1 text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-wider text-[#FDBA74]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C] shrink-0 shadow-[0_0_8px_rgba(234,88,12,0.85)]" />
+                  <div className="inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full border border-[#C2410C]/35 bg-[#C2410C]/10 px-3 py-1 text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-wider text-[#9A3412]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#C2410C] shrink-0 shadow-[0_0_8px_rgba(234,88,12,0.85)]" />
                     <span className="shrink-0">Skills Hub &middot;</span>
                     <TypewriterCycle
                       phrases={[
@@ -1060,14 +1060,14 @@ export function SkillsHubClient({
                         "Exportable Skill Packs",
                         "Beginner Skill Hub",
                       ]}
-                      className="text-[#F3F5F7]"
+                      className="text-ink"
                     />
                   </div>
-                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F3F5F7] leading-[1.18]">
+                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink leading-[1.18]">
                     <TypewriterSplitText
                       prefix="Ready-to-Use AI Skills &"
                       highlight="Custom Skill Packs."
-                      highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                      highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
                       breakBeforeHighlight
                       showUnderline
                       charDelayMs={52}
@@ -1076,15 +1076,15 @@ export function SkillsHubClient({
                     />
                   </h1>
                   <p className="text-xs sm:text-[13px] text-ink-secondary max-w-xl leading-relaxed">
-                    Browse audited agent skills, generate custom <code className="text-[#FDBA74]">SKILL.md</code> packs with AI, or run 5 diagnostic tools in one place.
+                    Browse audited agent skills, generate custom <code className="text-[#9A3412]">SKILL.md</code> packs with AI, or run 5 diagnostic tools in one place.
                   </p>
                   <div className="flex flex-wrap items-center gap-3 pt-1">
                     <SkillwickBotRoster busy={discoverLoading} size={26} />
-                    <span className="hidden sm:inline-block h-4 w-px bg-white/10" aria-hidden="true" />
+                    <span className="hidden sm:inline-block h-4 w-px bg-[#EBDACA]" aria-hidden="true" />
                     <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-ink-muted">
-                      <span className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 tabular-nums text-[#E2E8F0]">1,540+ Skills</span>
-                      <span className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[#FDBA74]">5 AI Tools</span>
-                      <span className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[#E2E8F0]">SKILL.md + ZIP</span>
+                      <span className="rounded-md border border-[#D6BFA8] bg-[#EBDACA]/45 px-2 py-0.5 tabular-nums text-ink">1,540+ Skills</span>
+                      <span className="rounded-md border border-[#D6BFA8] bg-[#EBDACA]/45 px-2 py-0.5 text-[#9A3412]">5 AI Tools</span>
+                      <span className="rounded-md border border-[#D6BFA8] bg-[#EBDACA]/45 px-2 py-0.5 text-ink">SKILL.md + ZIP</span>
                     </div>
                   </div>
                 </div>
@@ -1100,9 +1100,9 @@ export function SkillsHubClient({
                       size="sm"
                       variant="outline"
                       onClick={() => selectSection("tools")}
-                      className="w-full border-transparent bg-[#0E1216] hover:bg-[#161C24] hover:text-[#FDBA74] px-3"
+                      className="w-full border-transparent bg-[#FBF5EC] hover:bg-[#EFE1D0] hover:text-[#9A3412] px-3"
                     >
-                      <Wrench className="h-3.5 w-3.5 shrink-0 text-[#FDBA74]" />
+                      <Wrench className="h-3.5 w-3.5 shrink-0 text-[#9A3412]" />
                       <span className="truncate">Open AI Tools</span>
                     </Button>
                   </LiquidMetalButton>
@@ -1112,9 +1112,9 @@ export function SkillsHubClient({
               {/* Featured Skills */}
               <div className="space-y-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-base font-semibold text-[#F3F5F7] flex items-center gap-2">
-                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-[#FFC63E]/25 bg-[#FFC63E]/10">
-                      <Star className="h-3.5 w-3.5 text-[#FFC63E]" />
+                  <h2 className="text-base font-semibold text-ink flex items-center gap-2">
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-[#C99B52]/40 bg-[#EED9B3]/50">
+                      <Star className="h-3.5 w-3.5 text-[#925107]" />
                     </span>
                     Best &amp; Featured Skills
                   </h2>
@@ -1127,7 +1127,7 @@ export function SkillsHubClient({
                       setPage(1);
                       selectSection("discover");
                     }}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#FB923C] hover:text-[#FDBA74] transition-colors cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#B83B07] hover:text-[#9A3412] transition-colors cursor-pointer shrink-0"
                   >
                     Browse All 1,540
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -1135,7 +1135,7 @@ export function SkillsHubClient({
                 </div>
 
                 {discoverError ? (
-                  <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200 flex items-center justify-between gap-3">
+                  <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-[#92400E] flex items-center justify-between gap-3">
                     <span>{discoverError}</span>
                     <Button size="sm" variant="outline" onClick={() => void loadDiscover()}>
                       Retry
@@ -1158,9 +1158,9 @@ export function SkillsHubClient({
               {trendingSkills.length > 0 && (
                 <div className="space-y-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-base font-semibold text-[#F3F5F7] flex items-center gap-2">
-                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-[#EA580C]/30 bg-[#EA580C]/12">
-                        <Flame className="h-3.5 w-3.5 text-[#FB923C]" />
+                    <h2 className="text-base font-semibold text-ink flex items-center gap-2">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-[#C2410C]/30 bg-[#C2410C]/12">
+                        <Flame className="h-3.5 w-3.5 text-[#B83B07]" />
                       </span>
                       Trending Skills
                     </h2>
@@ -1173,7 +1173,7 @@ export function SkillsHubClient({
                         setPage(1);
                         selectSection("discover");
                       }}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#FB923C] hover:text-[#FDBA74] transition-colors cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#B83B07] hover:text-[#9A3412] transition-colors cursor-pointer shrink-0"
                     >
                       Explore Trending
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -1187,9 +1187,9 @@ export function SkillsHubClient({
 
               {recentSkills.length > 0 && (
                 <div className="space-y-3.5">
-                  <h2 className="text-base font-semibold text-[#F3F5F7] flex items-center gap-2">
-                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-[#FFC63E]/25 bg-[#FFC63E]/10">
-                      <Sparkles className="h-3.5 w-3.5 text-[#FFC63E]" />
+                  <h2 className="text-base font-semibold text-ink flex items-center gap-2">
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-[#C99B52]/40 bg-[#EED9B3]/50">
+                      <Sparkles className="h-3.5 w-3.5 text-[#925107]" />
                     </span>
                     Recently Added
                   </h2>
@@ -1204,14 +1204,14 @@ export function SkillsHubClient({
                 <FloatingWindow interactive showDots={false} title="Catalog">
                   <div className="p-4 flex items-start justify-between gap-3">
                     <div>
-                      <div className="text-2xl font-bold text-[#F3F5F7] tabular-nums tracking-tight">
+                      <div className="text-2xl font-bold text-ink tabular-nums tracking-tight">
                         1,540+
                       </div>
                       <div className="mt-1 text-xs text-ink-secondary leading-relaxed">
                         Coding, design, UI, animation &amp; workflow skills unified
                       </div>
                     </div>
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-[#E2E8F0]">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#D2B9A0] bg-[#EBDACA]/55 text-ink">
                       <Compass className="h-4 w-4" />
                     </span>
                   </div>
@@ -1219,7 +1219,7 @@ export function SkillsHubClient({
                 <FloatingWindow interactive showDots={false} title="Saved Library">
                   <div className="p-4 flex items-start justify-between gap-3">
                     <div>
-                      <div className="text-2xl font-bold text-[#FB923C] tabular-nums tracking-tight">
+                      <div className="text-2xl font-bold text-[#B83B07] tabular-nums tracking-tight">
                         {mySkills.length}
                       </div>
                       <div className="mt-1 text-xs text-ink-secondary leading-relaxed">
@@ -1227,7 +1227,7 @@ export function SkillsHubClient({
                         AI-transformed original skills
                       </div>
                     </div>
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#EA580C]/25 bg-[#EA580C]/10 text-[#FB923C]">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#C2410C]/25 bg-[#C2410C]/10 text-[#B83B07]">
                       <Boxes className="h-4 w-4" />
                     </span>
                   </div>
@@ -1235,14 +1235,14 @@ export function SkillsHubClient({
                 <FloatingWindow interactive showDots={false} title="Export Packs">
                   <div className="p-4 flex items-start justify-between gap-3">
                     <div>
-                      <div className="text-2xl font-bold text-[#FFC63E] tracking-tight">
+                      <div className="text-2xl font-bold text-[#925107] tracking-tight">
                         SKILL.md
                       </div>
                       <div className="mt-1 text-xs text-ink-secondary leading-relaxed">
                         ZIP bundles ready for 9 AI coding agents
                       </div>
                     </div>
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#FFC63E]/25 bg-[#FFC63E]/10 text-[#FFC63E]">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#C99B52]/40 bg-[#EED9B3]/50 text-[#925107]">
                       <Package className="h-4 w-4" />
                     </span>
                   </div>
@@ -1340,7 +1340,7 @@ export function SkillsHubClient({
                   </div>
 
                   {/* Quick One-Click Filter Chips */}
-                  <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-white/[0.06]">
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#E1D0BE]">
                     <span className="text-[10px] font-mono uppercase tracking-wider text-ink-muted mr-1">
                       Quick Jump
                     </span>
@@ -1363,8 +1363,8 @@ export function SkillsHubClient({
                           }}
                           className={`rounded-full px-2.5 py-1 text-[11px] font-medium border transition-colors cursor-pointer ${
                             active
-                              ? "border-[#EA580C]/60 bg-[#EA580C]/15 text-[#FDBA74]"
-                              : "border-white/[0.08] bg-white/[0.03] text-ink-secondary hover:border-white/20 hover:text-ink"
+                              ? "border-[#C2410C]/60 bg-[#C2410C]/15 text-[#9A3412]"
+                              : "border-[#D6BFA8] bg-[#EBDACA]/45 text-ink-secondary hover:border-[#B6987B] hover:text-ink"
                           }`}
                         >
                           {chip.label}
@@ -1386,7 +1386,7 @@ export function SkillsHubClient({
               {discoverError ? (
                 <FloatingWindow showDots={false} animateIn={false} title="Marketplace Status">
                   <div className="p-6 text-center space-y-3">
-                    <AlertTriangle className="h-6 w-6 text-rose-400 mx-auto" />
+                    <AlertTriangle className="h-6 w-6 text-[#9F1239] mx-auto" />
                     <div className="text-sm font-medium text-ink">
                       Live Marketplace Feed Temporarily Unavailable
                     </div>
@@ -1509,13 +1509,13 @@ export function SkillsHubClient({
                     animateIn={false}
                     title="Video & Shorts · Trending"
                     badge={
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#CC5500]/20 px-2 py-0.5 text-[10px] font-semibold text-[#FF944D]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#C2410C]/14 px-2 py-0.5 text-[10px] font-semibold text-[#9A3412]">
                         <Flame className="h-3 w-3" />
                         Hot Now
                       </span>
                     }
                     rightSlot={
-                      <span className="text-[11px] font-medium text-[#CC5500]">
+                      <span className="text-[11px] font-medium text-[#C2410C]">
                         Explore Trending &rarr;
                       </span>
                     }
@@ -1545,13 +1545,13 @@ export function SkillsHubClient({
                     animateIn={false}
                     title="All Categories · Trending"
                     badge={
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#FFC63E]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FFC63E]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#EED9B3]/65 px-2 py-0.5 text-[10px] font-semibold text-[#925107]">
                         <Sparkles className="h-3 w-3" />
                         Curated
                       </span>
                     }
                     rightSlot={
-                      <span className="text-[11px] font-medium text-[#CC5500]">
+                      <span className="text-[11px] font-medium text-[#C2410C]">
                         Open Trending &rarr;
                       </span>
                     }
@@ -1593,11 +1593,11 @@ export function SkillsHubClient({
                           animateIn={false}
                           title={cat.name}
                           rightSlot={
-                            <span className="text-[11px] font-medium text-[#CC5500]">
+                            <span className="text-[11px] font-medium text-[#C2410C]">
                               Open &rarr;
                             </span>
                           }
-                          className="w-full lg:shadow-md lg:hover:shadow-[0_10px_24px_rgba(234,88,12,0.14),0_12px_26px_rgba(0,0,0,0.5)]"
+                          className="w-full lg:shadow-[0_4px_12px_-6px_rgba(66,41,24,0.12)] lg:hover:shadow-[0_14px_28px_-12px_rgba(66,41,24,0.22)]"
                         >
                           <div className="p-4">
                             <p className="text-xs text-ink-secondary leading-relaxed">
@@ -1793,29 +1793,29 @@ export function SkillsHubClient({
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   {[
                     {
-                      icon: <ShieldCheck className="h-4 w-4 text-[#6EE7B7]" />,
+                      icon: <ShieldCheck className="h-4 w-4 text-[#166534]" />,
                       title: "Untrusted Data Sandbox",
                       desc: "Every imported skill is scanned for unsafe shell commands and prompt injections.",
                     },
                     {
-                      icon: <Sparkles className="h-4 w-4 text-[#FB923C]" />,
+                      icon: <Sparkles className="h-4 w-4 text-[#B83B07]" />,
                       title: "Original AI Rewriting",
                       desc: "Imported skills can be cleanly rewritten into structured Skillwick specifications.",
                     },
                     {
-                      icon: <GitBranch className="h-4 w-4 text-[#FFC63E]" />,
+                      icon: <GitBranch className="h-4 w-4 text-[#925107]" />,
                       title: "License Attribution",
                       desc: "Source URLs, authors, and original licenses stay preserved with every export.",
                     },
                   ].map((item) => (
                     <div
                       key={item.title}
-                      className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-4 space-y-2"
+                      className="rounded-xl border border-[#DECBB7] bg-[#EBDACA]/35 p-4 space-y-2"
                     >
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#07090B]">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#D2B9A0] bg-[#EFE2D3]">
                         {item.icon}
                       </span>
-                      <div className="text-xs font-semibold text-[#F3F5F7]">{item.title}</div>
+                      <div className="text-xs font-semibold text-ink">{item.title}</div>
                       <p className="text-[11px] text-ink-secondary leading-relaxed">{item.desc}</p>
                     </div>
                   ))}

@@ -18,7 +18,7 @@ const BEAM_DESKTOP_CSS = `
   transform: translateZ(0);
 }
 [data-beam="{id}"] [data-beam-bloom] {
-  filter: brightness(1.38) saturate(1.25);
+  filter: brightness(1.06) saturate(1.05);
   will-change: opacity;
 }
 `;
@@ -91,8 +91,8 @@ export function SkillwickBeamOverlay({
     return () => observer.disconnect();
   }, [active]);
 
-  const restStrength = compact ? 0.56 : 0.72;
-  const activeStrength = compact ? 0.9 : 0.98;
+  const restStrength = compact ? 0.36 : 0.45;
+  const activeStrength = compact ? 0.62 : 0.72;
   const durationSec = energized ? 2.2 : 3.2;
   const isBeamActive = active !== undefined ? active : inView && pageVisible && !scrolling;
 
@@ -111,13 +111,13 @@ export function SkillwickBeamOverlay({
           size="md"
           colorVariant={colorVariant}
           staticColors={staticColors}
-          theme="dark"
+          theme="light"
           active={isBeamActive}
           borderRadius={borderRadius}
           strength={energized ? activeStrength : restStrength}
-          brightness={energized ? 1.6 : 1.38}
+          brightness={energized ? 1.15 : 1.05}
           duration={durationSec}
-          glowSize={compact ? 0.88 : energized ? 1.05 : 0.92}
+          glowSize={compact ? 0.6 : energized ? 0.78 : 0.65}
           css={compact ? undefined : BEAM_DESKTOP_CSS}
           className="h-full w-full"
         >

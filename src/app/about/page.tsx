@@ -52,10 +52,10 @@ export default function AboutPage() {
           <TypewriterSplitText
             prefix="Write clearer prompts."
             highlight="Ship reusable agent skills."
-            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
             breakBeforeHighlight
             showUnderline
-            underlineColorClass="bg-[#EA580C]"
+            underlineColorClass="bg-[#C2410C]"
             charDelayMs={20}
             startDelayMs={60}
           />
@@ -86,9 +86,9 @@ export default function AboutPage() {
       </section>
 
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-stretch">
-        <Card className="lg:col-span-7 p-6 sm:p-7 space-y-4 bg-surface border-[#CC5500]/40 flex flex-col justify-between">
+        <Card className="lg:col-span-7 p-6 sm:p-7 space-y-4 bg-surface border-[#C2410C]/40 flex flex-col justify-between">
           <div className="space-y-3">
-            <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#EA580C]">
+            <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#C2410C]">
               <DialGaugeIcon className="h-4 w-4" />
             </div>
             <h2 className="text-xl font-bold text-ink">
@@ -114,7 +114,7 @@ export default function AboutPage() {
             return (
               <div key={item.title} className="p-6 space-y-2.5 flex-1">
                 <div className="flex items-center gap-2.5">
-                  <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border-strong bg-elevated text-[#FFC63E]">
+                  <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border-strong bg-elevated text-[#925107]">
                     <Icon className="h-4 w-4" />
                   </div>
                   <h2 className="text-base font-semibold text-ink">{item.title}</h2>

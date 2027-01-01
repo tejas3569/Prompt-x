@@ -427,7 +427,7 @@ export function SkillToolsPanel({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-white/12 bg-[linear-gradient(165deg,rgba(19,24,32,0.96)_0%,rgba(10,13,18,0.98)_100%)] p-1.5 shadow-xl shadow-black/40">
+      <div className="rounded-2xl border border-[#CBB39B] bg-[linear-gradient(170deg,#FFFBF5_0%,#F6ECDF_100%)] p-1.5 shadow-[0_10px_26px_-14px_rgba(66,41,24,0.16)]">
         <GooeyPills<ToolTab>
           items={TOOL_PILL_ITEMS}
           activeId={activeTool}
@@ -435,7 +435,7 @@ export function SkillToolsPanel({
             setActiveTool(next);
             setError(null);
           }}
-          fill="#EA580C"
+          fill="#C2410C"
           radius={10}
           className="block max-w-full"
           itemsClassName="flex flex-wrap items-center gap-1 sm:gap-1.5"
@@ -443,7 +443,7 @@ export function SkillToolsPanel({
         />
       </div>
 
-      <div className="rounded-xl border border-white/[0.08] bg-[radial-gradient(ellipse_65%_120%_at_0%_50%,rgba(234,88,12,0.10),transparent_60%),linear-gradient(165deg,rgba(17,22,30,0.92)_0%,rgba(10,13,18,0.96)_100%)] px-4 py-3">
+      <div className="rounded-xl border border-[#D6BFA8] bg-[radial-gradient(ellipse_65%_120%_at_0%_50%,rgba(194,65,12,0.055),transparent_60%),linear-gradient(170deg,#FFFBF5_0%,#F6ECDF_100%)] px-4 py-3">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={activeTool}
@@ -454,12 +454,12 @@ export function SkillToolsPanel({
             className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
           >
             <div className="flex items-start gap-2.5 min-w-0">
-              <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-[#EA580C]/35 bg-[#EA580C]/12 text-[#FB923C]">
+              <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-[#C2410C]/35 bg-[#C2410C]/12 text-[#B83B07]">
                 {activeToolMeta.icon}
               </span>
               <div className="min-w-0 space-y-0.5">
-                <p className="text-xs text-[#E2E8F0] leading-snug">
-                  <strong className="text-[#F3F5F7]">{activeToolMeta.label}:</strong>{" "}
+                <p className="text-xs text-ink leading-snug">
+                  <strong className="text-ink">{activeToolMeta.label}:</strong>{" "}
                   {activeToolMeta.purpose}
                 </p>
                 <p className="text-[11px] text-ink-muted leading-snug">
@@ -566,9 +566,9 @@ export function SkillToolsPanel({
                   />
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DECBB7] bg-[#EBDACA]/35 px-3 py-2">
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-ink-secondary">
-                    <FileText className="h-3.5 w-3.5 text-[#FDBA74]" />
+                    <FileText className="h-3.5 w-3.5 text-[#9A3412]" />
                     Quick Load
                   </span>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -576,12 +576,12 @@ export function SkillToolsPanel({
                       type="button"
                       size="sm"
                       variant="outline"
-                      className="h-7 px-2.5 text-[11px] border-white/12 bg-white/[0.03] hover:border-[#EA580C]/50 hover:bg-[#EA580C]/10 hover:text-[#FDBA74]"
+                      className="h-7 px-2.5 text-[11px] border-[#CBB39B] bg-[#EBDACA]/45 hover:border-[#C2410C]/50 hover:bg-[#C2410C]/10 hover:text-[#9A3412]"
                       onClick={handleLoadSample}
                     >
                       Load Sample
                     </Button>
-                    <label className="cursor-pointer inline-flex h-7 items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.03] px-2.5 text-[11px] font-medium text-ink hover:border-[#EA580C]/50 hover:bg-[#EA580C]/10 hover:text-[#FDBA74] transition-colors">
+                    <label className="cursor-pointer inline-flex h-7 items-center gap-1.5 rounded-lg border border-[#CBB39B] bg-[#EBDACA]/45 px-2.5 text-[11px] font-medium text-ink hover:border-[#C2410C]/50 hover:bg-[#C2410C]/10 hover:text-[#9A3412] transition-colors">
                       <Upload className="h-3 w-3" />
                       Upload .md / .zip
                       <input
@@ -595,8 +595,8 @@ export function SkillToolsPanel({
                 </div>
 
                 {zipSubSkills.length >= 2 && (
-                  <div className="rounded-xl border border-[#CC5500]/35 bg-[#CC5500]/5 p-3 space-y-2">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#CC5500]">
+                  <div className="rounded-xl border border-[#C2410C]/35 bg-[#C2410C]/5 p-3 space-y-2">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#C2410C]">
                       Extracted {zipSubSkills.length} Sub-Skills From ZIP (Click Any)
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -611,7 +611,7 @@ export function SkillToolsPanel({
                           }}
                           className={`rounded-lg px-2.5 py-1 text-[11px] border transition-colors ${
                             skillName === sub.name
-                              ? "border-[#CC5500] bg-[#CC5500]/15 text-ink font-semibold"
+                              ? "border-[#C2410C] bg-[#C2410C]/15 text-ink font-semibold"
                               : "border-border-subtle bg-surface text-ink-secondary hover:text-ink"
                           }`}
                         >
@@ -634,7 +634,7 @@ export function SkillToolsPanel({
             )}
 
             {error && (
-              <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-rose-300">
+              <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-[#9F1239]">
                 {error}
               </div>
             )}
@@ -737,21 +737,21 @@ export function SkillToolsPanel({
                     return (
                       <div
                         key={dim}
-                        className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 space-y-2"
+                        className="rounded-xl border border-[#D6BFA8] bg-[#EBDACA]/45 p-3 space-y-2"
                       >
                         <div className="text-[10px] font-mono uppercase tracking-wider text-ink-muted truncate">
                           {dim.replace(/([A-Z])/g, " $1")}
                         </div>
-                        <div className="text-lg font-bold text-[#F3F5F7] tabular-nums leading-none">
+                        <div className="text-lg font-bold text-ink tabular-nums leading-none">
                           {pct}
                         </div>
-                        <div className="h-1 w-full rounded-full bg-white/[0.08] overflow-hidden">
+                        <div className="h-1 w-full rounded-full bg-[#D6BFA8]/50 overflow-hidden">
                           <div
                             className={`h-full rounded-full ${
                               pct >= 80
-                                ? "bg-emerald-400"
+                                ? "bg-[#15803D]"
                                 : pct >= 60
-                                  ? "bg-[#EA580C]"
+                                  ? "bg-[#C2410C]"
                                   : "bg-amber-400"
                             }`}
                             style={{ width: `${pct}%` }}
@@ -764,7 +764,7 @@ export function SkillToolsPanel({
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="space-y-1.5">
-                    <div className="text-xs font-semibold text-emerald-300">
+                    <div className="text-xs font-semibold text-[#166534]">
                       Strengths
                     </div>
                     <ul className="space-y-1 text-xs text-ink-secondary">
@@ -778,7 +778,7 @@ export function SkillToolsPanel({
                     </ul>
                   </div>
                   <div className="space-y-1.5">
-                    <div className="text-xs font-semibold text-rose-300">
+                    <div className="text-xs font-semibold text-[#9F1239]">
                       Detected Gaps
                     </div>
                     <ul className="space-y-1 text-xs text-ink-secondary">
@@ -792,7 +792,7 @@ export function SkillToolsPanel({
                     </ul>
                   </div>
                   <div className="space-y-1.5">
-                    <div className="text-xs font-semibold text-[#FFC63E]">
+                    <div className="text-xs font-semibold text-[#925107]">
                       Recommended Upgrades
                     </div>
                     <ul className="space-y-1 text-xs text-ink-secondary">
@@ -810,10 +810,10 @@ export function SkillToolsPanel({
                   {compatResult.compatibleAgents.map((a) => (
                     <div
                       key={a.agent}
-                      className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3.5 space-y-2"
+                      className="rounded-xl border border-[#D6BFA8] bg-[#EBDACA]/45 p-3.5 space-y-2"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-[#F3F5F7]">{a.agent}</span>
+                        <span className="text-sm font-semibold text-ink">{a.agent}</span>
                         <Badge
                           variant={
                             a.status === "optimal"
@@ -826,13 +826,13 @@ export function SkillToolsPanel({
                           {a.score}% &middot; {a.status}
                         </Badge>
                       </div>
-                      <div className="h-1 w-full rounded-full bg-white/[0.08] overflow-hidden">
+                      <div className="h-1 w-full rounded-full bg-[#D6BFA8]/50 overflow-hidden">
                         <div
                           className={`h-full rounded-full ${
                             a.status === "optimal"
-                              ? "bg-emerald-400"
+                              ? "bg-[#15803D]"
                               : a.status === "compatible"
-                                ? "bg-[#EA580C]"
+                                ? "bg-[#C2410C]"
                                 : "bg-amber-400"
                           }`}
                           style={{ width: `${Math.max(0, Math.min(100, a.score))}%` }}
@@ -846,12 +846,12 @@ export function SkillToolsPanel({
             ) : activeTool === "improve" && improvedResult ? (
               <div className="space-y-4">
                 <div className="rounded-xl border border-border-subtle bg-elevated/40 p-3 space-y-1">
-                  <div className="text-xs font-semibold text-[#CC5500]">
+                  <div className="text-xs font-semibold text-[#C2410C]">
                     Improvements Applied
                   </div>
                   {improvedResult.changesMade.map((c, i) => (
                     <div key={i} className="text-xs text-ink-secondary flex gap-1.5">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#166534] shrink-0 mt-0.5" />
                       <span>{c}</span>
                     </div>
                   ))}
@@ -944,9 +944,9 @@ export function SkillToolsPanel({
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col justify-between gap-6 rounded-xl border border-dashed border-white/[0.12] bg-[#07090B]/55 p-6 sm:p-8">
+              <div className="flex flex-col justify-between gap-6 rounded-xl border border-dashed border-[#C5AB92] bg-[#EFE2D3]/65 p-6 sm:p-8">
                 {activeTool !== "suggest_names" && liveDraftQuality ? (
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.09] bg-[#0E1216] px-4 py-3">
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-[#D2B9A0] bg-[#FBF5EC] px-4 py-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <QualityScoreRing score={liveDraftQuality.overallScore} size="sm" />
                       <div className="min-w-0 space-y-1">
@@ -956,12 +956,12 @@ export function SkillToolsPanel({
                         <SafetyStatusBadge warnings={liveDraftSafety} />
                       </div>
                     </div>
-                    <span className="text-[11px] font-mono text-emerald-400 shrink-0">Ready</span>
+                    <span className="text-[11px] font-mono text-[#166534] shrink-0">Ready</span>
                   </div>
                 ) : null}
 
                 <div className="flex-1 flex flex-col items-center justify-center text-center gap-5 py-4 sm:py-8">
-                  <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#38BDF8]/35 bg-[#0E1216] px-10 py-6 sm:px-14 sm:py-8">
+                  <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#0369A1]/30 bg-[#FBF5EC] px-10 py-6 sm:px-14 sm:py-8">
                     <SkillwickBotAvatar
                       type="mech"
                       color="#38BDF8"
@@ -995,7 +995,7 @@ export function SkillToolsPanel({
                 </div>
 
                 <div className="space-y-3.5">
-                  <div className="grid grid-cols-3 gap-4 border-y border-white/[0.08] py-3.5 text-left">
+                  <div className="grid grid-cols-3 gap-4 border-y border-[#D6BFA8] py-3.5 text-left">
                     <div className="min-w-0 space-y-0.5">
                       <div className="text-[11px] text-ink-muted">Tool</div>
                       <div className="text-xs font-medium text-ink truncate">{activeToolMeta.label}</div>

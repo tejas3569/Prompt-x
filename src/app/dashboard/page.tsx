@@ -222,10 +222,10 @@ export default function DashboardPage() {
               <TypewriterSplitText
                 prefix="Prompt "
                 highlight="Dashboard"
-                highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
                 inline
                 showUnderline
-                underlineColorClass="bg-[#EA580C]"
+                underlineColorClass="bg-[#C2410C]"
                 charDelayMs={32}
                 startDelayMs={60}
               />
@@ -246,7 +246,7 @@ export default function DashboardPage() {
       {/* Stats */}
       <StaggerContainer className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StaggerCard>
-          <Card className="h-full shadow-md shadow-black/5 dark:shadow-black/25">
+          <Card className="h-full paper-sheet">
             <CardHeader className="pb-2">
               <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
                 Total Enhanced
@@ -262,7 +262,7 @@ export default function DashboardPage() {
         </StaggerCard>
 
         <StaggerCard>
-          <Card className="h-full shadow-md shadow-black/5 dark:shadow-black/25">
+          <Card className="h-full paper-sheet">
             <CardHeader className="pb-2">
               <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
                 Saved Prompts
@@ -278,7 +278,7 @@ export default function DashboardPage() {
         </StaggerCard>
 
         <StaggerCard>
-          <Card className="h-full shadow-md shadow-black/5 dark:shadow-black/25">
+          <Card className="h-full paper-sheet">
             <CardHeader className="pb-2">
               <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
                 Favorites
@@ -294,7 +294,7 @@ export default function DashboardPage() {
         </StaggerCard>
 
         <StaggerCard>
-          <Card className="h-full shadow-md shadow-black/5 dark:shadow-black/25">
+          <Card className="h-full paper-sheet">
             <CardHeader className="pb-2">
               <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
                 Categories Used
@@ -312,7 +312,7 @@ export default function DashboardPage() {
 
       {/* Filters */}
       <FadeIn delay={0.08}>
-        <div className="flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface p-4 md:flex-row md:items-center md:justify-between shadow-md shadow-black/5 dark:shadow-black/25">
+        <div className="flex flex-col gap-3 rounded-2xl paper-sheet p-4 md:flex-row md:items-center md:justify-between">
         <GooeyPills<"all" | "saved" | "favorites">
           items={[
             { id: "all", label: `Recent (${stats.total})` },
@@ -321,7 +321,7 @@ export default function DashboardPage() {
           ]}
           activeId={filter}
           onSelect={setFilter}
-          fill="#EA580C"
+          fill="#C2410C"
           radius={10}
           className="block max-w-full rounded-xl border border-border-subtle bg-elevated/50 p-1"
           buttonClassName="rounded-[10px] px-3.5 py-2 text-xs sm:text-sm font-medium"
@@ -360,7 +360,7 @@ export default function DashboardPage() {
       {/* Prompt List */}
       {loadError ? (
         <Card className="p-6 border-rose-500/35 bg-rose-500/10 space-y-2">
-          <h2 className="text-base font-semibold text-rose-600 dark:text-rose-300">
+          <h2 className="text-base font-semibold text-[#9F1239]">
             Unable to load prompt library
           </h2>
           <p className="text-sm text-ink-secondary leading-relaxed">
@@ -404,7 +404,7 @@ export default function DashboardPage() {
               whileHover={{ y: -3 }}
               className="h-full"
             >
-              <Card className="h-full flex flex-col justify-between p-5 space-y-4 shadow-lg shadow-black/5 dark:shadow-black/30 hover:border-border-strong transition-colors">
+              <Card className="h-full flex flex-col justify-between p-5 space-y-4 paper-sheet hover:border-border-strong transition-colors">
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -511,7 +511,7 @@ export default function DashboardPage() {
                     loading={deletingId === item.id}
                     onClick={() => void handleDelete(item.id)}
                     aria-label="Delete prompt"
-                    className="text-rose-500 hover:text-rose-400"
+                    className="text-rose-500 hover:text-[#9F1239]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>

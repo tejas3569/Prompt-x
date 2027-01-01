@@ -17,7 +17,7 @@ export function BrandLogo({
         className
       )}
     >
-      <div className="relative flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-[22%] bg-[#050606] ring-1 ring-white/5 transition-colors duration-200 group-hover:ring-[#EA580C]/45">
+      <div className="relative flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-[22%] bg-[#231812] shadow-[0_2px_6px_rgba(35,24,18,0.18)] ring-1 ring-[#C2410C]/20 transition-colors duration-200 group-hover:ring-[#C2410C]/60">
         <svg
           viewBox="0 0 512 512"
           fill="none"
@@ -26,11 +26,11 @@ export function BrandLogo({
         >
           <defs>
             <linearGradient id={gradId} x1="256" y1="80" x2="256" y2="376" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#FFB020" />
-              <stop offset="100%" stopColor="#FF6B1A" />
+              <stop offset="0%" stopColor="#FBBF24" />
+              <stop offset="100%" stopColor="#EA580C" />
             </linearGradient>
           </defs>
-          <rect width="512" height="512" rx="112" fill="#050606" />
+          <rect width="512" height="512" rx="112" fill="#231812" />
           <g transform="translate(256 256) scale(1.16) translate(-256 -228)">
             <path
               d="M312 80C250 112 208 176 160 264H248L246 376C294 330 332 276 354 220H268C272 170 288 122 312 80Z"
@@ -42,7 +42,7 @@ export function BrandLogo({
       <div className="flex flex-col leading-none">
         <span className="text-[13px] sm:text-base font-bold tracking-tight text-ink whitespace-nowrap">
           Skillwick{" "}
-          <span className="font-medium text-[#FF6B1A]">AI</span>
+          <span className="font-semibold text-[#C2410C]">AI</span>
         </span>
         {showTagline && (
           <span className="text-[11px] font-medium text-ink-muted mt-0.5">

@@ -36,19 +36,19 @@ export function BotEmptyPanel({
 }) {
   const borderAccent =
     botColor === "#38BDF8"
-      ? "border-[#38BDF8]/35"
+      ? "border-[#0369A1]/30"
       : botColor === "#F59E0B"
-        ? "border-[#F59E0B]/35"
+        ? "border-[#925107]/30"
         : botColor === "#F43F5E"
-          ? "border-[#F43F5E]/35"
+          ? "border-[#BE123C]/30"
           : botColor === "#34D399"
-            ? "border-[#34D399]/35"
-            : "border-[#EA580C]/35";
+            ? "border-[#166534]/30"
+            : "border-[#C2410C]/30";
 
   return (
     <div
       className={cn(
-        "flex flex-col justify-between gap-5 rounded-xl border border-dashed border-white/[0.12] bg-[#07090B]/55",
+        "flex flex-col justify-between gap-5 rounded-xl border border-dashed border-[#C5AB92] bg-[#EFE2D3]/60",
         compact ? "p-5" : "p-6 sm:p-8",
         className
       )}
@@ -61,7 +61,7 @@ export function BotEmptyPanel({
       >
         <div
           className={cn(
-            "flex flex-col items-center justify-center gap-2.5 rounded-2xl border bg-[#0E1216]",
+            "flex flex-col items-center justify-center gap-2.5 rounded-2xl border bg-[#FBF5EC] shadow-[0_6px_18px_-10px_rgba(66,41,24,0.16)]",
             borderAccent,
             compact ? "px-7 py-4" : "px-10 py-6 sm:px-14 sm:py-8"
           )}
@@ -103,7 +103,7 @@ export function BotEmptyPanel({
           {meta && meta.length > 0 && (
             <div
               className={cn(
-                "grid gap-4 border-y border-white/[0.08] py-3 text-left",
+                "grid gap-4 border-y border-border-subtle py-3 text-left",
                 meta.length === 2 ? "grid-cols-2" : "grid-cols-3"
               )}
             >

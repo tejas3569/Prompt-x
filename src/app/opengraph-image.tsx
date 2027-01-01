@@ -17,8 +17,8 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#020403",
-          color: "#EFF1F0",
+          background: "#F2E4D4",
+          color: "#231812",
           padding: "64px 72px",
           fontFamily: "sans-serif",
         }}
@@ -37,7 +37,7 @@ export default function OpenGraphImage() {
                 width: 52,
                 height: 52,
                 borderRadius: 12,
-                background: "#050606",
+                background: "#231812",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -67,7 +67,7 @@ export default function OpenGraphImage() {
               }}
             >
               <span>Skillwick</span>
-              <span style={{ color: "#FF6B1A" }}>AI</span>
+              <span style={{ color: "#C2410C" }}>AI</span>
             </div>
           </div>
 
@@ -76,12 +76,12 @@ export default function OpenGraphImage() {
               display: "flex",
               alignItems: "center",
               gap: 8,
-              border: "1px solid #636B7B",
-              background: "#0a0d0b",
+              border: "1px solid #BA9E84",
+              background: "#FBF5EC",
               borderRadius: 999,
               padding: "8px 18px",
               fontSize: 18,
-              color: "#FFC63E",
+              color: "#925107",
             }}
           >
             Light the spark. Build better AI skills.
@@ -104,7 +104,7 @@ export default function OpenGraphImage() {
           <div
             style={{
               fontSize: 26,
-              color: "#b4bcc8",
+              color: "#4F3D31",
               lineHeight: 1.4,
               maxWidth: 920,
             }}
@@ -131,12 +131,12 @@ export default function OpenGraphImage() {
             <div
               key={label}
               style={{
-                border: "1px solid #636B7B",
-                background: "#121714",
+                border: "1px solid #BA9E84",
+                background: "#FBF5EC",
                 borderRadius: 12,
                 padding: "10px 18px",
                 fontSize: 18,
-                color: "#EFF1F0",
+                color: "#231812",
               }}
             >
               {label}

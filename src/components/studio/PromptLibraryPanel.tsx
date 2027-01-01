@@ -348,7 +348,7 @@ export function PromptLibraryPanel({
           <button
             type="button"
             onClick={onOpenStoryboard}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#EA580C]/45 bg-[#EA580C]/14 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#FDBA74] transition-colors hover:bg-[#EA580C] hover:text-white cursor-pointer self-start sm:self-auto"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#C2410C]/45 bg-[#C2410C]/14 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#9A3412] transition-colors hover:bg-[#C2410C] hover:text-white cursor-pointer self-start sm:self-auto"
           >
             <Film className="h-4 w-4" />
             Story → Visuals
@@ -372,7 +372,7 @@ export function PromptLibraryPanel({
               }}
               placeholder="Search prompts (e.g., logo, video, website, resume)"
               aria-label="Search prompts"
-              className="h-11 w-full rounded-xl border border-border-subtle bg-surface pl-11 pr-11 text-sm text-ink placeholder:text-ink-muted focus:border-[#EA580C]/70 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20"
+              className="h-11 w-full rounded-xl border border-border-subtle bg-surface pl-11 pr-11 text-sm text-ink placeholder:text-ink-muted focus:border-[#C2410C]/70 focus:outline-none focus:ring-2 focus:ring-[#C2410C]/20"
             />
             {searchQuery && (
               <button
@@ -396,14 +396,14 @@ export function PromptLibraryPanel({
               className={cn(
                 "inline-flex h-12 items-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors cursor-pointer",
                 showFilters || activeFilterCount > 0
-                  ? "border-[#EA580C]/60 bg-[#EA580C]/12 text-ink"
+                  ? "border-[#C2410C]/60 bg-[#C2410C]/12 text-ink"
                   : "border-border-subtle bg-surface text-ink-secondary hover:border-border-strong hover:text-ink"
               )}
             >
               <SlidersHorizontal className="h-4 w-4" />
               Filters
               {activeFilterCount > 0 && (
-                <span className="rounded-full bg-[#EA580C] px-2 py-0.5 text-[11px] font-semibold text-white">
+                <span className="rounded-full bg-[#C2410C] px-2 py-0.5 text-[11px] font-semibold text-white">
                   {activeFilterCount}
                 </span>
               )}
@@ -418,7 +418,7 @@ export function PromptLibraryPanel({
               className={cn(
                 "inline-flex h-12 items-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors cursor-pointer",
                 onlySaved
-                  ? "border-[#EA580C] bg-[#EA580C]/15 text-[#FB923C]"
+                  ? "border-[#C2410C] bg-[#C2410C]/15 text-[#B83B07]"
                   : "border-border-subtle bg-surface text-ink-secondary hover:border-border-strong hover:text-ink"
               )}
             >
@@ -439,7 +439,7 @@ export function PromptLibraryPanel({
                   setLlm(e.target.value as PromptLibraryLLM | "all");
                   setPage(1);
                 }}
-                className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:border-border-strong focus:outline-none cursor-pointer"
+                className="h-10 w-full rounded-lg border border-border-subtle bg-[#EFE2D3] px-3 text-sm text-ink focus:border-border-strong focus:outline-none cursor-pointer"
               >
                 <option value="all">Any AI app</option>
                 {PROMPT_LIBRARY_LLMS.map((item) => (
@@ -458,7 +458,7 @@ export function PromptLibraryPanel({
                   setDifficulty(e.target.value as PromptDifficulty | "all");
                   setPage(1);
                 }}
-                className="h-10 w-full rounded-lg border border-border-subtle bg-[#07090B] px-3 text-sm text-ink focus:border-border-strong focus:outline-none cursor-pointer"
+                className="h-10 w-full rounded-lg border border-border-subtle bg-[#EFE2D3] px-3 text-sm text-ink focus:border-border-strong focus:outline-none cursor-pointer"
               >
                 <option value="all">Any level</option>
                 <option value="Starter">Beginner</option>
@@ -485,7 +485,7 @@ export function PromptLibraryPanel({
                 <button
                   type="button"
                   onClick={resetAll}
-                  className="text-xs font-medium text-[#FB923C] hover:underline cursor-pointer"
+                  className="text-xs font-medium text-[#B83B07] hover:underline cursor-pointer"
                 >
                   Reset
                 </button>
@@ -522,7 +522,7 @@ export function PromptLibraryPanel({
               setCategory(next === category && next !== "all" ? "all" : next);
               setPage(1);
             }}
-            fill="#EA580C"
+            fill="#C2410C"
             radius={999}
             className="rounded-2xl border border-border-subtle bg-surface p-1.5 max-w-full"
             itemsClassName="flex flex-wrap items-center gap-1.5"
@@ -575,7 +575,7 @@ export function PromptLibraryPanel({
             <button
               type="button"
               onClick={resetAll}
-              className="text-xs sm:text-sm font-medium text-[#FB923C] hover:underline cursor-pointer"
+              className="text-xs sm:text-sm font-medium text-[#B83B07] hover:underline cursor-pointer"
             >
               Clear filters
             </button>
@@ -591,7 +591,7 @@ export function PromptLibraryPanel({
               setSort(e.target.value as PromptLibrarySort);
               setPage(1);
             }}
-            className="h-9 rounded-lg border border-border-subtle bg-surface px-2.5 text-xs sm:text-sm font-medium text-ink focus:border-[#EA580C]/70 focus:outline-none cursor-pointer"
+            className="h-9 rounded-lg border border-border-subtle bg-surface px-2.5 text-xs sm:text-sm font-medium text-ink focus:border-[#C2410C]/70 focus:outline-none cursor-pointer"
           >
             <option value="all">All</option>
             <option value="a-z">A–Z</option>
@@ -640,18 +640,18 @@ export function PromptLibraryPanel({
               <article
                 key={item.id}
                 onClick={() => setActivePrompt(item)}
-                className="group flex flex-col justify-between rounded-2xl border border-border-subtle bg-surface p-4 sm:p-5 transition-[transform,border-color,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[#EA580C]/45 hover:bg-[#11161B] hover:shadow-[0_14px_32px_rgba(0,0,0,0.48),0_0_0_1px_rgba(234,88,12,0.16)] cursor-pointer"
+                className="group flex flex-col justify-between rounded-2xl border border-border-subtle bg-surface p-4 sm:p-5 transition-[transform,border-color,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[#C2410C]/45 hover:bg-[#F5E9DA] hover:shadow-[0_14px_28px_-12px_rgba(66,41,24,0.22)] cursor-pointer"
               >
                 <div className="space-y-3">
                   {/* Top Row: Plain topic + Recommended badge + Bookmark */}
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle bg-[#07090B] px-2 py-1 text-[11px] font-medium text-ink-secondary">
+                      <span className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle bg-[#EFE2D3] px-2 py-1 text-[11px] font-medium text-ink-secondary">
                         {CATEGORY_ICONS[item.category]}
                         {friendlyTopic}
                       </span>
                       {item.source === "skillwick" && (
-                        <span className="inline-flex items-center rounded-md border border-[#EA580C]/25 bg-[#EA580C]/10 px-2 py-0.5 text-[11px] font-medium text-[#FDBA74]">
+                        <span className="inline-flex items-center rounded-md border border-[#C2410C]/25 bg-[#C2410C]/10 px-2 py-0.5 text-[11px] font-medium text-[#9A3412]">
                           Curated
                         </span>
                       )}
@@ -667,7 +667,7 @@ export function PromptLibraryPanel({
                       className={cn(
                         "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors cursor-pointer",
                         isSaved
-                          ? "bg-[#EA580C]/15 text-[#FB923C]"
+                          ? "bg-[#C2410C]/15 text-[#B83B07]"
                           : "text-ink-muted hover:bg-elevated hover:text-ink"
                       )}
                     >
@@ -677,7 +677,7 @@ export function PromptLibraryPanel({
 
                   {/* Plain Title & Clear Description */}
                   <div className="space-y-1.5">
-                    <h3 className="text-[15px] sm:text-base font-semibold leading-snug text-ink group-hover:text-[#FB923C] transition-colors">
+                    <h3 className="text-[15px] sm:text-base font-semibold leading-snug text-ink group-hover:text-[#B83B07] transition-colors">
                       {item.title}
                     </h3>
                     <p className="text-[13px] text-ink-secondary leading-relaxed line-clamp-2">
@@ -686,7 +686,7 @@ export function PromptLibraryPanel({
                   </div>
 
                   {/* Subtle Prompt Snippet Preview (Both Mobile & Laptop) */}
-                  <div className="rounded-lg border border-border-subtle/80 bg-[#07090B]/75 px-3 py-2">
+                  <div className="rounded-lg border border-border-subtle/80 bg-[#F1E3D2]/85 px-3 py-2">
                     <p className="font-mono text-[11px] leading-relaxed text-ink-muted line-clamp-2">
                       {desktopSnippet}…
                     </p>
@@ -699,7 +699,7 @@ export function PromptLibraryPanel({
                       <>
                         {" "}
                         &middot;{" "}
-                        <span className="text-[#FB923C]">
+                        <span className="text-[#B83B07]">
                           {item.variables.length}{" "}
                           {item.variables.length === 1 ? "blank" : "blanks"} to fill
                         </span>
@@ -716,7 +716,7 @@ export function PromptLibraryPanel({
                       e.stopPropagation();
                       setActivePrompt(item);
                     }}
-                    className="flex-1 rounded-lg border border-[#EA580C]/35 bg-[#EA580C]/16 px-4 py-2 text-[13px] font-semibold text-[#FDBA74] transition-colors hover:border-[#EA580C] hover:bg-[#EA580C] hover:text-white group-hover:border-[#EA580C] group-hover:bg-[#EA580C] group-hover:text-white cursor-pointer"
+                    className="flex-1 rounded-lg border border-[#C2410C]/35 bg-[#C2410C]/16 px-4 py-2 text-[13px] font-semibold text-[#9A3412] transition-colors hover:border-[#C2410C] hover:bg-[#C2410C] hover:text-white group-hover:border-[#C2410C] group-hover:bg-[#C2410C] group-hover:text-white cursor-pointer"
                   >
                     Use Prompt
                   </button>
@@ -724,12 +724,12 @@ export function PromptLibraryPanel({
                   <button
                     type="button"
                     onClick={(e) => void quickCopy(e, item)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border-subtle bg-[#07090B] px-3.5 py-2 text-[13px] font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-ink cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border-subtle bg-[#EFE2D3] px-3.5 py-2 text-[13px] font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-ink cursor-pointer"
                     aria-label={`Copy ${item.title}`}
                   >
                     {isCopied ? (
                       <>
-                        <Check className="h-4 w-4 text-emerald-400" />
+                        <Check className="h-4 w-4 text-[#166534]" />
                         Copied
                       </>
                     ) : (

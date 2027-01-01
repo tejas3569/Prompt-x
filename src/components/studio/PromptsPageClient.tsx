@@ -51,10 +51,10 @@ export function PromptsPageClient() {
                 <TypewriterSplitText
                   prefix="Prompt "
                   highlight="Library"
-                  highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                  highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
                   inline
                   showUnderline
-                  underlineColorClass="bg-[#EA580C]"
+                  underlineColorClass="bg-[#C2410C]"
                   charDelayMs={32}
                   startDelayMs={60}
                   typingKey="prompts-hub"
@@ -71,23 +71,23 @@ export function PromptsPageClient() {
           <LiquidMetalButton borderRadius={12}>
             <Link
               href="/studio?view=storyboard"
-              className="group inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#F43F5E]/40 bg-[linear-gradient(120deg,rgba(244,63,94,0.18),rgba(234,88,12,0.22))] px-4 py-2 text-sm font-semibold text-[#F3F5F7] transition-[background-color,transform] duration-150 hover:bg-[linear-gradient(120deg,rgba(244,63,94,0.26),rgba(234,88,12,0.3))] whitespace-nowrap"
+              className="group inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#F43F5E]/40 bg-[linear-gradient(120deg,rgba(190,18,60,0.10),rgba(194,65,12,0.12))] px-4 py-2 text-sm font-semibold text-[#8C2B05] transition-[background-color,transform] duration-150 hover:bg-[linear-gradient(120deg,rgba(190,18,60,0.16),rgba(194,65,12,0.20))] whitespace-nowrap"
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#F43F5E]/25 text-[#FDA4AF]">
                 <Film className="h-3.5 w-3.5" />
               </span>
               <span>Story → Visuals</span>
-              <span className="rounded-full bg-[#EA580C] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-white">
+              <span className="rounded-full bg-[#C2410C] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-white">
                 Featured
               </span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#FB923C] transition-transform duration-150 group-hover:translate-x-0.5" />
+              <ArrowRight className="h-3.5 w-3.5 text-[#B83B07] transition-transform duration-150 group-hover:translate-x-0.5" />
             </Link>
           </LiquidMetalButton>
           <Link
             href="/studio"
             className={buttonVariants({ variant: "outline", size: "sm", className: "min-h-[40px]" })}
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#EA580C]" />
+            <Sparkles className="h-3.5 w-3.5 text-[#C2410C]" />
             Improve My Own Prompt
           </Link>
         </div>

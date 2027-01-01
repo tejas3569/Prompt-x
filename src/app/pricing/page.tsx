@@ -118,10 +118,10 @@ export default function PricingPage() {
           <TypewriterSplitText
             prefix="Free today. "
             highlight="No card required."
-            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
             inline
             showUnderline
-            underlineColorClass="bg-[#EA580C]"
+            underlineColorClass="bg-[#C2410C]"
             charDelayMs={24}
             startDelayMs={60}
           />
@@ -146,7 +146,7 @@ export default function PricingPage() {
             <Card
               className={
                 tier.highlighted
-                  ? "h-full p-6 sm:p-7 border-border-strong shadow-xl shadow-black/8 dark:shadow-black/40 flex flex-col justify-between"
+                  ? "h-full p-6 sm:p-7 border-border-strong shadow-[0_16px_36px_-16px_rgba(66,41,24,0.2),0_5px_0_-2px_#EFE1D1,0_5px_0_-1px_#C7AF97] flex flex-col justify-between"
                   : "h-full p-6 sm:p-7 shadow-md flex flex-col justify-between"
               }
             >

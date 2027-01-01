@@ -30,9 +30,9 @@ export function TypewriterSplitText({
   highlight,
   breakBeforeHighlight = false,
   inline = false,
-  highlightClassName = "text-[#EA580C]",
+  highlightClassName = "text-[#B83B07]",
   showUnderline = false,
-  underlineColorClass = "bg-[#EA580C]",
+  underlineColorClass = "bg-[#C2410C]",
   charDelayMs = 46,
   startDelayMs = 120,
   triggerOnView = false,
@@ -263,7 +263,7 @@ export function TypewriterCycle({
         <span ref={textRef}>{phrases[0] ?? ""}</span>
         <span
           aria-hidden="true"
-          className="ml-0.5 inline-block h-[0.95em] w-[1.5px] bg-[#EA580C] shrink-0 motion-caret-blink"
+          className="ml-0.5 inline-block h-[0.95em] w-[1.5px] bg-[#C2410C] shrink-0 motion-caret-blink"
         />
       </span>
     </span>

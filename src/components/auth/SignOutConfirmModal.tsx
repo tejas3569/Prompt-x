@@ -41,7 +41,7 @@ export function SignOutConfirmModal({
           onClick={() => {
             if (!loading) onCancel();
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#231812]/55 backdrop-blur-xs p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="sign-out-dialog-title"
@@ -73,7 +73,7 @@ export function SignOutConfirmModal({
             >
               <div className="p-5 sm:p-6 space-y-4">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#CC5500]/50 bg-[#CC5500]/15 text-[#CC5500]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#C2410C]/35 bg-[#C2410C]/10 text-[#C2410C]">
                     <LogOut className="h-5 w-5" />
                   </div>
                   <div className="space-y-1 min-w-0">
@@ -106,7 +106,7 @@ export function SignOutConfirmModal({
                     size="sm"
                     loading={loading}
                     onClick={onConfirm}
-                    className="border border-[#CC5500] bg-[#CC5500] text-[#EFF1F0] font-semibold hover:bg-[#df620a]"
+                    className="border border-[#C2410C] bg-[#C2410C] text-[#FFFBF5] font-semibold hover:bg-[#A63608]"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     Yes, Sign Out

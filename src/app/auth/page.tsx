@@ -224,10 +224,10 @@ export default function AuthPage() {
                   ? "Skillwick AI"
                   : "workspace"
             }
-            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
             inline
             showUnderline
-            underlineColorClass="bg-[#EA580C]"
+            underlineColorClass="bg-[#C2410C]"
             charDelayMs={28}
             startDelayMs={50}
           />
@@ -241,7 +241,7 @@ export default function AuthPage() {
 
       {!supabaseEnabled && (
         <div className="mb-5 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs space-y-1.5">
-          <div className="flex items-center gap-2 font-semibold text-amber-700 dark:text-amber-300">
+          <div className="flex items-center gap-2 font-semibold text-[#92400E]">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             Supabase Auth Not Yet Configured
           </div>
@@ -279,7 +279,7 @@ export default function AuthPage() {
                   setTab(next);
                   setStatusMessage(null);
                 }}
-                fill="#EA580C"
+                fill="#C2410C"
                 radius={8}
                 className="rounded-xl bg-elevated p-1 border border-border-subtle"
                 itemsClassName="grid grid-cols-2 gap-1"
@@ -354,8 +354,8 @@ export default function AuthPage() {
                 className={cn(
                   "rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed",
                   statusMessage.type === "error"
-                    ? "border-rose-500/35 bg-rose-500/10 text-rose-600 dark:text-rose-300"
-                    : "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                    ? "border-rose-500/35 bg-rose-500/10 text-[#9F1239]"
+                    : "border-emerald-500/35 bg-emerald-500/10 text-[#166534]"
                 )}
               >
                 {statusMessage.text}

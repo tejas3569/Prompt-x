@@ -92,7 +92,7 @@ function renderInlineText(text: string): React.ReactNode[] {
       parts.push(
         <code
           key={`c-${key++}`}
-          className="rounded bg-elevated px-1.5 py-0.5 font-mono text-[11px] text-[#FFC63E] border border-border-subtle break-all"
+          className="rounded bg-elevated px-1.5 py-0.5 font-mono text-[11px] text-[#925107] border border-border-subtle break-all"
         >
           {token.slice(1, -1)}
         </code>
@@ -130,9 +130,9 @@ export function SafeSkillMarkdownPreview({ content }: { content: string }) {
       blocks.push(
         <div
           key={`fm-${keyCounter++}`}
-          className="mb-5 rounded-xl border border-[#1f2622] bg-[#020403] p-3.5 font-mono text-xs text-ink-secondary space-y-1.5"
+          className="mb-5 rounded-xl border border-[#D6BFA8] bg-[#EDE0D0] p-3.5 font-mono text-xs text-ink-secondary space-y-1.5"
         >
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-[#FFC63E]">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-[#925107]">
             Frontmatter Metadata
           </div>
           <div className="space-y-1">
@@ -184,12 +184,12 @@ export function SafeSkillMarkdownPreview({ content }: { content: string }) {
       blocks.push(
         <div
           key={`code-${keyCounter++}`}
-          className="my-4 overflow-hidden rounded-xl border border-border-strong bg-[#0e120f]"
+          className="my-4 overflow-hidden rounded-xl border border-border-strong bg-[#EFE2D3]"
         >
           <div className="border-b border-border-subtle px-3 py-1.5 text-[10px] uppercase tracking-wider text-ink-muted">
             {lang}
           </div>
-          <pre className="overflow-x-auto p-3.5 text-xs font-mono leading-relaxed text-[#EFF1F0]">
+          <pre className="overflow-x-auto p-3.5 text-xs font-mono leading-relaxed text-ink">
             <code>{codeLines.join("\n")}</code>
           </pre>
         </div>
@@ -214,7 +214,7 @@ export function SafeSkillMarkdownPreview({ content }: { content: string }) {
       blocks.push(
         <h2
           key={`h2-${keyCounter++}`}
-          className="mt-6 mb-2.5 border-b border-border-subtle pb-1.5 text-sm font-semibold text-[#CC5500] break-words"
+          className="mt-6 mb-2.5 border-b border-border-subtle pb-1.5 text-sm font-semibold text-[#C2410C] break-words"
         >
           {trimmed.slice(3)}
         </h2>

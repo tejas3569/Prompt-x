@@ -304,11 +304,11 @@ const SAMPLE_BY_TOOL: Record<ToolId, Array<{ id: string; label: string; text: st
 };
 
 const QUICK_GOALS = [
-  { label: "Not sure where to start?", to: "Idea Matcher", href: "/finder", color: "text-[#FB923C]" },
-  { label: "Build a site or app", to: "Skills Hub", href: "/skills?section=discover", color: "text-[#f97316]" },
-  { label: "Make images or video", to: "Story → Visuals", href: "/studio?view=storyboard", color: "text-[#34D399]" },
-  { label: "Grab a ready prompt", to: "Prompt Library", href: "/prompts", color: "text-[#FFC63E]" },
-  { label: "Fix a rough prompt", to: "Prompt Studio", href: "/studio", color: "text-[#38BDF8]" },
+  { label: "Not sure where to start?", to: "Idea Matcher", href: "/finder", color: "text-[#B83B07]" },
+  { label: "Build a site or app", to: "Skills Hub", href: "/skills?section=discover", color: "text-[#C2410C]" },
+  { label: "Make images or video", to: "Story → Visuals", href: "/studio?view=storyboard", color: "text-[#166534]" },
+  { label: "Grab a ready prompt", to: "Prompt Library", href: "/prompts", color: "text-[#925107]" },
+  { label: "Fix a rough prompt", to: "Prompt Studio", href: "/studio", color: "text-[#0369A1]" },
 ];
 
 /**
@@ -351,10 +351,10 @@ export function WebsiteExplorerSection() {
       aria-labelledby="explorer-heading"
       className="relative mx-auto w-full max-w-7xl px-4 pt-10 pb-8 sm:px-6 lg:pt-14 lg:pb-12 lg:px-8 [contain:layout_style]"
     >
-      {/* Subtle spotlight halo behind the highlighted explorer */}
+      {/* Subtle warm cream halo behind the highlighted explorer */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-4 top-6 bottom-4 rounded-3xl bg-[radial-gradient(ellipse_65%_40%_at_50%_0%,rgba(234,88,12,0.13),transparent_72%)]"
+        className="pointer-events-none absolute inset-x-4 top-6 bottom-4 rounded-3xl bg-[radial-gradient(ellipse_65%_40%_at_50%_0%,rgba(194,65,12,0.065),transparent_72%)]"
       />
 
       <div className="relative z-10">
@@ -363,8 +363,8 @@ export function WebsiteExplorerSection() {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between mb-6">
             <div className="max-w-xl">
               <div className="mb-2.5 flex flex-wrap items-center gap-2.5">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#EA580C]/55 bg-[#EA580C]/12 px-3 py-1 text-[11px] font-mono font-semibold uppercase tracking-widest text-[#FF9B52]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" />
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#C2410C]/35 bg-[#C2410C]/8 px-3 py-1 text-[11px] font-mono font-semibold uppercase tracking-widest text-[#A63608]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#C2410C]" />
                   <span>New to Skillwick? Start Here</span>
                 </div>
                 <SkillwickBotRoster size={22} />
@@ -376,10 +376,10 @@ export function WebsiteExplorerSection() {
                 <TypewriterSplitText
                   prefix="Everything here, "
                   highlight="explained simply"
-                  highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                  highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
                   inline
                   showUnderline
-                  underlineColorClass="bg-[#EA580C]"
+                  underlineColorClass="bg-[#C2410C]"
                   triggerOnView
                   charDelayMs={26}
                   startDelayMs={60}
@@ -395,9 +395,9 @@ export function WebsiteExplorerSection() {
                 items={TOOL_TABS}
                 activeId={activeTool}
                 onSelect={handleTabChange}
-                fill="#EA580C"
+                fill="#C2410C"
                 radius={10}
-                className="rounded-xl border border-[#EA580C]/40 bg-surface p-1 w-full lg:w-auto lg:inline-flex"
+                className="rounded-xl border border-border-strong bg-surface p-1 shadow-[0_1px_2px_rgba(66,41,24,0.05)] w-full lg:w-auto lg:inline-flex"
                 itemsClassName="flex flex-wrap gap-1 sm:flex-nowrap sm:items-center"
                 buttonClassName="rounded-lg px-3 py-2 text-xs font-medium whitespace-nowrap"
               />
@@ -405,12 +405,12 @@ export function WebsiteExplorerSection() {
           </div>
         </Reveal>
 
-        {/* Highlighted Explorer Window (border glow removed to eliminate scroll/paint lag) */}
+        {/* Stacked Cotton Folio Explorer Window */}
         <Reveal duration={1.1} y={28} delay={0.08}>
-          <div className="rounded-2xl border border-[#EA580C]/50 bg-surface overflow-hidden">
-            <div className="flex items-center justify-between gap-2 border-b border-border-subtle bg-[#0E1216] px-4 py-2.5 sm:px-6">
+          <div className="rounded-2xl paper-folio overflow-hidden">
+            <div className="flex items-center justify-between gap-2 border-b border-border-subtle bg-[#F0E2D1] px-4 py-2.5 sm:px-6">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C] shrink-0" aria-hidden="true" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#C2410C] shrink-0" aria-hidden="true" />
               <span className="text-xs font-semibold text-ink truncate">
                 {overview.tabLabel}
               </span>
@@ -453,7 +453,7 @@ export function WebsiteExplorerSection() {
                           key={step}
                           className="inline-flex items-center gap-1.5 rounded-md border border-border-subtle bg-elevated/60 px-2.5 py-1 text-[11px] font-medium text-ink"
                         >
-                          <span className="font-mono text-[#f97316]">0{i + 1}</span>
+                          <span className="font-mono text-[#B83B07]">0{i + 1}</span>
                           <span>{step}</span>
                         </span>
                       ))}
@@ -465,7 +465,7 @@ export function WebsiteExplorerSection() {
                         className={buttonVariants({
                           size: "sm",
                           className:
-                            "bg-[#EA580C] border border-[#EA580C] text-[#F3F5F7] hover:bg-[#F97316] px-4 py-2",
+                            "bg-[#C2410C] border border-[#C2410C] text-[#FFFBF5] hover:bg-[#A63608] px-4 py-2",
                         })}
                       >
                         <span>{overview.ctaLabel}</span>
@@ -480,8 +480,8 @@ export function WebsiteExplorerSection() {
                     </div>
                   </div>
 
-                  {/* Compact Live Sample */}
-                  <div className="lg:col-span-6 rounded-xl border border-border-subtle bg-[#0B0F13] p-3.5 space-y-2.5">
+                  {/* Compact Live Sample — warm ruled stationery card */}
+                  <div className="lg:col-span-6 rounded-xl border border-border-subtle bg-[#EFE2D3] p-3.5 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1">
                         {samples.map((s, idx) => (
@@ -492,8 +492,8 @@ export function WebsiteExplorerSection() {
                             className={cn(
                               "rounded-md border px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer",
                               idx === sampleIndex
-                                ? "border-[#EA580C] bg-[#EA580C]/15 text-ink"
-                                : "border-border-subtle text-ink-secondary hover:text-ink"
+                                ? "border-[#C2410C] bg-[#C2410C]/12 text-[#8C2B05]"
+                                : "border-border-subtle bg-surface/60 text-ink-secondary hover:text-ink"
                             )}
                           >
                             {s.label}
@@ -508,8 +508,8 @@ export function WebsiteExplorerSection() {
                               className={cn(
                                 "rounded-md border px-1.5 py-1 text-[10px] font-mono transition-colors cursor-pointer",
                                 storyApp === app
-                                  ? "border-[#34D399]/70 bg-[#34D399]/10 text-[#6EE7B7]"
-                                  : "border-border-subtle text-ink-muted hover:text-ink"
+                                  ? "border-[#166534]/50 bg-[#166534]/10 text-[#166534]"
+                                  : "border-border-subtle bg-surface/50 text-ink-muted hover:text-ink"
                               )}
                             >
                               {app}
@@ -519,7 +519,7 @@ export function WebsiteExplorerSection() {
                       <button
                         type="button"
                         onClick={handleCopy}
-                        className="inline-flex items-center rounded-md border border-border-subtle bg-elevated px-2 py-1 text-[11px] font-medium text-ink hover:border-border-strong transition-colors cursor-pointer"
+                        className="inline-flex items-center rounded-md border border-border-strong bg-surface px-2 py-1 text-[11px] font-medium text-ink hover:bg-[#F6EBDD] transition-colors cursor-pointer"
                       >
                         <CopyMorph copied={copied} />
                       </button>
@@ -527,15 +527,15 @@ export function WebsiteExplorerSection() {
                     <pre
                       tabIndex={0}
                       aria-label={`${overview.tabLabel} sample`}
-                      className="min-h-[76px] overflow-x-auto whitespace-pre-wrap rounded-lg border border-border-subtle bg-elevated/50 p-3 font-mono text-[11px] sm:text-xs text-ink leading-relaxed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C]"
+                      className="min-h-[76px] overflow-x-auto whitespace-pre-wrap rounded-lg border border-border-subtle paper-ruled p-3 font-mono text-[11px] sm:text-xs text-ink leading-relaxed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C2410C]"
                     >
                       {previewText}
                     </pre>
                   </div>
                 </div>
 
-                {/* Compact Tool Directory — quiet flat links separated by whitespace */}
-                <div className="border-t border-white/[0.07] pt-4">
+                {/* Compact Tool Directory — quiet flat links separated by hairline rule */}
+                <div className="border-t border-border-subtle pt-4">
                   <p className="text-[11px] font-medium text-ink-muted mb-2.5">
                     {overview.toolsLabel}
                   </p>
@@ -544,11 +544,11 @@ export function WebsiteExplorerSection() {
                       <Link
                         key={tool.name}
                         href={tool.href}
-                        className="group flex flex-col gap-0.5 py-1 border-b border-transparent hover:border-[#EA580C]/45 transition-colors"
+                        className="group flex flex-col gap-0.5 py-1 border-b border-transparent hover:border-[#C2410C]/45 transition-colors"
                       >
-                        <span className="flex items-center justify-between gap-1 text-xs font-semibold text-ink group-hover:text-[#FDBA74] transition-colors">
+                        <span className="flex items-center justify-between gap-1 text-xs font-semibold text-ink group-hover:text-[#B83B07] transition-colors">
                           <span className="truncate">{tool.name}</span>
-                          <ArrowFwdIcon className="h-3 w-3 shrink-0 text-ink-muted group-hover:text-[#F97316]" />
+                          <ArrowFwdIcon className="h-3 w-3 shrink-0 text-ink-muted group-hover:text-[#C2410C]" />
                         </span>
                         <span className="text-[11px] text-ink-muted truncate">
                           {tool.desc}
@@ -576,7 +576,7 @@ export function WebsiteExplorerSection() {
             >
               <Link
                 href={g.href}
-                className="group flex h-full items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 transition-colors hover:border-[#EA580C]/60 hover:bg-elevated/50"
+                className="group flex h-full items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 shadow-[0_1px_2px_rgba(66,41,24,0.05)] transition-colors hover:border-[#C2410C]/55 hover:bg-[#F6EBDD]"
               >
                 <div className="min-w-0">
                   <span className={cn("block font-mono text-[10px] uppercase tracking-wider truncate", g.color)}>
@@ -586,7 +586,7 @@ export function WebsiteExplorerSection() {
                     {g.label}
                   </span>
                 </div>
-                <ArrowFwdIcon className="h-3.5 w-3.5 shrink-0 text-ink-muted group-hover:text-[#f97316]" />
+                <ArrowFwdIcon className="h-3.5 w-3.5 shrink-0 text-ink-muted group-hover:text-[#C2410C]" />
               </Link>
             </RevealItem>
           ))}

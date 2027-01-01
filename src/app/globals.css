@@ -3,37 +3,55 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================================
-   Skillwick AI Design System — Stitch Obsidian & Charcoal Editorial Palette
+   Skillwick AI Design System — Warm Parchment & Cotton Paper Editorial Palette
    Swatches:
-     - Obsidian Canvas: #07090B
-     - Charcoal Surface: #0E1216
-     - Elevated Hover:   #14191F
-     - Hairline Border:  #1E242B
-     - Strong Border:    #2D3540
-     - Off-White Ink:    #F3F5F7
-     - Muted Slate:      #94A3B8
-     - Orange Accent:    #EA580C
-     - Amber Accent:     #D97706
+     - Parchment Canvas: #F2E4D4 (warm skin-tone bisque rag paper)
+     - Cotton Sheet:     #FBF5EC (elevated 300gsm ivory paper)
+     - Recessed Vellum:  #EBDACA (sand-blush inset paper)
+     - Hover Sheet:      #F6EBDD
+     - Hairline Rule:    #D6BFA8 (warm sepia-taupe fold line)
+     - Strong Rule:      #BA9E84 (warm clay divider)
+     - Espresso Ink:     #231812 (rich primary ink)
+     - Umber Ink:        #4F3D31 (warm secondary ink)
+     - Sepia Muted Ink:  #675243 (WCAG AA muted metadata ink)
+     - Terracotta Seal:  #C2410C (signature Skillwick letterpress accent)
+     - Ochre Bronze:     #925107 (high-contrast warm gold/amber ink)
    ============================================================================ */
 
 :root {
-  color-scheme: dark;
-  --bg-canvas: #07090b;
-  --bg-surface: #0e1216;
-  --bg-elevated: #14191f;
-  --bg-glass: rgba(7, 9, 11, 0.94);
-  --border-subtle: #1e242b;
-  --border-strong: #2d3540;
-  --text-primary: #f3f5f7;
-  --text-secondary: #94a3b8;
-  --text-muted: #94a3b8;
-  --accent-primary: #ea580c;
-  --accent-primary-ink: #f3f5f7;
-  --accent-link: #ea580c;
-  --accent-amber: #d97706;
-  --accent-slate: #64748b;
-  --obsidian: #07090b;
-  --alabaster: #f3f5f7;
+  color-scheme: light;
+  --bg-canvas: #f2e4d4;
+  --bg-surface: #fbf5ec;
+  --bg-elevated: #ebdaca;
+  --bg-paper-hover: #f6ebdd;
+  --bg-paper-deep: #e6d4c0;
+  --bg-glass: rgba(242, 228, 212, 0.9);
+  --border-subtle: #d6bfa8;
+  --border-strong: #ba9e84;
+  --text-primary: #231812;
+  --text-secondary: #4f3d31;
+  --text-muted: #675243;
+  --accent-primary: #c2410c;
+  --accent-primary-hover: #a63608;
+  --accent-primary-ink: #fffbf5;
+  --accent-link: #b83b07;
+  --accent-amber: #925107;
+  --accent-slate: #6f5b4d;
+  --paper-shadow-soft:
+    0 1px 2px rgba(66, 41, 24, 0.05),
+    0 10px 26px -14px rgba(66, 41, 24, 0.16);
+  --paper-shadow-window:
+    0 1px 2px rgba(66, 41, 24, 0.06),
+    0 14px 32px -16px rgba(66, 41, 24, 0.18),
+    inset 0 1px 0 rgba(255, 252, 247, 0.92);
+  --paper-shadow-folio:
+    0 1px 2px rgba(66, 41, 24, 0.07),
+    0 5px 0 -2px #efe1d1,
+    0 5px 0 -1px #c7af97,
+    0 18px 36px -16px rgba(66, 41, 24, 0.2),
+    inset 0 1px 0 rgba(255, 253, 249, 0.95);
+  --obsidian: #231812;
+  --alabaster: #fbf5ec;
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Design System Scale: Spacing, Radius & Type */
@@ -171,7 +189,7 @@
   }
 }
 
-/* Desktop-only pure GPU-composited border beam (matches border-beam sunset look at locked 60 FPS) */
+/* Pure GPU-composited border beam tuned for warm paper contrast */
 .skillwick-gpu-beam-ring {
   position: absolute;
   inset: 0;
@@ -196,12 +214,12 @@
     from 0deg,
     transparent 0deg,
     transparent 215deg,
-    rgba(234, 88, 12, 0.25) 248deg,
-    #ea580c 282deg,
-    #f97316 308deg,
-    #fbbf24 330deg,
-    rgba(255, 224, 150, 0.92) 344deg,
-    rgba(234, 88, 12, 0.18) 356deg,
+    rgba(194, 65, 12, 0.22) 248deg,
+    #c2410c 282deg,
+    #ea580c 308deg,
+    #d97706 330deg,
+    rgba(245, 185, 110, 0.85) 344deg,
+    rgba(194, 65, 12, 0.14) 356deg,
     transparent 360deg
   );
   animation: skillwick-gpu-beam-spin var(--sw-beam-dur, 3.2s) linear infinite;
@@ -214,8 +232,8 @@
   border-radius: inherit;
   pointer-events: none;
   box-shadow:
-    inset 0 0 0 1px rgba(234, 88, 12, 0.24),
-    0 0 22px -6px rgba(234, 88, 12, var(--sw-beam-glow-op, 0.42));
+    inset 0 0 0 1px rgba(194, 65, 12, 0.22),
+    0 8px 20px -10px rgba(154, 52, 18, var(--sw-beam-glow-op, 0.28));
 }
 
 .skillwick-gpu-beam-paused .skillwick-gpu-beam-spinner {
@@ -230,7 +248,7 @@
   }
 }
 
-/* Fallback GPU Liquid Metal ring for mobile devices where WebGL2 OffscreenCanvas is unavailable */
+/* Fallback GPU metallic ring tuned for warm brass, copper & parchment */
 @keyframes mfx-fallback-spin {
   from {
     transform: translate(-50%, -50%) rotate(0deg);
@@ -248,19 +266,19 @@
   aspect-ratio: 1 / 1;
   background: conic-gradient(
     from 0deg,
-    #cbd5e1 0deg,
-    #334155 32deg,
-    #f8fafc 64deg,
-    #7dd3fc 92deg,
-    #f97316 118deg,
-    #1e293b 148deg,
-    #ffffff 185deg,
-    #94a3b8 220deg,
-    #fb923c 254deg,
-    #38bdf8 278deg,
-    #0f172a 308deg,
-    #f1f5f9 338deg,
-    #cbd5e1 360deg
+    #d7b999 0deg,
+    #6b4c35 32deg,
+    #fbf5ec 64deg,
+    #c2410c 96deg,
+    #e2b980 128deg,
+    #4c3424 156deg,
+    #fffaf2 192deg,
+    #b69679 224deg,
+    #d97706 258deg,
+    #8c5828 286deg,
+    #3d281b 316deg,
+    #f3e6d6 340deg,
+    #d7b999 360deg
   );
   animation: mfx-fallback-spin 2.4s linear infinite;
   will-change: transform;
@@ -287,20 +305,26 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #07090b;
+  background-color: var(--bg-canvas);
 }
 
 body {
   background-color: var(--bg-canvas);
+  /* Subtle warm reading-light falloff + delicate pressed cotton fiber stipple (no feTurbulence) */
+  background-image:
+    radial-gradient(ellipse 85% 48% at 50% 0%, rgba(255, 250, 242, 0.62) 0%, rgba(242, 228, 212, 0) 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Ccircle cx='11' cy='14' r='0.7' fill='%235c3d28' fill-opacity='0.035'/%3E%3Ccircle cx='39' cy='9' r='0.55' fill='%23784f33' fill-opacity='0.028'/%3E%3Ccircle cx='54' cy='28' r='0.65' fill='%235c3d28' fill-opacity='0.032'/%3E%3Ccircle cx='21' cy='41' r='0.6' fill='%23784f33' fill-opacity='0.03'/%3E%3Ccircle cx='47' cy='53' r='0.7' fill='%235c3d28' fill-opacity='0.034'/%3E%3Ccircle cx='8' cy='56' r='0.5' fill='%23916241' fill-opacity='0.026'/%3E%3C/svg%3E");
+  background-size: 100% 680px, 64px 64px;
+  background-repeat: no-repeat, repeat;
   color: var(--text-primary);
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   text-rendering: optimizeLegibility;
-  caret-color: #ea580c;
+  caret-color: #c2410c;
 }
 
 ::selection {
-  background-color: rgba(234, 88, 12, 0.28);
-  color: #f3f5f7;
+  background-color: rgba(194, 65, 12, 0.18);
+  color: #231812;
 }
 
 h1,
@@ -313,32 +337,63 @@ p {
   text-wrap: pretty;
 }
 
-/* Subtle architectural grid using flat SVG lines (zero CSS gradients) */
+/* Tactile Cotton Stationery Utility Surfaces */
+.paper-sheet {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--paper-shadow-window);
+}
+
+.paper-folio {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--paper-shadow-folio);
+}
+
+/* Faint archival ledger rules strictly for actual writing/prompt sheets */
+.paper-ruled {
+  background-color: #f6ede1;
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(100% - 1px),
+    rgba(130, 96, 68, 0.085) 100%
+  );
+  background-size: 100% 1.625rem;
+}
+
+/* Subtle architectural drafting grid using flat warm sepia SVG lines */
 .bg-grid-subtle {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M44 0H0v44' fill='none' stroke='rgba(148,163,184,0.09)' stroke-width='1'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M44 0H0v44' fill='none' stroke='rgba(120,86,58,0.085)' stroke-width='1'/%3E%3C/svg%3E");
   background-size: 44px 44px;
 }
 
 .glass-panel {
-  background: rgba(7, 9, 11, 0.96);
+  background: rgba(242, 228, 212, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
+/* Crisp warm sepia scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: rgba(214, 191, 168, 0.18);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.28);
+  background: rgba(122, 92, 68, 0.34);
   border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.48);
+  background: rgba(102, 74, 52, 0.56);
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 
 /* Indian tricolour animated divider rail (ScrollStorySection desktop) */
@@ -362,10 +417,10 @@ p {
 .tricolor-rail {
   background-image: linear-gradient(
     180deg,
-    #ff9933 0%,
-    #ff9933 32%,
-    #ffffff 42%,
-    #ffffff 58%,
+    #ea7a1c 0%,
+    #ea7a1c 32%,
+    #fffaf2 42%,
+    #fffaf2 58%,
     #138808 68%,
     #138808 100%
   );

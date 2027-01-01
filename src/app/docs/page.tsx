@@ -59,16 +59,16 @@ export default function DocsPage() {
           <TypewriterSplitText
             prefix="Skillwick Documentation & "
             highlight="Skill Pack Spec"
-            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
             breakBeforeHighlight
             showUnderline
-            underlineColorClass="bg-[#EA580C]"
+            underlineColorClass="bg-[#C2410C]"
             charDelayMs={22}
             startDelayMs={60}
           />
         </h1>
         <p className="text-base text-ink-secondary leading-relaxed max-w-3xl">
-          Install paths, folder layout, and the <code className="text-[#FDBA74]">SKILL.md</code> format for Claude Code, Cursor, Codex, and Gemini.
+          Install paths, folder layout, and the <code className="text-[#9A3412]">SKILL.md</code> format for Claude Code, Cursor, Codex, and Gemini.
         </p>
       </section>
 
@@ -76,14 +76,14 @@ export default function DocsPage() {
       <section className="space-y-4">
         <h2 className="text-xl font-bold text-ink">1. Installing Exported Skill Packs</h2>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-stretch">
-          <Card className="lg:col-span-7 p-6 space-y-3 bg-surface border-[#CC5500]/40 flex flex-col justify-between">
+          <Card className="lg:col-span-7 p-6 space-y-3 bg-surface border-[#C2410C]/40 flex flex-col justify-between">
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-base font-semibold text-ink">
-                  <SkillGridIcon className="h-4 w-4 text-[#EA580C]" />
+                  <SkillGridIcon className="h-4 w-4 text-[#C2410C]" />
                   Claude Code (Recommended Workspace Format)
                 </div>
-                <span className="font-mono text-[11px] text-[#FFC63E]">Primary</span>
+                <span className="font-mono text-[11px] text-[#925107]">Primary</span>
               </div>
               <p className="text-sm text-ink-secondary leading-relaxed">
                 Extract the downloaded Skillwick .zip bundle directly into your project or global Claude skills directory. Supporting checklists unpack automatically alongside the main skill file.
@@ -98,7 +98,7 @@ export default function DocsPage() {
           <Card className="lg:col-span-5 divide-y divide-border-subtle bg-surface overflow-hidden flex flex-col justify-between">
             <div className="p-5 space-y-2 flex-1">
               <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                <WickSparkIcon className="h-4 w-4 text-[#FFC63E]" />
+                <WickSparkIcon className="h-4 w-4 text-[#925107]" />
                 Cursor IDE Rules
               </div>
               <p className="text-xs text-ink-secondary leading-relaxed">
@@ -111,7 +111,7 @@ export default function DocsPage() {
 
             <div className="p-5 space-y-2 flex-1">
               <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                <PackZipIcon className="h-4 w-4 text-[#94A3B8]" />
+                <PackZipIcon className="h-4 w-4 text-ink-muted" />
                 ChatGPT &amp; Gemini
               </div>
               <p className="text-xs text-ink-secondary leading-relaxed">
@@ -132,7 +132,7 @@ export default function DocsPage() {
               className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
             >
               <div className="flex items-center gap-3">
-                <span className="font-mono text-xs text-[#EA580C]">
+                <span className="font-mono text-xs text-[#C2410C]">
                   0{idx + 1}
                 </span>
                 <span className="text-sm font-semibold text-ink">{sec.name}</span>
@@ -148,7 +148,7 @@ export default function DocsPage() {
       {/* Quality & Safety Notes */}
       <section className="rounded-2xl border border-border-strong bg-surface p-6 space-y-4">
         <div className="flex items-center gap-2 text-base font-bold text-ink">
-          <ShieldBadgeIcon className="h-5 w-5 text-emerald-400" />
+          <ShieldBadgeIcon className="h-5 w-5 text-[#166534]" />
           3. Quality Scoring &amp; Safety Checks
         </div>
         <p className="text-sm text-ink-secondary leading-relaxed">

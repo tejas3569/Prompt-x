@@ -16,7 +16,7 @@ export default function NotFoundPage() {
         className="w-full"
       >
         <div className="p-6 sm:p-8 text-center space-y-5">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#CC5500]/50 bg-[#CC5500]/15 text-[#CC5500]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#C2410C]/50 bg-[#C2410C]/15 text-[#C2410C]">
             <Compass className="h-6 w-6" />
           </div>
           <div className="space-y-2">
@@ -33,11 +33,11 @@ export default function NotFoundPage() {
               Back to Home
             </Link>
             <Link href="/skills" className={buttonVariants({ variant: "outline" })}>
-              <Boxes className="h-4 w-4 text-[#CC5500]" />
+              <Boxes className="h-4 w-4 text-[#C2410C]" />
               Skills Hub
             </Link>
             <Link href="/studio" className={buttonVariants({ variant: "ghost" })}>
-              <Sparkles className="h-4 w-4 text-[#FFC63E]" />
+              <Sparkles className="h-4 w-4 text-[#925107]" />
               Prompt Studio
             </Link>
           </div>

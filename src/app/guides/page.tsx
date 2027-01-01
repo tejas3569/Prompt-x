@@ -68,10 +68,10 @@ export default function GuidesHubPage() {
           <TypewriterSplitText
             prefix="Skillwick Prompt Engineering "
             highlight="Guides"
-            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
             inline
             showUnderline
-            underlineColorClass="bg-[#EA580C]"
+            underlineColorClass="bg-[#C2410C]"
             charDelayMs={24}
             startDelayMs={60}
           />
@@ -85,10 +85,10 @@ export default function GuidesHubPage() {
               href="/studio"
               className={buttonVariants({
                 size: "lg",
-                className: "border-transparent bg-[#0E1216] text-[#F3F5F7] hover:bg-[#14191F]",
+                className: "border-transparent bg-[#FBF5EC] text-ink hover:bg-[#F1E2D1]",
               })}
             >
-              <Sparkles className="h-4 w-4 text-[#FFC63E]" />
+              <Sparkles className="h-4 w-4 text-[#925107]" />
               Open Skillwick Studio
             </Link>
           </LiquidMetalButton>

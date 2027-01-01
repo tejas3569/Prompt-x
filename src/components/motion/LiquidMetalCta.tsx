@@ -1,128 +1,41 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import {
-  GLOW_DEFAULTS,
-  MetalFx,
-  pauseShared,
-  PRESETS,
-  resumeShared,
-  setGlowConfig,
-  setSharedPresetMode,
-  type MetalFxPreset,
-} from "metal-fx";
-import {
-  isPageVisible,
-  subscribeScroll,
-  subscribeVisibility,
-} from "@/lib/motion/runtime";
+import React, { useSyncExternalStore } from "react";
+import type { MetalFxPreset } from "metal-fx";
+import { isPageVisible, subscribeVisibility } from "@/lib/motion/runtime";
 import { cn } from "@/lib/utils/cn";
 
-const METAL_SURFACE_STYLE: React.CSSProperties = {
-  background:
-    "linear-gradient(180deg, rgba(31, 38, 48, 0.98) 0%, rgba(15, 19, 25, 0.99) 100%)",
-  boxShadow:
-    "0 6px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
+const PAPER_SURFACE_STYLE: React.CSSProperties = {
+  background: "linear-gradient(180deg, #FFFBF5 0%, #F4E6D6 100%)",
+  color: "#231812",
 };
 
-const FINE_POINTER_MEDIA = "(hover: hover) and (pointer: fine)";
-let sharedPresetTuned = false;
-let sharedScrollHookBound = false;
-let sharedResumeTimer = 0;
-let cachedMetalSupport: boolean | null = null;
+const TERRACOTTA_SURFACE_STYLE: React.CSSProperties = {
+  background: "linear-gradient(180deg, #D14A0F 0%, #AE3908 100%)",
+  color: "#FFFBF5",
+};
 
-function ensureDesktopScrollPacer() {
-  if (sharedScrollHookBound || typeof window === "undefined") return;
-  sharedScrollHookBound = true;
-  subscribeScroll(({ scrolling }) => {
-    if (window.innerWidth < 1024) return;
-    window.clearTimeout(sharedResumeTimer);
-    if (scrolling) {
-      pauseShared();
-    } else {
-      sharedResumeTimer = window.setTimeout(() => {
-        resumeShared();
-      }, 120);
-    }
-  });
-}
-
-/**
- * Probes runtime WebGL2 + OffscreenCanvas support cleanly without leaking contexts.
- * On fine-pointer desktops/laptops, avoids spinning up extra throwaway WebGL2 contexts
- * at startup (MetalErrorBoundary catches any unexpected WebGL failure safely).
- */
-function canRunMetalFxWebGL(isFinePointer: boolean): boolean {
-  if (cachedMetalSupport !== null) return cachedMetalSupport;
-  if (typeof window === "undefined") return true;
-  if (typeof WebGL2RenderingContext === "undefined") {
-    cachedMetalSupport = false;
-    return false;
-  }
-  if (isFinePointer) {
-    cachedMetalSupport = true;
+function isPaperChild(children: React.ReactElement): boolean {
+  const props = children.props as { className?: string; variant?: string } | undefined;
+  const cls = props?.className ?? "";
+  if (props?.variant === "outline" || props?.variant === "ghost") return true;
+  if (cls.includes("bg-[#FBF5EC]") || cls.includes("bg-surface") || cls.includes("text-[#231812]")) {
     return true;
   }
-  try {
-    const domCanvas = document.createElement("canvas");
-    const domGl = domCanvas.getContext("webgl2");
-    if (!domGl) {
-      cachedMetalSupport = false;
-      return false;
-    }
-    domGl.getExtension("WEBGL_lose_context")?.loseContext();
-
-    if (typeof OffscreenCanvas !== "undefined") {
-      const off = new OffscreenCanvas(4, 4);
-      const offGl = off.getContext("webgl2", {
-        alpha: true,
-        premultipliedAlpha: true,
-        antialias: false,
-      });
-      if (!offGl) {
-        cachedMetalSupport = false;
-        return false;
-      }
-      const bmp = off.transferToImageBitmap();
-      bmp.close();
-      offGl.getExtension("WEBGL_lose_context")?.loseContext();
-    }
-    cachedMetalSupport = true;
-  } catch {
-    cachedMetalSupport = false;
-  }
-  return cachedMetalSupport;
-}
-
-class MetalErrorBoundary extends React.Component<
-  { fallback: React.ReactNode; children: React.ReactNode },
-  { failed: boolean }
-> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
+  return false;
 }
 
 /**
- * Genuine `metal-fx` (`https://libraries.dev/metal`, React port of `MetalFxKit`)
- * wrapper for send / enhance / generate / CTA buttons across mobile & desktop.
- * - Runs the smooth rotating Paper `liquidMetal` shader + glow (`preset="chromatic"`,
- *   `strength=0.9`, `innerShadow`) identically on both mobile and desktop/laptop
- *   (no jarring edge-shake deformation on mobile, and no crash-prone SVG/deform
- *   canvas reallocations on laptop).
- * - Pauses offscreen (`IntersectionObserver`), tab-hidden, and during active
- *   laptop scrolling, with automatic GPU CSS fallback if WebGL2 is unavailable.
+ * Tactile warm-brass metallic CTA frame tuned for Skillwick's cotton paper & terracotta
+ * palette. Renders synchronously on first paint with a GPU-composited rotating brass/copper
+ * rim — zero WebGL shader-compile `visibility: hidden` flash and guaranteed ink contrast
+ * across every primary and secondary button on desktop and mobile.
  */
 export function LiquidMetalButton({
   children,
   fullWidth = false,
-  preset = "chromatic",
-  strength = 0.9,
   borderRadius = 12,
+  tone,
   className,
 }: {
   children: React.ReactElement;
@@ -130,163 +43,54 @@ export function LiquidMetalButton({
   preset?: MetalFxPreset;
   strength?: number;
   borderRadius?: number;
+  tone?: "primary" | "paper";
   className?: string;
 }) {
-  const [mounted, setMounted] = useState(false);
-  const [inView, setInView] = useState(false);
-  const [hasEnteredView, setHasEnteredView] = useState(false);
-  const [finePointer, setFinePointer] = useState(true);
-  const [webglReady, setWebglReady] = useState(true);
-  const hostRef = useRef<HTMLDivElement | null>(null);
   const pageVisible = useSyncExternalStore(
     (cb) => subscribeVisibility(() => cb()),
     () => isPageVisible(),
     () => true
   );
 
-  useEffect(() => {
-    const mq = window.matchMedia(FINE_POINTER_MEDIA);
-    const sync = () => setFinePointer(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    const mountMetal = () => {
-      if (cancelled) return;
-      const isFine = window.matchMedia(FINE_POINTER_MEDIA).matches;
-      setWebglReady(canRunMetalFxWebGL(isFine));
-      setMounted(true);
-    };
-    const timer = window.setTimeout(() => {
-      if (typeof window.requestIdleCallback === "function") {
-        window.requestIdleCallback(mountMetal, { timeout: 550 });
-      } else {
-        mountMetal();
-      }
-    }, 240);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!mounted || !webglReady || sharedPresetTuned) return;
-    sharedPresetTuned = true;
-    ensureDesktopScrollPacer();
-    const base = PRESETS[preset]?.modes.dark ?? PRESETS.chromatic.modes.dark;
-    setSharedPresetMode({
-      ...base,
-      speed: 2.25,
-      repetition: 2.8,
-      distortion: 0.28,
-      contour: 0.78,
-      shiftRed: 1.0,
-      shiftBlue: 1.0,
-    });
-    setGlowConfig({
-      ...GLOW_DEFAULTS,
-      baseOp: 0.68,
-      peakOp: 1.0,
-      haloOpMul: 2.55,
-      minDwellMs: 700,
-    });
-  }, [mounted, preset, webglReady]);
-
-  useEffect(() => {
-    const el = hostRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry) {
-          setInView(entry.isIntersecting);
-          if (entry.isIntersecting) setHasEnteredView(true);
-        }
-      },
-      { rootMargin: "20px", threshold: 0.01 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
+  const paperTone = tone ? tone === "paper" : isPaperChild(children);
+  const surfaceStyle = paperTone ? PAPER_SURFACE_STYLE : TERRACOTTA_SURFACE_STYLE;
   const layoutClass = cn(fullWidth ? "block w-full" : "inline-flex", className);
 
-  const fallbackButton = (
+  return (
     <div
-      data-liquid-metal-fallback="true"
       className={cn(
         layoutClass,
-        "relative p-[2.5px] overflow-hidden active:scale-[0.98] transition-transform duration-150 lg:[contain:layout_style_paint] lg:[transform:translateZ(0)]"
+        "relative p-[2px] overflow-hidden active:scale-[0.98] transition-transform duration-150 lg:[contain:layout_style_paint] lg:[transform:translateZ(0)]"
       )}
       style={{
         borderRadius,
-        boxShadow:
-          "0 0 18px rgba(248, 250, 252, 0.16), 0 6px 20px rgba(0, 0, 0, 0.55)",
+        boxShadow: paperTone
+          ? "0 4px 12px -6px rgba(66, 41, 24, 0.2), 0 0 0 1px rgba(186, 158, 132, 0.35)"
+          : "0 6px 18px -6px rgba(154, 52, 18, 0.38)",
       }}
     >
       <span
         aria-hidden="true"
         className={cn(
           "mfx-fallback-ring",
+          paperTone ? "opacity-55" : "opacity-85",
           !pageVisible && "[animation-play-state:paused]"
         )}
       />
       <div
-        className="relative z-10 w-full overflow-hidden [&_button]:!bg-transparent [&_button]:!border-transparent [&_button]:!shadow-none [&_button]:hover:!bg-transparent [&_button]:!text-[#F3F5F7] [&_a]:!bg-transparent [&_a]:!border-transparent [&_a]:!shadow-none [&_a]:hover:!bg-transparent [&_a]:!text-[#F3F5F7]"
+        className={cn(
+          "relative z-10 w-full overflow-hidden transition-[filter] duration-150 [&_button]:!bg-transparent [&_button]:!border-transparent [&_button]:!shadow-none [&_button]:hover:!bg-transparent [&_a]:!bg-transparent [&_a]:!border-transparent [&_a]:!shadow-none [&_a]:hover:!bg-transparent",
+          paperTone
+            ? "hover:brightness-[0.97] [&_button]:!text-[#231812] [&_a]:!text-[#231812]"
+            : "hover:brightness-[1.06] [&_button]:!text-[#FFFBF5] [&_a]:!text-[#FFFBF5]"
+        )}
         style={{
-          borderRadius: Math.max(2, borderRadius - 2.5),
-          background:
-            "linear-gradient(180deg, rgba(31, 38, 48, 0.98) 0%, rgba(15, 19, 25, 0.99) 100%)",
+          borderRadius: Math.max(2, borderRadius - 2),
+          background: surfaceStyle.background,
         }}
       >
         {children}
       </div>
-    </div>
-  );
-
-  // Mount genuine Libraries.dev `MetalFx` lazily once entered view (zero bottom-button startup cost),
-  // then keep paused offscreen so scrolling back and forth never reallocates WebGL2 shaders mid-scroll.
-  const shouldMountMetal = mounted && hasEnteredView;
-
-  if (mounted && !webglReady) {
-    return fallbackButton;
-  }
-
-  return (
-    <div
-      ref={hostRef}
-      className={cn(
-        layoutClass,
-        "active:scale-[0.98] transition-transform duration-150"
-      )}
-    >
-      {shouldMountMetal ? (
-        <MetalErrorBoundary fallback={fallbackButton}>
-          <MetalFx
-            preset={preset}
-            variant="button"
-            theme="dark"
-            strength={strength}
-            glowGain={1.6}
-            ringCssPx={3.2}
-            innerShadow
-            paused={!inView || !pageVisible}
-            borderRadius={borderRadius}
-            style={METAL_SURFACE_STYLE}
-            className={cn(fullWidth ? "w-full" : "inline-flex")}
-          >
-            {children}
-          </MetalFx>
-        </MetalErrorBoundary>
-      ) : mounted && finePointer ? (
-        fallbackButton
-      ) : (
-        children
-      )}
     </div>
   );
 }

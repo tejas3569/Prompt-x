@@ -179,7 +179,7 @@ export function SkillRewriterModal({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.14, ease: EASE_SMOOTH }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/84 p-2 sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#231812]/58 backdrop-blur-xs p-2 sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-label="Skillwick AI Skill Rewriter"
@@ -222,7 +222,7 @@ export function SkillRewriterModal({
                 }))}
                 activeId={rewriteMode}
                 onSelect={setRewriteMode}
-                fill="#EA580C"
+                fill="#C2410C"
                 radius={8}
                 className="rounded-xl border border-border-subtle bg-surface p-1"
                 itemsClassName="grid grid-cols-2 sm:grid-cols-4 gap-1"
@@ -268,7 +268,7 @@ export function SkillRewriterModal({
           )}
 
           {error && (
-            <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-rose-300">
+            <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-[#9F1239]">
               {error}
             </div>
           )}
@@ -277,7 +277,7 @@ export function SkillRewriterModal({
         {/* Side-by-Side Comparison Workspace */}
         <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border-subtle">
           {/* Left: Original Source */}
-          <div className="lg:col-span-5 p-4 sm:p-5 space-y-4 bg-[#141916]">
+          <div className="lg:col-span-5 p-4 sm:p-5 space-y-4 bg-[#F4E8DA]">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
                 1. Original Reference Source
@@ -299,7 +299,7 @@ export function SkillRewriterModal({
             </div>
 
             {sourceDraft.safetyWarnings.length > 0 && (
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200 space-y-1">
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-[#92400E] space-y-1">
                 <div className="flex items-center gap-1.5 font-semibold">
                   <ShieldAlert className="h-3.5 w-3.5" />
                   Stripped / Flagged Patterns
@@ -320,7 +320,7 @@ export function SkillRewriterModal({
           {/* Right: Transformed Original Skillwick Skill */}
           <div className="lg:col-span-7 p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#CC5500] flex items-center gap-1.5">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#C2410C] flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5" />
                 2. New Skillwick Original Skill
               </span>
@@ -348,7 +348,7 @@ export function SkillRewriterModal({
                     ]}
                     activeId={viewMode}
                     onSelect={setViewMode}
-                    fill="#EA580C"
+                    fill="#C2410C"
                     radius={8}
                     className="rounded-xl border border-border-subtle bg-elevated/50 p-0.5"
                     itemsClassName="flex items-center gap-1"
@@ -360,7 +360,7 @@ export function SkillRewriterModal({
 
             {!result ? (
               <div className="rounded-2xl border border-dashed border-border-strong bg-elevated/30 p-8 text-center space-y-4">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#CC5500]/15 text-[#CC5500]">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#C2410C]/15 text-[#C2410C]">
                   <ArrowRight className="h-6 w-6" />
                 </div>
                 <div className="space-y-1.5 max-w-md mx-auto">
@@ -406,7 +406,7 @@ export function SkillRewriterModal({
 
                 {result.transformationSummary.length > 0 && (
                   <div className="rounded-xl border border-border-subtle bg-elevated/40 p-3 space-y-1">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#FFC63E]">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#925107]">
                       What Changed
                     </div>
                     <ul className="space-y-1 text-xs text-ink-secondary">

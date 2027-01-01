@@ -52,7 +52,7 @@ export function PasswordStrengthChecklist({ password }: { password: string }) {
             className={cn(
               "flex items-center gap-1.5",
               rule.ok
-                ? "text-emerald-600 dark:text-emerald-400"
+                ? "text-[#166534]"
                 : "text-ink-muted"
             )}
           >
@@ -112,7 +112,7 @@ export function PasswordInputWithToggle({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           required={required}
-          className="w-full h-10 rounded-xl border border-border-subtle bg-elevated/60 pl-3.5 pr-10 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-border-strong focus:bg-surface focus:outline-none focus:ring-2 focus:ring-zinc-500/25"
+          className="w-full h-10 rounded-xl border border-border-strong bg-[#F7EEE2] pl-3.5 pr-10 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-[#C2410C]/65 focus:bg-[#FFFBF5] focus:outline-none focus:ring-2 focus:ring-[#C2410C]/15"
         />
         <button
           type="button"

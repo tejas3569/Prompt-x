@@ -314,7 +314,7 @@ export function SkillDetailClient({ id }: { id: string }) {
         <div className="space-y-1.5">
           <Link
             href="/skills"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CC5500]/55 bg-[#CC5500]/15 px-3 py-1.5 text-xs font-semibold text-[#CC5500] hover:bg-[#CC5500]/25 hover:border-[#CC5500] transition-colors shadow-sm shadow-[#CC5500]/15 w-fit"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#C2410C]/55 bg-[#C2410C]/15 px-3 py-1.5 text-xs font-semibold text-[#C2410C] hover:bg-[#C2410C]/25 hover:border-[#C2410C] transition-colors shadow-sm shadow-[#CC5500]/15 w-fit"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Skills Hub
@@ -330,10 +330,10 @@ export function SkillDetailClient({ id }: { id: string }) {
               <TypewriterSplitText
                 prefix=""
                 highlight={skill.name}
-                highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
                 inline
                 showUnderline
-                underlineColorClass="bg-[#EA580C]"
+                underlineColorClass="bg-[#C2410C]"
                 charDelayMs={24}
                 startDelayMs={60}
               />
@@ -350,7 +350,7 @@ export function SkillDetailClient({ id }: { id: string }) {
             onClick={() => void handleToggleFavorite()}
           >
             <Heart
-              className={`h-3.5 w-3.5 ${skill.is_favorite ? "text-[#CC5500]" : ""}`}
+              className={`h-3.5 w-3.5 ${skill.is_favorite ? "text-[#C2410C]" : ""}`}
               fill={skill.is_favorite ? "currentColor" : "none"}
             />
             {skill.is_favorite ? "Favorited" : "Favorite"}
@@ -419,7 +419,7 @@ export function SkillDetailClient({ id }: { id: string }) {
                   href={skill.original_source_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[#CC5500] hover:underline shrink-0"
+                  className="inline-flex items-center gap-1 text-[#C2410C] hover:underline shrink-0"
                 >
                   Source
                   <ExternalLink className="h-3 w-3" />
@@ -429,7 +429,7 @@ export function SkillDetailClient({ id }: { id: string }) {
           )}
 
           {(skill.safety_warnings?.length ?? 0) > 0 && (
-            <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs text-amber-200 flex items-start gap-2">
+            <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs text-[#92400E] flex items-start gap-2">
               <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
               <div>
                 <strong>Safety Advisory:</strong> {skill.safety_warnings.join(" ")}
@@ -589,7 +589,7 @@ export function SkillDetailClient({ id }: { id: string }) {
                   >
                     <div className="space-y-0.5">
                       <div className="font-medium text-ink flex items-center gap-2">
-                        <History className="h-3.5 w-3.5 text-[#CC5500]" />
+                        <History className="h-3.5 w-3.5 text-[#C2410C]" />
                         v{v.version_number}: {v.name}
                       </div>
                       <div className="text-ink-muted">

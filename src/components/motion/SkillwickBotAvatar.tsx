@@ -117,14 +117,14 @@ export function SkillwickBotAvatar({
       depth: 0.65,
       roundness: 1,
       typeKey: type,
-      theme: "dark",
+      theme: "light",
       still: true,
       wear: {
         hat,
         glasses,
         headphones,
         bowTie: false,
-        color: "#1e2024",
+        color: "#2c1f17",
         fabric: shading === "fabric",
       },
     };
@@ -373,7 +373,7 @@ function DesktopBotAvatarStage({
         depth: 0.65,
         roundness: 1,
         typeKey: bot.type,
-        theme: "dark",
+        theme: "light",
         dpr,
         still: true,
         wear: {
@@ -381,7 +381,7 @@ function DesktopBotAvatarStage({
           glasses: bot.glasses ?? "none",
           headphones: Boolean(bot.headphones),
           bowTie: false,
-          color: "#1e2024",
+          color: "#2c1f17",
           fabric: false,
         },
       };
@@ -559,7 +559,7 @@ export function SkillwickBotRoster({
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-[#07090B]/90 px-2.5 py-1.5",
+        "inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-surface/95 px-2.5 py-1.5 shadow-[0_1px_2px_rgba(66,41,24,0.06)]",
         className
       )}
       title="Click any AI agent bot to play"

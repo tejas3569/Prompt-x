@@ -48,7 +48,7 @@ export function DesktopMetalBadge({
 }) {
   const isDesktop = useIsDesktopClient();
   const fallback = (
-    <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white">
+    <span className="inline-flex items-center rounded-full border border-border-strong bg-elevated px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink">
       {label}
     </span>
   );
@@ -58,7 +58,7 @@ export function DesktopMetalBadge({
   return (
     <span className={`hidden lg:inline-flex items-center shrink-0 ${className}`}>
       <DesktopMetalErrorBoundary fallback={fallback}>
-        <MetalBadge theme="dark" scale={scale} strength={0.9}>
+        <MetalBadge theme="light" scale={scale} strength={0.75}>
           {label}
         </MetalBadge>
       </DesktopMetalErrorBoundary>
@@ -73,7 +73,7 @@ export function DesktopMetalBadge({
 export function DesktopMetalText({
   label,
   font = "700 13px/1 Inter, ui-sans-serif, system-ui, sans-serif",
-  color = "#F3F5F7",
+  color = "#231812",
   className = "",
 }: {
   label: string;
@@ -82,14 +82,14 @@ export function DesktopMetalText({
   className?: string;
 }) {
   const isDesktop = useIsDesktopClient();
-  const fallback = <span className="font-bold text-[#F3F5F7]">{label}</span>;
+  const fallback = <span className="font-bold text-ink">{label}</span>;
 
   if (!isDesktop) return null;
 
   return (
     <span className={`hidden lg:inline-flex items-center shrink-0 ${className}`}>
       <DesktopMetalErrorBoundary fallback={fallback}>
-        <MetalText font={font} color={color} theme="dark" strength={0.85}>
+        <MetalText font={font} color={color} theme="light" strength={0.75}>
           {label}
         </MetalText>
       </DesktopMetalErrorBoundary>

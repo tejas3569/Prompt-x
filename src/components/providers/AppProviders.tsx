@@ -37,8 +37,8 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.remove("light");
-    root.classList.add("dark");
+    root.classList.remove("dark");
+    root.classList.add("light");
   }, []);
 
   useEffect(() => {
@@ -124,13 +124,13 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.96 }}
                 transition={{ duration: 0.18 }}
-                className="pointer-events-auto flex items-start gap-3 rounded-xl border border-border-strong bg-surface px-4 py-3 shadow-xl"
+                className="pointer-events-auto flex items-start gap-3 rounded-xl border border-border-strong bg-surface px-4 py-3 shadow-[0_14px_30px_-10px_rgba(66,41,24,0.22)]"
               >
                 {item.type === "success" && (
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500 mt-0.5" />
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-[#166534] mt-0.5" />
                 )}
                 {item.type === "error" && (
-                  <AlertCircle className="h-5 w-5 shrink-0 text-rose-500 mt-0.5" />
+                  <AlertCircle className="h-5 w-5 shrink-0 text-[#9F1239] mt-0.5" />
                 )}
                 {item.type === "info" && (
                   <Info className="h-5 w-5 shrink-0 text-accent mt-0.5" />

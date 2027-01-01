@@ -39,26 +39,27 @@ export function HeroFluxBackground() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden lg:[contain:strict] lg:[transform:translateZ(0)] lg:[backface-visibility:hidden]"
     >
-      {/* Dimmed orange CSS glow fallback when WebGL2 is unavailable or before mount */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_18%,rgba(234,88,12,0.12),rgba(217,119,6,0.05)_42%,rgba(7,9,11,0)_76%)]" />
+      {/* Warm parchment sunlit CSS glow fallback when WebGL2 is unavailable or before mount */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_18%,rgba(194,65,12,0.085),rgba(146,81,7,0.045)_42%,rgba(242,228,212,0)_76%)]" />
 
       {readyToMount && (
         <FluxLines
-          colors={["#f97316", "#ea580c", "#d97706"]}
-          speed={0.36}
-          scale={1.7}
-          turbulence={0.95}
+          colors={["#c2410c", "#9a3412", "#8a5a18"]}
+          speed={0.32}
+          scale={1.75}
+          turbulence={0.92}
           fluidity={0.12}
-          rimWidth={0.2}
-          sharpness={2.35}
-          shimmer={1.05}
-          glow={1.45}
-          lineWidth={1.1}
+          rimWidth={0.19}
+          sharpness={2.45}
+          shimmer={1.0}
+          glow={1.15}
+          lineWidth={0.95}
           flowDirection="down"
-          opacity={0.65}
+          opacity={0.22}
+          lightMode
           paused={false}
           mouseInteraction
-          mouseStrength={0.95}
+          mouseStrength={0.85}
           mouseRadius={0.36}
           clickSwirl
           intro
@@ -68,9 +69,9 @@ export function HeroFluxBackground() {
         />
       )}
 
-      {/* Editorial obsidian edge & center contrast scrim keeping orange strands dimmed */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_58%_at_50%_38%,rgba(7,9,11,0.38)_0%,rgba(7,9,11,0.16)_58%,rgba(7,9,11,0.88)_100%)]" />
-      <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#07090B] to-transparent" />
+      {/* Editorial warm parchment center readability wash + soft bottom fade into canvas */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_68%_56%_at_50%_38%,rgba(242,228,212,0.58)_0%,rgba(242,228,212,0.18)_58%,rgba(242,228,212,0.78)_100%)]" />
+      <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#F2E4D4] to-transparent" />
     </div>
   );
 }

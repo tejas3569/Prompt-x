@@ -33,7 +33,7 @@ const instrumentSerif = Instrument_Serif({
 const siteUrl = getSiteUrl();
 
 export const viewport: Viewport = {
-  themeColor: "#07090B",
+  themeColor: "#F2E4D4",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -114,7 +114,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} ${instrumentSerif.variable} dark h-full antialiased`}
+      className={`${inter.variable} ${jetbrainsMono.variable} ${instrumentSerif.variable} light h-full antialiased`}
       suppressHydrationWarning
     >
       <head />

@@ -135,7 +135,7 @@ export default function ResetPasswordPage() {
               {errorMsg && (
                 <div
                   className={cn(
-                    "rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed border-rose-500/35 bg-rose-500/10 text-rose-600 dark:text-rose-300"
+                    "rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed border-rose-500/35 bg-rose-500/10 text-[#9F1239]"
                   )}
                 >
                   {errorMsg}

@@ -110,10 +110,10 @@ export default function SettingsPage() {
             <TypewriterSplitText
               prefix="Account "
               highlight="Settings"
-              highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+              highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
               inline
               showUnderline
-              underlineColorClass="bg-[#EA580C]"
+              underlineColorClass="bg-[#C2410C]"
               charDelayMs={32}
               startDelayMs={60}
             />
@@ -127,7 +127,7 @@ export default function SettingsPage() {
       <form onSubmit={handleSaveSettings} className="space-y-6">
         {/* Profile Settings */}
         <FadeIn delay={0.04}>
-          <Card className="shadow-lg shadow-black/30">
+          <Card className="paper-sheet">
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle className="flex items-center gap-2">
@@ -215,7 +215,7 @@ export default function SettingsPage() {
                         }))}
                         activeId={defaultDetail}
                         onSelect={setDefaultDetail}
-                        fill="#EA580C"
+                        fill="#C2410C"
                         radius={8}
                         className="rounded-xl border border-border-subtle bg-elevated/60 p-1"
                         itemsClassName="grid grid-cols-3 gap-1"
@@ -231,7 +231,7 @@ export default function SettingsPage() {
 
         {/* Privacy Controls */}
         <FadeIn delay={0.08}>
-          <Card className="shadow-lg shadow-black/30">
+          <Card className="paper-sheet">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Shield className="h-4 w-4 text-ink-muted" />

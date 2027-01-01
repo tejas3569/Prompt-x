@@ -187,12 +187,12 @@ export function ShowcaseVideoSection() {
       className="relative mx-auto w-full max-w-7xl px-4 pt-10 pb-4 sm:px-6 lg:pt-12 lg:pb-6 lg:px-8"
     >
       <Reveal duration={0.8} y={18}>
-        {/* Compact Launch Card — keeps the homepage clean; opens video in dedicated panel */}
-        <div className="rounded-2xl border border-border-strong bg-[linear-gradient(125deg,rgba(234,88,12,0.10)_0%,rgba(14,18,22,0.98)_45%,rgba(11,14,18,0.98)_100%)] p-5 sm:p-7 shadow-xl shadow-black/40">
+        {/* Compact Launch Folio Card — warm cotton stationery sheet */}
+        <div className="rounded-2xl paper-folio bg-[linear-gradient(130deg,rgba(255,250,243,0.98)_0%,rgba(251,245,236,0.99)_58%,rgba(241,226,209,0.95)_100%)] p-5 sm:p-7">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#EA580C]/45 bg-[#EA580C]/12 px-3 py-1 text-[11px] font-mono font-semibold uppercase tracking-widest text-[#FF9B52]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#C2410C]/35 bg-[#C2410C]/8 px-3 py-1 text-[11px] font-mono font-semibold uppercase tracking-widest text-[#A63608]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C2410C]" />
                 <span>Full 5-Minute Animated Tutorial</span>
               </div>
               <h2
@@ -202,7 +202,7 @@ export function ShowcaseVideoSection() {
                 <TypewriterSplitText
                   prefix="See Skillwick AI "
                   highlight="in action."
-                  highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#F97316] tracking-normal"
+                  highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
                   inline
                   showUnderline={false}
                   triggerOnView
@@ -219,7 +219,7 @@ export function ShowcaseVideoSection() {
                   <button
                     type="button"
                     onClick={openModal}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#C2410C] px-5 py-2.5 text-sm font-semibold text-[#FFFBF5] hover:bg-[#A63608] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Play className="h-4 w-4 fill-current" />
                     Watch Tutorial ({durationLabel})
@@ -243,15 +243,15 @@ export function ShowcaseVideoSection() {
               type="button"
               onClick={openModal}
               aria-label="Open Skillwick AI 5-minute tutorial video panel"
-              className="group relative w-full sm:w-[340px] lg:w-[380px] aspect-video shrink-0 overflow-hidden rounded-xl border border-white/15 bg-[#07090B] shadow-lg shadow-black/50 cursor-pointer"
+              className="group relative w-full sm:w-[340px] lg:w-[380px] aspect-video shrink-0 overflow-hidden rounded-xl border border-border-strong bg-[#231812] shadow-[0_12px_28px_-10px_rgba(66,41,24,0.34)] cursor-pointer"
             >
               <img
                 src={DESKTOP_POSTER}
                 alt="Skillwick AI 5-minute full animated tutorial preview"
-                className="h-full w-full object-contain bg-[#07090B] transition-transform duration-300 group-hover:scale-[1.03]"
+                className="h-full w-full object-contain bg-[#1a130f] transition-transform duration-300 group-hover:scale-[1.03]"
               />
-              <span className="absolute inset-0 flex items-end justify-center pb-3.5 bg-black/10 group-hover:bg-black/20 transition-colors">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EA580C] px-3.5 py-1.5 text-xs font-semibold text-white shadow-[0_8px_24px_rgba(234,88,12,0.5)]">
+              <span className="absolute inset-0 flex items-end justify-center pb-3.5 bg-[#231812]/10 group-hover:bg-[#231812]/20 transition-colors">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C2410C] px-3.5 py-1.5 text-xs font-semibold text-[#FFFBF5] shadow-[0_6px_18px_rgba(35,24,18,0.4)]">
                   <Play className="h-3 w-3 fill-current" />
                   Play in panel &middot; {durationLabel}
                 </span>
@@ -266,10 +266,10 @@ export function ShowcaseVideoSection() {
               return (
                 <div
                   key={item.label}
-                  className="rounded-xl border border-border-subtle bg-[#07090B]/70 px-3 py-2.5 space-y-0.5"
+                  className="rounded-xl border border-border-subtle bg-[#F3E6D8]/75 px-3 py-2.5 space-y-0.5"
                 >
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
-                    <Icon className="h-3.5 w-3.5 text-[#F97316] shrink-0" />
+                    <Icon className="h-3.5 w-3.5 text-[#C2410C] shrink-0" />
                     <span className="truncate">{item.label}</span>
                   </div>
                   <p className="text-[11px] text-ink-muted truncate">{item.desc}</p>
@@ -290,7 +290,7 @@ export function ShowcaseVideoSection() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={closeModal}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/82 backdrop-blur-md p-3 sm:p-6 overflow-y-auto"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#231812]/65 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto"
             role="dialog"
             aria-modal="true"
             aria-label="Skillwick AI Full Animated Tutorial"
@@ -302,13 +302,13 @@ export function ShowcaseVideoSection() {
               exit={{ opacity: 0, scale: 0.97, y: 8 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-5xl max-h-[92dvh] overflow-y-auto rounded-2xl border border-border-strong bg-[#0B0E12] shadow-2xl shadow-black/80"
+              className="relative w-full max-w-5xl max-h-[92dvh] overflow-y-auto rounded-2xl border border-border-strong bg-surface shadow-2xl shadow-[#231812]/30"
             >
               {/* Modal Header */}
-              <div className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-border-subtle bg-[#0B0E12]/95 backdrop-blur-sm px-4 py-3 sm:px-5">
+              <div className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-border-subtle bg-[#F0E2D1]/95 backdrop-blur-sm px-4 py-3 sm:px-5">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-[#EA580C] shrink-0" />
+                    <span className="h-2 w-2 rounded-full bg-[#C2410C] shrink-0" />
                     <h3 className="text-sm sm:text-base font-bold text-ink truncate">
                       Skillwick AI — Complete Tutorial ({durationLabel})
                     </h3>
@@ -329,10 +329,10 @@ export function ShowcaseVideoSection() {
 
               {/* Proper Aspect-Locked Video Container — NEVER zoomed or cropped on mobile or desktop! */}
               <div className="p-3 sm:p-5 space-y-4">
-                <div className="flex justify-center bg-[#07090B] rounded-xl border border-border-subtle overflow-hidden">
+                <div className="flex justify-center bg-[#1F1611] rounded-xl border border-border-strong overflow-hidden">
                   <div
                     className={cn(
-                      "relative flex items-center justify-center bg-[#07090B] overflow-hidden",
+                      "relative flex items-center justify-center bg-[#1F1611] overflow-hidden",
                       isMobile
                         ? "w-full max-w-[320px] max-h-[62dvh] aspect-[9/16]"
                         : "w-full max-h-[62dvh] aspect-video"
@@ -379,7 +379,7 @@ export function ShowcaseVideoSection() {
                           if (v.duration > 0) setProgress((v.currentTime / v.duration) * 100);
                           updateBuffered(v);
                         }}
-                        className="h-full w-full object-contain bg-[#07090B] cursor-pointer"
+                        className="h-full w-full object-contain bg-[#1F1611] cursor-pointer"
                         aria-label="Skillwick AI 5-minute animated tutorial video"
                       />
                     )}
@@ -387,10 +387,10 @@ export function ShowcaseVideoSection() {
                     {buffering && (
                       <div
                         aria-live="polite"
-                        className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/25"
+                        className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#231812]/30"
                       >
-                        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0B0E12]/90 px-3.5 py-2 text-xs font-medium text-ink shadow-lg">
-                          <span className="h-3.5 w-3.5 rounded-full border-2 border-white/25 border-t-[#EA580C] animate-spin" />
+                        <span className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface/95 px-3.5 py-2 text-xs font-medium text-ink shadow-lg">
+                          <span className="h-3.5 w-3.5 rounded-full border-2 border-[#D6BFA8] border-t-[#C2410C] animate-spin" />
                           Buffering…
                         </span>
                       </div>
@@ -401,9 +401,9 @@ export function ShowcaseVideoSection() {
                         type="button"
                         onClick={togglePlay}
                         aria-label="Play video"
-                        className="absolute inset-0 flex flex-col items-center justify-end pb-8 bg-black/15 hover:bg-black/25 transition-colors cursor-pointer"
+                        className="absolute inset-0 flex flex-col items-center justify-end pb-8 bg-[#231812]/15 hover:bg-[#231812]/25 transition-colors cursor-pointer"
                       >
-                        <span className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-[#EA580C] text-white shadow-[0_12px_32px_rgba(234,88,12,0.55)]">
+                        <span className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full bg-[#C2410C] text-[#FFFBF5] shadow-[0_12px_28px_rgba(35,24,18,0.45)]">
                           <Play className="h-6 w-6 sm:h-7 sm:w-7 fill-current ml-0.5" />
                         </span>
                       </button>
@@ -424,11 +424,11 @@ export function ShowcaseVideoSection() {
                     className="relative h-2 w-full rounded-full bg-elevated cursor-pointer overflow-hidden"
                   >
                     <div
-                      className="absolute inset-y-0 left-0 rounded-full bg-white/20 transition-[width] duration-200"
+                      className="absolute inset-y-0 left-0 rounded-full bg-[#BA9E84]/45 transition-[width] duration-200"
                       style={{ width: `${bufferedPct}%` }}
                     />
                     <div
-                      className="relative h-full rounded-full bg-[#EA580C] transition-[width] duration-100"
+                      className="relative h-full rounded-full bg-[#C2410C] transition-[width] duration-100"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
@@ -437,7 +437,7 @@ export function ShowcaseVideoSection() {
                       <button
                         type="button"
                         onClick={togglePlay}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EA580C] text-white hover:bg-[#DC4F08] cursor-pointer"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#C2410C] text-[#FFFBF5] hover:bg-[#A63608] cursor-pointer"
                         aria-label={playing ? "Pause" : "Play"}
                       >
                         {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current ml-0.5" />}
@@ -450,7 +450,7 @@ export function ShowcaseVideoSection() {
                       <button
                         type="button"
                         onClick={toggleMute}
-                        className="flex h-8 items-center gap-1.5 rounded-lg border border-border-subtle bg-[#07090B] px-2.5 text-xs font-medium text-ink hover:border-border-strong cursor-pointer"
+                        className="flex h-8 items-center gap-1.5 rounded-lg border border-border-strong bg-elevated/60 px-2.5 text-xs font-medium text-ink hover:bg-elevated cursor-pointer"
                       >
                         {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
                         <span className="hidden sm:inline">{muted ? "Unmute" : "Sound On"}</span>
@@ -458,7 +458,7 @@ export function ShowcaseVideoSection() {
                       <button
                         type="button"
                         onClick={handleFullscreen}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-[#07090B] text-ink hover:border-border-strong cursor-pointer"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-strong bg-elevated/60 text-ink hover:bg-elevated cursor-pointer"
                         aria-label="Fullscreen"
                       >
                         <Maximize2 className="h-3.5 w-3.5" />
@@ -484,8 +484,8 @@ export function ShowcaseVideoSection() {
                           className={cn(
                             "rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap",
                             isActive
-                              ? "border-[#EA580C] bg-[#EA580C]/20 text-[#FDBA74]"
-                              : "border-border-subtle bg-surface text-ink-secondary hover:text-ink hover:border-border-strong"
+                              ? "border-[#C2410C] bg-[#C2410C]/12 text-[#8C2B05]"
+                              : "border-border-subtle bg-elevated/45 text-ink-secondary hover:text-ink hover:border-border-strong"
                           )}
                         >
                           <span className="font-mono text-[10px] mr-1 opacity-75">
@@ -502,7 +502,7 @@ export function ShowcaseVideoSection() {
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border-subtle">
                   <p className="text-xs text-ink-secondary">
                     Everything shown is free to try as a guest at{" "}
-                    <span className="font-mono text-[#FDBA74]">promptx.kolab-org.in</span>.
+                    <span className="font-mono text-[#B83B07]">promptx.kolab-org.in</span>.
                   </p>
                   <div className="flex items-center gap-2">
                     <Link

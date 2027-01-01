@@ -165,7 +165,7 @@ function PromptDetailModalBody({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.16 }}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-6 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#231812]/55 p-3 sm:p-6 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="prompt-modal-title"
@@ -177,12 +177,12 @@ function PromptDetailModalBody({
         exit={{ opacity: 0, y: 10, scale: 0.99 }}
         transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
         onClick={(e) => e.stopPropagation()}
-        className="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-border-strong bg-surface shadow-2xl shadow-black/75"
+        className="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-border-strong bg-surface shadow-[0_24px_60px_-16px_rgba(66,41,24,0.32)]"
       >
         {/* Clean Header */}
         <div className="flex items-start justify-between gap-4 border-b border-border-subtle px-5 py-4 sm:px-7 sm:py-5 shrink-0">
           <div className="flex items-start gap-3 min-w-0">
-            <div className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-[#07090B]">
+            <div className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-[#EFE2D3]">
               <SkillwickBotAvatar
                 type="clover"
                 color="#EA580C"
@@ -193,7 +193,7 @@ function PromptDetailModalBody({
               />
             </div>
             <div className="space-y-1 min-w-0">
-              <div className="text-xs font-medium text-[#FB923C]">
+              <div className="text-xs font-medium text-[#B83B07]">
                 {CATEGORY_META_BY_ID[prompt.category].label}
               </div>
               <h2
@@ -216,8 +216,8 @@ function PromptDetailModalBody({
               className={cn(
                 "flex h-9 w-9 items-center justify-center rounded-xl border transition-colors cursor-pointer",
                 isSaved
-                  ? "border-[#EA580C]/50 bg-[#EA580C]/15 text-[#FB923C]"
-                  : "border-border-subtle bg-[#07090B] text-ink-secondary hover:text-ink"
+                  ? "border-[#C2410C]/50 bg-[#C2410C]/15 text-[#B83B07]"
+                  : "border-border-subtle bg-[#EFE2D3] text-ink-secondary hover:text-ink"
               )}
             >
               <Bookmark className={cn("h-4 w-4", isSaved && "fill-current")} />
@@ -226,7 +226,7 @@ function PromptDetailModalBody({
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-[#07090B] text-ink-secondary hover:text-ink transition-colors cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-[#EFE2D3] text-ink-secondary hover:text-ink transition-colors cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -240,7 +240,7 @@ function PromptDetailModalBody({
             <div className="space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="flex items-center gap-2.5 text-sm font-semibold text-ink">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EA580C] text-xs font-bold text-white">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#C2410C] text-xs font-bold text-white">
                     1
                   </span>
                   Fill in the blanks
@@ -255,7 +255,7 @@ function PromptDetailModalBody({
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 rounded-2xl border border-border-subtle bg-[#07090B] p-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 rounded-2xl border border-border-subtle bg-[#EFE2D3] p-4">
                 {prompt.variables.map((v) => (
                   <label
                     key={v.key}
@@ -275,7 +275,7 @@ function PromptDetailModalBody({
                           }))
                         }
                         placeholder={v.placeholder}
-                        className="w-full rounded-xl border border-border-subtle bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-[#EA580C]/70 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 resize-y"
+                        className="w-full rounded-xl border border-border-subtle bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-[#C2410C]/70 focus:outline-none focus:ring-2 focus:ring-[#C2410C]/20 resize-y"
                       />
                     ) : (
                       <input
@@ -288,7 +288,7 @@ function PromptDetailModalBody({
                           }))
                         }
                         placeholder={v.placeholder}
-                        className="w-full rounded-xl border border-border-subtle bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-[#EA580C]/70 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20"
+                        className="w-full rounded-xl border border-border-subtle bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-[#C2410C]/70 focus:outline-none focus:ring-2 focus:ring-[#C2410C]/20"
                       />
                     )}
                   </label>
@@ -300,7 +300,7 @@ function PromptDetailModalBody({
           {/* Step 2: Choose your AI app (simple dropdown!) */}
           <div className="space-y-2.5">
             <h3 className="flex items-center gap-2.5 text-sm font-semibold text-ink">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EA580C] text-xs font-bold text-white">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#C2410C] text-xs font-bold text-white">
                 {stepAppNumber}
               </span>
               Which AI app are you using?
@@ -310,7 +310,7 @@ function PromptDetailModalBody({
                 aria-label="Choose your AI app"
                 value={targetLlm}
                 onChange={(e) => setTargetLlm(e.target.value as PromptLibraryLLM | "original")}
-                className="h-11 sm:w-72 rounded-xl border border-border-subtle bg-[#07090B] px-3.5 text-sm text-ink focus:border-[#EA580C]/70 focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 cursor-pointer"
+                className="h-11 sm:w-72 rounded-xl border border-border-subtle bg-[#EFE2D3] px-3.5 text-sm text-ink focus:border-[#C2410C]/70 focus:outline-none focus:ring-2 focus:ring-[#C2410C]/20 cursor-pointer"
               >
                 <option value="original">Default (works everywhere)</option>
                 {PROMPT_LIBRARY_LLMS.map((item) => (
@@ -331,7 +331,7 @@ function PromptDetailModalBody({
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="flex items-center gap-2.5 text-sm font-semibold text-ink">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EA580C] text-xs font-bold text-white">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#C2410C] text-xs font-bold text-white">
                   {stepCopyNumber}
                 </span>
                 Your ready prompt
@@ -339,7 +339,7 @@ function PromptDetailModalBody({
               <button
                 type="button"
                 onClick={() => void handleCopy()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#EA580C] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#DC4F08] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#C2410C] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#DC4F08] transition-colors cursor-pointer"
               >
                 {copied ? (
                   <>
@@ -355,7 +355,7 @@ function PromptDetailModalBody({
               </button>
             </div>
 
-            <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-2xl border border-border-subtle bg-[#07090B] p-4 sm:p-5 text-sm text-ink leading-relaxed font-sans">
+            <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-2xl border border-border-subtle bg-[#EFE2D3] p-4 sm:p-5 text-sm text-ink leading-relaxed font-sans">
               {formattedOutput}
             </pre>
           </div>
@@ -372,7 +372,7 @@ function PromptDetailModalBody({
           )}
 
           {/* Optional Advanced Options (Hidden Until Clicked) */}
-          <div className="rounded-2xl border border-border-subtle bg-[#07090B]/60 overflow-hidden">
+          <div className="rounded-2xl border border-border-subtle bg-[#EFE2D3]/60 overflow-hidden">
             <button
               type="button"
               onClick={() => setShowMoreOptions((prev) => !prev)}
@@ -404,7 +404,7 @@ function PromptDetailModalBody({
                           className={cn(
                             "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
                             active
-                              ? "border-[#EA580C] bg-[#EA580C]/20 text-ink"
+                              ? "border-[#C2410C] bg-[#C2410C]/20 text-ink"
                               : "border-border-subtle bg-surface text-ink-secondary hover:text-ink"
                           )}
                         >
@@ -427,7 +427,7 @@ function PromptDetailModalBody({
                         className={cn(
                           "rounded-md border px-2.5 py-1 text-xs font-medium capitalize cursor-pointer",
                           copyFormat === fmt
-                            ? "border-[#EA580C] bg-[#EA580C]/15 text-ink"
+                            ? "border-[#C2410C] bg-[#C2410C]/15 text-ink"
                             : "border-border-subtle text-ink-secondary hover:text-ink"
                         )}
                       >
@@ -487,7 +487,7 @@ function PromptDetailModalBody({
                     key={item.id}
                     type="button"
                     onClick={() => onSelectRelated(item)}
-                    className="rounded-xl border border-border-subtle bg-[#07090B] p-3.5 text-left transition-colors hover:border-border-strong cursor-pointer space-y-1"
+                    className="rounded-xl border border-border-subtle bg-[#EFE2D3] p-3.5 text-left transition-colors hover:border-border-strong cursor-pointer space-y-1"
                   >
                     <div className="text-xs font-semibold text-ink line-clamp-1">
                       {item.title}
@@ -503,13 +503,13 @@ function PromptDetailModalBody({
         </div>
 
         {/* Simple Sticky Bottom Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle bg-[#07090B] px-5 py-3.5 sm:px-7 shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle bg-[#EFE2D3] px-5 py-3.5 sm:px-7 shrink-0">
           <Button
             size="sm"
             variant="ghost"
             onClick={() => onOpenInEnhancer(prompt, rawResolvedPrompt, targetLlm)}
           >
-            <Wand2 className="h-4 w-4 text-[#EA580C]" />
+            <Wand2 className="h-4 w-4 text-[#C2410C]" />
             Improve with AI
           </Button>
 

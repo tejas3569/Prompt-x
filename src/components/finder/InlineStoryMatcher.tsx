@@ -167,7 +167,7 @@ export function InlineStoryMatcher({
   };
 
   return (
-    <div className="rounded-2xl border border-[#EA580C]/55 bg-[linear-gradient(110deg,rgba(234,88,12,0.12)_0%,rgba(14,18,22,0.98)_48%,rgba(14,18,22,1)_100%)] overflow-hidden">
+    <div className="rounded-2xl border border-[#C2410C]/55 bg-[linear-gradient(115deg,rgba(194,65,12,0.075)_0%,#FBF5EC_48%,#F5EADD_100%)] overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
         <button
           type="button"
@@ -180,7 +180,7 @@ export function InlineStoryMatcher({
           }}
           className="flex items-center gap-2.5 text-left cursor-pointer min-w-0 flex-1"
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#EA580C]/40 bg-[#07090B]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#C2410C]/40 bg-[#EFE2D3]">
             <SkillwickBotAvatar type="clover" color="#EA580C" size={28} state={loading || generating ? "working" : "default"} glasses="round" label="Story matcher bot" />
           </span>
           <div className="min-w-0">
@@ -188,7 +188,7 @@ export function InlineStoryMatcher({
               <span className="text-sm font-semibold text-ink">
                 Find Matching Skills &amp; Prompts
               </span>
-              <span className="rounded-full bg-[#EA580C] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+              <span className="rounded-full bg-[#C2410C] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                 New
               </span>
             </div>
@@ -217,7 +217,7 @@ export function InlineStoryMatcher({
           <button
             type="button"
             onClick={() => setOpen((prev) => !prev)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#EA580C]/40 bg-[#07090B]/70 text-ink hover:border-[#EA580C] cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#C2410C]/40 bg-[#EFE2D3]/70 text-ink hover:border-[#C2410C] cursor-pointer"
             aria-label={open ? "Collapse matcher" : "Expand matcher"}
           >
             <ChevronDown
@@ -239,7 +239,7 @@ export function InlineStoryMatcher({
             transition={{ duration: 0.22 }}
             className="overflow-hidden border-t border-border-subtle"
           >
-            <div className="p-4 sm:p-5 space-y-4 bg-[#07090B]/50">
+            <div className="p-4 sm:p-5 space-y-4 bg-[#EFE2D3]/50">
               {loading && (
                 <div className="flex items-center justify-center gap-3 py-6">
                   <SkillwickOrb state="working" size={20} color="#EA580C" />
@@ -297,7 +297,7 @@ export function InlineStoryMatcher({
                     {/* Matched Skills */}
                     <div className="space-y-2.5">
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
-                        <Boxes className="h-3.5 w-3.5 text-[#EA580C]" />
+                        <Boxes className="h-3.5 w-3.5 text-[#C2410C]" />
                         Best Matching Skills
                       </div>
                       {match.skills.length > 0 ? (
@@ -324,10 +324,10 @@ export function InlineStoryMatcher({
                                 type="button"
                                 disabled={loadingSlug === skill.slug}
                                 onClick={() => void handleCopySkill(skill)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-border-subtle bg-[#07090B] px-2.5 py-1 text-[11px] font-medium text-ink hover:border-[#EA580C]/60 cursor-pointer"
+                                className="inline-flex items-center gap-1 rounded-lg border border-border-subtle bg-[#EFE2D3] px-2.5 py-1 text-[11px] font-medium text-ink hover:border-[#C2410C]/60 cursor-pointer"
                               >
                                 {copiedKey === `s-${skill.slug}` ? (
-                                  <Check className="h-3 w-3 text-emerald-400" />
+                                  <Check className="h-3 w-3 text-[#166534]" />
                                 ) : (
                                   <Copy className="h-3 w-3" />
                                 )}
@@ -346,7 +346,7 @@ export function InlineStoryMatcher({
                     {/* Matched Prompts */}
                     <div className="space-y-2.5">
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
-                        <BookOpen className="h-3.5 w-3.5 text-[#FB923C]" />
+                        <BookOpen className="h-3.5 w-3.5 text-[#B83B07]" />
                         Best Matching Prompts
                       </div>
                       {match.prompts.length > 0 ? (
@@ -378,10 +378,10 @@ export function InlineStoryMatcher({
                                     item.prompt.title
                                   )
                                 }
-                                className="inline-flex items-center gap-1 rounded-lg border border-border-subtle bg-[#07090B] px-2.5 py-1 text-[11px] font-medium text-ink hover:border-[#EA580C]/60 cursor-pointer"
+                                className="inline-flex items-center gap-1 rounded-lg border border-border-subtle bg-[#EFE2D3] px-2.5 py-1 text-[11px] font-medium text-ink hover:border-[#C2410C]/60 cursor-pointer"
                               >
                                 {copiedKey === `p-${item.prompt.id}` ? (
-                                  <Check className="h-3 w-3 text-emerald-400" />
+                                  <Check className="h-3 w-3 text-[#166534]" />
                                 ) : (
                                   <Copy className="h-3 w-3" />
                                 )}
@@ -391,7 +391,7 @@ export function InlineStoryMatcher({
                                 <button
                                   type="button"
                                   onClick={() => onUsePrompt(item.prompt.prompt, item.prompt.title)}
-                                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#FB923C] hover:underline cursor-pointer"
+                                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#B83B07] hover:underline cursor-pointer"
                                 >
                                   Improve with AI
                                 </button>
@@ -409,7 +409,7 @@ export function InlineStoryMatcher({
 
                   {/* Generated Custom Skill + Prompt Pack inside Story -> Visuals */}
                   {generated && (
-                    <div className="rounded-xl border border-[#EA580C]/40 bg-[#EA580C]/[0.07] p-4 space-y-3">
+                    <div className="rounded-xl border border-[#C2410C]/40 bg-[#C2410C]/[0.07] p-4 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
                           <Badge variant="success">AI Generated Pack</Badge>
@@ -426,7 +426,7 @@ export function InlineStoryMatcher({
                               "Custom Skill + Prompt pack"
                             )
                           }
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#EA580C] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#DC4F08] cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#C2410C] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#DC4F08] cursor-pointer"
                         >
                           {copiedKey === "sb-pack" ? (
                             <Check className="h-3 w-3" />
@@ -438,7 +438,7 @@ export function InlineStoryMatcher({
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div className="rounded-lg border border-border-subtle bg-[#07090B] p-3 space-y-2">
+                        <div className="rounded-lg border border-border-subtle bg-[#EFE2D3] p-3 space-y-2">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-[11px] font-semibold text-ink">
                               Custom Skill (Score {generated.skill.quality.overallScore}/100)
@@ -478,7 +478,7 @@ export function InlineStoryMatcher({
                           </pre>
                         </div>
 
-                        <div className="rounded-lg border border-border-subtle bg-[#07090B] p-3 space-y-2">
+                        <div className="rounded-lg border border-border-subtle bg-[#EFE2D3] p-3 space-y-2">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-[11px] font-semibold text-ink">
                               Custom Prompt
@@ -492,7 +492,7 @@ export function InlineStoryMatcher({
                                   "Custom prompt"
                                 )
                               }
-                              className="inline-flex items-center gap-1 text-[11px] text-[#FB923C] hover:underline cursor-pointer"
+                              className="inline-flex items-center gap-1 text-[11px] text-[#B83B07] hover:underline cursor-pointer"
                             >
                               <Copy className="h-3 w-3" />
                               Copy

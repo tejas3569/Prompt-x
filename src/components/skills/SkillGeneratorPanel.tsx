@@ -404,16 +404,16 @@ export function SkillGeneratorPanel({
         className="lg:col-span-5 lg:shadow-md lg:[contain:layout_style]"
       >
         <div className="p-5 space-y-3.5">
-          <div className="flex items-start gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5 text-[11px] text-ink-secondary leading-relaxed">
-            <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#EA580C] shadow-[0_0_8px_rgba(234,88,12,0.8)]" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-[#DECBB7] bg-[#EBDACA]/35 px-3 py-2.5 text-[11px] text-ink-secondary leading-relaxed">
+            <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C2410C] shadow-[0_0_8px_rgba(234,88,12,0.8)]" />
             <span>
               {mode === "generator" ? (
                 <>
-                  Enhanced in <strong className="text-[#F3F5F7]">Skillwick Engine</strong> first, then compiled into a complete <code>SKILL.md</code> pack.
+                  Enhanced in <strong className="text-ink">Skillwick Engine</strong> first, then compiled into a complete <code>SKILL.md</code> pack.
                 </>
               ) : (
                 <>
-                  Fill your structured fields below, click <em className="text-[#FDBA74]">Compile into SKILL.md</em>, then preview, score, or export.
+                  Fill your structured fields below, click <em className="text-[#9A3412]">Compile into SKILL.md</em>, then preview, score, or export.
                 </>
               )}
             </span>
@@ -437,7 +437,7 @@ export function SkillGeneratorPanel({
                       key={starter.label}
                       type="button"
                       onClick={() => setGoalPrompt(starter.prompt)}
-                      className="rounded-full border border-white/[0.09] bg-white/[0.03] px-2.5 py-0.5 text-[11px] text-ink-secondary hover:border-[#EA580C]/50 hover:bg-[#EA580C]/10 hover:text-[#FDBA74] transition-colors cursor-pointer"
+                      className="rounded-full border border-[#D2B9A0] bg-[#EBDACA]/45 px-2.5 py-0.5 text-[11px] text-ink-secondary hover:border-[#C2410C]/50 hover:bg-[#C2410C]/10 hover:text-[#9A3412] transition-colors cursor-pointer"
                     >
                       {starter.label}
                     </button>
@@ -479,7 +479,7 @@ export function SkillGeneratorPanel({
                   items={COMPLEXITY_ITEMS}
                   activeId={complexity}
                   onSelect={setComplexity}
-                  fill="#EA580C"
+                  fill="#C2410C"
                   radius={8}
                   className="rounded-xl border border-border-subtle bg-elevated/40 p-1"
                   itemsClassName="grid grid-cols-3 gap-1"
@@ -504,16 +504,16 @@ export function SkillGeneratorPanel({
                   onClick={() => setIncludeSupportingFiles((prev) => !prev)}
                   className={`flex h-5 w-10 shrink-0 items-center rounded-full p-0.5 transition-colors cursor-pointer ${
                     includeSupportingFiles
-                      ? "justify-end bg-[#EA580C]"
+                      ? "justify-end bg-[#C2410C]"
                       : "justify-start bg-surface border border-border-strong"
                   }`}
                 >
-                  <span className="h-4 w-4 rounded-full bg-[#07090B]" />
+                  <span className="h-4 w-4 rounded-full bg-[#EFE2D3]" />
                 </button>
               </div>
 
               {genError && (
-                <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-rose-300">
+                <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-[#9F1239]">
                   {genError}
                 </div>
               )}
@@ -663,7 +663,7 @@ export function SkillGeneratorPanel({
                   items={VIEW_MODE_ITEMS}
                   activeId={viewMode}
                   onSelect={setViewMode}
-                  fill="#EA580C"
+                  fill="#C2410C"
                   radius={8}
                   className="rounded-xl border border-border-subtle bg-elevated/50 p-1"
                   itemsClassName="flex items-center gap-1"
@@ -690,9 +690,9 @@ export function SkillGeneratorPanel({
               </div>
             </div>
           ) : !skillMd ? (
-            <div className="flex-1 flex flex-col justify-between gap-6 rounded-xl border border-dashed border-white/[0.12] bg-[#07090B]/55 p-6 sm:p-8">
+            <div className="flex-1 flex flex-col justify-between gap-6 rounded-xl border border-dashed border-[#C5AB92] bg-[#EFE2D3]/65 p-6 sm:p-8">
               <div className="flex-1 flex flex-col items-center justify-center text-center gap-5 py-6 sm:py-10">
-                <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#F59E0B]/35 bg-[#0E1216] px-10 py-6 sm:px-14 sm:py-8">
+                <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#F59E0B]/35 bg-[#FBF5EC] px-10 py-6 sm:px-14 sm:py-8">
                   <SkillwickBotAvatar
                     type="droid"
                     color="#F59E0B"
@@ -729,7 +729,7 @@ export function SkillGeneratorPanel({
               </div>
 
               <div className="space-y-3.5">
-                <div className="grid grid-cols-3 gap-4 border-y border-white/[0.08] py-3.5 text-left">
+                <div className="grid grid-cols-3 gap-4 border-y border-[#D6BFA8] py-3.5 text-left">
                   <div className="min-w-0 space-y-0.5">
                     <div className="text-[11px] text-ink-muted">Agent</div>
                     <div className="text-xs font-medium text-ink truncate">{targetAgent}</div>
@@ -757,13 +757,13 @@ export function SkillGeneratorPanel({
             <>
               <div className="space-y-4">
                 {generated?.enhancedPrompt && (
-                  <div className="rounded-xl border border-[#CC5500]/30 bg-[#CC5500]/5 overflow-hidden">
+                  <div className="rounded-xl border border-[#C2410C]/30 bg-[#C2410C]/5 overflow-hidden">
                     <button
                       type="button"
                       onClick={() => setShowEnhancedPrompt((prev) => !prev)}
-                      className="w-full px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-left hover:bg-[#CC5500]/10 transition-colors"
+                      className="w-full px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-left hover:bg-[#C2410C]/10 transition-colors"
                     >
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#CC5500] flex items-center gap-1.5">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#C2410C] flex items-center gap-1.5">
                         <Sparkles className="h-3.5 w-3.5 shrink-0" />
                         Prompt Enhanced via Skillwick Engine
                       </span>
@@ -785,7 +785,7 @@ export function SkillGeneratorPanel({
                       aria-hidden={!showEnhancedPrompt}
                     >
                       <div className="overflow-hidden">
-                        <div className="border-t border-[#EA580C]/20 px-3.5 py-3 text-xs text-ink-secondary whitespace-pre-wrap max-h-40 overflow-y-auto leading-relaxed">
+                        <div className="border-t border-[#C2410C]/20 px-3.5 py-3 text-xs text-ink-secondary whitespace-pre-wrap max-h-40 overflow-y-auto leading-relaxed">
                           {generated.enhancedPrompt}
                         </div>
                       </div>
@@ -866,7 +866,7 @@ export function SkillGeneratorPanel({
                           </div>
                           <div className="rounded-lg border border-border-subtle bg-surface p-3">
                             <div className="text-[11px] text-ink-muted">Safety</div>
-                            <div className="text-lg font-semibold text-[#6EE7B7] tabular-nums">
+                            <div className="text-lg font-semibold text-[#166534] tabular-nums">
                               {liveQuality?.dimensions.safetyHygiene ?? 100}%
                             </div>
                           </div>
@@ -894,12 +894,12 @@ export function SkillGeneratorPanel({
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-white/[0.07]">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-[#DECBB7]">
                 <div className="flex flex-wrap gap-2">
                   <Button
                     variant="outline"
                     size="sm"
-                    className="border-white/15 bg-white/[0.03] hover:border-[#EA580C]/50 hover:bg-[#EA580C]/10"
+                    className="border-[#C1A68C] bg-[#EBDACA]/45 hover:border-[#C2410C]/50 hover:bg-[#C2410C]/10"
                     onClick={() =>
                       downloadSkillMarkdownFile(name || "skillwick-skill", skillMd)
                     }
@@ -910,7 +910,7 @@ export function SkillGeneratorPanel({
                   <Button
                     variant="outline"
                     size="sm"
-                    className="border-white/15 bg-white/[0.03] hover:border-[#EA580C]/50 hover:bg-[#EA580C]/10"
+                    className="border-[#C1A68C] bg-[#EBDACA]/45 hover:border-[#C2410C]/50 hover:bg-[#C2410C]/10"
                     onClick={() =>
                       downloadSkillZipBundle({
                         name: name || "skillwick-skill",
