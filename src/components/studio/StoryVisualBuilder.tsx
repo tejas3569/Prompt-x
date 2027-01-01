@@ -398,18 +398,6 @@ export function StoryVisualBuilder({
         </div>
       </section>
 
-      {/* Built-in Skill + Prompt Matcher for Story -> Visuals */}
-      <InlineStoryMatcher
-        story={story}
-        outputType={outputType}
-        styleLabel={activeStyleLabel}
-        moodLabel={activeMoodLabel}
-        targetToolLabel={activeToolMeta.shortLabel}
-        aspectRatio={aspectRatio}
-        onUsePrompt={onSendToImprover}
-        onToast={onToast}
-      />
-
       {/* Main Split Builder */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         {/* LEFT PANEL */}
@@ -1089,6 +1077,18 @@ export function StoryVisualBuilder({
           </AnimatePresence>
         </section>
       </div>
+
+      {/* Matching Skills & Prompts placed at the bottom after creating visual prompts */}
+      <InlineStoryMatcher
+        story={story}
+        outputType={outputType}
+        styleLabel={activeStyleLabel}
+        moodLabel={activeMoodLabel}
+        targetToolLabel={activeToolMeta.shortLabel}
+        aspectRatio={aspectRatio}
+        onUsePrompt={onSendToImprover}
+        onToast={onToast}
+      />
     </div>
   );
 }

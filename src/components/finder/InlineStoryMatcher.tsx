@@ -186,10 +186,7 @@ export function InlineStoryMatcher({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-semibold text-ink">
-                Find Matching Skills &amp; Prompts
-              </span>
-              <span className="rounded-full bg-[#C2410C] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                New
+                Also find matching skills &amp; prompts
               </span>
             </div>
             <p className="text-xs text-ink-secondary line-clamp-1">
