@@ -12,6 +12,7 @@ import {
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { Reveal } from "@/components/motion/Reveal";
 import { SkillwickBotRoster } from "@/components/motion/SkillwickBotAvatar";
+import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
 import { TypewriterSplitText } from "@/components/ui/TypewriterText";
@@ -78,6 +79,12 @@ export default function AboutPage() {
             </Link>
           </LiquidMetalButton>
           <SkillwickBotRoster size={24} />
+          <SkillwickOrb
+            state="searching"
+            size={32}
+            color="#B83C0E"
+            label="About thinking orb"
+          />
         </div>
       </Reveal>
 

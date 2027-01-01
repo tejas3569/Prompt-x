@@ -7,6 +7,7 @@ import { ArrowRight, Film, Sparkles } from "lucide-react";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { Reveal } from "@/components/motion/Reveal";
 import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
+import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { useApp } from "@/components/providers/AppProviders";
 import { PromptLibraryPanel } from "@/components/studio/PromptLibraryPanel";
 import { buttonVariants } from "@/components/ui/Button";
@@ -44,6 +45,12 @@ export function PromptsPageClient() {
               size={30}
               state="default"
               label="Prompt library assistant"
+            />
+            <SkillwickOrb
+              state="searching"
+              size={32}
+              color="#B83C0E"
+              label="Prompt library thinking orb"
             />
             <TypewriterSplitText
               prefix="Prompt "

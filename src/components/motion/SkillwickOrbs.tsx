@@ -1,16 +1,26 @@
 "use client";
 
 import React from "react";
+import dynamic from "next/dynamic";
 import type { OrbSize, OrbState } from "thinking-orbs";
 import { cn } from "@/lib/utils/cn";
 
+const DynamicThinkingOrb = dynamic(
+  () => import("thinking-orbs").then((m) => m.ThinkingOrb),
+  { ssr: false }
+);
+
 /**
- * Quiet ink-dot progress indicator — replaces glowing sci-fi plasma orbs with a
- * calm, classic editorial writing cadence matching the stationery theme.
+ * Client-safe wrapper around libraries.dev's `thinking-orbs` (`ThinkingOrb`).
+ * Web equivalent of SwiftUI's `ThinkingOrbsKit` (`ThinkingOrb(state: .searching, size: .px64)`).
+ * Supports size=64, 32, and 20 with light-paper ink tinting and `paused` control.
  */
 export function SkillwickOrb({
-  size = 20,
+  state = "searching",
+  size = 64,
   color = "#B83C0E",
+  speed = 1,
+  paused = false,
   className,
   label,
 }: {
@@ -18,29 +28,23 @@ export function SkillwickOrb({
   size?: OrbSize;
   color?: string;
   speed?: number;
+  paused?: boolean;
   className?: string;
   label?: string;
 }) {
-  const dotSize = size >= 48 ? 7 : size >= 24 ? 5 : 4;
-
   return (
     <span
-      role="status"
-      aria-label={label ?? "Working"}
-      className={cn("inline-flex items-center justify-center gap-1 shrink-0", className)}
-      style={{ minWidth: Math.min(size, 28), height: Math.min(size, 28) }}
+      className={cn("relative inline-flex items-center justify-center shrink-0", className)}
+      style={{ width: size, height: size }}
     >
-      <span
-        className="rounded-full paper-dot-1"
-        style={{ width: dotSize, height: dotSize, backgroundColor: color }}
-      />
-      <span
-        className="rounded-full paper-dot-2"
-        style={{ width: dotSize, height: dotSize, backgroundColor: color }}
-      />
-      <span
-        className="rounded-full paper-dot-3"
-        style={{ width: dotSize, height: dotSize, backgroundColor: color }}
+      <DynamicThinkingOrb
+        state={state}
+        size={size}
+        theme="light"
+        color={color}
+        speed={speed}
+        paused={paused}
+        aria-label={label ?? "AI thinking orb"}
       />
     </span>
   );

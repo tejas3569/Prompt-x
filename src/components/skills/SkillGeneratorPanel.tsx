@@ -670,6 +670,7 @@ export function SkillGeneratorPanel({
                 state="weaving"
                 size={64}
                 color="#EA580C"
+                paused={paused}
                 label="Compiling SKILL.md"
               />
               <div className="space-y-1">
@@ -685,15 +686,24 @@ export function SkillGeneratorPanel({
             <div className="flex-1 flex flex-col justify-between gap-6 rounded-xl border border-dashed border-[#C5AB92] bg-[#EFE2D3]/65 p-6 sm:p-8">
               <div className="flex-1 flex flex-col items-center justify-center text-center gap-5 py-6 sm:py-10">
                 <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#F59E0B]/35 bg-[#FBF5EC] px-10 py-6 sm:px-14 sm:py-8">
-                  <SkillwickBotAvatar
-                    type="droid"
-                    color="#F59E0B"
-                    size={44}
-                    state="default"
-                    headphones
-                    paused={paused}
-                    label="Skill builder bot ready"
-                  />
+                  <div className="flex items-center gap-3">
+                    <SkillwickBotAvatar
+                      type="droid"
+                      color="#F59E0B"
+                      size={44}
+                      state="default"
+                      headphones
+                      paused={paused}
+                      label="Skill builder bot ready"
+                    />
+                    <SkillwickOrb
+                      state="weaving"
+                      size={32}
+                      color="#C2410C"
+                      paused={paused}
+                      label="Skill builder thinking orb"
+                    />
+                  </div>
                   <span className="font-mono text-[11px] font-medium text-ink-secondary">
                     {mode === "generator" ? "AI Skill Builder" : "Manual SKILL.md"}
                   </span>

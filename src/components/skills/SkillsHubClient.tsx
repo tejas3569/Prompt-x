@@ -82,6 +82,7 @@ import {
   SkillwickBotAvatar,
   SkillwickBotRoster,
 } from "@/components/motion/SkillwickBotAvatar";
+import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { Badge } from "@/components/ui/Badge";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/FormControls";
@@ -1103,6 +1104,12 @@ export function SkillsHubClient({
                   </p>
                   <div className="flex flex-wrap items-center gap-3 pt-1">
                     <SkillwickBotRoster busy={discoverLoading} size={26} />
+                    <SkillwickOrb
+                      state="searching"
+                      size={32}
+                      color="#B83C0E"
+                      label="Skills Hub searching orb"
+                    />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 sm:flex sm:flex-col items-stretch sm:w-[172px] gap-2.5 shrink-0">

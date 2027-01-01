@@ -692,6 +692,7 @@ export function SkillToolsPanel({
                   state="searching"
                   size={64}
                   color="#EA580C"
+                  paused={paused}
                   label="Running Skillwick AI diagnostic"
                 />
                 <div className="space-y-1">
@@ -963,14 +964,23 @@ export function SkillToolsPanel({
 
                 <div className="flex-1 flex flex-col items-center justify-center text-center gap-5 py-4 sm:py-8">
                   <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#0369A1]/30 bg-[#FBF5EC] px-10 py-6 sm:px-14 sm:py-8">
-                    <SkillwickBotAvatar
-                      type="mech"
-                      color="#38BDF8"
-                      size={44}
-                      state="default"
-                      paused={paused}
-                      label="Skill diagnostics bot ready"
-                    />
+                    <div className="flex items-center gap-3">
+                      <SkillwickBotAvatar
+                        type="mech"
+                        color="#38BDF8"
+                        size={44}
+                        state="default"
+                        paused={paused}
+                        label="Skill diagnostics bot ready"
+                      />
+                      <SkillwickOrb
+                        state="searching"
+                        size={32}
+                        color="#0369A1"
+                        paused={paused}
+                        label="Diagnostics thinking orb"
+                      />
+                    </div>
                     <span className="font-mono text-[11px] font-medium text-ink-secondary">
                       {activeToolMeta.label}
                     </span>

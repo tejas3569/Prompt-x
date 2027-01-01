@@ -1185,14 +1185,22 @@ export function PromptStudio() {
               >
                 <div className="flex-1 flex flex-col items-center justify-center text-center gap-5 py-6 sm:py-10">
                   <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#C2410C]/35 bg-[#FBF5EC] px-10 py-6 sm:px-14 sm:py-8">
-                    <SkillwickBotAvatar
-                      type="clover"
-                      color="#EA580C"
-                      size={44}
-                      state="default"
-                      glasses="round"
-                      label="Prompt Studio assistant ready"
-                    />
+                    <div className="flex items-center gap-3">
+                      <SkillwickBotAvatar
+                        type="clover"
+                        color="#EA580C"
+                        size={44}
+                        state="default"
+                        glasses="round"
+                        label="Prompt Studio assistant ready"
+                      />
+                      <SkillwickOrb
+                        state="composing"
+                        size={32}
+                        color="#B83C0E"
+                        label="Prompt Studio thinking orb"
+                      />
+                    </div>
                     <span className="font-mono text-[11px] font-medium text-ink-secondary">
                       {workflowType === "improve" ? "Improve Draft Mode" : "New Idea Mode"}
                     </span>

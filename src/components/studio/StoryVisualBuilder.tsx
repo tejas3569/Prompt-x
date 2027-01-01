@@ -818,14 +818,22 @@ export function StoryVisualBuilder({
                         framePreviewClass
                       )}
                     >
-                      <SkillwickBotAvatar
-                        type={isImage ? "clover" : "mech"}
-                        color={isImage ? "#EA580C" : "#F43F5E"}
-                        size={34}
-                        state="default"
-                        glasses="round"
-                        label={isImage ? "Image studio agent ready" : "Video studio agent ready"}
-                      />
+                      <div className="flex items-center gap-2.5">
+                        <SkillwickBotAvatar
+                          type={isImage ? "clover" : "mech"}
+                          color={isImage ? "#EA580C" : "#F43F5E"}
+                          size={34}
+                          state="default"
+                          glasses="round"
+                          label={isImage ? "Image studio agent ready" : "Video studio agent ready"}
+                        />
+                        <SkillwickOrb
+                          state="shaping"
+                          size={32}
+                          color={isImage ? "#B83C0E" : "#BE123C"}
+                          label={isImage ? "Image studio thinking orb" : "Video studio thinking orb"}
+                        />
+                      </div>
                       <div className="font-mono text-[11px] font-semibold text-ink">
                         {activeAspectMeta.label} · {activeAspectMeta.useCase}
                       </div>

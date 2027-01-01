@@ -19,6 +19,7 @@ import {
   RevealStagger,
 } from "@/components/motion/Reveal";
 import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
+import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { useApp } from "@/components/providers/AppProviders";
 import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import { buttonVariants } from "@/components/ui/Button";
@@ -419,6 +420,12 @@ export function WebsiteExplorerSection() {
               <span className="text-[11px] font-mono text-ink-muted">
                 Guest ready
               </span>
+              <SkillwickOrb
+                state="searching"
+                size={20}
+                color="#B83C0E"
+                label="Panel explorer thinking orb"
+              />
               <SkillwickBotAvatar
                 key={overview.id}
                 type={overview.botType}

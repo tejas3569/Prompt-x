@@ -2,12 +2,15 @@
 
 import React from "react";
 import type { BotAvatarGlasses, BotAvatarType } from "bot-avatars";
+import type { OrbState } from "thinking-orbs";
 import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
+import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { cn } from "@/lib/utils/cn";
 
 export function BotEmptyPanel({
   botType = "clover",
   botColor = "#EA580C",
+  orbState = "searching",
   glasses = "none",
   headphones = false,
   botLabel,
@@ -22,6 +25,7 @@ export function BotEmptyPanel({
 }: {
   botType?: BotAvatarType;
   botColor?: string;
+  orbState?: OrbState;
   glasses?: BotAvatarGlasses;
   headphones?: boolean;
   botLabel: string;
@@ -45,6 +49,17 @@ export function BotEmptyPanel({
             ? "border-[#166534]/30"
             : "border-[#C2410C]/30";
 
+  const orbColor =
+    botColor === "#38BDF8"
+      ? "#0369A1"
+      : botColor === "#F59E0B"
+        ? "#925107"
+        : botColor === "#F43F5E"
+          ? "#9F1239"
+          : botColor === "#34D399"
+            ? "#166534"
+            : "#B83C0E";
+
   return (
     <div
       className={cn(
@@ -66,15 +81,23 @@ export function BotEmptyPanel({
             compact ? "px-7 py-4" : "px-10 py-6 sm:px-14 sm:py-8"
           )}
         >
-          <SkillwickBotAvatar
-            type={botType}
-            color={botColor}
-            size={compact ? 38 : 44}
-            state="default"
-            glasses={glasses}
-            headphones={headphones}
-            label={botLabel}
-          />
+          <div className="flex items-center gap-3">
+            <SkillwickBotAvatar
+              type={botType}
+              color={botColor}
+              size={compact ? 38 : 44}
+              state="default"
+              glasses={glasses}
+              headphones={headphones}
+              label={botLabel}
+            />
+            <SkillwickOrb
+              state={orbState}
+              size={32}
+              color={orbColor}
+              label={`${botLabel} thinking orb`}
+            />
+          </div>
           {frameCaption && (
             <span className="font-mono text-[11px] font-medium text-ink-secondary">
               {frameCaption}

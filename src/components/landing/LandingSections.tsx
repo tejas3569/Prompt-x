@@ -153,6 +153,12 @@ export function HeroPromptLauncher() {
               <span className="text-[11px] font-mono text-ink-muted">
                 mode: {mode}
               </span>
+              <SkillwickOrb
+                state={loading ? "working" : "searching"}
+                size={20}
+                color="#B83C0E"
+                label="Quick prompt thinking orb"
+              />
               <SkillwickBotAvatar
                 type="clover"
                 color="#EA580C"
@@ -714,8 +720,14 @@ export function FAQSection() {
           }
         >
           <div className="p-8 sm:p-10 text-center">
-            <div className="mb-4 flex justify-center">
+            <div className="mb-4 flex items-center justify-center gap-3">
               <SkillwickBotRoster size={26} />
+              <SkillwickOrb
+                state="searching"
+                size={32}
+                color="#B83C0E"
+                label="Get started thinking orb"
+              />
             </div>
             <h3 className="text-[1.3rem] sm:text-2xl font-bold text-ink leading-[1.28]">
               <TypewriterSplitText

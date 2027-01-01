@@ -11,6 +11,7 @@ import {
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
 import { Reveal } from "@/components/motion/Reveal";
 import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
+import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
 import { TypewriterSplitText } from "@/components/ui/TypewriterText";
@@ -59,6 +60,12 @@ export default function DocsPage() {
             size={34}
             state="default"
             label="Documentation assistant"
+          />
+          <SkillwickOrb
+            state="searching"
+            size={32}
+            color="#0369A1"
+            label="Docs thinking orb"
           />
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-ink">
             <TypewriterSplitText
