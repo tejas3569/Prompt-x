@@ -330,21 +330,20 @@ p {
   position: absolute;
   top: 0;
   right: 0;
-  width: 0;
-  height: 0;
-  border-style: solid;
-  border-width: 0 12px 12px 0;
-  border-color: transparent var(--bg-canvas) transparent transparent;
+  width: 14px;
+  height: 14px;
+  background: linear-gradient(225deg, var(--bg-canvas) 48%, #c9b59b 49%, #efe5d5 53%);
   box-shadow: -1px 1px 2px rgba(46, 30, 16, 0.14);
-  background: linear-gradient(225deg, transparent 50%, #e5d7c2 50%);
-  transition: border-width 240ms var(--ease-paper), box-shadow 240ms var(--ease-paper);
+  transform-origin: top right;
+  transform: scale(0.86);
+  transition: transform 240ms var(--ease-paper), box-shadow 240ms var(--ease-paper);
   pointer-events: none;
   z-index: 15;
 }
 
 .paper-fold:hover::after,
 .paper-fold:focus-within::after {
-  border-width: 0 17px 17px 0;
+  transform: scale(1.22);
   box-shadow: -2px 2px 4px rgba(46, 30, 16, 0.18);
 }
 

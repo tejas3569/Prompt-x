@@ -166,9 +166,11 @@ function readSkillToolsDraft(): SkillToolsDraft | null {
 export function SkillToolsPanel({
   savedSkills,
   existingNames,
+  paused = false,
 }: {
   savedSkills: SkillwickSkill[];
   existingNames: string[];
+  paused?: boolean;
 }) {
   const { toast } = useApp();
   const [saved] = useState<SkillToolsDraft | null>(() => readSkillToolsDraft());
@@ -237,27 +239,30 @@ export function SkillToolsPanel({
   };
 
   useEffect(() => {
-    try {
-      const draft: SkillToolsDraft = {
-        activeTool,
-        selectedSkillId,
-        skillName,
-        skillMd,
-        targetAgent,
-        improveFocus,
-        nameTopic,
-        category,
-        targetLanguage,
-        qualityResult,
-        compatResult,
-        improvedResult,
-        nameSuggestions,
-        translatedMd,
-      };
-      window.sessionStorage.setItem(SKILL_TOOLS_STORAGE_KEY, JSON.stringify(draft));
-    } catch {
-      // Ignore storage quota errors
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        const draft: SkillToolsDraft = {
+          activeTool,
+          selectedSkillId,
+          skillName,
+          skillMd,
+          targetAgent,
+          improveFocus,
+          nameTopic,
+          category,
+          targetLanguage,
+          qualityResult,
+          compatResult,
+          improvedResult,
+          nameSuggestions,
+          translatedMd,
+        };
+        window.sessionStorage.setItem(SKILL_TOOLS_STORAGE_KEY, JSON.stringify(draft));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }, 300);
+    return () => window.clearTimeout(timer);
   }, [
     activeTool,
     selectedSkillId,
@@ -670,6 +675,7 @@ export function SkillToolsPanel({
               color="#38BDF8"
               size={26}
               state={loading ? "working" : "default"}
+              paused={paused}
               label={loading ? "Diagnostics agent working" : "Diagnostics agent ready"}
             />
           }
@@ -967,6 +973,7 @@ export function SkillToolsPanel({
                       color="#38BDF8"
                       size={44}
                       state="default"
+                      paused={paused}
                       label="Skill diagnostics bot ready"
                     />
                     <span className="font-mono text-[11px] font-medium text-ink-secondary">

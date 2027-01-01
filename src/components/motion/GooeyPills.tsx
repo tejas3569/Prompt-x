@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useId, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { cn } from "@/lib/utils/cn";
 
 export interface GooeyPillItem<T extends string = string> {
@@ -21,14 +21,15 @@ interface PillRect {
 
 const LEAD_SPRING = { stiffness: 250, damping: 26, mass: 0.9 };
 const TRAIL_SPRING = { stiffness: 125, damping: 17, mass: 1.05 };
+const BLOB_BASE_W = 100;
+const BLOB_BASE_H = 40;
 
 /**
- * Silky dual-blob SVG metaball liquid-bubble pill selector.
- * - Lead blob glides smoothly with a soft spring to the active button's exact box.
- * - Trailing droplet lags slightly behind and bridges through an SVG gooey filter
- *   (`feGaussianBlur` + `feColorMatrix`), forming a genuine liquid ink bubble on EVERY
- *   selection starting from click #1 — including diagonally across wrapped multi-row bars.
- * - Uses `filterUnits="userSpaceOnUse"` with generous bounds so the bubble never clips.
+ * Dual-blob SVG metaball liquid-bubble pill selector.
+ * - Uses pure GPU `transform: translate3d + scale` during flight (zero layout thrash).
+ * - Mounts the SVG gooey filter (`feGaussianBlur` + `feColorMatrix`) ONLY while moving
+ *   (`isMoving === true`). At rest and while scrolling, renders one crisp pixel-exact pill
+ *   with matching CSS shadow (zero idle GPU blur cost, identical look).
  */
 export function GooeyPills<T extends string>({
   items,
@@ -58,8 +59,11 @@ export function GooeyPills<T extends string>({
   const trackRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<Record<string, HTMLElement | null>>({});
   const initializedRef = useRef(false);
+  const settleTimerRef = useRef<number>(0);
   const lastTrackSizeRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
   const [hasRect, setHasRect] = useState(false);
+  const [isMoving, setIsMoving] = useState(false);
+  const [activeRect, setActiveRect] = useState<PillRect>({ x: 0, y: 0, w: 0, h: 0 });
   const [trackSize, setTrackSize] = useState<{ w: number; h: number }>({ w: 400, h: 80 });
 
   // Lead bubble motion values
@@ -78,6 +82,21 @@ export function GooeyPills<T extends string>({
   const trailY = useSpring(ly, TRAIL_SPRING);
   const trailW = useSpring(lw, TRAIL_SPRING);
   const trailH = useSpring(lh, TRAIL_SPRING);
+
+  const leadTransform = useTransform(
+    [leadX, leadY, leadW, leadH],
+    ([x, y, w, h]: number[]) =>
+      `translate3d(${x}px, ${y}px, 0) scale(${Math.max(0.01, w / BLOB_BASE_W)}, ${Math.max(0.01, h / BLOB_BASE_H)})`
+  );
+  const trailTransform = useTransform(
+    [trailX, trailY, trailW, trailH],
+    ([x, y, w, h]: number[]) =>
+      `translate3d(${x}px, ${y}px, 0) scale(${Math.max(0.01, w / BLOB_BASE_W)}, ${Math.max(0.01, h / BLOB_BASE_H)})`
+  );
+
+  useEffect(() => {
+    return () => window.clearTimeout(settleTimerRef.current);
+  }, []);
 
   const itemsKey = items.map((item) => item.id).join("\0");
 
@@ -105,6 +124,12 @@ export function GooeyPills<T extends string>({
         h: el.offsetHeight,
       };
 
+      setActiveRect((prev) =>
+        prev.x === next.x && prev.y === next.y && prev.w === next.w && prev.h === next.h
+          ? prev
+          : next
+      );
+
       if (!initializedRef.current || snap) {
         initializedRef.current = true;
         lx.jump(next.x);
@@ -119,11 +144,18 @@ export function GooeyPills<T extends string>({
         trailY.jump(next.y);
         trailW.jump(next.w);
         trailH.jump(next.h);
+        window.clearTimeout(settleTimerRef.current);
+        setIsMoving(false);
       } else {
         lx.set(next.x);
         ly.set(next.y);
         lw.set(next.w);
         lh.set(next.h);
+        window.clearTimeout(settleTimerRef.current);
+        setIsMoving(true);
+        settleTimerRef.current = window.setTimeout(() => {
+          setIsMoving(false);
+        }, 720);
       }
       setHasRect(true);
     };
@@ -155,72 +187,86 @@ export function GooeyPills<T extends string>({
   return (
     <div className={className}>
       <div ref={trackRef} className={cn("relative isolate", itemsClassName)}>
-        {/* Per-instance SVG metaball gooey filter with generous userSpace bounds (zero clipping) */}
-        <svg
-          aria-hidden="true"
-          width="0"
-          height="0"
-          className="pointer-events-none absolute"
-          style={{ position: "absolute", width: 0, height: 0, overflow: "hidden" }}
-        >
-          <defs>
-            <filter
-              id={filterId}
-              filterUnits="userSpaceOnUse"
-              x={-pad}
-              y={-pad}
-              width={trackSize.w + pad * 2}
-              height={trackSize.h + pad * 2}
-            >
-              <feGaussianBlur in="SourceGraphic" stdDeviation="5.5" result="blur" />
-              <feColorMatrix
-                in="blur"
-                mode="matrix"
-                values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
-                result="goo"
-              />
-              <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-            </filter>
-          </defs>
-        </svg>
-
-        {/* Liquid bubble layer (two spring blobs merged into one organic droplet) */}
-        {hasRect && (
-          <div
+        {/* Mount SVG metaball filter ONLY while bubble is actively moving */}
+        {isMoving && (
+          <svg
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 overflow-visible"
-            style={{
-              filter: `url(#${filterId}) drop-shadow(0 1.5px 0 rgba(122,37,7,0.68)) drop-shadow(0 6px 12px rgba(46,30,16,0.22))`,
-            }}
+            width="0"
+            height="0"
+            className="pointer-events-none absolute"
+            style={{ position: "absolute", width: 0, height: 0, overflow: "hidden" }}
           >
-            {/* Trailing ink droplet — lags behind to stretch a genuine liquid neck */}
-            <motion.span
-              className="absolute left-0 top-0"
-              style={{
-                x: trailX,
-                y: trailY,
-                width: trailW,
-                height: trailH,
-                backgroundColor: fill,
-                borderRadius: radius,
-                willChange: "transform, width, height",
-              }}
-            />
-            {/* Lead bubble body — glides smoothly into the active pill */}
-            <motion.span
-              className="absolute left-0 top-0"
-              style={{
-                x: leadX,
-                y: leadY,
-                width: leadW,
-                height: leadH,
-                backgroundColor: fill,
-                borderRadius: radius,
-                willChange: "transform, width, height",
-              }}
-            />
-          </div>
+            <defs>
+              <filter
+                id={filterId}
+                filterUnits="userSpaceOnUse"
+                x={-pad}
+                y={-pad}
+                width={trackSize.w + pad * 2}
+                height={trackSize.h + pad * 2}
+              >
+                <feGaussianBlur in="SourceGraphic" stdDeviation="5.5" result="blur" />
+                <feColorMatrix
+                  in="blur"
+                  mode="matrix"
+                  values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
+                  result="goo"
+                />
+                <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+              </filter>
+            </defs>
+          </svg>
         )}
+
+        {/* Liquid bubble layer (SVG gooey filter while moving; crisp zero-cost pill at rest) */}
+        {hasRect &&
+          (isMoving ? (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-0 overflow-visible"
+              style={{
+                filter: `url(#${filterId}) drop-shadow(0 1.5px 0 rgba(122,37,7,0.68)) drop-shadow(0 6px 12px rgba(46,30,16,0.22))`,
+              }}
+            >
+              <motion.span
+                className="absolute left-0 top-0"
+                style={{
+                  width: BLOB_BASE_W,
+                  height: BLOB_BASE_H,
+                  transformOrigin: "0 0",
+                  transform: trailTransform,
+                  backgroundColor: fill,
+                  borderRadius: radius,
+                  willChange: "transform",
+                }}
+              />
+              <motion.span
+                className="absolute left-0 top-0"
+                style={{
+                  width: BLOB_BASE_W,
+                  height: BLOB_BASE_H,
+                  transformOrigin: "0 0",
+                  transform: leadTransform,
+                  backgroundColor: fill,
+                  borderRadius: radius,
+                  willChange: "transform",
+                }}
+              />
+            </div>
+          ) : (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-0 z-0"
+              style={{
+                width: activeRect.w,
+                height: activeRect.h,
+                transform: `translate3d(${activeRect.x}px, ${activeRect.y}px, 0)`,
+                backgroundColor: fill,
+                borderRadius: radius,
+                boxShadow: "0 1.5px 0 rgba(122,37,7,0.68), 0 6px 12px rgba(46,30,16,0.22)",
+              }}
+            />
+          ))}
 
         {items.map((item) => {
           const active = item.id === activeId;

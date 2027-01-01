@@ -129,10 +129,12 @@ export function SkillGeneratorPanel({
   mode,
   existingNames,
   onSaved,
+  paused = false,
 }: {
   mode: "generator" | "create";
   existingNames: string[];
   onSaved: () => Promise<void> | void;
+  paused?: boolean;
 }) {
   const { user, toast } = useApp();
   const storageKey = `skillwick:skill-draft:${mode}:v1`;
@@ -204,27 +206,30 @@ export function SkillGeneratorPanel({
   };
 
   useEffect(() => {
-    try {
-      const draft: SkillGeneratorDraft = {
-        goalPrompt,
-        targetAgent,
-        category,
-        complexity,
-        includeSupportingFiles,
-        generated,
-        name,
-        description,
-        triggersText,
-        instructionsText,
-        workflowsText,
-        examplesText,
-        skillMd,
-        viewMode,
-      };
-      window.sessionStorage.setItem(storageKey, JSON.stringify(draft));
-    } catch {
-      // Ignore storage quota errors
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        const draft: SkillGeneratorDraft = {
+          goalPrompt,
+          targetAgent,
+          category,
+          complexity,
+          includeSupportingFiles,
+          generated,
+          name,
+          description,
+          triggersText,
+          instructionsText,
+          workflowsText,
+          examplesText,
+          skillMd,
+          viewMode,
+        };
+        window.sessionStorage.setItem(storageKey, JSON.stringify(draft));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }, 300);
+    return () => window.clearTimeout(timer);
   }, [
     storageKey,
     goalPrompt,
@@ -647,6 +652,7 @@ export function SkillGeneratorPanel({
             size={26}
             state={generating ? "working" : "default"}
             headphones
+            paused={paused}
             label={generating ? "Skill builder agent working" : "Skill builder agent ready"}
           />
         }
@@ -699,6 +705,7 @@ export function SkillGeneratorPanel({
                     size={44}
                     state="default"
                     headphones
+                    paused={paused}
                     label="Skill builder bot ready"
                   />
                   <span className="font-mono text-[11px] font-medium text-ink-secondary">

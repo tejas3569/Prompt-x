@@ -39,6 +39,17 @@ function seedFromKey(key: string): number {
   return ((h >>> 0) % 1000) / 1000;
 }
 
+function quantizePoseKey(pose: BotAvatarSim["pose"]): string {
+  const q = (v: number, step: number) => Math.round(v / step);
+  return (
+    `${q(pose.yaw, 0.025)}|${q(pose.pitch, 0.025)}|${q(pose.roll, 0.025)}|` +
+    `${q(pose.x, 0.6)}|${q(pose.y, 0.6)}|${q(pose.sx, 0.02)}|${q(pose.sy, 0.02)}|` +
+    `${q(pose.eyeOpen, 0.06)}|${q(pose.blinkL, 0.06)}|${q(pose.blinkR, 0.06)}|` +
+    `${q(pose.lookX, 0.08)}|${q(pose.lookY, 0.08)}|${q(pose.laugh, 0.06)}|` +
+    `${q(pose.whirl, 0.06)}|${q(pose.whirlAngle, 0.12)}`
+  );
+}
+
 /**
  * Client-safe wrapper around libraries.dev's `bot-avatars` powered by its public
  * simulation & renderer (`BotAvatarSim` + `drawBotAvatarFrame`) on Skillwick's
@@ -80,12 +91,17 @@ export function SkillwickBotAvatar({
   const inViewRef = useRef(true);
   const initialStateRef = useRef(state);
   const stateRef = useRef(state);
+  const pausedRef = useRef(paused);
 
   // Sync live state changes (default <-> working <-> sleeping) without resetting simulation
   useEffect(() => {
     stateRef.current = state;
     simRef.current?.setState(state);
   }, [state]);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -158,8 +174,55 @@ export function SkillwickBotAvatar({
       drawBotAvatarFrame(ctx, size, sim.pose, drawCfg);
     };
 
+    // Small per-instance LRU cache of rendered fabric frames (only ~6-15KB each)
+    // so repeating idle breathing angles blit in ~0.02ms instead of re-running 20 conic slices.
+    const MAX_FRAME_CACHE = size <= 48 ? 40 : 0;
+    const frameCache = new Map<string, HTMLCanvasElement>();
+    const blitCachedOrRender = (sig: string, stillNow: boolean) => {
+      const nextDpr = Math.min(maxDpr, window.devicePixelRatio || 1);
+      if (nextDpr !== lastDpr) {
+        frameCache.clear();
+        lastDpr = nextDpr;
+      }
+      if (MAX_FRAME_CACHE > 0 && !stillNow) {
+        const hit = frameCache.get(sig);
+        if (hit) {
+          frameCache.delete(sig);
+          frameCache.set(sig, hit);
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(hit, 0, 0);
+          return;
+        }
+      }
+      renderFrame(stillNow);
+      if (MAX_FRAME_CACHE > 0 && canvas.width > 0 && canvas.height > 0) {
+        let copy: HTMLCanvasElement;
+        if (frameCache.size >= MAX_FRAME_CACHE) {
+          const oldestKey = frameCache.keys().next().value;
+          copy = oldestKey !== undefined ? frameCache.get(oldestKey)! : document.createElement("canvas");
+          if (oldestKey !== undefined) frameCache.delete(oldestKey);
+        } else {
+          copy = document.createElement("canvas");
+        }
+        if (copy.width !== canvas.width || copy.height !== canvas.height) {
+          copy.width = canvas.width;
+          copy.height = canvas.height;
+        }
+        const cctx = copy.getContext("2d");
+        if (cctx) {
+          cctx.setTransform(1, 0, 0, 1, 0, 0);
+          cctx.clearRect(0, 0, copy.width, copy.height);
+          cctx.drawImage(canvas, 0, 0);
+          frameCache.set(sig, copy);
+        }
+      }
+    };
+
     // Draw first frame immediately with `still: true` so the material bakes synchronously
-    renderFrame(true);
+    let lastDpr = dpr;
+    let lastPoseSig = quantizePoseKey(sim.pose);
+    blitCachedOrRender(lastPoseSig, true);
 
     let cachedRect: DOMRect | null = null;
     let rectDirty = true;
@@ -184,9 +247,7 @@ export function SkillwickBotAvatar({
 
     const unsubScroll = subscribeScroll(({ scrolling: activeScroll }) => {
       markRectDirty();
-      if (isFinePointer && window.innerWidth >= 1024) {
-        scrolling = activeScroll;
-      }
+      scrolling = activeScroll;
     });
     const resizeObs =
       typeof ResizeObserver !== "undefined"
@@ -196,7 +257,7 @@ export function SkillwickBotAvatar({
 
     let lastActiveMs = 0;
     const handlePointerMove = (e: PointerEvent) => {
-      if (!interactive || paused || !inViewRef.current || scrolling) return;
+      if (!interactive || pausedRef.current || !inViewRef.current || scrolling) return;
       pendingPointer = { x: e.clientX, y: e.clientY };
       lastActiveMs = performance.now();
     };
@@ -239,17 +300,23 @@ export function SkillwickBotAvatar({
 
     let stepAccum = isFinePointer ? -(seedFromKey(`${type}-${resolvedColor}`) * 0.032) : 0;
     const unsubRaf = subscribeRaf((now, dt) => {
-      if (paused || !inViewRef.current || !isPageVisible()) return;
-      if (isFinePointer && scrolling) return;
+      if (pausedRef.current || !inViewRef.current || !isPageVisible() || scrolling) return;
       flushPointer();
       stepAccum += dt;
-      const isHot = stateRef.current !== "default" || now - lastActiveMs < 650;
-      const minStep = isHot ? 0.025 : isFinePointer ? 0.05 : 0.036;
+      const isHot = stateRef.current !== "default" || now - lastActiveMs < 650 || sim.pose.whirl > 0.02;
+      const minStep = isHot ? 0.028 : 0.095;
       if (stepAccum < minStep) return;
       const elapsed = Math.min(0.05, stepAccum);
       stepAccum = 0;
       sim.update(elapsed);
-      renderFrame(false);
+      const nextSig = quantizePoseKey(sim.pose);
+      if (!isHot && nextSig === lastPoseSig) return;
+      if (dpr !== lastDpr) {
+        frameCache.clear();
+        lastDpr = dpr;
+      }
+      lastPoseSig = nextSig;
+      blitCachedOrRender(nextSig, false);
     });
 
     return () => {
@@ -257,13 +324,14 @@ export function SkillwickBotAvatar({
       unsubScroll();
       resizeObs?.disconnect();
       observer?.disconnect();
+      frameCache.clear();
       if (interactive && isFinePointer) {
         window.removeEventListener("pointermove", handlePointerMove);
         document.removeEventListener("pointerleave", handlePointerLeave);
       }
       simRef.current = null;
     };
-  }, [color, face, glasses, hat, headphones, interactive, paused, shading, size, type]);
+  }, [color, face, glasses, hat, headphones, interactive, shading, size, type]);
 
   const canvasCssSize = Math.round(size * BOT_AVATAR_OVERSCAN);
   const offset = -((canvasCssSize - size) / 2);
@@ -391,25 +459,89 @@ function DesktopBotAvatarStage({
 
     const botCss = Math.round(size * BOT_AVATAR_OVERSCAN);
     const botBacking = Math.round(botCss * dpr);
-    const scratch = document.createElement("canvas");
-    scratch.width = botBacking;
-    scratch.height = botBacking;
-    const scratchCtx = scratch.getContext("2d");
-    if (!scratchCtx) return;
+    const MAX_STAGE_CACHE = 40;
+    const cachedEntries = entries.map((e) => {
+      const buf = document.createElement("canvas");
+      buf.width = botBacking;
+      buf.height = botBacking;
+      const bctx = buf.getContext("2d");
+      return {
+        ...e,
+        buf,
+        bctx,
+        lastSig: "",
+        frameCache: new Map<string, HTMLCanvasElement>(),
+      };
+    });
+    let roundRobin = 0;
 
-    const drawAll = (stillNow: boolean) => {
+    const drawAll = (stillNow: boolean, forceAll: boolean, maxNewRenders: number) => {
+      let anyUpdated = forceAll;
+      let newRenders = 0;
+      const count = cachedEntries.length;
+      for (let step = 0; step < count; step++) {
+        const idx = (roundRobin + step) % count;
+        const e = cachedEntries[idx];
+        if (!e.bctx) continue;
+        const nextSig = quantizePoseKey(e.sim.pose);
+        if (!forceAll && nextSig === e.lastSig) continue;
+
+        if (!stillNow) {
+          const hit = e.frameCache.get(nextSig);
+          if (hit) {
+            e.frameCache.delete(nextSig);
+            e.frameCache.set(nextSig, hit);
+            e.bctx.setTransform(1, 0, 0, 1, 0, 0);
+            e.bctx.clearRect(0, 0, botBacking, botBacking);
+            e.bctx.drawImage(hit, 0, 0);
+            e.lastSig = nextSig;
+            anyUpdated = true;
+            continue;
+          }
+        }
+
+        if (!forceAll && newRenders >= maxNewRenders) continue;
+        newRenders += 1;
+        roundRobin = (idx + 1) % count;
+        e.lastSig = nextSig;
+        anyUpdated = true;
+        e.bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        e.bctx.clearRect(0, 0, botCss, botCss);
+        e.drawCfg.still = stillNow;
+        drawBotAvatarFrame(e.bctx, size, e.sim.pose, e.drawCfg);
+
+        let snap: HTMLCanvasElement;
+        if (e.frameCache.size >= MAX_STAGE_CACHE) {
+          const oldestKey = e.frameCache.keys().next().value;
+          snap =
+            oldestKey !== undefined
+              ? e.frameCache.get(oldestKey)!
+              : document.createElement("canvas");
+          if (oldestKey !== undefined) e.frameCache.delete(oldestKey);
+        } else {
+          snap = document.createElement("canvas");
+        }
+        if (snap.width !== botBacking || snap.height !== botBacking) {
+          snap.width = botBacking;
+          snap.height = botBacking;
+        }
+        const sctx = snap.getContext("2d");
+        if (sctx) {
+          sctx.setTransform(1, 0, 0, 1, 0, 0);
+          sctx.clearRect(0, 0, botBacking, botBacking);
+          sctx.drawImage(e.buf, 0, 0);
+          e.frameCache.set(nextSig, snap);
+        }
+      }
+      if (!anyUpdated) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, canvasW, canvasH);
-      for (const e of entries) {
-        scratchCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        scratchCtx.clearRect(0, 0, botCss, botCss);
-        e.drawCfg.still = stillNow;
-        drawBotAvatarFrame(scratchCtx, size, e.sim.pose, e.drawCfg);
-        ctx.drawImage(scratch, e.offsetX - pad, 0, botCss, botCss);
+      for (const e of cachedEntries) {
+        ctx.drawImage(e.buf, e.offsetX - pad, 0, botCss, botCss);
       }
     };
 
-    drawAll(true);
+    drawAll(true, true, cachedEntries.length);
 
     let cachedRect: DOMRect | null = null;
     let rectDirty = true;
@@ -482,12 +614,15 @@ function DesktopBotAvatarStage({
         }
       }
       accum += dt;
-      const isActive = busyRef.current || now - lastActiveMs < 650;
-      if (accum < (isActive ? 0.025 : 0.055)) return;
+      const isActive =
+        busyRef.current ||
+        now - lastActiveMs < 650 ||
+        cachedEntries.some((item) => item.sim.pose.whirl > 0.02);
+      if (accum < (isActive ? 0.028 : 0.095)) return;
       const elapsed = Math.min(0.05, accum);
       accum = 0;
-      for (const item of entries) item.sim.update(elapsed);
-      drawAll(false);
+      for (const item of cachedEntries) item.sim.update(elapsed);
+      drawAll(false, false, isActive ? cachedEntries.length : 1);
     });
 
     return () => {
@@ -497,6 +632,7 @@ function DesktopBotAvatarStage({
       observer?.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerleave", onPointerLeave);
+      for (const item of cachedEntries) item.frameCache.clear();
       simsRef.current = [];
     };
   }, [canvasH, canvasW, pad, size, slot]);

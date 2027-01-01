@@ -132,6 +132,111 @@ const SIDEBAR_ITEMS: Array<{
   { id: "my-skills", label: "My Skills", icon: <Layers className="h-4 w-4" /> },
 ];
 
+const MarketplaceSkillCard = React.memo(function MarketplaceSkillCard({
+  item,
+  onPrefetch,
+  onInspect,
+}: {
+  item: MarketplaceSkillSummary;
+  onPrefetch: (slug: string) => void;
+  onInspect: (slug: string) => void;
+}) {
+  return (
+    <ScrollReveal
+      className="min-w-0 flex"
+      onMouseEnter={() => onPrefetch(item.slug)}
+      onFocus={() => onPrefetch(item.slug)}
+    >
+      <FloatingWindow
+        interactive
+        showDots={false}
+        animateIn={false}
+        title={item.category}
+        badge={
+          item.isPaid ? (
+            <Badge variant="warning">
+              <Lock className="h-3 w-3" /> Paid
+            </Badge>
+          ) : item.tags[0]?.startsWith("#") ? (
+            <span className="rounded-md border border-[#C2410C]/40 bg-[#C2410C]/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#9A3412] tabular-nums">
+              {item.tags[0]}
+            </span>
+          ) : undefined
+        }
+        rightSlot={
+          <span className="inline-flex items-center gap-1 text-[11px] text-ink-muted">
+            <Star className="h-3 w-3 text-[#925107]" />
+            {item.githubStars.toLocaleString()}
+          </span>
+        }
+        className="paper-fold group w-full justify-between"
+      >
+        <div className="p-4 flex-1 flex flex-col justify-between gap-4 min-w-0">
+          <div className="space-y-2.5 min-w-0">
+            <div className="min-w-0 flex items-start gap-3">
+              <SkillLogo
+                slug={item.slug}
+                logoKey={item.logoKey}
+                category={item.category}
+                name={item.name}
+                size="md"
+              />
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-semibold text-ink group-hover:text-[#B83B07] transition-colors line-clamp-2 break-words leading-snug">
+                  {item.name}
+                </h3>
+                <p className="mt-1 text-xs text-ink-secondary line-clamp-3 break-words leading-relaxed">
+                  {item.description || "Structured AI agent workflow specification."}
+                </p>
+              </div>
+            </div>
+
+            {item.uses && item.uses.length > 0 && (
+              <div className="rounded-xl border border-[#E1D0BE] bg-[#EBDACA]/35 p-2.5 space-y-1 min-w-0">
+                <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#9A3412]">
+                  Key Uses
+                </div>
+                <ul className="space-y-1 text-[11px] text-ink-secondary leading-snug">
+                  {item.uses.slice(0, 2).map((u, idx) => (
+                    <li key={idx} className="line-clamp-2 break-words">
+                      &bull; {u}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-1.5">
+              {item.platforms.slice(0, 4).map((plat) => (
+                <span
+                  key={plat}
+                  className="rounded-md bg-[#EBDACA]/55 px-2 py-0.5 text-[10px] text-ink-secondary border border-[#DECBB7]"
+                >
+                  {plat}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#DECBB7]">
+            <span className="flex-1 text-[11px] text-ink-muted truncate min-w-0">
+              {item.isCurated ? "Skillwick Studio" : `${item.author} · ${item.license}`}
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              className="shrink-0 border-[#C1A68C] bg-[#EBDACA]/45 hover:border-[#C2410C]/60 hover:bg-[#C2410C]/15 hover:text-[#9A3412] transition-colors"
+              onClick={() => onInspect(item.slug)}
+            >
+              View &amp; Use
+            </Button>
+          </div>
+        </div>
+      </FloatingWindow>
+    </ScrollReveal>
+  );
+});
+
 export function SkillsHubClient({
   initialCatalog,
 }: {
@@ -165,9 +270,19 @@ export function SkillsHubClient({
 
   // Unified skills catalog filter state (all 1,540 skills together)
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [sortBy, setSortBy] = useState<MarketplaceSort>("popular");
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (trimmed === debouncedSearchQuery) return;
+    const timer = window.setTimeout(() => {
+      setDebouncedSearchQuery(trimmed);
+    }, trimmed ? 140 : 0);
+    return () => window.clearTimeout(timer);
+  }, [debouncedSearchQuery, searchQuery]);
 
   const panelTopRef = useRef<HTMLElement | null>(null);
   const skillsGridTopRef = useRef<HTMLDivElement | null>(null);
@@ -412,7 +527,7 @@ export function SkillsHubClient({
   );
 
   useEffect(() => {
-    const trimmedQ = searchQuery.trim();
+    const trimmedQ = debouncedSearchQuery.trim();
     const cacheKey = `unified:${selectedCategory}:${sortBy}:${page}:${trimmedQ}`;
     if (discoverCacheRef.current.has(cacheKey)) {
       const hit = discoverCacheRef.current.get(cacheKey)!;
@@ -432,6 +547,7 @@ export function SkillsHubClient({
 
     let active = true;
     let prefetchTimer = 0;
+    const controller = new AbortController();
     async function syncDiscover() {
       setDiscoverLoading(true);
       try {
@@ -449,9 +565,12 @@ export function SkillsHubClient({
           skills?: MarketplaceSkillSummary[];
           categories?: MarketplaceCategory[];
           pagination?: { totalPages?: number; totalAvailable?: number };
-        }>(`/api/skills/discover?${params.toString()}`);
+        }>(`/api/skills/discover?${params.toString()}`, {
+          signal: controller.signal,
+        });
         if (!active) return;
         if (!res.ok) {
+          if (res.code === "ABORTED") return;
           setDiscoverError(res.error);
           setDiscoverSkills([]);
           return;
@@ -486,9 +605,10 @@ export function SkillsHubClient({
     void syncDiscover();
     return () => {
       active = false;
+      controller.abort();
       window.clearTimeout(prefetchTimer);
     };
-  }, [page, prefetchMarketplaceDetailsBatch, searchQuery, selectedCategory, sortBy]);
+  }, [debouncedSearchQuery, page, prefetchMarketplaceDetailsBatch, selectedCategory, sortBy]);
 
   useEffect(() => {
     if (initialCatalog) return;
@@ -547,7 +667,7 @@ export function SkillsHubClient({
     };
   }, [supabaseEnabled, user]);
 
-  const handleOpenMarketplaceInspect = async (slug: string) => {
+  const handleOpenMarketplaceInspect = useCallback(async (slug: string) => {
     setImportModalMode("marketplace");
     setInspectError(null);
     const cachedDetail = detailCacheRef.current.get(slug);
@@ -569,7 +689,23 @@ export function SkillsHubClient({
     } finally {
       setLoadingInspect(false);
     }
-  };
+  }, [fetchSkillDetailCached]);
+
+  const handlePrefetchSkill = useCallback(
+    (slug: string) => {
+      if (!detailCacheRef.current.has(slug)) {
+        void fetchSkillDetailCached(slug);
+      }
+    },
+    [fetchSkillDetailCached]
+  );
+
+  const handleInspectCard = useCallback(
+    (slug: string) => {
+      void handleOpenMarketplaceInspect(slug);
+    },
+    [handleOpenMarketplaceInspect]
+  );
 
   const handleDuplicateSkill = async (skill: SkillwickSkill) => {
     const res = await safeJsonFetch("/api/skills", {
@@ -638,108 +774,16 @@ export function SkillsHubClient({
     });
   }, [libraryCategory, librarySearch, mySkills]);
 
-  const renderMarketplaceCard = (item: MarketplaceSkillSummary) => (
-    <ScrollReveal
-      key={item.slug}
-      className="min-w-0 flex"
-      onMouseEnter={() => {
-        if (!detailCacheRef.current.has(item.slug)) {
-          void fetchSkillDetailCached(item.slug);
-        }
-      }}
-      onFocus={() => {
-        if (!detailCacheRef.current.has(item.slug)) {
-          void fetchSkillDetailCached(item.slug);
-        }
-      }}
-    >
-      <FloatingWindow
-        interactive
-        showDots={false}
-        animateIn={false}
-        title={item.category}
-        badge={
-          item.isPaid ? (
-            <Badge variant="warning">
-              <Lock className="h-3 w-3" /> Paid
-            </Badge>
-          ) : item.tags[0]?.startsWith("#") ? (
-            <span className="rounded-md border border-[#C2410C]/40 bg-[#C2410C]/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#9A3412] tabular-nums">
-              {item.tags[0]}
-            </span>
-          ) : undefined
-        }
-        rightSlot={
-          <span className="inline-flex items-center gap-1 text-[11px] text-ink-muted">
-            <Star className="h-3 w-3 text-[#925107]" />
-            {item.githubStars.toLocaleString()}
-          </span>
-        }
-        className="paper-fold group w-full justify-between"
-      >
-        <div className="p-4 flex-1 flex flex-col justify-between gap-4 min-w-0">
-          <div className="space-y-2.5 min-w-0">
-            <div className="min-w-0 flex items-start gap-3">
-              <SkillLogo
-                slug={item.slug}
-                logoKey={item.logoKey}
-                category={item.category}
-                name={item.name}
-                size="md"
-              />
-              <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-semibold text-ink group-hover:text-[#B83B07] transition-colors line-clamp-2 break-words leading-snug">
-                  {item.name}
-                </h3>
-                <p className="mt-1 text-xs text-ink-secondary line-clamp-3 break-words leading-relaxed">
-                  {item.description || "Structured AI agent workflow specification."}
-                </p>
-              </div>
-            </div>
-
-            {item.uses && item.uses.length > 0 && (
-              <div className="rounded-xl border border-[#E1D0BE] bg-[#EBDACA]/35 p-2.5 space-y-1 min-w-0">
-                <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#9A3412]">
-                  Key Uses
-                </div>
-                <ul className="space-y-1 text-[11px] text-ink-secondary leading-snug">
-                  {item.uses.slice(0, 2).map((u, idx) => (
-                    <li key={idx} className="line-clamp-2 break-words">
-                      &bull; {u}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <div className="flex flex-wrap gap-1.5">
-              {item.platforms.slice(0, 4).map((plat) => (
-                <span
-                  key={plat}
-                  className="rounded-md bg-[#EBDACA]/55 px-2 py-0.5 text-[10px] text-ink-secondary border border-[#DECBB7]"
-                >
-                  {plat}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#DECBB7]">
-            <span className="flex-1 text-[11px] text-ink-muted truncate min-w-0">
-              {item.isCurated ? "Skillwick Studio" : `${item.author} · ${item.license}`}
-            </span>
-            <Button
-              size="sm"
-              variant="outline"
-              className="shrink-0 border-[#C1A68C] bg-[#EBDACA]/45 hover:border-[#C2410C]/60 hover:bg-[#C2410C]/15 hover:text-[#9A3412] transition-colors"
-              onClick={() => void handleOpenMarketplaceInspect(item.slug)}
-            >
-              View &amp; Use
-            </Button>
-          </div>
-        </div>
-      </FloatingWindow>
-    </ScrollReveal>
+  const renderMarketplaceCard = useCallback(
+    (item: MarketplaceSkillSummary) => (
+      <MarketplaceSkillCard
+        key={item.slug}
+        item={item}
+        onPrefetch={handlePrefetchSkill}
+        onInspect={handleInspectCard}
+      />
+    ),
+    [handleInspectCard, handlePrefetchSkill]
   );
 
   const renderSavedSkillCard = (skill: SkillwickSkill) => (
@@ -1359,7 +1403,7 @@ export function SkillsHubClient({
 
               <div ref={skillsGridTopRef} className="scroll-mt-24 space-y-5">
                 <motion.div
-                  key={`${selectedCategory}:${sortBy}:${page}:${discoverLoading ? "loading" : "ready"}`}
+                  key={`${selectedCategory}:${sortBy}:${page}`}
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.34, ease: EASE_SMOOTH }}
@@ -1745,6 +1789,7 @@ export function SkillsHubClient({
                 mode="generator"
                 existingNames={existingSkillNames}
                 onSaved={loadMySkills}
+                paused={section !== "generator"}
               />
             </div>
           )}
@@ -1755,6 +1800,7 @@ export function SkillsHubClient({
                 mode="create"
                 existingNames={existingSkillNames}
                 onSaved={loadMySkills}
+                paused={section !== "create"}
               />
             </div>
           )}
@@ -1764,6 +1810,7 @@ export function SkillsHubClient({
               <SkillToolsPanel
                 savedSkills={mySkills}
                 existingNames={existingSkillNames}
+                paused={section !== "tools"}
               />
             </div>
           )}
