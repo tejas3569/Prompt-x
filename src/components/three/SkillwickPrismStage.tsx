@@ -605,8 +605,8 @@ export function SkillwickPrismStage({
   }, [wantCanvas, hasMountedCanvas, scrolling]);
 
   const showCanvas = webglSupported && !contextLost && hasMountedCanvas;
-  // Pause 3D emblem redraws while actively scrolling so scroll stays locked at 60 FPS
-  const activeLoop = inView && pageVisible && !scrolling;
+  // Keep the 3D emblem spinning smoothly even while scrolling
+  const activeLoop = inView && pageVisible;
 
   return (
     <div
@@ -629,7 +629,7 @@ export function SkillwickPrismStage({
       {showCanvas && (
         <PrismErrorBoundary fallback={<ParchmentEmblemFallback />}>
           <Canvas
-            dpr={isCompact ? [1, 1.4] : [1, 1.5]}
+            dpr={isCompact ? [1, 1.75] : [1, 2]}
             frameloop="demand"
             camera={{ position: [0, 0, isCompact ? 5.3 : 4.95], fov: 38 }}
             gl={{
@@ -657,7 +657,7 @@ export function SkillwickPrismStage({
             style={{ width: "100%", height: "100%" }}
           >
             <StudioReflectionRig />
-            <DemandLoopPacer active={activeLoop} minIntervalMs={isCompact ? 34 : 26} />
+            <DemandLoopPacer active={activeLoop} minIntervalMs={isCompact ? 24 : 16} />
 
             <ambientLight intensity={0.48} />
             <directionalLight position={[4.5, 5.5, 5]} intensity={3.1} color="#FFF6E8" />

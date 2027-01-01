@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { isPageVisible, subscribeScroll, subscribeVisibility } from "@/lib/motion/runtime";
+import { isPageVisible, subscribeVisibility } from "@/lib/motion/runtime";
 
 interface RibbonSpec {
   baseYFrac: number;
@@ -53,7 +53,6 @@ export function HeroFluxBackground() {
     let height = 1;
     let dpr = 1;
     let visible = true;
-    let scrolling = false;
     let pageVis = isPageVisible();
     let rafId = 0;
     let lastDraw = 0;
@@ -114,8 +113,8 @@ export function HeroFluxBackground() {
 
     const tick = (now: number) => {
       rafId = 0;
-      if (!visible || !pageVis || scrolling) return;
-      if (now - lastDraw < 38) {
+      if (!visible || !pageVis) return;
+      if (now - lastDraw < 32) {
         rafId = requestAnimationFrame(tick);
         return;
       }
@@ -140,7 +139,7 @@ export function HeroFluxBackground() {
         drawFrame(0.6, 1);
         return;
       }
-      if (!rafId && visible && pageVis && !scrolling) {
+      if (!rafId && visible && pageVis) {
         lastDraw = 0;
         rafId = requestAnimationFrame(tick);
       }
@@ -168,10 +167,6 @@ export function HeroFluxBackground() {
       if (visible) wake();
     });
     io.observe(host);
-    const unsubScroll = subscribeScroll(({ scrolling: activeScroll }) => {
-      scrolling = activeScroll;
-      if (!activeScroll) wake();
-    });
     const unsubVis = subscribeVisibility(() => {
       pageVis = isPageVisible();
       if (pageVis) wake();
@@ -187,7 +182,6 @@ export function HeroFluxBackground() {
       cancelAnimationFrame(rafId);
       resizeObs.disconnect();
       io.disconnect();
-      unsubScroll();
       unsubVis();
       window.removeEventListener("pointermove", onPointerMove);
       document.documentElement.removeEventListener("pointerleave", onPointerLeave);

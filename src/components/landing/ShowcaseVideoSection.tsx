@@ -189,7 +189,7 @@ export function ShowcaseVideoSection() {
       <Reveal duration={0.55} y={14}>
         {/* Stacked Stationery Launch Folio — quiet editorial layout, fewer nested boxes */}
         <div className="paper-desk-stack rounded-xl">
-        <div className="rounded-xl paper-folio paper-fold paper-bookplate p-6 sm:p-8">
+        <div className="rounded-xl paper-folio paper-fold p-6 sm:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-3.5 max-w-2xl">
               <p className="editorial-kicker">
@@ -304,7 +304,7 @@ export function ShowcaseVideoSection() {
               className="relative w-full max-w-5xl max-h-[92dvh] overflow-y-auto rounded-2xl border border-border-strong bg-surface shadow-2xl shadow-[#231812]/30"
             >
               {/* Modal Header */}
-              <div className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-border-subtle bg-[#F0E2D1] px-4 py-3 sm:px-5">
+              <div className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-border-subtle bg-[#F0E2D1]/95 backdrop-blur-sm px-4 py-3 sm:px-5">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-[#C2410C] shrink-0" />

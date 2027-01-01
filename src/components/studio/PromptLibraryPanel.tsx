@@ -40,6 +40,7 @@ import {
 import { BotEmptyPanel } from "@/components/motion/BotEmptyPanel";
 import { PromptDetailModal } from "@/components/studio/PromptDetailModal";
 import { GooeyPills } from "@/components/motion/GooeyPills";
+import { Reveal } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/Button";
 import {
   getLibraryPromptBySlugOrId,
@@ -637,11 +638,16 @@ export function PromptLibraryPanel({
               .slice(0, 125);
 
             return (
-              <article
+              <Reveal
                 key={`${catalogResult.page}-${category}-${sort}-${item.id}`}
-                style={{ animationDelay: `${(idx % 6) * 45}ms` }}
+                delay={(idx % 3) * 0.06}
+                duration={0.86}
+                y={20}
+                className="flex"
+              >
+              <article
                 onClick={() => setActivePrompt(item)}
-                className="paper-sheet paper-fold paper-lift paper-card-in group flex flex-col justify-between rounded-xl p-4 sm:p-5 cursor-pointer"
+                className="paper-sheet paper-fold paper-lift w-full group flex flex-col justify-between rounded-xl p-4 sm:p-5 cursor-pointer"
               >
                 <div className="space-y-3">
                   {/* Top Row: Plain topic + Recommended badge + Bookmark */}
@@ -742,6 +748,7 @@ export function PromptLibraryPanel({
                   </button>
                 </div>
               </article>
+              </Reveal>
             );
           })}
         </div>

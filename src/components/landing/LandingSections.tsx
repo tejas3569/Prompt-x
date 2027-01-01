@@ -174,7 +174,7 @@ export function HeroPromptLauncher() {
               aria-invalid={Boolean(validationError)}
               aria-describedby={validationError ? "hero-prompt-error" : undefined}
               placeholder='Describe what you need in plain words, e.g. "Build a portfolio website" or "Write a clear project plan"'
-              className="w-full min-h-[70px] sm:min-h-[52px] resize-none bg-transparent px-2 py-1 text-sm sm:text-base text-ink placeholder:text-ink-muted focus:outline-none leading-snug"
+              className="w-full resize-none bg-transparent px-2 py-1 text-sm sm:text-base text-ink placeholder:text-ink-muted focus:outline-none leading-snug"
             />
             {validationError && (
               <p
@@ -595,7 +595,7 @@ export function FeaturesAndHowItWorks() {
       <ScrollStorySection />
 
       {/* Supported Platforms Marquee Strip */}
-      <section className="border-y border-border-subtle paper-linen">
+      <section className="border-y border-border-subtle bg-[#EBDACA]/65">
         <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 lg:px-8">
           <Reveal duration={0.95} y={18}>
             <p className="text-center font-mono text-[11px] uppercase tracking-widest text-ink-muted mb-5">
@@ -690,7 +690,7 @@ export function FAQSection() {
           title="Get Started with Skillwick"
           highlighted
           animateIn={false}
-          className="paper-fold paper-bookplate [contain:layout_style]"
+          className="paper-fold [contain:layout_style]"
           badge={
             <Badge
               variant="outline"
