@@ -23,10 +23,10 @@ export function FadeIn({
 }: HTMLMotionProps<"div"> & { delay?: number; y?: number }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y, rotate: -0.25 }}
+      whileInView={{ opacity: 1, y: 0, rotate: 0 }}
       viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.65, delay: Math.min(delay, 0.25), ease: EASE_SMOOTH }}
+      transition={{ duration: 0.86, delay: Math.min(delay, 0.28), ease: EASE_SMOOTH }}
       className={className}
       {...props}
     >
@@ -39,16 +39,15 @@ export function ScrollReveal({
   children,
   className,
   delay = 0,
-  y = 24,
-  scale = 0.986,
+  y = 20,
   ...props
 }: HTMLMotionProps<"div"> & { delay?: number; y?: number; scale?: number }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y, scale }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      initial={{ opacity: 0, y, rotate: -0.2 }}
+      whileInView={{ opacity: 1, y: 0, rotate: 0 }}
       viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.66, delay: Math.min(delay, 0.24), ease: EASE_SMOOTH }}
+      transition={{ duration: 0.84, delay: Math.min(delay, 0.28), ease: EASE_SMOOTH }}
       className={className}
       {...props}
     >
@@ -209,10 +208,10 @@ export function FloatingWindow({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14, rotate: -0.3 }}
+      initial={{ opacity: 0, y: 20, rotate: -0.28 }}
       whileInView={{ opacity: 1, y: 0, rotate: 0 }}
       viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.48, ease: EASE_SMOOTH }}
+      transition={{ duration: 0.82, ease: EASE_SMOOTH }}
       className={containerClassName}
     >
       {innerContent}

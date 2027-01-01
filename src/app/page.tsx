@@ -44,16 +44,16 @@ export default function HomePage() {
         {/* Calm letterpress specimen-sheet backdrop with corner crop marks */}
         <HeroFluxBackground />
 
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-12 pb-12 sm:px-6 sm:pt-16 sm:pb-14 lg:py-12 xl:py-14 lg:px-8 text-center flex flex-col items-center gap-5 sm:gap-6">
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-8 pb-10 sm:px-6 sm:pt-10 sm:pb-12 lg:py-8 xl:py-12 lg:px-8 text-center flex flex-col items-center gap-4 sm:gap-5 xl:gap-6">
           <div className="editorial-kicker">
             <span className="sm:hidden">{TOTAL_SKILLS_LABEL} Skills &middot; 7 Modes &middot; 6 Targets</span>
             <span className="hidden sm:inline">{TOTAL_SKILLS_LABEL} Tested Skills &middot; {MODE_AND_TARGET_SUMMARY}</span>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             <h1
               id="hero-heading"
-              className="mx-auto max-w-4xl text-[2rem] sm:text-[2.75rem] lg:text-[3.35rem] xl:text-[3.7rem] font-semibold tracking-[-0.03em] text-ink leading-[1.12]"
+              className="mx-auto max-w-4xl text-[1.9rem] sm:text-[2.6rem] lg:text-[2.95rem] xl:text-[3.55rem] font-semibold tracking-[-0.03em] text-ink leading-[1.12]"
             >
               <TypewriterSplitText
                 prefix="Turn rough prompts into"

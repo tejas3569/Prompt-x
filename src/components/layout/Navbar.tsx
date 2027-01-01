@@ -21,6 +21,7 @@ import {
 } from "@/components/icons/SkillwickIcons";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { PaperScrollBookmark } from "@/components/motion/PaperScrollBookmark";
+import { GooeyPills } from "@/components/motion/GooeyPills";
 import { SignOutConfirmModal } from "@/components/auth/SignOutConfirmModal";
 import { useApp } from "@/components/providers/AppProviders";
 import { Button, buttonVariants } from "@/components/ui/Button";
@@ -136,38 +137,32 @@ export function Navbar() {
           <BrandLogo />
         </Link>
 
-        {/* Desktop Nav */}
+        {/* Desktop Nav with liquid-gooey bubble pill */}
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-1"
+          className="hidden lg:flex items-center"
         >
-          {NAV_LINKS.map((link) => {
-            const active =
-              pathname === link.href ||
-              (link.href === "/skills" && pathname.startsWith("/skills")) ||
-              (link.href === "/guides" && pathname.startsWith("/guides"));
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  "relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                  active
-                    ? "text-ink"
-                    : "text-ink-secondary hover:text-ink hover:bg-elevated/60"
-                )}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="navbar-active-pill"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 rounded-lg bg-surface border border-border-strong shadow-[0_1px_2px_rgba(66,41,24,0.06)] -z-10"
-                  />
-                )}
-                {link.label}
-              </Link>
-            );
-          })}
+          <GooeyPills<string>
+            items={NAV_LINKS.map((link) => ({
+              id: link.href,
+              label: link.label,
+            }))}
+            activeId={
+              NAV_LINKS.find(
+                (link) =>
+                  pathname === link.href ||
+                  (link.href === "/skills" && pathname.startsWith("/skills")) ||
+                  (link.href === "/guides" && pathname.startsWith("/guides"))
+              )?.href ?? ""
+            }
+            onSelect={(href) => router.push(href)}
+            fill="#B83C0E"
+            radius={8}
+            itemsClassName="flex items-center gap-1"
+            buttonClassName="rounded-lg px-3.5 py-2 text-sm font-medium whitespace-nowrap"
+            activeButtonClassName="text-[#FFFCF6]"
+            inactiveButtonClassName="text-ink-secondary hover:text-ink"
+          />
         </nav>
 
         {/* Desktop Actions */}

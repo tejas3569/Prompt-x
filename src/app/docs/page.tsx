@@ -9,8 +9,7 @@ import {
   WickSparkIcon,
 } from "@/components/icons/SkillwickIcons";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
-import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
-import { Badge } from "@/components/ui/Badge";
+import { Reveal } from "@/components/motion/Reveal";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
 import { TypewriterSplitText } from "@/components/ui/TypewriterText";
@@ -50,30 +49,25 @@ const SKILL_SECTIONS = [
 export default function DocsPage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6 lg:px-8 space-y-12">
-      <section className="space-y-4">
-        <div className="flex items-center gap-3">
-          <SkillwickBotAvatar type="clover" color="#EA580C" size={34} state="default" glasses="round" label="Docs assistant" />
-          <Badge variant="accent">Documentation</Badge>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+      <Reveal className="space-y-4">
+        <p className="editorial-kicker">Documentation &middot; Technical Spec</p>
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-ink">
           <TypewriterSplitText
             prefix="Skillwick Documentation & "
             highlight="Skill Pack Spec"
-            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
+            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[1.1em] text-[#A6340B] tracking-normal"
             breakBeforeHighlight
             showUnderline
-            underlineColorClass="bg-[#C2410C]"
-            charDelayMs={22}
-            startDelayMs={60}
+            underlineColorClass="bg-[#B83C0E]/80"
           />
         </h1>
         <p className="text-base text-ink-secondary leading-relaxed max-w-3xl">
           Install paths, folder layout, and the <code className="text-[#9A3412]">SKILL.md</code> format for Claude Code, Cursor, Codex, and Gemini.
         </p>
-      </section>
+      </Reveal>
 
       {/* Quickstart Installation Paths */}
-      <section className="space-y-4">
+      <Reveal delay={0.08} className="space-y-4">
         <h2 className="text-xl font-bold text-ink">1. Installing Exported Skill Packs</h2>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-stretch">
           <Card className="lg:col-span-7 p-6 space-y-3 bg-surface border-[#C2410C]/40 flex flex-col justify-between">
@@ -120,10 +114,10 @@ export default function DocsPage() {
             </div>
           </Card>
         </div>
-      </section>
+      </Reveal>
 
       {/* Skill Spec Breakdown */}
-      <section className="space-y-4">
+      <Reveal delay={0.1} className="space-y-4">
         <h2 className="text-xl font-bold text-ink">2. Anatomy of a High-Scoring Skill Pack</h2>
         <div className="rounded-2xl border border-border-strong bg-surface divide-y divide-border-subtle overflow-hidden">
           {SKILL_SECTIONS.map((sec, idx) => (
@@ -143,10 +137,10 @@ export default function DocsPage() {
             </div>
           ))}
         </div>
-      </section>
+      </Reveal>
 
       {/* Quality & Safety Notes */}
-      <section className="rounded-2xl border border-border-strong bg-surface p-6 space-y-4">
+      <Reveal delay={0.12} className="paper-sheet paper-fold rounded-xl p-6 space-y-4">
         <div className="flex items-center gap-2 text-base font-bold text-ink">
           <ShieldBadgeIcon className="h-5 w-5 text-[#166534]" />
           3. Quality Scoring &amp; Safety Checks
@@ -173,7 +167,7 @@ export default function DocsPage() {
             </Link>
           </LiquidMetalButton>
         </div>
-      </section>
+      </Reveal>
     </div>
   );
 }

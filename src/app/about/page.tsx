@@ -10,8 +10,7 @@ import {
   WickSparkIcon,
 } from "@/components/icons/SkillwickIcons";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
-import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
-import { Badge } from "@/components/ui/Badge";
+import { Reveal } from "@/components/motion/Reveal";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card } from "@/components/ui/Card";
 import { TypewriterSplitText } from "@/components/ui/TypewriterText";
@@ -43,28 +42,23 @@ const SECONDARY_PILLARS = [
 export default function AboutPage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6 lg:px-8 space-y-12">
-      <section className="space-y-4">
-        <div className="flex items-center gap-3">
-          <SkillwickBotAvatar type="clover" color="#EA580C" size={34} state="default" glasses="round" label="Skillwick assistant" />
-          <Badge variant="accent">About Skillwick AI</Badge>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+      <Reveal className="space-y-4">
+        <p className="editorial-kicker">About Skillwick AI</p>
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-ink">
           <TypewriterSplitText
             prefix="Write clearer prompts."
             highlight="Ship reusable agent skills."
-            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
+            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[1.1em] text-[#A6340B] tracking-normal"
             breakBeforeHighlight
             showUnderline
-            underlineColorClass="bg-[#C2410C]"
-            charDelayMs={20}
-            startDelayMs={60}
+            underlineColorClass="bg-[#B83C0E]/80"
           />
         </h1>
         <p className="text-base text-ink-secondary leading-relaxed max-w-3xl">
           Skillwick AI grew out of a simple annoyance: getting consistent output from coding assistants and chat models shouldn&apos;t mean guessing phrasing or buying locked prompt packs.
         </p>
         <div className="flex flex-wrap items-center gap-3 pt-2">
-          <LiquidMetalButton borderRadius={12}>
+          <LiquidMetalButton borderRadius={10}>
             <Link
               href="/studio"
               className={buttonVariants({ size: "md", variant: "primary" })}
@@ -73,7 +67,7 @@ export default function AboutPage() {
               Try Prompt Studio
             </Link>
           </LiquidMetalButton>
-          <LiquidMetalButton borderRadius={12}>
+          <LiquidMetalButton borderRadius={10} tone="paper">
             <Link
               href="/docs"
               className={buttonVariants({ size: "md", variant: "outline" })}
@@ -83,9 +77,9 @@ export default function AboutPage() {
             </Link>
           </LiquidMetalButton>
         </div>
-      </section>
+      </Reveal>
 
-      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-stretch">
+      <Reveal delay={0.08} className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-stretch">
         <Card className="lg:col-span-7 p-6 sm:p-7 space-y-4 bg-surface border-[#C2410C]/40 flex flex-col justify-between">
           <div className="space-y-3">
             <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#C2410C]">
@@ -126,9 +120,9 @@ export default function AboutPage() {
             );
           })}
         </Card>
-      </section>
+      </Reveal>
 
-      <section className="rounded-2xl border border-border-strong bg-surface p-6 sm:p-8 space-y-4">
+      <Reveal delay={0.12} className="paper-sheet paper-fold rounded-xl p-6 sm:p-8 space-y-4">
         <h2 className="text-xl font-bold text-ink">Design Principles</h2>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 text-sm text-ink-secondary leading-relaxed">
           <div className="space-y-1.5">
@@ -156,7 +150,7 @@ export default function AboutPage() {
             </p>
           </div>
         </div>
-      </section>
+      </Reveal>
     </div>
   );
 }

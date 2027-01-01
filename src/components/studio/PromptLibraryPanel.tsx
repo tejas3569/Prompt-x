@@ -40,6 +40,7 @@ import {
 import { BotEmptyPanel } from "@/components/motion/BotEmptyPanel";
 import { PromptDetailModal } from "@/components/studio/PromptDetailModal";
 import { GooeyPills } from "@/components/motion/GooeyPills";
+import { Reveal } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/Button";
 import {
   getLibraryPromptBySlugOrId,
@@ -624,7 +625,7 @@ export function PromptLibraryPanel({
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-          {catalogResult.items.map((item) => {
+          {catalogResult.items.map((item, idx) => {
             const isSaved = savedSet.has(item.id);
             const isCopied = copiedId === item.id;
             const friendlyTopic = FRIENDLY_CATEGORY_LABEL[item.category];
@@ -637,10 +638,16 @@ export function PromptLibraryPanel({
               .slice(0, 125);
 
             return (
-              <article
+              <Reveal
                 key={item.id}
+                delay={(idx % 3) * 0.06}
+                duration={0.82}
+                y={18}
+                className="flex"
+              >
+              <article
                 onClick={() => setActivePrompt(item)}
-                className="paper-sheet paper-fold paper-lift group flex flex-col justify-between rounded-xl p-4 sm:p-5 cursor-pointer"
+                className="paper-sheet paper-fold paper-lift w-full group flex flex-col justify-between rounded-xl p-4 sm:p-5 cursor-pointer"
               >
                 <div className="space-y-3">
                   {/* Top Row: Plain topic + Recommended badge + Bookmark */}
@@ -741,6 +748,7 @@ export function PromptLibraryPanel({
                   </button>
                 </div>
               </article>
+              </Reveal>
             );
           })}
         </div>

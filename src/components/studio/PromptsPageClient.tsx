@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Film, Sparkles } from "lucide-react";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
-import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
+import { Reveal } from "@/components/motion/Reveal";
 import { useApp } from "@/components/providers/AppProviders";
 import { PromptLibraryPanel } from "@/components/studio/PromptLibraryPanel";
 import { buttonVariants } from "@/components/ui/Button";
@@ -33,65 +33,45 @@ export function PromptsPageClient() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 flex-1 flex flex-col gap-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <div className="hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-surface">
-            <SkillwickBotAvatar
-              type="clover"
-              color="#EA580C"
-              size={30}
-              state="default"
-              glasses="round"
-              label="Skillwick Prompts agent"
+      <Reveal className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-2">
+          <p className="editorial-kicker">Prompt Library &middot; 500+ Ready Templates</p>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-ink">
+            <TypewriterSplitText
+              prefix="Prompt "
+              highlight="Library"
+              highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[1.1em] text-[#A6340B] tracking-normal"
+              inline
+              showUnderline
+              underlineColorClass="bg-[#B83C0E]/80"
+              typingKey="prompts-hub"
             />
-          </div>
-          <div className="space-y-1">
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-                <TypewriterSplitText
-                  prefix="Prompt "
-                  highlight="Library"
-                  highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
-                  inline
-                  showUnderline
-                  underlineColorClass="bg-[#C2410C]"
-                  charDelayMs={32}
-                  startDelayMs={60}
-                  typingKey="prompts-hub"
-                />
-              </h1>
-            </div>
-            <p className="text-sm text-ink-secondary">
-              Simple, ready-to-use prompts for images, videos, websites, writing, coding &amp; more.
-            </p>
-          </div>
+          </h1>
+          <p className="text-sm text-ink-secondary">
+            Simple, ready-to-use prompts for images, videos, websites, writing, coding &amp; more.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <LiquidMetalButton borderRadius={12}>
+          <LiquidMetalButton borderRadius={10}>
             <Link
               href="/studio?view=storyboard"
-              className="group inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#F43F5E]/40 bg-[linear-gradient(120deg,rgba(190,18,60,0.10),rgba(194,65,12,0.12))] px-4 py-2 text-sm font-semibold text-[#8C2B05] transition-[background-color,transform] duration-150 hover:bg-[linear-gradient(120deg,rgba(190,18,60,0.16),rgba(194,65,12,0.20))] whitespace-nowrap"
+              className="group inline-flex min-h-[40px] items-center gap-2 px-4 py-2 text-sm font-semibold text-[#FFFCF6] whitespace-nowrap"
             >
-              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#B83C0E]/12 text-[#B83C0E]">
-                <Film className="h-3.5 w-3.5" />
-              </span>
+              <Film className="h-4 w-4 text-[#FBE1C8]" strokeWidth={1.75} />
               <span>Story → Visuals</span>
-              <span className="rounded-full bg-[#C2410C] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-white">
-                Featured
-              </span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#B83B07] transition-transform duration-150 group-hover:translate-x-0.5" />
+              <ArrowRight className="h-3.5 w-3.5 text-[#FBE1C8] transition-transform duration-150 group-hover:translate-x-0.5" />
             </Link>
           </LiquidMetalButton>
           <Link
             href="/studio"
             className={buttonVariants({ variant: "outline", size: "sm", className: "min-h-[40px]" })}
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#C2410C]" />
+            <Sparkles className="h-3.5 w-3.5 text-[#B83C0E]" />
             Improve My Own Prompt
           </Link>
         </div>
-      </div>
+      </Reveal>
 
       <PromptLibraryPanel
         initialPromptSlug={searchParams.get("prompt")}

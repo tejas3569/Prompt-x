@@ -2,8 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, FileText, Lock, Scale, ShieldCheck, UserCheck } from "lucide-react";
-import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
-import { Badge } from "@/components/ui/Badge";
+import { Reveal } from "@/components/motion/Reveal";
 import { Card } from "@/components/ui/Card";
 import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import { SITE_NAME } from "@/lib/seo/site";
@@ -34,31 +33,19 @@ export default function LegalPage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6 lg:px-8 space-y-10">
       {/* Header */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <SkillwickBotAvatar
-            type="mech"
-            color="#EA580C"
-            size={34}
-            state="default"
-            label="Legal guide assistant"
-          />
-          <Badge variant="accent">Legal &amp; Governance</Badge>
-          <span className="font-mono text-xs text-ink-muted">
-            Effective: {EFFECTIVE_DATE}
-          </span>
-        </div>
+      <Reveal className="space-y-4">
+        <p className="editorial-kicker">
+          Legal &amp; Governance &middot; Effective {EFFECTIVE_DATE}
+        </p>
 
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-ink">
           <TypewriterSplitText
             prefix="Skillwick AI "
             highlight="Legal Document"
-            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
+            highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[1.1em] text-[#A6340B] tracking-normal"
             inline
             showUnderline
-            underlineColorClass="bg-[#C2410C]"
-            charDelayMs={22}
-            startDelayMs={60}
+            underlineColorClass="bg-[#B83C0E]/80"
           />
         </h1>
 
@@ -101,10 +88,11 @@ export default function LegalPage() {
             </a>
           ))}
         </nav>
-      </section>
+      </Reveal>
 
       {/* 1. Terms of Use */}
-      <Card id="terms" className="scroll-mt-24 p-6 sm:p-8 bg-surface space-y-4">
+      <Reveal delay={0.04}>
+      <Card id="terms" className="paper-fold scroll-mt-24 p-6 sm:p-8 bg-surface space-y-4">
         <div className="flex items-center gap-2.5">
           <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#C2410C]">
             <Scale className="h-4 w-4" />
@@ -126,8 +114,10 @@ export default function LegalPage() {
           </p>
         </div>
       </Card>
+      </Reveal>
 
       {/* 2. Privacy Policy */}
+      <Reveal delay={0.05}>
       <Card id="privacy" className="scroll-mt-24 p-6 sm:p-8 bg-surface space-y-4">
         <div className="flex items-center gap-2.5">
           <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#925107]">
@@ -154,8 +144,10 @@ export default function LegalPage() {
           </p>
         </div>
       </Card>
+      </Reveal>
 
       {/* 3. AI & Content Disclaimer */}
+      <Reveal delay={0.05}>
       <Card id="ai-disclaimer" className="scroll-mt-24 p-6 sm:p-8 bg-surface space-y-4">
         <div className="flex items-center gap-2.5">
           <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#0369A1]">
@@ -175,8 +167,10 @@ export default function LegalPage() {
           </p>
         </div>
       </Card>
+      </Reveal>
 
       {/* 4. Skill Licensing & Attribution */}
+      <Reveal delay={0.05}>
       <Card id="licensing" className="scroll-mt-24 p-6 sm:p-8 bg-surface space-y-4">
         <div className="flex items-center gap-2.5">
           <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#166534]">
@@ -193,8 +187,10 @@ export default function LegalPage() {
           </p>
         </div>
       </Card>
+      </Reveal>
 
       {/* 5. Security Practices */}
+      <Reveal delay={0.05}>
       <Card id="security" className="scroll-mt-24 p-6 sm:p-8 bg-surface space-y-4">
         <div className="flex items-center gap-2.5">
           <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-strong bg-elevated text-[#C2410C]">
@@ -209,9 +205,11 @@ export default function LegalPage() {
           <li>PostgreSQL Row Level Security (RLS) isolating optional user accounts, saved prompts, and saved skills in Supabase.</li>
         </ul>
       </Card>
+      </Reveal>
 
       {/* 6. Contact & Creator Information */}
-      <Card id="contact" className="scroll-mt-24 p-6 sm:p-8 bg-surface border-[#C2410C]/40 space-y-4">
+      <Reveal delay={0.05}>
+      <Card id="contact" className="scroll-mt-24 p-6 sm:p-8 bg-surface border-[#B83C0E]/35 space-y-4">
         <h2 className="text-xl font-bold text-ink">6. Creator, Ownership &amp; Updates</h2>
         <div className="space-y-3 text-sm text-ink-secondary leading-relaxed">
           <p>
@@ -236,6 +234,7 @@ export default function LegalPage() {
           </div>
         </div>
       </Card>
+      </Reveal>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-6 text-xs text-ink-muted">
         <p>&copy; 2026 {SITE_NAME} &middot; Created by {CREATOR_NAME}.</p>

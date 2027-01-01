@@ -30,6 +30,7 @@ import { useApp } from "@/components/providers/AppProviders";
 import { BotEmptyPanel } from "@/components/motion/BotEmptyPanel";
 import { GooeyPills } from "@/components/motion/GooeyPills";
 import { LiquidMetalButton } from "@/components/motion/LiquidMetalCta";
+import { Reveal } from "@/components/motion/Reveal";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import {
   downloadSkillMarkdownFile,
@@ -727,7 +728,7 @@ export function IdeaFinderClient() {
         </div>
 
         {/* Connected Guided Stepper */}
-        <div className="flex items-center gap-0 rounded-2xl border border-border-subtle bg-[#FBF5EC]/90 p-1.5">
+        <Reveal delay={0.08} className="paper-sheet flex items-center gap-0 rounded-xl p-1.5">
           {[
             { id: "idea" as const, num: 1, label: "Describe Idea", short: "Idea", sub: "One sentence" },
             { id: "questions" as const, num: 2, label: "Quick Questions", short: "Style", sub: "Tailor style" },
@@ -752,9 +753,9 @@ export function IdeaFinderClient() {
                   className={cn(
                     "flex-1 min-w-0 flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2.5 rounded-xl px-2 sm:px-3 py-2 text-left transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed",
                     active
-                      ? "bg-[#C2410C]/16 border border-[#C2410C]/55 text-ink"
+                      ? "bg-[#B83C0E]/12 border border-[#B83C0E]/45 text-ink"
                       : completed
-                        ? "border border-emerald-500/35 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/15"
+                        ? "border border-[#15803D]/35 bg-[#E3F1E5] text-[#166534] hover:bg-[#D5E9D8]"
                         : "border border-transparent text-ink-muted hover:text-ink-secondary"
                   )}
                 >
@@ -764,7 +765,7 @@ export function IdeaFinderClient() {
                       active
                         ? "bg-[#C2410C] text-white"
                         : completed
-                          ? "bg-emerald-500 text-black"
+                          ? "bg-[#15803D] text-[#FFFCF6]"
                           : "bg-elevated text-ink-secondary"
                     )}
                   >
@@ -789,7 +790,7 @@ export function IdeaFinderClient() {
               </React.Fragment>
             );
           })}
-        </div>
+        </Reveal>
 
       {/* Main Step Content */}
       <AnimatePresence mode="wait">
