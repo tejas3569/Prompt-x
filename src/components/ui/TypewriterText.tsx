@@ -20,9 +20,10 @@ interface TypewriterSplitTextProps {
 }
 
 /**
- * Letterpress ink-wipe heading reveal — shows full balanced editorial typography with a
- * smooth left-to-right print impression and hand-ruled underline draw. Zero robotic
- * half-typed words ("See Skillwic", "Everything he") while keeping crisp motion craft.
+ * Soft, slow letterpress ink-settle heading reveal.
+ * Replaces harsh scissor-cut `clip-path` wipes with gentle feathered opacity + vertical
+ * rise + soft focus settle, so every letter stays intact and breathes smoothly like ink
+ * settling naturally into warm cotton paper.
  */
 export function TypewriterSplitText({
   prefix,
@@ -31,7 +32,7 @@ export function TypewriterSplitText({
   inline = false,
   highlightClassName = "text-[#A6340B]",
   showUnderline = false,
-  underlineColorClass = "bg-[#B83C0E]",
+  underlineColorClass = "bg-[#B83C0E]/80",
   startDelayMs = 40,
   triggerOnView = false,
   typingKey,
@@ -55,7 +56,7 @@ export function TypewriterSplitText({
           setPlaying(true);
         }
       },
-      { rootMargin: "0px 0px 80px 0px", threshold: 0.01 }
+      { rootMargin: "0px 0px -24px 0px", threshold: 0.01 }
     );
     observer.observe(node);
     return () => observer.disconnect();
@@ -63,29 +64,28 @@ export function TypewriterSplitText({
 
   useEffect(() => {
     if (!playing || !typingKey) return;
-    const t = window.setTimeout(() => notifyTypingComplete(typingKey), 420);
+    const t = window.setTimeout(() => notifyTypingComplete(typingKey), 900);
     return () => window.clearTimeout(t);
   }, [playing, typingKey]);
 
-  const wrapperLayoutClass = inline
-    ? "inline-block"
-    : "block w-full";
+  const wrapperLayoutClass = inline ? "inline-block" : "block w-full";
+  const baseDelay = Math.min(startDelayMs, 100);
 
   return (
     <span ref={containerRef} className={cn("relative", wrapperLayoutClass, className)}>
       {breakBeforeHighlight ? (
         <span
           className={cn("block", playing ? "paper-ink-play" : "paper-ink-wait")}
-          style={{ animationDelay: `${Math.min(startDelayMs, 80)}ms` }}
+          style={{ animationDelay: `${baseDelay}ms` }}
         >
           {cleanPrefix}{" "}
         </span>
       ) : (
         <span
-          className={cn(playing ? "paper-ink-play" : "paper-ink-wait")}
-          style={{ animationDelay: `${Math.min(startDelayMs, 80)}ms` }}
+          className={cn("inline-block", playing ? "paper-ink-play" : "paper-ink-wait")}
+          style={{ animationDelay: `${baseDelay}ms` }}
         >
-          {cleanPrefix}
+          {/\s$/.test(cleanPrefix) ? `${cleanPrefix.trimEnd()}\u00A0` : cleanPrefix}
         </span>
       )}
 
@@ -97,7 +97,7 @@ export function TypewriterSplitText({
       >
         <span
           className={cn("inline-block", playing ? "paper-ink-play" : "paper-ink-wait")}
-          style={{ animationDelay: `${Math.min(startDelayMs, 80) + 120}ms` }}
+          style={{ animationDelay: `${baseDelay + 180}ms` }}
         >
           {highlight}
         </span>
@@ -109,7 +109,7 @@ export function TypewriterSplitText({
               underlineColorClass,
               playing ? "sw-underline-play" : "sw-underline-wait"
             )}
-            style={{ animationDelay: `${Math.min(startDelayMs, 80) + 220}ms` }}
+            style={{ animationDelay: `${baseDelay + 420}ms` }}
           />
         )}
       </span>
@@ -126,12 +126,11 @@ interface TypewriterCycleProps {
 }
 
 /**
- * Quiet editorial index ticker (renders the lead phrase statically on first paint so
- * headings/mastheads read cleanly immediately without blinking AI cursor clichés).
+ * Calm editorial rotating phrase ticker with soft cross-fade rise.
  */
 export function TypewriterCycle({
   phrases,
-  holdMs = 3400,
+  holdMs = 3600,
   className,
 }: TypewriterCycleProps) {
   const [index, setIndex] = useState(0);

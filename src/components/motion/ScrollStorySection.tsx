@@ -257,7 +257,7 @@ export function ScrollStorySection() {
                       <div className="pt-1 flex items-center justify-end">
                         <Link
                           href={item.href}
-                          className="text-xs font-semibold text-[#EA580C] hover:underline inline-flex items-center gap-1"
+                          className="text-xs font-semibold text-[#B83C0E] hover:underline inline-flex items-center gap-1"
                         >
                           <span>{item.cta}</span>
                           <ArrowFwdIcon className="h-3.5 w-3.5" />

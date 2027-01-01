@@ -717,7 +717,7 @@ export function StoryVisualBuilder({
                       type="checkbox"
                       checked={includeAudio}
                       onChange={(e) => setIncludeAudio(e.target.checked)}
-                      className="h-4 w-4 rounded accent-[#EA580C]"
+                      className="h-4 w-4 rounded accent-[#B83C0E]"
                     />
                     Include voiceover &amp; sound cues
                   </label>

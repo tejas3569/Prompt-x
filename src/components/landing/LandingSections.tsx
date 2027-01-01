@@ -658,7 +658,7 @@ export function FAQSection() {
                     <ChevronToggleIcon
                       className={cn(
                         "h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]",
-                        isOpen && "rotate-180 text-[#EA580C]"
+                        isOpen && "rotate-180 text-[#B83C0E]"
                       )}
                     />
                   </button>
@@ -667,7 +667,7 @@ export function FAQSection() {
                     role="region"
                     aria-hidden={!isOpen}
                     className={cn(
-                      "grid transition-[grid-template-rows,opacity] duration-240 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                      "grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
                       isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
                     )}
                   >

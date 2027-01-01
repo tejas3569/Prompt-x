@@ -18,15 +18,15 @@ export function FadeIn({
   children,
   className,
   delay = 0,
-  y = 22,
+  y = 24,
   ...props
 }: HTMLMotionProps<"div"> & { delay?: number; y?: number }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y, rotate: -0.25 }}
-      whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-      viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.86, delay: Math.min(delay, 0.28), ease: EASE_SMOOTH }}
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: "some", margin: "0px 0px -24px 0px" }}
+      transition={{ duration: 0.96, delay: Math.min(delay, 0.3), ease: EASE_SMOOTH }}
       className={className}
       {...props}
     >
@@ -39,15 +39,15 @@ export function ScrollReveal({
   children,
   className,
   delay = 0,
-  y = 20,
+  y = 22,
   ...props
 }: HTMLMotionProps<"div"> & { delay?: number; y?: number; scale?: number }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y, rotate: -0.2 }}
-      whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-      viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.84, delay: Math.min(delay, 0.28), ease: EASE_SMOOTH }}
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: "some", margin: "0px 0px -20px 0px" }}
+      transition={{ duration: 0.92, delay: Math.min(delay, 0.3), ease: EASE_SMOOTH }}
       className={className}
       {...props}
     >
@@ -208,10 +208,10 @@ export function FloatingWindow({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20, rotate: -0.28 }}
-      whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-      viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.82, ease: EASE_SMOOTH }}
+      initial={{ opacity: 0, y: 22 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: "some", margin: "0px 0px -20px 0px" }}
+      transition={{ duration: 0.92, ease: EASE_SMOOTH }}
       className={containerClassName}
     >
       {innerContent}
@@ -230,12 +230,12 @@ export function StaggerContainer({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: "some" }}
+      viewport={{ once: true, amount: "some", margin: "0px 0px -20px 0px" }}
       variants={{
         hidden: {},
         visible: {
           transition: {
-            staggerChildren: 0.08,
+            staggerChildren: 0.1,
           },
         },
       }}
@@ -256,16 +256,15 @@ export function StaggerCard({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 22, scale: 0.985 },
+        hidden: { opacity: 0, y: 22 },
         visible: {
           opacity: 1,
           y: 0,
-          scale: 1,
-          transition: { duration: 0.6, ease: EASE_SMOOTH },
+          transition: { duration: 0.88, ease: EASE_SMOOTH },
         },
       }}
       whileHover={{ y: -3 }}
-      transition={{ duration: 0.24, ease: EASE_SMOOTH }}
+      transition={{ duration: 0.28, ease: EASE_SMOOTH }}
       className={className}
     >
       {children}

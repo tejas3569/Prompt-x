@@ -131,7 +131,7 @@ export function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] rounded-lg"
+          className="shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B83C0E] rounded-lg"
           aria-label="Skillwick AI Home"
         >
           <BrandLogo />
@@ -146,6 +146,7 @@ export function Navbar() {
             items={NAV_LINKS.map((link) => ({
               id: link.href,
               label: link.label,
+              href: link.href,
             }))}
             activeId={
               NAV_LINKS.find(
@@ -155,7 +156,6 @@ export function Navbar() {
                   (link.href === "/guides" && pathname.startsWith("/guides"))
               )?.href ?? ""
             }
-            onSelect={(href) => router.push(href)}
             fill="#B83C0E"
             radius={8}
             itemsClassName="flex items-center gap-1"
@@ -245,7 +245,7 @@ export function Navbar() {
       {/* Mobile Drawer (CSS grid-rows accordion: compositor-only opacity + transform items) */}
       <div
         className={cn(
-          "grid border-t border-border-subtle bg-[#FBF5EC] transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden shadow-lg shadow-[#422918]/10",
+          "grid border-t border-border-subtle bg-[#FBF5EC] transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden shadow-lg shadow-[#422918]/10",
           mobileOpen
             ? "grid-rows-[1fr] opacity-100"
             : "grid-rows-[0fr] opacity-0 border-t-transparent pointer-events-none"

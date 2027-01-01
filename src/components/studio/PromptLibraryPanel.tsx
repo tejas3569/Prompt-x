@@ -639,10 +639,10 @@ export function PromptLibraryPanel({
 
             return (
               <Reveal
-                key={item.id}
+                key={`${catalogResult.page}-${category}-${sort}-${item.id}`}
                 delay={(idx % 3) * 0.06}
-                duration={0.82}
-                y={18}
+                duration={0.86}
+                y={20}
                 className="flex"
               >
               <article

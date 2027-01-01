@@ -869,7 +869,7 @@ export function PromptStudio() {
                 initial={{ opacity: 0, y: 2 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -2 }}
-                transition={{ duration: 0.14 }}
+                transition={{ duration: 0.32 }}
                 className="text-[11px] text-ink-muted leading-snug pt-0.5"
               >
                 {activeModeDef.description}
@@ -1156,7 +1156,7 @@ export function PromptStudio() {
                         initial={{ opacity: 0, y: 4 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+                        transition={{ duration: 0.36, ease: EASE_SMOOTH }}
                         className="text-xs text-ink-secondary"
                       >
                         {LOADING_STAGES[loadingStageIndex]}

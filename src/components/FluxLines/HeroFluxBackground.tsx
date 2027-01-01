@@ -74,12 +74,9 @@ export function HeroFluxBackground() {
     const drawFrame = (time: number, intro: number) => {
       ctx.clearRect(0, 0, width, height);
 
-      // Gentle left-to-right ink wash fade on initial load
-      const revealW = width * (0.15 + 0.85 * intro);
+      // Gentle full-width ink fade-in on initial load (no hard vertical clip cut!)
       ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, revealW, height);
-      ctx.clip();
+      ctx.globalAlpha = Math.max(0, Math.min(1, intro));
 
       const stepX = width < 640 ? 22 : 28;
       for (let r = 0; r < INK_RIBBONS.length; r++) {

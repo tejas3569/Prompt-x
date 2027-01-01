@@ -1,19 +1,15 @@
 "use client";
 
-import React, {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { Liquid } from "liquid-gooey";
+import React, { useId, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { motion, useMotionValue, useSpring } from "framer-motion";
 import { cn } from "@/lib/utils/cn";
 
 export interface GooeyPillItem<T extends string = string> {
   id: T;
   label: React.ReactNode;
   disabled?: boolean;
+  href?: string;
 }
 
 interface PillRect {
@@ -23,21 +19,16 @@ interface PillRect {
   h: number;
 }
 
-const LIQUID_MOVE_CONFIG = {
-  stiffness: 290,
-  damping: 22,
-  stretch: 0.22,
-  tail: 0.42,
-  force: 0.46,
-  bend: 0.22,
-  bendX: 0.22,
-} as const;
+const LEAD_SPRING = { stiffness: 250, damping: 26, mass: 0.9 };
+const TRAIL_SPRING = { stiffness: 125, damping: 17, mass: 1.05 };
 
 /**
- * Genuine `liquid-gooey` bubble selector with zero-jump mounting and zero clipping.
- * Measures the active button's exact box before mounting `<Liquid>`, paints a matching
- * solid ink fallback on frame 0 so active text is never unreadable over light paper, and
- * gives the SVG filter generous padding so multi-row wrapped pill bars glide cleanly.
+ * Silky dual-blob SVG metaball liquid-bubble pill selector.
+ * - Lead blob glides smoothly with a soft spring to the active button's exact box.
+ * - Trailing droplet lags slightly behind and bridges through an SVG gooey filter
+ *   (`feGaussianBlur` + `feColorMatrix`), forming a genuine liquid ink bubble on EVERY
+ *   selection starting from click #1 — including diagonally across wrapped multi-row bars.
+ * - Uses `filterUnits="userSpaceOnUse"` with generous bounds so the bubble never clips.
  */
 export function GooeyPills<T extends string>({
   items,
@@ -53,7 +44,7 @@ export function GooeyPills<T extends string>({
 }: {
   items: ReadonlyArray<GooeyPillItem<T>>;
   activeId: T;
-  onSelect: (id: T) => void;
+  onSelect?: (id: T) => void;
   fill?: string;
   radius?: number;
   className?: string;
@@ -62,162 +53,221 @@ export function GooeyPills<T extends string>({
   activeButtonClassName?: string;
   inactiveButtonClassName?: string;
 }) {
+  const rawId = useId();
+  const filterId = `goo-pill-${rawId.replace(/[:]/g, "")}`;
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const [rect, setRect] = useState<PillRect | null>(null);
-  const [liquidArmed, setLiquidArmed] = useState(false);
-  const [hasInteracted, setHasInteracted] = useState(false);
+  const itemRefs = useRef<Record<string, HTMLElement | null>>({});
+  const initializedRef = useRef(false);
+  const lastTrackSizeRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
+  const [hasRect, setHasRect] = useState(false);
+  const [trackSize, setTrackSize] = useState<{ w: number; h: number }>({ w: 400, h: 80 });
+
+  // Lead bubble motion values
+  const lx = useMotionValue(0);
+  const ly = useMotionValue(0);
+  const lw = useMotionValue(0);
+  const lh = useMotionValue(0);
+
+  const leadX = useSpring(lx, LEAD_SPRING);
+  const leadY = useSpring(ly, LEAD_SPRING);
+  const leadW = useSpring(lw, LEAD_SPRING);
+  const leadH = useSpring(lh, LEAD_SPRING);
+
+  // Trailing droplet motion values (lags organically behind lead blob to create gooey bridge)
+  const trailX = useSpring(lx, TRAIL_SPRING);
+  const trailY = useSpring(ly, TRAIL_SPRING);
+  const trailW = useSpring(lw, TRAIL_SPRING);
+  const trailH = useSpring(lh, TRAIL_SPRING);
+
   const itemsKey = items.map((item) => item.id).join("\0");
 
   useLayoutEffect(() => {
-    const measure = () => {
-      const btn = buttonRefs.current[activeId];
-      if (!btn || btn.offsetWidth === 0 || btn.offsetHeight === 0) return;
+    const applyRect = (snap: boolean) => {
+      const track = trackRef.current;
+      if (track) {
+        const tw = track.offsetWidth;
+        const th = track.offsetHeight;
+        if (tw > 0 && th > 0) {
+          lastTrackSizeRef.current = { w: tw, h: th };
+          setTrackSize((prev) => (prev.w === tw && prev.h === th ? prev : { w: tw, h: th }));
+        }
+      }
+
+      const el = itemRefs.current[activeId];
+      if (!el || el.offsetWidth === 0 || el.offsetHeight === 0) {
+        return;
+      }
+
       const next: PillRect = {
-        x: Math.round(btn.offsetLeft),
-        y: Math.round(btn.offsetTop),
-        w: Math.round(btn.offsetWidth),
-        h: Math.round(btn.offsetHeight),
+        x: el.offsetLeft,
+        y: el.offsetTop,
+        w: el.offsetWidth,
+        h: el.offsetHeight,
       };
-      setRect((prev) =>
-        prev &&
-        prev.x === next.x &&
-        prev.y === next.y &&
-        prev.w === next.w &&
-        prev.h === next.h
-          ? prev
-          : next
-      );
+
+      if (!initializedRef.current || snap) {
+        initializedRef.current = true;
+        lx.jump(next.x);
+        ly.jump(next.y);
+        lw.jump(next.w);
+        lh.jump(next.h);
+        leadX.jump(next.x);
+        leadY.jump(next.y);
+        leadW.jump(next.w);
+        leadH.jump(next.h);
+        trailX.jump(next.x);
+        trailY.jump(next.y);
+        trailW.jump(next.w);
+        trailH.jump(next.h);
+      } else {
+        lx.set(next.x);
+        ly.set(next.y);
+        lw.set(next.w);
+        lh.set(next.h);
+      }
+      setHasRect(true);
     };
 
-    measure();
-    const rafId = requestAnimationFrame(measure);
-    if (typeof document !== "undefined" && document.fonts?.ready) {
-      void document.fonts.ready.then(() => requestAnimationFrame(measure));
+    applyRect(!initializedRef.current);
+
+    const track = trackRef.current;
+    if (!track || typeof ResizeObserver === "undefined") {
+      return undefined;
     }
 
-    const el = trackRef.current;
-    if (!el || typeof ResizeObserver === "undefined") {
-      return () => cancelAnimationFrame(rafId);
-    }
-
-    const observer = new ResizeObserver(() => requestAnimationFrame(measure));
-    observer.observe(el);
-    const activeBtn = buttonRefs.current[activeId];
-    if (activeBtn) observer.observe(activeBtn);
+    // Only snap on REAL track container resizes (never on initial observe() after activeId change!)
+    const observer = new ResizeObserver(() => {
+      const tw = track.offsetWidth;
+      const th = track.offsetHeight;
+      if (tw !== lastTrackSizeRef.current.w || th !== lastTrackSizeRef.current.h) {
+        applyRect(true);
+      }
+    });
+    observer.observe(track);
 
     return () => {
-      cancelAnimationFrame(rafId);
       observer.disconnect();
     };
-  }, [activeId, itemsKey]);
+  }, [activeId, itemsKey, leadH, leadW, leadX, leadY, lh, lw, lx, ly, trailH, trailW, trailX, trailY]);
 
-  // Arm the gooey SVG layer strictly AFTER the initial rect has been measured and painted
-  // (or on first click) so it never springs in from (0,0) and never clips on page load.
-  useEffect(() => {
-    if (!rect || liquidArmed) return;
-    if (!hasInteracted) return;
-    const raf = requestAnimationFrame(() => setLiquidArmed(true));
-    return () => cancelAnimationFrame(raf);
-  }, [hasInteracted, liquidArmed, rect]);
-
-  const hasRect = rect !== null && rect.w > 0;
-  const rx = rect?.x ?? 0;
-  const ry = rect?.y ?? 0;
-  const rw = rect?.w ?? 0;
-  const rh = rect?.h ?? 0;
-
-  // Before the user clicks a tab, show a crisp instant-positioned pill (zero clipping,
-  // zero white-on-cream race). Once the user switches tabs, mount `liquid-gooey` anchored
-  // directly on the pill so every transition stretches & bubbles with genuine ink physics.
-  const liquidLayer = useMemo(() => {
-    if (!hasRect || !liquidArmed) return null;
-    return (
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-visible"
-      >
-        <Liquid
-          blur={5}
-          contrast={19}
-          fill={fill}
-          shadow="0 1.5px 0 rgba(122,37,7,0.75), 0 6px 14px -6px rgba(46,30,16,0.3)"
-          filterPadding={42}
-          className="relative h-full w-full"
-        >
-          <Liquid.Item
-            effect="move"
-            radius={radius}
-            move={LIQUID_MOVE_CONFIG}
-            style={{
-              position: "absolute",
-              left: rx,
-              top: ry,
-              width: rw,
-              height: rh,
-            }}
-          >
-            <div
-              style={{
-                width: "100%",
-                height: "100%",
-                borderRadius: radius,
-              }}
-            />
-          </Liquid.Item>
-        </Liquid>
-      </div>
-    );
-  }, [fill, hasRect, liquidArmed, radius, rh, rw, rx, ry]);
+  const pad = 48;
 
   return (
     <div className={className}>
       <div ref={trackRef} className={cn("relative isolate", itemsClassName)}>
-        {/* Instant positioned crisp ink pill before first click */}
-        {hasRect && !liquidArmed && (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute z-0 transition-[left,top,width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-[0_1.5px_0_rgba(122,37,7,0.75),0_4px_10px_-4px_rgba(46,30,16,0.28)]"
-            style={{
-              left: rx,
-              top: ry,
-              width: rw,
-              height: rh,
-              backgroundColor: fill,
-              borderRadius: radius,
-            }}
-          />
-        )}
+        {/* Per-instance SVG metaball gooey filter with generous userSpace bounds (zero clipping) */}
+        <svg
+          aria-hidden="true"
+          width="0"
+          height="0"
+          className="pointer-events-none absolute"
+          style={{ position: "absolute", width: 0, height: 0, overflow: "hidden" }}
+        >
+          <defs>
+            <filter
+              id={filterId}
+              filterUnits="userSpaceOnUse"
+              x={-pad}
+              y={-pad}
+              width={trackSize.w + pad * 2}
+              height={trackSize.h + pad * 2}
+            >
+              <feGaussianBlur in="SourceGraphic" stdDeviation="5.5" result="blur" />
+              <feColorMatrix
+                in="blur"
+                mode="matrix"
+                values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
+                result="goo"
+              />
+              <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+            </filter>
+          </defs>
+        </svg>
 
-        {liquidLayer}
+        {/* Liquid bubble layer (two spring blobs merged into one organic droplet) */}
+        {hasRect && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 overflow-visible"
+            style={{
+              filter: `url(#${filterId}) drop-shadow(0 1.5px 0 rgba(122,37,7,0.68)) drop-shadow(0 6px 12px rgba(46,30,16,0.22))`,
+            }}
+          >
+            {/* Trailing ink droplet — lags behind to stretch a genuine liquid neck */}
+            <motion.span
+              className="absolute left-0 top-0"
+              style={{
+                x: trailX,
+                y: trailY,
+                width: trailW,
+                height: trailH,
+                backgroundColor: fill,
+                borderRadius: radius,
+                willChange: "transform, width, height",
+              }}
+            />
+            {/* Lead bubble body — glides smoothly into the active pill */}
+            <motion.span
+              className="absolute left-0 top-0"
+              style={{
+                x: leadX,
+                y: leadY,
+                width: leadW,
+                height: leadH,
+                backgroundColor: fill,
+                borderRadius: radius,
+                willChange: "transform, width, height",
+              }}
+            />
+          </div>
+        )}
 
         {items.map((item) => {
           const active = item.id === activeId;
+          const sharedClassName = cn(
+            "relative z-10 inline-flex items-center justify-center text-center cursor-pointer transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed",
+            buttonClassName,
+            active ? activeButtonClassName : inactiveButtonClassName
+          );
+          const fallbackStyle =
+            active && !hasRect
+              ? { backgroundColor: fill, borderRadius: radius }
+              : undefined;
+
+          if (item.href) {
+            return (
+              <Link
+                key={item.id}
+                ref={(el) => {
+                  itemRefs.current[item.id] = el;
+                }}
+                href={item.href}
+                onClick={() => onSelect?.(item.id)}
+                aria-current={active ? "page" : undefined}
+                className={sharedClassName}
+                style={fallbackStyle}
+              >
+                <span className="relative z-10 inline-flex items-center justify-center gap-1.5">
+                  {item.label}
+                </span>
+              </Link>
+            );
+          }
+
           return (
             <button
               key={item.id}
               ref={(el) => {
-                buttonRefs.current[item.id] = el;
+                itemRefs.current[item.id] = el;
               }}
               type="button"
               disabled={item.disabled}
               onClick={() => {
-                if (!item.disabled) {
-                  setHasInteracted(true);
-                  onSelect(item.id);
-                }
+                if (!item.disabled) onSelect?.(item.id);
               }}
               aria-pressed={active}
-              className={cn(
-                "relative z-10 inline-flex items-center justify-center text-center cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed",
-                buttonClassName,
-                active ? activeButtonClassName : inactiveButtonClassName
-              )}
-              style={
-                active && !hasRect
-                  ? { backgroundColor: fill, borderRadius: radius }
-                  : undefined
-              }
+              className={sharedClassName}
+              style={fallbackStyle}
             >
               <span className="relative z-10 inline-flex items-center justify-center gap-1.5">
                 {item.label}

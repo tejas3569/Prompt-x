@@ -427,7 +427,7 @@ export function WebsiteExplorerSection() {
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+                transition={{ duration: 0.36, ease: EASE_SMOOTH }}
                 className="p-4 sm:p-6 space-y-5"
               >
                 {/* Top Row: Short Summary + Compact Sample */}

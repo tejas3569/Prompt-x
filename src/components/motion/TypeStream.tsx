@@ -163,7 +163,7 @@ export function TypeStreamCaret({
       aria-hidden="true"
       style={{ display: "none" }}
       className={cn(
-        "ml-0.5 inline-block h-[1em] w-[2px] align-middle bg-[#EA580C] animate-pulse"
+        "ml-0.5 inline-block h-[1em] w-[2px] align-middle bg-[#B83C0E] animate-pulse"
       )}
     />
   );
