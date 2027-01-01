@@ -1,77 +1,38 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
-import { subscribeResize } from "@/lib/motion/runtime";
-
-const FluxLines = dynamic(() => import("./FluxLines"), {
-  ssr: false,
-});
+import React from "react";
 
 /**
- * Hero animated WebGL2 background powered by crisp high-resolution FluxLines.
- * Uses Skillwick's signature dimmed orange palette over deep obsidian so the
- * fluid lines stay subtle, rich, and easy on the eyes while keeping hero text crisp.
+ * Calm letterpress specimen-sheet hero backdrop — replaces WebGL FluxLines swirls with
+ * warm overhead reading light, faint archival margins, and print-proof corner crop marks.
+ * Instant first paint, zero GPU churn, genuinely human editorial character.
  */
 export function HeroFluxBackground() {
-  const [isDesktop, setIsDesktop] = useState(true);
-  const [readyToMount, setReadyToMount] = useState(false);
-
-  useEffect(() => {
-    const sync = (w: number) => setIsDesktop(w >= 768);
-    sync(window.innerWidth);
-    return subscribeResize(({ width }) => sync(width));
-  }, []);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (typeof window.requestIdleCallback === "function") {
-        window.requestIdleCallback(() => setReadyToMount(true), { timeout: 850 });
-      } else {
-        setReadyToMount(true);
-      }
-    }, 460);
-    return () => window.clearTimeout(timer);
-  }, []);
-
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden lg:[contain:strict] lg:[transform:translateZ(0)] lg:[backface-visibility:hidden]"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
-      {/* Warm parchment sunlit CSS glow fallback when WebGL2 is unavailable or before mount */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_18%,rgba(194,65,12,0.085),rgba(146,81,7,0.045)_42%,rgba(242,228,212,0)_76%)]" />
+      {/* Natural overhead desk daylight washing gently across the parchment */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_78%_54%_at_50%_10%,rgba(255,253,246,0.78)_0%,rgba(243,234,217,0.18)_52%,rgba(224,209,186,0.32)_100%)]" />
 
-      {readyToMount && (
-        <FluxLines
-          colors={["#c2410c", "#9a3412", "#8a5a18"]}
-          speed={0.32}
-          scale={1.75}
-          turbulence={0.92}
-          fluidity={0.12}
-          rimWidth={0.19}
-          sharpness={2.45}
-          shimmer={1.0}
-          glow={1.15}
-          lineWidth={0.95}
-          flowDirection="down"
-          opacity={0.22}
-          lightMode
-          paused={false}
-          mouseInteraction
-          mouseStrength={0.85}
-          mouseRadius={0.36}
-          clickSwirl
-          intro
-          transparent
-          maxFps={isDesktop ? 24 : 30}
-          dpr={isDesktop ? 0.3 : 0.72}
-        />
-      )}
+      {/* Subtle architectural sheet border + print-proof registration crop marks (desktop) */}
+      <div className="hidden sm:block absolute inset-x-6 lg:inset-x-10 inset-y-6 rounded-sm border border-[#D4C0A6]/45">
+        {/* Top-left crop mark */}
+        <span className="absolute -left-2 -top-2 h-4 w-4 border-l border-t border-[#9B8268]/55" />
+        {/* Top-right crop mark */}
+        <span className="absolute -right-2 -top-2 h-4 w-4 border-r border-t border-[#9B8268]/55" />
+        {/* Bottom-left crop mark */}
+        <span className="absolute -left-2 -bottom-2 h-4 w-4 border-l border-b border-[#9B8268]/55" />
+        {/* Bottom-right crop mark */}
+        <span className="absolute -right-2 -bottom-2 h-4 w-4 border-r border-b border-[#9B8268]/55" />
+      </div>
 
-      {/* Editorial warm parchment center readability wash + soft bottom fade into canvas */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_68%_56%_at_50%_38%,rgba(242,228,212,0.58)_0%,rgba(242,228,212,0.18)_58%,rgba(242,228,212,0.78)_100%)]" />
-      <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#F2E4D4] to-transparent" />
+      {/* Faint center-top archival margin hairline */}
+      <div className="hidden lg:block absolute left-10 right-10 top-12 h-px bg-[#D4C0A6]/35" />
+
+      {/* Delicate bottom fade into canvas */}
+      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#F3EAD9] to-transparent" />
     </div>
   );
 }

@@ -153,21 +153,20 @@ export function FloatingWindow({
   showGlow?: boolean;
 }) {
   const containerClassName = cn(
-    "relative rounded-2xl overflow-hidden flex flex-col [contain:layout_style] transition-[transform,border-color,box-shadow] duration-300 ease-out",
-    "bg-[linear-gradient(170deg,#FFFBF5_0%,#FBF5EC_58%,#F5EBDD_100%)]",
+    "relative rounded-xl overflow-hidden flex flex-col [contain:layout_style] transition-[transform,border-color,box-shadow] duration-240 ease-[cubic-bezier(0.22,1,0.36,1)]",
     highlighted ? "paper-folio" : "paper-sheet",
     interactive &&
-      "hover:-translate-y-0.5 hover:border-[#C2410C]/45 hover:shadow-[0_14px_30px_-12px_rgba(66,41,24,0.22),0_4px_0_-2px_#EFE1D1,0_4px_0_-1px_#C7AF97]",
+      "paper-lift",
     className
   );
 
   const innerContent = (
     <>
-      {showGlow && <SkillwickBeamOverlay borderRadius={16} />}
+      {showGlow && <SkillwickBeamOverlay />}
       {highlighted && (
         <div
           aria-hidden="true"
-          className="h-[1px] w-full shrink-0 bg-gradient-to-r from-transparent via-[#C2410C]/45 to-transparent"
+          className="h-[2px] w-full shrink-0 bg-[#B83C0E]/75"
         />
       )}
       {(title || badge || rightSlot) && (
@@ -175,24 +174,17 @@ export function FloatingWindow({
           className={cn(
             "flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 shrink-0",
             highlighted
-              ? "bg-[#EFE2D1]/90 text-[#231812] border-[#D2B9A0]"
-              : "bg-[#F3E7D7]/75 text-ink border-[#DCC7B2]"
+              ? "bg-[#EFE5D5] text-[#1F1711] border-[#D0BBA2]"
+              : "bg-[#F4ECE0] text-ink border-[#DCCCB7]"
           )}
         >
           <div className="flex items-center gap-2 min-w-0 flex-wrap">
-            {showDots ? (
-              <WindowDots />
-            ) : (
-              <span
-                aria-hidden="true"
-                className="h-1.5 w-1.5 rounded-full bg-[#C2410C] shrink-0"
-              />
-            )}
+            {showDots && <WindowDots />}
             {title && (
               <span
                 className={cn(
                   "text-[11px] font-semibold tracking-tight break-words",
-                  highlighted ? "text-[#231812]" : "text-ink-secondary"
+                  highlighted ? "text-[#1F1711]" : "text-ink-secondary"
                 )}
               >
                 {title}
@@ -217,10 +209,10 @@ export function FloatingWindow({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24, scale: 0.986 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      initial={{ opacity: 0, y: 14, rotate: -0.3 }}
+      whileInView={{ opacity: 1, y: 0, rotate: 0 }}
       viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.64, ease: EASE_SMOOTH }}
+      transition={{ duration: 0.48, ease: EASE_SMOOTH }}
       className={containerClassName}
     >
       {innerContent}

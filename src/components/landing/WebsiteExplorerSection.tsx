@@ -18,10 +18,6 @@ import {
   RevealItem,
   RevealStagger,
 } from "@/components/motion/Reveal";
-import {
-  SkillwickBotAvatar,
-  SkillwickBotRoster,
-} from "@/components/motion/SkillwickBotAvatar";
 import { useApp } from "@/components/providers/AppProviders";
 import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import { buttonVariants } from "@/components/ui/Button";
@@ -358,31 +354,25 @@ export function WebsiteExplorerSection() {
       />
 
       <div className="relative z-10">
-        {/* Header + Live Bot Roster + Liquid Bubble Tabs */}
-        <Reveal duration={0.95} y={22}>
+        {/* Header + Editorial Tabs */}
+        <Reveal duration={0.55} y={14}>
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between mb-6">
             <div className="max-w-xl">
-              <div className="mb-2.5 flex flex-wrap items-center gap-2.5">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#C2410C]/35 bg-[#C2410C]/8 px-3 py-1 text-[11px] font-mono font-semibold uppercase tracking-widest text-[#A63608]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#C2410C]" />
-                  <span>New to Skillwick? Start Here</span>
-                </div>
-                <SkillwickBotRoster size={22} />
-              </div>
+              <p className="editorial-kicker mb-2.5">
+                New to Skillwick? Start Here
+              </p>
               <h2
                 id="explorer-heading"
-                className="text-2xl sm:text-3xl font-bold tracking-tight text-ink leading-[1.2]"
+                className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-ink leading-[1.18]"
               >
                 <TypewriterSplitText
                   prefix="Everything here, "
                   highlight="explained simply"
-                  highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
+                  highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[1.1em] text-[#A6340B] tracking-normal"
                   inline
                   showUnderline
-                  underlineColorClass="bg-[#C2410C]"
+                  underlineColorClass="bg-[#B83C0E]/80"
                   triggerOnView
-                  charDelayMs={26}
-                  startDelayMs={60}
                 />
               </h2>
               <p className="mt-1.5 text-sm text-ink-secondary">
@@ -405,25 +395,30 @@ export function WebsiteExplorerSection() {
           </div>
         </Reveal>
 
-        {/* Stacked Cotton Folio Explorer Window */}
-        <Reveal duration={1.1} y={28} delay={0.08}>
-          <div className="rounded-2xl paper-folio overflow-hidden">
-            <div className="flex items-center justify-between gap-2 border-b border-border-subtle bg-[#F0E2D1] px-4 py-2.5 sm:px-6">
+        {/* Stacked Manila-Tab Explorer Folio */}
+        <Reveal duration={0.55} y={16} delay={0.05}>
+          <div className="pl-3">
+            <span className="paper-folder-tab">
+              <span className="font-mono text-[#B83C0E]">Index</span>
+              <span>{overview.tabLabel}</span>
+            </span>
+          </div>
+          <div className="paper-desk-stack rounded-xl rounded-tl-none">
+          <div className="rounded-xl rounded-tl-none paper-folio paper-fold overflow-hidden">
+            <div className="flex items-center justify-between gap-2 border-b border-border-subtle bg-[#EFE5D5] px-4 py-2.5 sm:px-6">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#C2410C] shrink-0" aria-hidden="true" />
               <span className="text-xs font-semibold text-ink truncate">
                 {overview.tabLabel}
               </span>
+              <span className="text-[11px] font-mono text-ink-muted hidden sm:inline">
+                &middot; {overview.badgeText}
+              </span>
             </div>
             <div className="inline-flex items-center gap-2 shrink-0">
-              <SkillwickBotAvatar
-                  type={overview.botType}
-                  color={overview.botColor}
-                  size={22}
-                  state="default"
-                  label={`${overview.tabLabel} bot`}
-                />
-              </div>
+              <span className="text-[11px] font-mono text-ink-muted">
+                Guest ready
+              </span>
+            </div>
             </div>
 
             <AnimatePresence mode="wait" initial={false}>
@@ -560,23 +555,24 @@ export function WebsiteExplorerSection() {
               </motion.div>
             </AnimatePresence>
           </div>
+          </div>
         </Reveal>
 
-        {/* Ultra-compact 1-line Quick Goal Strip */}
+        {/* Quiet 1-line Quick Goal Strip */}
         <RevealStagger
-          stagger={0.09}
-          className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-5"
+          stagger={0.055}
+          className="mt-5 grid grid-cols-2 gap-2.5 lg:grid-cols-5"
         >
           {QUICK_GOALS.map((g, idx) => (
             <RevealItem
               key={g.label}
-              duration={0.9}
-              y={18}
+              duration={0.44}
+              y={10}
               className={idx === 0 ? "col-span-2 lg:col-span-1" : undefined}
             >
               <Link
                 href={g.href}
-                className="group flex h-full items-center justify-between gap-2 rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 shadow-[0_1px_2px_rgba(66,41,24,0.05)] transition-colors hover:border-[#C2410C]/55 hover:bg-[#F6EBDD]"
+                className="paper-sheet paper-lift group flex h-full items-center justify-between gap-2 rounded-lg px-3.5 py-2.5 hover:border-[#B83C0E]/55"
               >
                 <div className="min-w-0">
                   <span className={cn("block font-mono text-[10px] uppercase tracking-wider truncate", g.color)}>

@@ -27,7 +27,6 @@ import {
 } from "@/components/motion/Reveal";
 import { ScrollStorySection } from "@/components/motion/ScrollStorySection";
 import { SkillwickBorderBeam } from "@/components/motion/SkillwickBorderBeam";
-import { SkillwickBotAvatar } from "@/components/motion/SkillwickBotAvatar";
 import { SkillwickOrb } from "@/components/motion/SkillwickOrbs";
 import { TiltSurface } from "@/components/motion/TiltSurface";
 import {
@@ -134,32 +133,27 @@ export function HeroPromptLauncher() {
 
   return (
     <div className="mx-auto max-w-4xl w-full text-left">
+      <div className="pl-3">
+        <span className="paper-folder-tab">
+          <span className="font-mono text-[#B83C0E]">No. 01</span>
+          <span>Quick Prompt Desk</span>
+        </span>
+      </div>
       <SkillwickBorderBeam
         energized={inputFocused || idea.trim().length > 0 || loading}
-        borderRadius={16}
-        waitForTypingKey="hero"
+        borderRadius={12}
       >
         <FloatingWindow
-          title="Quick Prompt Helper"
+          title="Write your idea in plain words"
           rightSlot={
-            <div className="inline-flex items-center gap-2">
-              <span className="text-[11px] font-mono text-ink-muted">
-                {mode}
-              </span>
-              <SkillwickBotAvatar
-                type="clover"
-                color="#C2410C"
-                size={24}
-                state={loading ? "working" : "default"}
-                glasses="round"
-                label={loading ? "Prompt bot working" : "Prompt bot ready"}
-              />
-            </div>
+            <span className="text-[11px] font-mono text-ink-muted">
+              mode: {mode}
+            </span>
           }
           highlighted
           animateIn={false}
           showGlow={false}
-          className="[contain:layout_style]"
+          className="rounded-tl-none [contain:layout_style]"
         >
           <form onSubmit={handleQuickEnhance} className="p-3 sm:p-3.5">
             <label htmlFor="hero-prompt-input" className="sr-only">
@@ -637,22 +631,22 @@ export function FAQSection() {
   return (
     <section id="faq" className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:py-20 lg:px-8">
       <div className="mx-auto max-w-4xl">
-        <Reveal duration={0.95} y={22} className="text-center mb-10">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-[#CC5500] mb-2">
+        <Reveal duration={0.6} y={14} className="text-center mb-10">
+          <p className="editorial-kicker justify-center mb-3">
             Quick Answers
           </p>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-ink">
             Common questions
           </h2>
         </Reveal>
 
-        <RevealStagger stagger={0.09} className="space-y-3">
+        <RevealStagger stagger={0.06} className="space-y-3">
           {LANDING_FAQS.map((item, idx) => {
             const isOpen = openIndex === idx;
             const panelId = `faq-answer-${idx}`;
             return (
-              <RevealItem key={item.q} y={20} duration={0.9}>
-                <div className="rounded-2xl border border-border-subtle bg-surface overflow-hidden shadow-[0_1px_2px_rgba(66,41,24,0.05)] transition-colors hover:border-border-strong">
+              <RevealItem key={item.q} y={12} duration={0.46}>
+                <div className="paper-sheet paper-fold rounded-xl overflow-hidden transition-colors hover:border-border-strong">
                   <button
                     type="button"
                     onClick={() => setOpenIndex(isOpen ? null : idx)}
@@ -689,17 +683,18 @@ export function FAQSection() {
           })}
         </RevealStagger>
 
-        {/* Floating Bottom CTA Window */}
-        <Reveal duration={1.12} y={28} className="mt-14">
+        {/* Stacked Bottom CTA Folio */}
+        <Reveal duration={0.55} y={16} className="mt-14">
+        <div className="paper-desk-stack rounded-xl">
         <FloatingWindow
           title="Get Started with Skillwick"
           highlighted
           animateIn={false}
-          className="[contain:layout_style]"
+          className="paper-fold [contain:layout_style]"
           badge={
             <Badge
               variant="outline"
-              className="border-[#BA9E84] text-[#925107] bg-[#F5E8D8]"
+              className="border-[#C7B298] text-[#8A520B] bg-[#F2E8D8]"
             >
               Free to Try
             </Badge>
@@ -738,16 +733,16 @@ export function FAQSection() {
                   Explore Skills Hub
                 </Link>
               </LiquidMetalButton>
-              <LiquidMetalButton borderRadius={12}>
+              <LiquidMetalButton borderRadius={10} tone="paper">
                 <Link
                   href="/studio"
                   className={buttonVariants({
                     variant: "outline",
                     size: "lg",
-                    className: "border-transparent bg-[#FBF5EC] text-[#231812] hover:bg-[#F1E2D1]",
+                    className: "px-5",
                   })}
                 >
-                  <WickSparkIcon className="h-4 w-4 text-[#925107]" />
+                  <WickSparkIcon className="h-4 w-4 text-[#8A520B]" />
                   Open Skillwick Studio
                 </Link>
               </LiquidMetalButton>
@@ -760,6 +755,7 @@ export function FAQSection() {
             </div>
           </div>
         </FloatingWindow>
+        </div>
       </Reveal>
       </div>
     </section>

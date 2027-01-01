@@ -42,10 +42,7 @@ import { Button, buttonVariants } from "@/components/ui/Button";
 import {
   EASE_SMOOTH,
 } from "@/components/ui/MotionPrimitives";
-import {
-  TypewriterCycle,
-  TypewriterSplitText,
-} from "@/components/ui/TypewriterText";
+import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import { TOTAL_SKILLS_LABEL } from "@/lib/constants/site-stats";
 import {
   detectFinderDomain,
@@ -699,32 +696,20 @@ export function IdeaFinderClient() {
       />
 
       <div className="relative mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8 flex flex-col gap-7">
-        {/* Page Header — Editorial & Centered on desktop */}
+        {/* Page Header — Editorial Print Masthead */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-2 min-w-0">
-            <div className="inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full border border-[#C2410C]/35 bg-[#C2410C]/10 px-3 py-1 text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-wider text-[#9A3412]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#C2410C] shrink-0" />
-              <span className="shrink-0">Idea Matcher &middot;</span>
-              <TypewriterCycle
-                phrases={[
-                  `${TOTAL_SKILLS_LABEL} Ready Skills`,
-                  `${PROMPT_LIBRARY_LABEL} Ready Prompts`,
-                  "Custom Skill + Prompt Packs",
-                  "Built for Beginners",
-                ]}
-                className="text-[#F7F5F3]"
-              />
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.028em] text-ink leading-[1.12]">
+          <div className="space-y-2.5 min-w-0">
+            <p className="editorial-kicker">
+              <span>Idea Matcher &middot; {TOTAL_SKILLS_LABEL} Skills &middot; {PROMPT_LIBRARY_LABEL} Prompts</span>
+            </p>
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.028em] text-ink leading-[1.12]">
               <TypewriterSplitText
                 prefix="Find Your Best"
                 highlight="Skill & Prompt"
-                highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
+                highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[1.12em] text-[#A6340B] tracking-normal"
                 breakBeforeHighlight
                 showUnderline
-                underlineColorClass="bg-[#C2410C]"
-                charDelayMs={30}
-                startDelayMs={60}
+                underlineColorClass="bg-[#B83C0E]/80"
                 typingKey="finder"
               />
             </h1>

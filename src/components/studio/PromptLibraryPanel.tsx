@@ -640,7 +640,7 @@ export function PromptLibraryPanel({
               <article
                 key={item.id}
                 onClick={() => setActivePrompt(item)}
-                className="group flex flex-col justify-between rounded-2xl border border-border-subtle bg-surface p-4 sm:p-5 transition-[transform,border-color,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[#C2410C]/45 hover:bg-[#F5E9DA] hover:shadow-[0_14px_28px_-12px_rgba(66,41,24,0.22)] cursor-pointer"
+                className="paper-sheet paper-fold paper-lift group flex flex-col justify-between rounded-xl p-4 sm:p-5 cursor-pointer"
               >
                 <div className="space-y-3">
                   {/* Top Row: Plain topic + Recommended badge + Bookmark */}

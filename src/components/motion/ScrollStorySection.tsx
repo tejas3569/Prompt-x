@@ -120,24 +120,22 @@ export function ScrollStorySection() {
   return (
     <section
       ref={sectionRef}
-      className="relative border-y border-border-subtle bg-[#EDE0D0]/60 overflow-x-clip"
+      className="relative border-y border-border-subtle bg-[#E9DFCD]/55 overflow-x-clip"
     >
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20 lg:px-8">
-        <Reveal duration={0.95} y={24} className="max-w-2xl mb-10">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-[#925107] mb-2">
+        <Reveal duration={0.55} y={14} className="max-w-2xl mb-10">
+          <p className="editorial-kicker mb-2.5">
             Easy 3-Step Guide
           </p>
-          <h2 className="text-[1.45rem] sm:text-3xl font-bold tracking-tight text-ink leading-[1.24]">
+          <h2 className="text-[1.6rem] sm:text-3xl font-semibold tracking-[-0.025em] text-ink leading-[1.2]">
             <TypewriterSplitText
               prefix="How Skillwick works"
               highlight="for beginners"
               breakBeforeHighlight
               showUnderline
-              underlineColorClass="bg-[#C2410C]"
+              underlineColorClass="bg-[#B83C0E]/80"
               triggerOnView
-              charDelayMs={26}
-              startDelayMs={60}
-              highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
+              highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[1.1em] text-[#A6340B] tracking-normal"
             />
           </h2>
         </Reveal>
@@ -224,7 +222,7 @@ export function ScrollStorySection() {
                     <div
                       data-story-step
                       data-active={idx === 0 ? "true" : undefined}
-                      className="rounded-2xl border border-border-subtle bg-surface/85 data-[active=true]:border-[#C2410C]/55 data-[active=true]:bg-surface data-[active=true]:shadow-[0_10px_26px_-12px_rgba(66,41,24,0.18)] hover:border-[#C2410C]/55 p-5 sm:p-6 transition-[border-color,background-color,box-shadow] duration-200 flex flex-col gap-3"
+                      className="paper-sheet paper-fold data-[active=true]:border-[#B83C0E]/55 data-[active=true]:shadow-[0_12px_26px_-14px_rgba(46,30,16,0.2)] hover:border-[#B83C0E]/55 rounded-xl p-5 sm:p-6 transition-[border-color,box-shadow] duration-200 flex flex-col gap-3"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5">

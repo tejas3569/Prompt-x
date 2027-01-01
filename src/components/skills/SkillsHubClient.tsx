@@ -90,10 +90,7 @@ import {
   FloatingWindow,
   ScrollReveal,
 } from "@/components/ui/MotionPrimitives";
-import {
-  TypewriterCycle,
-  TypewriterSplitText,
-} from "@/components/ui/TypewriterText";
+import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import { safeJsonFetch } from "@/lib/utils/safe-fetch";
 import type {
   MarketplaceCategory,
@@ -678,7 +675,7 @@ export function SkillsHubClient({
             {item.githubStars.toLocaleString()}
           </span>
         }
-        className="group w-full justify-between lg:shadow-[0_4px_12px_-6px_rgba(66,41,24,0.12)] lg:hover:shadow-[0_14px_28px_-12px_rgba(66,41,24,0.22)]"
+        className="paper-fold group w-full justify-between"
       >
         <div className="p-4 flex-1 flex flex-col justify-between gap-4 min-w-0">
           <div className="space-y-2.5 min-w-0">
@@ -1044,34 +1041,19 @@ export function SkillsHubClient({
           {section === "overview" && (
             <div className="space-y-6">
               {/* Skills Hub Welcome Hero Strip */}
-              <div className="relative overflow-hidden rounded-2xl border border-[#CBB39B] bg-[radial-gradient(ellipse_70%_75%_at_100%_0%,rgba(194,65,12,0.07),transparent_62%),linear-gradient(170deg,#FFFBF5_0%,#FBF5EC_58%,#F3E6D6_100%)] shadow-[0_14px_34px_-16px_rgba(66,41,24,0.18),0_5px_0_-2px_#EFE1D1,0_5px_0_-1px_#C7AF97] px-5 py-5 sm:px-6 sm:py-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#C2410C]/75 to-transparent"
-                />
+              <div className="paper-folio paper-fold relative overflow-hidden rounded-xl px-5 py-5 sm:px-7 sm:py-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-2.5 min-w-0">
-                  <div className="inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full border border-[#C2410C]/35 bg-[#C2410C]/10 px-3 py-1 text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-wider text-[#9A3412]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#C2410C] shrink-0 shadow-[0_0_8px_rgba(234,88,12,0.85)]" />
-                    <span className="shrink-0">Skills Hub &middot;</span>
-                    <TypewriterCycle
-                      phrases={[
-                        `${TOTAL_SKILLS_LABEL} Ready AI Skills`,
-                        "5 Built-In AI Tools",
-                        "Exportable Skill Packs",
-                        "Beginner Skill Hub",
-                      ]}
-                      className="text-ink"
-                    />
-                  </div>
-                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink leading-[1.18]">
+                  <p className="editorial-kicker">
+                    <span>Skills Hub &middot; {TOTAL_SKILLS_LABEL} Ready AI Skills</span>
+                  </p>
+                  <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-ink leading-[1.16]">
                     <TypewriterSplitText
                       prefix="Ready-to-Use AI Skills &"
                       highlight="Custom Skill Packs."
-                      highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
+                      highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[1.1em] text-[#A6340B] tracking-normal"
                       breakBeforeHighlight
                       showUnderline
-                      charDelayMs={52}
-                      startDelayMs={160}
+                      underlineColorClass="bg-[#B83C0E]/80"
                       typingKey="skills"
                     />
                   </h1>

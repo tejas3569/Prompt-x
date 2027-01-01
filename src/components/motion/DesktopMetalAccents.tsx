@@ -1,79 +1,30 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { MetalBadge, MetalText } from "metal-fx";
-
-class DesktopMetalErrorBoundary extends React.Component<
-  { fallback: React.ReactNode; children: React.ReactNode },
-  { failed: boolean }
-> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
-
-function useIsDesktopClient(): boolean {
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const sync = () => setReady(mq.matches);
-    const id = window.setTimeout(sync, 180);
-    mq.addEventListener("change", sync);
-    return () => {
-      window.clearTimeout(id);
-      mq.removeEventListener("change", sync);
-    };
-  }, []);
-
-  return ready;
-}
+import React from "react";
 
 /**
- * Desktop-only wrapper for Libraries.dev's `MetalBadge` (`metal-fx`).
- * Renders nothing on mobile/tablet so mobile layout remains completely unchanged.
+ * Quiet letterpress index label — replaces WebGL metallic badges with understated
+ * printed cardstock labels.
  */
 export function DesktopMetalBadge({
   label,
-  scale = 0.86,
   className = "",
 }: {
   label: string;
   scale?: number;
   className?: string;
 }) {
-  const isDesktop = useIsDesktopClient();
-  const fallback = (
-    <span className="inline-flex items-center rounded-full border border-border-strong bg-elevated px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink">
-      {label}
-    </span>
-  );
-
-  if (!isDesktop) return null;
-
   return (
-    <span className={`hidden lg:inline-flex items-center shrink-0 ${className}`}>
-      <DesktopMetalErrorBoundary fallback={fallback}>
-        <MetalBadge theme="light" scale={scale} strength={0.75}>
-          {label}
-        </MetalBadge>
-      </DesktopMetalErrorBoundary>
+    <span
+      className={`hidden lg:inline-flex items-center rounded border border-[#C7B298] bg-[#EFE5D5] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#4B3B2E] shrink-0 ${className}`}
+    >
+      {label}
     </span>
   );
 }
 
-/**
- * Desktop-only wrapper for Libraries.dev's `MetalText` (`metal-fx`).
- * Renders nothing on mobile/tablet so mobile layout remains completely unchanged.
- */
 export function DesktopMetalText({
   label,
-  font = "700 13px/1 Inter, ui-sans-serif, system-ui, sans-serif",
-  color = "#231812",
   className = "",
 }: {
   label: string;
@@ -81,18 +32,9 @@ export function DesktopMetalText({
   color?: string;
   className?: string;
 }) {
-  const isDesktop = useIsDesktopClient();
-  const fallback = <span className="font-bold text-ink">{label}</span>;
-
-  if (!isDesktop) return null;
-
   return (
-    <span className={`hidden lg:inline-flex items-center shrink-0 ${className}`}>
-      <DesktopMetalErrorBoundary fallback={fallback}>
-        <MetalText font={font} color={color} theme="light" strength={0.75}>
-          {label}
-        </MetalText>
-      </DesktopMetalErrorBoundary>
+    <span className={`hidden lg:inline-flex items-center font-semibold text-ink shrink-0 ${className}`}>
+      {label}
     </span>
   );
 }

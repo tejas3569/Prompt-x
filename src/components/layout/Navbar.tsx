@@ -20,6 +20,7 @@ import {
   WickSparkIcon,
 } from "@/components/icons/SkillwickIcons";
 import { BrandLogo } from "@/components/layout/BrandLogo";
+import { PaperScrollBookmark } from "@/components/motion/PaperScrollBookmark";
 import { SignOutConfirmModal } from "@/components/auth/SignOutConfirmModal";
 import { useApp } from "@/components/providers/AppProviders";
 import { Button, buttonVariants } from "@/components/ui/Button";
@@ -125,6 +126,7 @@ export function Navbar() {
           isHeaderHidden ? "-translate-y-full" : "translate-y-0"
         )}
       >
+      <PaperScrollBookmark />
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"

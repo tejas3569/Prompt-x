@@ -355,17 +355,17 @@ function PromptDetailModalBody({
               </button>
             </div>
 
-            <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-2xl border border-border-subtle bg-[#EFE2D3] p-4 sm:p-5 text-sm text-ink leading-relaxed font-sans">
+            <pre className="max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-xl border border-border-subtle paper-ruled p-4 sm:p-5 text-sm text-ink leading-relaxed font-sans">
               {formattedOutput}
             </pre>
           </div>
 
           {/* Helpful Tip */}
           {prompt.proTip && (
-            <div className="rounded-xl border border-[#D97706]/30 bg-[#D97706]/10 p-4 flex items-start gap-3">
-              <Lightbulb className="h-4 w-4 text-[#FBBF24] shrink-0 mt-0.5" />
+            <div className="rounded-xl border border-[#C9B292] bg-[#F2E7D5] p-4 flex items-start gap-3">
+              <Lightbulb className="h-4 w-4 text-[#8A520B] shrink-0 mt-0.5" />
               <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
-                <strong className="text-[#FDE68A]">Tip: </strong>
+                <strong className="text-[#8A520B]">Tip: </strong>
                 {prompt.proTip}
               </p>
             </div>

@@ -1,24 +1,16 @@
 "use client";
 
 import React from "react";
-import dynamic from "next/dynamic";
 import type { OrbSize, OrbState } from "thinking-orbs";
 import { cn } from "@/lib/utils/cn";
 
-const DynamicThinkingOrb = dynamic(
-  () => import("thinking-orbs").then((m) => m.ThinkingOrb),
-  { ssr: false }
-);
-
 /**
- * Client-safe wrapper around libraries.dev's `thinking-orbs` (`ThinkingOrb`).
- * Supports size=20 (inline button scale) and size=64 (Studio workspace scale).
+ * Quiet ink-dot progress indicator — replaces glowing sci-fi plasma orbs with a
+ * calm, classic editorial writing cadence matching the stationery theme.
  */
 export function SkillwickOrb({
-  state = "working",
-  size = 64,
-  color = "#C2410C",
-  speed = 1,
+  size = 20,
+  color = "#B83C0E",
   className,
   label,
 }: {
@@ -29,18 +21,26 @@ export function SkillwickOrb({
   className?: string;
   label?: string;
 }) {
+  const dotSize = size >= 48 ? 7 : size >= 24 ? 5 : 4;
+
   return (
     <span
-      className={cn("relative inline-flex items-center justify-center shrink-0", className)}
-      style={{ width: size, height: size }}
+      role="status"
+      aria-label={label ?? "Working"}
+      className={cn("inline-flex items-center justify-center gap-1 shrink-0", className)}
+      style={{ minWidth: Math.min(size, 28), height: Math.min(size, 28) }}
     >
-      <DynamicThinkingOrb
-        state={state}
-        size={size}
-        theme="light"
-        color={color}
-        speed={speed}
-        aria-label={label ?? "AI thinking indicator"}
+      <span
+        className="rounded-full paper-dot-1"
+        style={{ width: dotSize, height: dotSize, backgroundColor: color }}
+      />
+      <span
+        className="rounded-full paper-dot-2"
+        style={{ width: dotSize, height: dotSize, backgroundColor: color }}
+      />
+      <span
+        className="rounded-full paper-dot-3"
+        style={{ width: dotSize, height: dotSize, backgroundColor: color }}
       />
     </span>
   );

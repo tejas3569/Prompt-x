@@ -1,22 +1,19 @@
 import React from "react";
-import { SkillwickBeamOverlay } from "@/components/motion/SkillwickBorderBeam";
 import { cn } from "@/lib/utils/cn";
 
 export function Card({
   className,
   children,
-  showGlow = false,
   ...props
 }: React.HTMLAttributes<HTMLDivElement> & { showGlow?: boolean }) {
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-2xl paper-sheet",
+        "relative overflow-hidden rounded-xl paper-sheet",
         className
       )}
       {...props}
     >
-      {showGlow && <SkillwickBeamOverlay borderRadius={16} />}
       {children}
     </div>
   );

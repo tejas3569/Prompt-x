@@ -3,58 +3,59 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================================
-   Skillwick AI Design System — Warm Parchment & Cotton Paper Editorial Palette
-   Swatches:
-     - Parchment Canvas: #F2E4D4 (warm skin-tone bisque rag paper)
-     - Cotton Sheet:     #FBF5EC (elevated 300gsm ivory paper)
-     - Recessed Vellum:  #EBDACA (sand-blush inset paper)
-     - Hover Sheet:      #F6EBDD
-     - Hairline Rule:    #D6BFA8 (warm sepia-taupe fold line)
-     - Strong Rule:      #BA9E84 (warm clay divider)
-     - Espresso Ink:     #231812 (rich primary ink)
-     - Umber Ink:        #4F3D31 (warm secondary ink)
-     - Sepia Muted Ink:  #675243 (WCAG AA muted metadata ink)
-     - Terracotta Seal:  #C2410C (signature Skillwick letterpress accent)
-     - Ochre Bronze:     #925107 (high-contrast warm gold/amber ink)
+   Skillwick AI — Archival Cotton Paper & Letterpress Design System
+   Warm, calm, human-crafted stationery palette (no neon, no liquid metal):
+     - Desk Parchment:   #F3EAD9 (sun-warmed cotton rag background)
+     - Ivory Sheet:      #FCFAF4 (heavyweight 300gsm card paper)
+     - Uncoated Kraft:   #ECE1CE (recessed input / code / folder stock)
+     - Linen Band:       #E4D6C1 (alternating editorial section paper)
+     - Folded Rule:      #D8C7B1 (hairline crease border)
+     - Cardstock Rule:   #BBA489 (firm structural rule)
+     - Espresso Ink:     #1F1711 (primary letterpress ink)
+     - Sepia Ink:        #4B3B2E (warm body ink)
+     - Index Muted Ink:  #655242 (WCAG AA metadata ink)
+     - Vermilion Seal:   #B83C0E (primary burnt sienna / wax-seal accent)
+     - Aged Brass Ink:   #8A520B (ochre / antique gold highlight)
    ============================================================================ */
 
 :root {
   color-scheme: light;
-  --bg-canvas: #f2e4d4;
-  --bg-surface: #fbf5ec;
-  --bg-elevated: #ebdaca;
-  --bg-paper-hover: #f6ebdd;
-  --bg-paper-deep: #e6d4c0;
-  --bg-glass: rgba(242, 228, 212, 0.9);
-  --border-subtle: #d6bfa8;
-  --border-strong: #ba9e84;
-  --text-primary: #231812;
-  --text-secondary: #4f3d31;
-  --text-muted: #675243;
-  --accent-primary: #c2410c;
-  --accent-primary-hover: #a63608;
-  --accent-primary-ink: #fffbf5;
-  --accent-link: #b83b07;
-  --accent-amber: #925107;
-  --accent-slate: #6f5b4d;
-  --paper-shadow-soft:
-    0 1px 2px rgba(66, 41, 24, 0.05),
-    0 10px 26px -14px rgba(66, 41, 24, 0.16);
-  --paper-shadow-window:
-    0 1px 2px rgba(66, 41, 24, 0.06),
-    0 14px 32px -16px rgba(66, 41, 24, 0.18),
-    inset 0 1px 0 rgba(255, 252, 247, 0.92);
+  --bg-canvas: #f3ead9;
+  --bg-surface: #fcfaf4;
+  --bg-elevated: #ece1ce;
+  --bg-paper-hover: #f5ece0;
+  --bg-paper-deep: #e4d6c1;
+  --bg-glass: rgba(243, 234, 217, 0.93);
+  --border-subtle: #d8c7b1;
+  --border-strong: #bba489;
+  --text-primary: #1f1711;
+  --text-secondary: #4b3b2e;
+  --text-muted: #655242;
+  --accent-primary: #b83c0e;
+  --accent-primary-hover: #962f0a;
+  --accent-primary-edge: #7a2507;
+  --accent-primary-ink: #fffcf6;
+  --accent-link: #a6340b;
+  --accent-amber: #8a520b;
+  --accent-slate: #695747;
+  --paper-shadow-rest:
+    0 1px 1px rgba(46, 30, 16, 0.05),
+    0 6px 18px -10px rgba(46, 30, 16, 0.14);
+  --paper-shadow-lift:
+    0 2px 3px rgba(46, 30, 16, 0.06),
+    0 14px 28px -14px rgba(46, 30, 16, 0.22);
   --paper-shadow-folio:
-    0 1px 2px rgba(66, 41, 24, 0.07),
-    0 5px 0 -2px #efe1d1,
-    0 5px 0 -1px #c7af97,
-    0 18px 36px -16px rgba(66, 41, 24, 0.2),
-    inset 0 1px 0 rgba(255, 253, 249, 0.95);
-  --obsidian: #231812;
-  --alabaster: #fbf5ec;
+    0 1px 2px rgba(46, 30, 16, 0.06),
+    0 4px 0 -1px #efe4d3,
+    0 5px 0 -1px #c7b298,
+    0 14px 30px -14px rgba(46, 30, 16, 0.18),
+    inset 0 1px 0 rgba(255, 254, 250, 0.95);
+  --obsidian: #1f1711;
+  --alabaster: #fcfaf4;
+  --ease-paper: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Design System Scale: Spacing, Radius & Type */
+  /* Scale */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -62,9 +63,9 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-12: 3rem;
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
   --radius-full: 9999px;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -73,17 +74,19 @@
   --text-display: clamp(1.75rem, 4.2vw, 3.35rem);
 }
 
-/* Inline editorial underline (50% rest -> 100% hover) */
+/* Inline editorial underline (draws subtly darker on hover) */
 .link-editorial {
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-  transition: text-decoration-color 180ms var(--ease-smooth-out), color 180ms var(--ease-smooth-out);
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+  transition: text-decoration-color 200ms var(--ease-paper), color 200ms var(--ease-paper);
 }
 .link-editorial:hover {
   text-decoration-color: currentColor;
 }
 
+/* Marquee scroll */
 @keyframes motion-marquee-scroll {
   from {
     transform: translate3d(0, 0, 0);
@@ -102,22 +105,6 @@
   animation-play-state: paused !important;
 }
 
-@keyframes hero-aura-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.72;
-  }
-  50% {
-    transform: translate3d(18px, -10px, 0) scale(1.06);
-    opacity: 0.96;
-  }
-}
-
-.hero-aura-glow {
-  animation: hero-aura-drift 15s ease-in-out infinite;
-}
-
 @keyframes motion-caret-blink {
   0%,
   49% {
@@ -130,159 +117,107 @@
 }
 
 .motion-caret-blink {
-  animation: motion-caret-blink 1s steps(1, end) infinite;
+  animation: motion-caret-blink 1.05s steps(1, end) infinite;
 }
 
-@keyframes sw-char-in {
+/* Authentic Letterpress & Paper Animations */
+@keyframes paper-ink-wipe {
   from {
-    opacity: 0;
-    transform: translate3d(0, 3px, 0);
+    clip-path: inset(0 100% -18% 0);
+    opacity: 0.25;
   }
   to {
+    clip-path: inset(0 -4% -18% 0);
     opacity: 1;
-    transform: translate3d(0, 0, 0);
   }
 }
 
-@keyframes sw-underline-in {
+@keyframes paper-rule-draw {
   from {
     transform: scaleX(0);
+    opacity: 0.4;
   }
   to {
     transform: scaleX(1);
+    opacity: 1;
   }
 }
 
-.sw-char-wait {
-  opacity: 0;
-  transform: translate3d(0, 3px, 0);
+@keyframes paper-settle-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) rotate(-0.35deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
 }
 
-.sw-char-play {
-  animation: sw-char-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+@keyframes paper-stamp-pop {
+  0% {
+    transform: scale(1.16) rotate(-1.5deg);
+    opacity: 0.7;
+  }
+  65% {
+    transform: scale(0.97) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes paper-dot-write {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+.paper-ink-wait {
+  clip-path: inset(0 100% -18% 0);
+  opacity: 0.01;
+}
+
+.paper-ink-play {
+  animation: paper-ink-wipe 520ms var(--ease-paper) both;
 }
 
 .sw-underline-wait {
   transform: scaleX(0);
+  opacity: 0;
 }
 
 .sw-underline-play {
-  animation: sw-underline-in 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: paper-rule-draw 560ms var(--ease-paper) both;
 }
 
-/* Below-the-fold rendering optimization (keeps LCP & scroll light on mobile) */
+.paper-stamp-active {
+  animation: paper-stamp-pop 280ms var(--ease-paper) both;
+}
+
+.paper-dot-1 {
+  animation: paper-dot-write 1.1s ease-in-out infinite;
+}
+.paper-dot-2 {
+  animation: paper-dot-write 1.1s ease-in-out 0.18s infinite;
+}
+.paper-dot-3 {
+  animation: paper-dot-write 1.1s ease-in-out 0.36s infinite;
+}
+
+/* Below-the-fold rendering optimization */
 .cv-auto {
   content-visibility: auto;
   contain-intrinsic-size: auto 640px;
-}
-
-.skillwick-beam-layer {
-  contain: layout style;
-}
-
-@keyframes skillwick-gpu-beam-spin {
-  from {
-    transform: translate(-50%, -50%) rotate(0deg);
-  }
-  to {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-}
-
-/* Pure GPU-composited border beam tuned for warm paper contrast */
-.skillwick-gpu-beam-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
-  overflow: hidden;
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-.skillwick-gpu-beam-spinner {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 220%;
-  aspect-ratio: 1 / 1;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    transparent 215deg,
-    rgba(194, 65, 12, 0.22) 248deg,
-    #c2410c 282deg,
-    #ea580c 308deg,
-    #d97706 330deg,
-    rgba(245, 185, 110, 0.85) 344deg,
-    rgba(194, 65, 12, 0.14) 356deg,
-    transparent 360deg
-  );
-  animation: skillwick-gpu-beam-spin var(--sw-beam-dur, 3.2s) linear infinite;
-  will-change: transform;
-}
-
-.skillwick-gpu-beam-glow {
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  pointer-events: none;
-  box-shadow:
-    inset 0 0 0 1px rgba(194, 65, 12, 0.22),
-    0 8px 20px -10px rgba(154, 52, 18, var(--sw-beam-glow-op, 0.28));
-}
-
-.skillwick-gpu-beam-paused .skillwick-gpu-beam-spinner {
-  animation-play-state: paused;
-}
-
-@media (min-width: 1024px) {
-  .skillwick-beam-layer {
-    contain: layout style paint;
-    transform: translateZ(0);
-    backface-visibility: hidden;
-  }
-}
-
-/* Fallback GPU metallic ring tuned for warm brass, copper & parchment */
-@keyframes mfx-fallback-spin {
-  from {
-    transform: translate(-50%, -50%) rotate(0deg);
-  }
-  to {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-}
-
-.mfx-fallback-ring {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 240%;
-  aspect-ratio: 1 / 1;
-  background: conic-gradient(
-    from 0deg,
-    #d7b999 0deg,
-    #6b4c35 32deg,
-    #fbf5ec 64deg,
-    #c2410c 96deg,
-    #e2b980 128deg,
-    #4c3424 156deg,
-    #fffaf2 192deg,
-    #b69679 224deg,
-    #d97706 258deg,
-    #8c5828 286deg,
-    #3d281b 316deg,
-    #f3e6d6 340deg,
-    #d7b999 360deg
-  );
-  animation: mfx-fallback-spin 2.4s linear infinite;
-  will-change: transform;
-  pointer-events: none;
 }
 
 @theme inline {
@@ -310,21 +245,21 @@ html {
 
 body {
   background-color: var(--bg-canvas);
-  /* Subtle warm reading-light falloff + delicate pressed cotton fiber stipple (no feTurbulence) */
+  /* Overhead warm reading light + delicate matte cotton fiber flecks (no feTurbulence) */
   background-image:
-    radial-gradient(ellipse 85% 48% at 50% 0%, rgba(255, 250, 242, 0.62) 0%, rgba(242, 228, 212, 0) 70%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Ccircle cx='11' cy='14' r='0.7' fill='%235c3d28' fill-opacity='0.035'/%3E%3Ccircle cx='39' cy='9' r='0.55' fill='%23784f33' fill-opacity='0.028'/%3E%3Ccircle cx='54' cy='28' r='0.65' fill='%235c3d28' fill-opacity='0.032'/%3E%3Ccircle cx='21' cy='41' r='0.6' fill='%23784f33' fill-opacity='0.03'/%3E%3Ccircle cx='47' cy='53' r='0.7' fill='%235c3d28' fill-opacity='0.034'/%3E%3Ccircle cx='8' cy='56' r='0.5' fill='%23916241' fill-opacity='0.026'/%3E%3C/svg%3E");
-  background-size: 100% 680px, 64px 64px;
+    radial-gradient(ellipse 90% 42% at 50% 0%, rgba(255, 253, 246, 0.72) 0%, rgba(243, 234, 217, 0) 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Ccircle cx='14' cy='19' r='0.65' fill='%235a3e28' fill-opacity='0.042'/%3E%3Ccircle cx='51' cy='11' r='0.5' fill='%23785336' fill-opacity='0.032'/%3E%3Ccircle cx='81' cy='34' r='0.6' fill='%235a3e28' fill-opacity='0.038'/%3E%3Ccircle cx='28' cy='58' r='0.55' fill='%23785336' fill-opacity='0.034'/%3E%3Ccircle cx='66' cy='72' r='0.7' fill='%235a3e28' fill-opacity='0.04'/%3E%3Ccircle cx='12' cy='83' r='0.5' fill='%238c6241' fill-opacity='0.03'/%3E%3Cpath d='M36 27l5 1M69 52l-4 1M19 67l4 -1M77 16l3 1' stroke='%2363452c' stroke-opacity='0.028' stroke-width='0.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size: 100% 640px, 96px 96px;
   background-repeat: no-repeat, repeat;
   color: var(--text-primary);
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   text-rendering: optimizeLegibility;
-  caret-color: #c2410c;
+  caret-color: #b83c0e;
 }
 
 ::selection {
-  background-color: rgba(194, 65, 12, 0.18);
-  color: #231812;
+  background-color: rgba(184, 60, 14, 0.16);
+  color: #1f1711;
 }
 
 h1,
@@ -337,76 +272,214 @@ p {
   text-wrap: pretty;
 }
 
-/* Tactile Cotton Stationery Utility Surfaces */
+/* === Tactile Cotton Paper Surfaces === */
+
+/* Single resting cotton card */
 .paper-sheet {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  box-shadow: var(--paper-shadow-window);
+  box-shadow: var(--paper-shadow-rest);
 }
 
+/* Stepped stacked folio (looks like crisp archival sheets resting on a desk) */
 .paper-folio {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-strong);
   box-shadow: var(--paper-shadow-folio);
 }
 
-/* Faint archival ledger rules strictly for actual writing/prompt sheets */
-.paper-ruled {
-  background-color: #f6ede1;
-  background-image: linear-gradient(
-    to bottom,
-    transparent calc(100% - 1px),
-    rgba(130, 96, 68, 0.085) 100%
-  );
-  background-size: 100% 1.625rem;
+/* Rotated backing-sheet wrapper: reveals an angled cotton sheet beneath on hover */
+.paper-desk-stack {
+  position: relative;
 }
 
-/* Subtle architectural drafting grid using flat warm sepia SVG lines */
+.paper-desk-stack::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: #ede2cf;
+  border: 1px solid #cbb69c;
+  transform: translate(0px, 4px) rotate(-0.55deg);
+  transition: transform 340ms var(--ease-paper), background-color 340ms var(--ease-paper);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.paper-desk-stack:hover::before,
+.paper-desk-stack:focus-within::before {
+  transform: translate(3px, 6px) rotate(-1.05deg);
+  background-color: #e9dcc7;
+}
+
+.paper-desk-stack > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Folded corner micro-detail (curls gently deeper on hover like flipping a card) */
+.paper-fold {
+  position: relative;
+}
+
+.paper-fold::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 12px 12px 0;
+  border-color: transparent var(--bg-canvas) transparent transparent;
+  box-shadow: -1px 1px 2px rgba(46, 30, 16, 0.14);
+  background: linear-gradient(225deg, transparent 50%, #e5d7c2 50%);
+  transition: border-width 240ms var(--ease-paper), box-shadow 240ms var(--ease-paper);
+  pointer-events: none;
+  z-index: 15;
+}
+
+.paper-fold:hover::after,
+.paper-fold:focus-within::after {
+  border-width: 0 17px 17px 0;
+  box-shadow: -2px 2px 4px rgba(46, 30, 16, 0.18);
+}
+
+/* Subtle interactive sheet lift (no 3D tilt, pure physical lift) */
+.paper-lift {
+  transition:
+    transform 240ms var(--ease-paper),
+    border-color 220ms var(--ease-paper),
+    box-shadow 240ms var(--ease-paper),
+    background-color 220ms var(--ease-paper);
+}
+
+.paper-lift:hover {
+  transform: translate3d(0, -3px, 0);
+  border-color: #b49a7e;
+  box-shadow: var(--paper-shadow-lift);
+}
+
+.paper-lift:active {
+  transform: translate3d(0, -1px, 0);
+}
+
+/* Tactile manila index folder tab rising gently above desk folios */
+.paper-folder-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background-color: #ebe0cd;
+  border: 1px solid #bba489;
+  border-bottom: none;
+  border-radius: 0.5rem 0.5rem 0 0;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #4b3b2e;
+  position: relative;
+  margin-bottom: -1px;
+  z-index: 2;
+}
+
+/* Fine horizontal ledger rules + quiet left margin line strictly for writing/prompt sheets */
+.paper-ruled {
+  background-color: #f8f2e7;
+  background-image:
+    linear-gradient(
+      to right,
+      transparent 0,
+      transparent 16px,
+      rgba(184, 60, 14, 0.14) 16px,
+      rgba(184, 60, 14, 0.14) 17px,
+      transparent 17px
+    ),
+    linear-gradient(
+      to bottom,
+      transparent calc(100% - 1px),
+      rgba(130, 100, 72, 0.1) 100%
+    );
+  background-size: 100% 100%, 100% 1.625rem;
+  padding-left: 1.75rem !important;
+}
+
+/* Tactile letterpress editorial rule kicker (replaces generic AI rounded pill dots) */
+.editorial-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #655242;
+}
+
+.editorial-kicker::before {
+  content: "";
+  display: inline-block;
+  width: 1.35rem;
+  height: 1px;
+  background-color: #b83c0e;
+  flex-shrink: 0;
+}
+
+/* Subtle horizontal double-rule divider used between print sections */
+.editorial-rule {
+  height: 3px;
+  border-top: 1px solid #cbb69c;
+  border-bottom: 1px solid #dfd0bc;
+}
+
+/* Architectural hairline drafting grid (for spec/docs backgrounds) */
 .bg-grid-subtle {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M44 0H0v44' fill='none' stroke='rgba(120,86,58,0.085)' stroke-width='1'/%3E%3C/svg%3E");
-  background-size: 44px 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M48 0H0v48' fill='none' stroke='rgba(120,90,62,0.075)' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 48px 48px;
 }
 
 .glass-panel {
-  background: rgba(242, 228, 212, 0.9);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(243, 234, 217, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
-/* Crisp warm sepia scrollbars */
+/* Warm sepia paper scrollbars */
 ::-webkit-scrollbar {
   width: 9px;
   height: 9px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(214, 191, 168, 0.18);
+  background: rgba(216, 199, 177, 0.22);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(122, 92, 68, 0.34);
+  background: rgba(122, 94, 70, 0.34);
   border-radius: 9999px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(102, 74, 52, 0.56);
+  background: rgba(96, 72, 52, 0.56);
   border: 2px solid transparent;
   background-clip: content-box;
 }
 
-/* Indian tricolour animated divider rail (ScrollStorySection desktop) */
+/* Calm matte silk tricolour bookmark thread (ScrollStorySection desktop) */
 @keyframes tricolor-sweep {
   0% {
     transform: translate3d(0, -100%, 0);
     opacity: 0;
   }
-  20% {
-    opacity: 0.9;
+  25% {
+    opacity: 0.45;
   }
-  80% {
-    opacity: 0.9;
+  75% {
+    opacity: 0.45;
   }
   100% {
     transform: translate3d(0, 320%, 0);
@@ -417,23 +490,37 @@ p {
 .tricolor-rail {
   background-image: linear-gradient(
     180deg,
-    #ea7a1c 0%,
-    #ea7a1c 32%,
-    #fffaf2 42%,
-    #fffaf2 58%,
-    #138808 68%,
-    #138808 100%
+    #d97724 0%,
+    #d97724 32%,
+    #fcfaf4 42%,
+    #fcfaf4 58%,
+    #1e7a2b 68%,
+    #1e7a2b 100%
   );
   background-size: 100% 100%;
 }
 
 .tricolor-sweep {
-  animation: tricolor-sweep 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: tricolor-sweep 4.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tricolor-rail,
-  .tricolor-sweep {
-    animation: none;
+  .tricolor-sweep,
+  .paper-ink-play,
+  .sw-underline-play,
+  .paper-stamp-active,
+  .paper-dot-1,
+  .paper-dot-2,
+  .paper-dot-3 {
+    animation: none !important;
+  }
+  .paper-ink-wait {
+    clip-path: none;
+    opacity: 1;
+  }
+  .sw-underline-wait {
+    transform: scaleX(1);
+    opacity: 1;
   }
 }

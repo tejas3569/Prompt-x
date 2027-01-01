@@ -73,7 +73,7 @@ export function PromptsPageClient() {
               href="/studio?view=storyboard"
               className="group inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#F43F5E]/40 bg-[linear-gradient(120deg,rgba(190,18,60,0.10),rgba(194,65,12,0.12))] px-4 py-2 text-sm font-semibold text-[#8C2B05] transition-[background-color,transform] duration-150 hover:bg-[linear-gradient(120deg,rgba(190,18,60,0.16),rgba(194,65,12,0.20))] whitespace-nowrap"
             >
-              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#F43F5E]/25 text-[#FDA4AF]">
+              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#B83C0E]/12 text-[#B83C0E]">
                 <Film className="h-3.5 w-3.5" />
               </span>
               <span>Story → Visuals</span>

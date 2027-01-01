@@ -36,10 +36,7 @@ import {
   EASE_SMOOTH,
 } from "@/components/ui/MotionPrimitives";
 import { Skeleton } from "@/components/ui/Skeleton";
-import {
-  TypewriterCycle,
-  TypewriterSplitText,
-} from "@/components/ui/TypewriterText";
+import { TypewriterSplitText } from "@/components/ui/TypewriterText";
 import {
   AI_PLATFORMS,
   ENHANCEMENT_MODES,
@@ -540,31 +537,19 @@ export function PromptStudio() {
       <div className="relative mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8 flex flex-col gap-6">
         {/* Studio Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-2 min-w-0">
-            <div className="inline-flex max-w-full items-center gap-2 whitespace-nowrap rounded-full border border-[#C2410C]/35 bg-[#C2410C]/10 px-3 py-1 text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-wider text-[#9A3412]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#C2410C] shrink-0" />
-              <span className="shrink-0">Full Studio &middot;</span>
-              <TypewriterCycle
-                phrases={[
-                  "7 Prompt Modes",
-                  `${PROMPT_LIBRARY_LABEL} Ready Prompts`,
-                  "Story → Visuals",
-                  "Markdown Export",
-                ]}
-                className="text-[#F7F5F3]"
-              />
-            </div>
+          <div className="space-y-2.5 min-w-0">
+            <p className="editorial-kicker">
+              <span>Full Studio &middot; 7 Prompt Modes &middot; {PROMPT_LIBRARY_LABEL} Ready Prompts</span>
+            </p>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.028em] text-ink leading-[1.12]">
+              <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.028em] text-ink leading-[1.12]">
                 <TypewriterSplitText
                   prefix="Prompt "
                   highlight="Studio"
-                  highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[#B83B07] tracking-normal"
+                  highlightClassName="font-[family-name:var(--font-editorial)] italic font-normal text-[1.12em] text-[#A6340B] tracking-normal"
                   inline
                   showUnderline
-                  underlineColorClass="bg-[#C2410C]"
-                  charDelayMs={32}
-                  startDelayMs={60}
+                  underlineColorClass="bg-[#B83C0E]/80"
                   typingKey="studio"
                 />
               </h1>
