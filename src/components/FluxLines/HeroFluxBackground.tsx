@@ -3,102 +3,34 @@
 import React, { useEffect, useRef } from "react";
 import { isPageVisible, subscribeVisibility } from "@/lib/motion/runtime";
 
-interface RibbonBundle {
-  anchorYFrac: number;
-  slope: number;
-  amp: number;
-  secondaryAmp: number;
-  freq: number;
-  speed: number;
-  phase: number;
-  spread: number;
-  lines: number;
-  strokeRGB: string;
-  baseAlpha: number;
-  fillAlpha: number;
+interface Ripple {
+  x: number;
+  y: number;
+  radius: number;
+  maxRadius: number;
+  strength: number;
 }
 
-interface FloatingMote {
-  xFrac: number;
-  yFrac: number;
-  r: number;
-  vy: number;
-  vx: number;
-  phase: number;
-  rgb: string;
-  alpha: number;
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
 }
 
-// Engraved guilloché contour bundles — rich warm sepia, vermilion, and aged brass.
-const RIBBON_BUNDLES: RibbonBundle[] = [
-  {
-    anchorYFrac: 0.24,
-    slope: -0.08,
-    amp: 46,
-    secondaryAmp: 18,
-    freq: 0.0017,
-    speed: 0.22,
-    phase: 0.4,
-    spread: 6.8,
-    lines: 7,
-    strokeRGB: "184, 60, 14",
-    baseAlpha: 0.2,
-    fillAlpha: 0.038,
-  },
-  {
-    anchorYFrac: 0.56,
-    slope: 0.055,
-    amp: 56,
-    secondaryAmp: 22,
-    freq: 0.00145,
-    speed: 0.17,
-    phase: 2.15,
-    spread: 7.4,
-    lines: 8,
-    strokeRGB: "110, 76, 46",
-    baseAlpha: 0.21,
-    fillAlpha: 0.034,
-  },
-  {
-    anchorYFrac: 0.78,
-    slope: -0.045,
-    amp: 40,
-    secondaryAmp: 16,
-    freq: 0.00195,
-    speed: 0.2,
-    phase: 4.35,
-    spread: 6.2,
-    lines: 6,
-    strokeRGB: "162, 106, 36",
-    baseAlpha: 0.22,
-    fillAlpha: 0.032,
-  },
-];
-
-// Deterministic warm sunlit dust/ink motes drifting calmly upward
-const MOTES: FloatingMote[] = Array.from({ length: 24 }, (_, i) => {
-  const seed = (n: number) => {
-    const x = Math.sin(i * 127.1 + n * 311.7) * 43758.5453;
-    return x - Math.floor(x);
-  };
-  const palette = ["184, 60, 14", "162, 106, 36", "122, 88, 58"];
-  return {
-    xFrac: seed(1),
-    yFrac: seed(2),
-    r: 1.0 + seed(3) * 1.9,
-    vy: 0.008 + seed(4) * 0.014,
-    vx: (seed(5) - 0.5) * 0.008,
-    phase: seed(6) * Math.PI * 2,
-    rgb: palette[i % palette.length],
-    alpha: 0.16 + seed(7) * 0.24,
-  };
-});
+function lerpAngle(a: number, b: number, t: number): number {
+  let diff = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI;
+  if (diff < -Math.PI) diff += Math.PI * 2;
+  return a + diff * t;
+}
 
 /**
- * Architectural editorial hero background tailored to Skillwick's warm cotton-paper
- * stationery palette. Layers pure Canvas 2D engraved guilloché contour ribbons with
- * translucent vellum shading, slow counter-rotating drafting compass arcs, sunlit
- * drifting motes, and subtle pointer parting — zero WebGL, zero glare, calm and alive.
+ * Interactive Swiss drafting-needle / magnetic letterpress field tailored to
+ * Skillwick's warm cotton-parchment palette.
+ * - Calm ambient breeze sweeps fine sepia hairlines at rest.
+ * - Moving the mouse smoothly aligns, bends, lengthens, and illuminates nearby
+ *   needles from sepia -> aged brass -> vermilion with subtle cursor-velocity
+ *   wake and a soft sunlit radial glow.
+ * - Clicking or tapping anywhere sends a crisp expanding ink-wave ripple across
+ *   the entire field.
+ * Pure Canvas 2D (< 1ms/frame, zero WebGL, pauses offscreen & when tab hidden).
  */
 export function HeroFluxBackground() {
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -114,9 +46,6 @@ export function HeroFluxBackground() {
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isFinePointer =
-      typeof window !== "undefined" &&
-      window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
     let width = 1;
     let height = 1;
@@ -124,181 +53,222 @@ export function HeroFluxBackground() {
     let visible = true;
     let pageVis = isPageVisible();
     let rafId = 0;
-    let lastDraw = 0;
+    let lastTime = 0;
     let t = 0;
-    let startTime = performance.now();
 
-    const pointer = { x: -1000, y: -1000, tx: -1000, ty: -1000, active: 0 };
-
-    const sampleY = (rib: RibbonBundle, lineIdx: number, x: number, time: number) => {
-      const centerOffset = lineIdx - (rib.lines - 1) / 2;
-      const fracX = x / Math.max(1, width);
-      const baseY =
-        height * rib.anchorYFrac + (fracX - 0.5) * height * rib.slope * 2.2;
-
-      // Harmonic pinch-and-fan envelope gives authentic banknote/guilloché depth
-      const pinch =
-        1 + 0.42 * Math.sin(fracX * Math.PI * 2.3 - time * rib.speed * 0.65 + rib.phase);
-      const strandShift = centerOffset * rib.spread * pinch;
-
-      const phaseLag = centerOffset * 0.14;
-      const wave1 =
-        Math.sin(x * rib.freq + time * rib.speed + rib.phase + phaseLag) * rib.amp;
-      const wave2 =
-        Math.cos(
-          x * rib.freq * 2.35 - time * rib.speed * 0.72 + rib.phase * 1.45 - phaseLag
-        ) * rib.secondaryAmp;
-
-      let push = 0;
-      if (pointer.active > 0.01) {
-        const dx = x - pointer.x;
-        const dy = baseY + strandShift + wave1 + wave2 - pointer.y;
-        const distSq = dx * dx + dy * dy;
-        const reach = 240;
-        if (distSq < reach * reach) {
-          const influence = (1 - distSq / (reach * reach)) ** 2;
-          push = (dy >= 0 ? 1 : -1) * influence * 34 * pointer.active;
-        }
-      }
-
-      return baseY + strandShift + wave1 + wave2 + push;
+    // Smooth spring-tracked pointer + smoothed velocity wake
+    const pointer = {
+      x: -9999,
+      y: -9999,
+      tx: -9999,
+      ty: -9999,
+      vx: 0,
+      vy: 0,
+      active: 0,
+      inside: false,
     };
 
-    const drawCompassArcs = (time: number, intro: number) => {
-      const parallaxX =
-        pointer.active > 0.01 ? ((pointer.x / Math.max(1, width)) - 0.5) * 14 * pointer.active : 0;
-      const parallaxY =
-        pointer.active > 0.01 ? ((pointer.y / Math.max(1, height)) - 0.5) * 10 * pointer.active : 0;
+    const ripples: Ripple[] = [];
 
-      const radiusBase = Math.min(width, height) * (width < 640 ? 0.52 : 0.46);
-      const drawCluster = (cx: number, cy: number, dir: number, rgb: string) => {
-        ctx.save();
-        ctx.translate(cx + parallaxX * dir * 0.7, cy + parallaxY * dir * 0.6);
-
-        // Outer solid hairline ring
-        ctx.beginPath();
-        ctx.arc(0, 0, radiusBase, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${rgb}, ${(0.11 * intro).toFixed(3)})`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Counter-rotating dashed drafting arc
-        ctx.save();
-        ctx.rotate(time * 0.045 * dir);
-        ctx.setLineDash([4, 10]);
-        ctx.beginPath();
-        ctx.arc(0, 0, radiusBase * 0.86, 0, Math.PI * 1.45);
-        ctx.strokeStyle = `rgba(184, 60, 14, ${(0.16 * intro).toFixed(3)})`;
-        ctx.lineWidth = 1.15;
-        ctx.stroke();
-        ctx.restore();
-
-        // Inner sweeping vernier ticks
-        ctx.save();
-        ctx.rotate(-time * 0.03 * dir);
-        ctx.strokeStyle = `rgba(${rgb}, ${(0.16 * intro).toFixed(3)})`;
-        ctx.lineWidth = 0.9;
-        const innerR = radiusBase * 0.74;
-        for (let i = 0; i < 24; i++) {
-          const ang = (i / 24) * Math.PI * 2;
-          const tickLen = i % 3 === 0 ? 10 : 4.5;
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(ang) * innerR, Math.sin(ang) * innerR);
-          ctx.lineTo(Math.cos(ang) * (innerR + tickLen), Math.sin(ang) * (innerR + tickLen));
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        // Fine compass crosshair at center
-        ctx.strokeStyle = `rgba(184, 60, 14, ${(0.18 * intro).toFixed(3)})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(-10, 0);
-        ctx.lineTo(10, 0);
-        ctx.moveTo(0, -10);
-        ctx.lineTo(0, 10);
-        ctx.stroke();
-
-        ctx.restore();
-      };
-
-      // Left upper-corner & right lower-corner drafting clusters (keep center & mobile text calm!)
-      if (width < 640) {
-        drawCluster(-width * 0.04, height * 0.12, 1, "118, 84, 54");
-        drawCluster(width * 1.04, height * 0.82, -1, "148, 104, 54");
-      } else {
-        drawCluster(width * 0.07, height * 0.22, 1, "118, 84, 54");
-        drawCluster(width * 0.93, height * 0.68, -1, "148, 104, 54");
-      }
-    };
-
-    const drawRibbons = (time: number, intro: number) => {
-      const stepX = width < 640 ? 20 : 24;
-
-      for (let b = 0; b < RIBBON_BUNDLES.length; b++) {
-        const rib = RIBBON_BUNDLES[b];
-
-        // Translucent vellum ribbon fill between outermost strands
-        ctx.beginPath();
-        for (let x = 0; x <= width + stepX; x += stepX) {
-          const y = sampleY(rib, 0, x, time);
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        for (let x = Math.ceil((width + stepX) / stepX) * stepX; x >= 0; x -= stepX) {
-          const y = sampleY(rib, rib.lines - 1, x, time);
-          ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-        ctx.fillStyle = `rgba(${rib.strokeRGB}, ${(rib.fillAlpha * intro).toFixed(4)})`;
-        ctx.fill();
-
-        // Individual engraved contour strands (stronger along outer spine & middle)
-        for (let l = 0; l < rib.lines; l++) {
-          const distFromCenter = Math.abs(l - (rib.lines - 1) / 2) / ((rib.lines - 1) / 2);
-          const alphaScale = l === 0 || l === rib.lines - 1 ? 1.15 : 0.62 + (1 - distFromCenter) * 0.48;
-          ctx.beginPath();
-          for (let x = 0; x <= width + stepX; x += stepX) {
-            const y = sampleY(rib, l, x, time);
-            if (x === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.strokeStyle = `rgba(${rib.strokeRGB}, ${(rib.baseAlpha * alphaScale * intro).toFixed(3)})`;
-          ctx.lineWidth = l === 0 || l === rib.lines - 1 ? 1.25 : 0.85;
-          ctx.stroke();
-        }
-      }
-    };
-
-    const drawMotes = (time: number, intro: number) => {
-      const count = width < 640 ? 14 : MOTES.length;
-      for (let i = 0; i < count; i++) {
-        const m = MOTES[i];
-        const yRaw = (m.yFrac - time * m.vy) % 1;
-        const yFrac = yRaw < 0 ? yRaw + 1 : yRaw;
-        const xDrift = Math.sin(time * 0.42 + m.phase) * 0.018 + time * m.vx * 0.15;
-        const xRaw = (m.xFrac + xDrift) % 1;
-        const x = (xRaw < 0 ? xRaw + 1 : xRaw) * width;
-        const y = yFrac * height;
-
-        // Soft edge fade near top and bottom
-        const edgeFade = Math.min(1, yFrac * 5, (1 - yFrac) * 5);
-        const twinkle = 0.65 + 0.35 * Math.sin(time * 1.1 + m.phase * 1.7);
-        const a = m.alpha * edgeFade * twinkle * intro;
-        if (a <= 0.01) continue;
-
-        ctx.beginPath();
-        ctx.arc(x, y, m.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${m.rgb}, ${a.toFixed(3)})`;
-        ctx.fill();
-      }
-    };
-
-    const drawFrame = (time: number, intro: number) => {
+    const drawFrame = (time: number) => {
       ctx.clearRect(0, 0, width, height);
-      drawCompassArcs(time, intro);
-      drawRibbons(time, intro);
-      drawMotes(time, intro);
+
+      // Soft warm sunlit glow trailing the active cursor
+      if (pointer.active > 0.02 && pointer.x > -500) {
+        const speedBoost = Math.min(1, Math.hypot(pointer.vx, pointer.vy) / 38);
+        const haloR = 230 + speedBoost * 80;
+        const grad = ctx.createRadialGradient(
+          pointer.x,
+          pointer.y,
+          0,
+          pointer.x,
+          pointer.y,
+          haloR
+        );
+        grad.addColorStop(
+          0,
+          `rgba(184, 60, 14, ${(0.085 * pointer.active + speedBoost * 0.03).toFixed(3)})`
+        );
+        grad.addColorStop(
+          0.42,
+          `rgba(186, 126, 46, ${(0.042 * pointer.active).toFixed(3)})`
+        );
+        grad.addColorStop(1, "rgba(243, 234, 217, 0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(
+          Math.max(0, pointer.x - haloR),
+          Math.max(0, pointer.y - haloR),
+          haloR * 2,
+          haloR * 2
+        );
+      }
+
+      const spacing = width < 640 ? 38 : width < 1100 ? 40 : 42;
+      const cols = Math.ceil(width / spacing) + 1;
+      const rows = Math.ceil(height / spacing) + 1;
+      const offsetX = (width - (cols - 1) * spacing) / 2;
+      const offsetY = (height - (rows - 1) * spacing) / 2;
+
+      const reach = width < 640 ? 180 : 340;
+      const reachSq = reach * reach;
+      const centerX = width * 0.5;
+      const centerY = height * 0.34;
+      const pSpeed = Math.hypot(pointer.vx, pointer.vy);
+      const velAngle = pSpeed > 1.2 ? Math.atan2(pointer.vy, pointer.vx) : 0;
+      const velWeight = Math.min(0.45, pSpeed / 90);
+
+      // Bucket low-energy resting strokes into 1 path for ultra-fast drawing,
+      // and draw energized (cursor/ripple-touched) needles with smooth color grading.
+      ctx.lineCap = "round";
+
+      // Resting buckets (3 calm alpha tiers for natural headline readability)
+      const restPaths = [new Path2D(), new Path2D(), new Path2D()];
+      const activeNeedles: Array<{
+        x1: number;
+        y1: number;
+        x2: number;
+        y2: number;
+        e: number;
+      }> = [];
+
+      for (let r = 0; r < rows; r++) {
+        const by = offsetY + r * spacing;
+        for (let c = 0; c < cols; c++) {
+          const bx = offsetX + c * spacing;
+
+          // Keep a slightly softer pocket right behind the main hero headline
+          const hdx = (bx - centerX) / (width * 0.36);
+          const hdy = (by - centerY) / (height * 0.25);
+          const hDist = Math.hypot(hdx, hdy);
+          const centerQuiet = Math.min(1, Math.max(0.28, (hDist - 0.38) / 0.85));
+
+          // Soft ambient drafting-table breeze
+          let angle =
+            Math.sin(bx * 0.0036 + time * 0.55) * 0.48 +
+            Math.cos(by * 0.0041 - time * 0.42) * 0.36 -
+            0.35;
+          let energy = 0;
+          let shiftX = 0;
+          let shiftY = 0;
+
+          // Magnetic mouse orientation + velocity wake + subtle physical parting
+          if (pointer.active > 0.01) {
+            const dx = pointer.x - bx;
+            const dy = pointer.y - by;
+            const dSq = dx * dx + dy * dy;
+            if (dSq < reachSq && dSq > 0.25) {
+              const dist = Math.sqrt(dSq);
+              const raw = 1 - dist / reach;
+              const infl = raw * raw * (3 - 2 * raw) * pointer.active; // smoothstep
+              const targetAngle = Math.atan2(dy, dx);
+              const swirl = 0.22 * (1 - raw); // gentle elegant curl around halo edge
+              const blendedTarget =
+                velWeight > 0.02
+                  ? lerpAngle(targetAngle + swirl, velAngle, velWeight * raw)
+                  : targetAngle + swirl;
+
+              angle = lerpAngle(angle, blendedTarget, Math.min(1, infl * 1.15));
+              energy = Math.max(energy, infl);
+
+              // Subtle magnetic pull/bow so the field feels physically alive
+              const push = Math.sin(raw * Math.PI) * 5.2 * pointer.active;
+              shiftX += (dx / dist) * push;
+              shiftY += (dy / dist) * push;
+            }
+          }
+
+          // Expanding click/tap ink-wave ripples
+          for (let i = 0; i < ripples.length; i++) {
+            const rp = ripples[i];
+            const dx = bx - rp.x;
+            const dy = by - rp.y;
+            const dist = Math.hypot(dx, dy);
+            const band = 78;
+            const delta = dist - rp.radius;
+            if (Math.abs(delta) < band && dist > 1) {
+              const wave = Math.cos((delta / band) * (Math.PI / 2)) ** 2 * rp.strength;
+              const radialAngle = Math.atan2(dy, dx) + Math.PI * 0.5;
+              angle = lerpAngle(angle, radialAngle, Math.min(1, wave * 0.95));
+              energy = Math.max(energy, wave * 1.05);
+              const push = wave * 7;
+              shiftX += (dx / dist) * push;
+              shiftY += (dy / dist) * push;
+            }
+          }
+
+          const ax = bx + shiftX;
+          const ay = by + shiftY;
+          const clampedE = Math.min(1, energy);
+          const halfLen = (5.5 + clampedE * 7.2) * (0.86 + 0.14 * centerQuiet);
+          const cos = Math.cos(angle);
+          const sin = Math.sin(angle);
+          const x1 = ax - cos * halfLen;
+          const y1 = ay - sin * halfLen;
+          const x2 = ax + cos * halfLen;
+          const y2 = ay + sin * halfLen;
+
+          if (clampedE > 0.04) {
+            activeNeedles.push({ x1, y1, x2, y2, e: clampedE });
+          } else {
+            const bucket = centerQuiet < 0.48 ? 0 : centerQuiet < 0.78 ? 1 : 2;
+            restPaths[bucket].moveTo(x1, y1);
+            restPaths[bucket].lineTo(x2, y2);
+          }
+        }
+      }
+
+      // Draw resting sepia needle tiers (just 3 stroke calls!)
+      const restStyles = [
+        "rgba(116, 86, 56, 0.105)",
+        "rgba(116, 86, 56, 0.185)",
+        "rgba(116, 86, 56, 0.28)",
+      ];
+      ctx.lineWidth = 1.05;
+      for (let i = 0; i < 3; i++) {
+        ctx.strokeStyle = restStyles[i];
+        ctx.stroke(restPaths[i]);
+      }
+
+      // Draw cursor-activated & ripple-activated needles (sepia -> aged brass -> vermilion)
+      for (let i = 0; i < activeNeedles.length; i++) {
+        const n = activeNeedles[i];
+        const e = n.e;
+        const r = Math.round(lerp(122, 184, Math.min(1, e * 1.15)));
+        const g = Math.round(lerp(88, 60, e * e));
+        const b = Math.round(lerp(56, 14, e));
+        const a = lerp(0.22, 0.84, e);
+        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
+        ctx.lineWidth = 1.05 + e * 0.95;
+        ctx.beginPath();
+        ctx.moveTo(n.x1, n.y1);
+        ctx.lineTo(n.x2, n.y2);
+        ctx.stroke();
+      }
+
+      // Expanding delicate hairline wave ring for click/tap ripples
+      for (let i = 0; i < ripples.length; i++) {
+        const rp = ripples[i];
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(184, 60, 14, ${(rp.strength * 0.22).toFixed(3)})`;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+
+      // Subtle precision center mark directly at the smoothed mouse pointer
+      if (pointer.active > 0.08 && pointer.x > -500) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(184, 60, 14, ${(0.34 * pointer.active).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, 12, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = `rgba(184, 60, 14, ${(0.6 * pointer.active).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
     };
 
     const resize = () => {
@@ -308,56 +278,99 @@ export function HeroFluxBackground() {
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawFrame(t, 1);
+      drawFrame(t);
     };
 
     const tick = (now: number) => {
       rafId = 0;
       if (!visible || !pageVis) return;
-      if (now - lastDraw < 33) {
-        rafId = requestAnimationFrame(tick);
-        return;
-      }
-      const dt = Math.min(0.05, Math.max(0.008, (now - (lastDraw || now)) / 1000));
-      lastDraw = now;
+      const dt = lastTime ? Math.min(0.05, Math.max(0.008, (now - lastTime) / 1000)) : 1 / 60;
+      lastTime = now;
       t += dt;
 
-      const introRaw = Math.min(1, (now - startTime) / 1150);
-      const intro = 1 - (1 - introRaw) ** 3;
+      // Butter-smooth spring tracking & velocity decay
+      if (pointer.inside) {
+        if (pointer.x < -500) {
+          pointer.x = pointer.tx;
+          pointer.y = pointer.ty;
+        }
+        const prevX = pointer.x;
+        const prevY = pointer.y;
+        pointer.x += (pointer.tx - pointer.x) * 0.16;
+        pointer.y += (pointer.ty - pointer.y) * 0.16;
+        const dx = pointer.x - prevX;
+        const dy = pointer.y - prevY;
+        pointer.vx = lerp(pointer.vx, dx / Math.max(0.008, dt) * 0.04, 0.25);
+        pointer.vy = lerp(pointer.vy, dy / Math.max(0.008, dt) * 0.04, 0.25);
+        pointer.active += (1 - pointer.active) * 0.11;
+      } else {
+        pointer.vx *= 0.9;
+        pointer.vy *= 0.9;
+        pointer.active *= 0.92;
+        if (pointer.active < 0.01) {
+          pointer.active = 0;
+          pointer.x = -9999;
+          pointer.y = -9999;
+        }
+      }
 
-      pointer.x += (pointer.tx - pointer.x) * 0.08;
-      pointer.y += (pointer.ty - pointer.y) * 0.08;
-      const targetAct = pointer.tx >= 0 ? 1 : 0;
-      pointer.active += (targetAct - pointer.active) * 0.06;
+      // Advance click/tap ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.radius += dt * 440;
+        rp.strength = Math.max(0, 1 - rp.radius / rp.maxRadius);
+        if (rp.radius >= rp.maxRadius) ripples.splice(i, 1);
+      }
 
-      drawFrame(t, intro);
+      drawFrame(t);
       rafId = requestAnimationFrame(tick);
     };
 
     const wake = () => {
       if (prefersReduced) {
-        drawFrame(1.4, 1);
+        drawFrame(0.8);
         return;
       }
       if (!rafId && visible && pageVis) {
-        lastDraw = 0;
+        lastTime = 0;
         rafId = requestAnimationFrame(tick);
       }
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
       const rect = host.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
       if (x >= 0 && y >= 0 && x <= rect.width && y <= rect.height) {
         pointer.tx = x;
         pointer.ty = y;
+        pointer.inside = true;
       } else {
-        pointer.tx = -1000;
+        pointer.inside = false;
       }
     };
+
     const onPointerLeave = () => {
-      pointer.tx = -1000;
+      pointer.inside = false;
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (prefersReduced) return;
+      const rect = host.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      if (x >= 0 && y >= 0 && x <= rect.width && y <= rect.height) {
+        ripples.push({
+          x,
+          y,
+          radius: 8,
+          maxRadius: Math.hypot(Math.max(x, rect.width - x), Math.max(y, rect.height - y)) * 0.72,
+          strength: 1,
+        });
+        if (ripples.length > 4) ripples.shift();
+        wake();
+      }
     };
 
     const resizeObs = new ResizeObserver(resize);
@@ -372,11 +385,9 @@ export function HeroFluxBackground() {
       if (pageVis) wake();
     });
 
-    if (isFinePointer) {
-      window.addEventListener("pointermove", onPointerMove, { passive: true });
-      document.documentElement.addEventListener("pointerleave", onPointerLeave);
-    }
-    startTime = performance.now();
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onPointerLeave);
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
     resize();
     wake();
 
@@ -385,10 +396,9 @@ export function HeroFluxBackground() {
       resizeObs.disconnect();
       io.disconnect();
       unsubVis();
-      if (isFinePointer) {
-        window.removeEventListener("pointermove", onPointerMove);
-        document.documentElement.removeEventListener("pointerleave", onPointerLeave);
-      }
+      window.removeEventListener("pointermove", onPointerMove);
+      document.documentElement.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("pointerdown", onPointerDown);
     };
   }, []);
 
@@ -398,28 +408,14 @@ export function HeroFluxBackground() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
-      {/* Overhead sunlit cotton reading light + subtle warm corner vignette */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_78%_56%_at_50%_6%,rgba(255,253,246,0.78)_0%,rgba(243,234,217,0.14)_54%,rgba(220,203,178,0.34)_100%)]" />
+      {/* Overhead sunlit cotton reading light */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_78%_56%_at_50%_6%,rgba(255,253,246,0.74)_0%,rgba(243,234,217,0.1)_56%,rgba(222,205,181,0.28)_100%)]" />
 
-      {/* Engraved guilloché contour ribbons, drafting compass arcs, and sunlit motes */}
+      {/* Interactive magnetic drafting-needle canvas */}
       <canvas
         ref={canvasRef}
         className="absolute inset-0 h-full w-full block"
       />
-
-      {/* Gentle central reading pocket so hero headline remains razor-sharp */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_44%_34%_at_50%_33%,rgba(243,234,217,0.52)_0%,rgba(243,234,217,0.12)_65%,rgba(243,234,217,0)_100%)]" />
-
-      {/* Subtle architectural sheet border + print-proof registration crop marks (desktop) */}
-      <div className="hidden sm:block absolute inset-x-6 lg:inset-x-10 inset-y-6 rounded-sm border border-[#CBB69C]/45">
-        <span className="absolute -left-2 -top-2 h-4 w-4 border-l border-t border-[#9B8268]/65" />
-        <span className="absolute -right-2 -top-2 h-4 w-4 border-r border-t border-[#9B8268]/65" />
-        <span className="absolute -left-2 -bottom-2 h-4 w-4 border-l border-b border-[#9B8268]/65" />
-        <span className="absolute -right-2 -bottom-2 h-4 w-4 border-r border-b border-[#9B8268]/65" />
-        {/* Quiet top/bottom brass center ticks */}
-        <span className="absolute left-1/2 -top-1.5 h-3 w-px -translate-x-1/2 bg-[#B83C0E]/35" />
-        <span className="absolute left-1/2 -bottom-1.5 h-3 w-px -translate-x-1/2 bg-[#B83C0E]/35" />
-      </div>
 
       {/* Bottom fade into parchment canvas */}
       <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#F3EAD9] to-transparent" />
