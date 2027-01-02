@@ -41,7 +41,7 @@ export default function HomePage() {
         aria-labelledby="hero-heading"
         className="relative overflow-hidden border-b border-border-subtle bg-transparent min-h-[calc(100svh-4rem)] flex flex-col justify-start lg:justify-center lg:min-h-[calc(100dvh-4rem)]"
       >
-        {/* Sunlit optical caustics backdrop framed by corner crop marks */}
+        {/* Vanta-style 3D origami birds flock framed by corner crop marks */}
         <HeroFluxBackground />
 
         <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-8 pb-10 sm:px-6 sm:pt-10 sm:pb-12 lg:py-8 xl:py-12 lg:px-8 text-center flex flex-col items-center gap-4 sm:gap-5 xl:gap-6">
