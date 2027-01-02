@@ -26,11 +26,11 @@ export interface CausticsBackdropProps {
 }
 
 const DEFAULT_LIGHT_COLORS: [string, string, string, string, string] = [
-  "#bfd7d5", // Delicate mineral sea-glass basin pool
-  "#1e7379", // Refined deep teal caustic web shadow
-  "#3da5ab", // Translucent aquamarine water-glass shimmer
-  "#c6862e", // Subtle aged-brass / honey-amber prism lip
-  "#fffdf7", // Crisp sunlit ivory caustic crest
+  "#dfd0b8", // Warm toasted-linen trough shadow (native to #F3EAD9)
+  "#c6a67d", // Sculpted antique parchment / champagne rib
+  "#b88240", // Warm aged-brass honey refraction (echoes #8A520B)
+  "#b85422", // Subtle burnt-sienna / vermilion prism lip (echoes #B83C0E)
+  "#fffef9", // Pure sunlit ivory caustic filament crest
 ];
 
 const DEFAULT_DARK_COLORS: [string, string, string, string, string] = [
@@ -155,24 +155,31 @@ vec2 causticField(vec2 p, float t, float focus) {
   }
 
   // Smooth Jacobian determinant of refracted ray map: q(p) = p + focus * grad(h)
-  // Tuned focus creates delicate, continuous interlocking optical caustic webs.
+  // Tuned focus creates rich, continuous interlocking sunlit caustic webs.
   float j11 = 1.0 + focus * hxx;
   float j22 = 1.0 + focus * hyy;
   float j12 = focus * hxy;
   float jac = j11 * j22 - j12 * j12;
 
-  // Crisp gossamer caustic filaments (interconnected shallow-water light ribbons)
-  float crest = 0.082 / (abs(jac) + 0.095);
+  // Crisp luminous sunlit caustic ribbons (NaN-safe without pow(0, ...))
+  float crest = 0.098 / (abs(jac) + 0.082);
   float filament = clamp((crest - 0.14) / 0.86, 0.0, 1.0);
-  float softHalo = clamp(0.24 / (abs(jac) + 0.32) - 0.18, 0.0, 1.0);
-  return vec2(pow(filament, 1.5), h * 0.5 + softHalo * 0.32);
+  float softHalo = clamp(0.24 / (abs(jac) + 0.28) - 0.16, 0.0, 1.0);
+  return vec2(filament * sqrt(max(filament, 0.0)), h * 0.5 + softHalo * 0.30);
 }
 
-// Gentle domain warp so caustic cells bend organically like shallow water over glass
+// Gentle domain warp so sunlit ribbons curve organically like window light through glass
 vec2 warpCoords(vec2 p, float t) {
-  float wx = sin(p.y * 0.72 + t * 0.36) + 0.52 * cos(p.x * 0.94 - t * 0.28 + p.y * 0.34);
-  float wy = cos(p.x * 0.68 - t * 0.32) + 0.52 * sin(p.y * 0.88 + t * 0.26 - p.x * 0.31);
-  return p + vec2(wx, wy) * 0.70;
+  float wx = sin(p.y * 0.70 + t * 0.34) + 0.48 * cos(p.x * 0.90 - t * 0.26 + p.y * 0.32);
+  float wy = cos(p.x * 0.64 - t * 0.30) + 0.48 * sin(p.y * 0.84 + t * 0.24 - p.x * 0.28);
+  return p + vec2(wx, wy) * 0.62;
+}
+
+// Ultra-subtle tactile cotton-paper dither prevents banding in soft cream gradients
+float paperGrain(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z) - 0.5;
 }
 
 float rippleWave(vec2 frag, vec2 origin, float age, float scaleRef) {
@@ -219,74 +226,81 @@ void main() {
     }
   }
 
-  // Primary broad sunlit caustic web (delicate cells distributed evenly edge-to-edge)
+  // Primary broad sunlit caustic web (delicate ribbons distributed evenly edge-to-edge)
   vec2 p1 = warpCoords((uv + distort) * uScale, t);
-  // Subtle chromatic prism dispersion offset along diagonal light axis
-  vec2 disp = vec2(0.062, -0.040);
-  vec2 cPrimaryR = causticField(p1 + disp, t, 0.76);
-  vec2 cPrimaryG = causticField(p1, t, 0.86);
-  vec2 cPrimaryB = causticField(p1 - disp, t, 0.96);
+  // Subtle warm-amber prism dispersion along diagonal morning-sun axis
+  vec2 disp = vec2(0.048, -0.032);
+  vec2 cPrimaryR = causticField(p1 + disp, t, 0.84);
+  vec2 cPrimaryG = causticField(p1, t, 0.94);
+  vec2 cPrimaryB = causticField(p1 - disp, t, 1.04);
 
-  // Secondary finer parallax web drifting gently cross-angle for authentic liquid depth
+  // Secondary finer parallax web drifting gently cross-angle for warm glass depth
   float ang = 0.74;
   mat2 rot = mat2(cos(ang), -sin(ang), sin(ang), cos(ang));
-  vec2 p2 = warpCoords(rot * ((uv + distort * 0.72) * uScale * 1.48) + vec2(4.3, -2.6), -t * 0.78);
-  vec2 cSec = causticField(p2, -t * 0.78, 0.74);
+  vec2 p2 = warpCoords(rot * ((uv + distort * 0.72) * uScale * 1.46) + vec2(4.3, -2.6), -t * 0.76);
+  vec2 cSec = causticField(p2, -t * 0.76, 0.82);
 
   // Aspect-aware calm zone behind headline & subtitle so both desktop & mobile stay crystal sharp
   vec2 sunUv = frag / res;
   float isPortrait = step(res.x, res.y);
-  vec2 calmCenter = mix(vec2(0.5, 0.64), vec2(0.5, 0.74), isPortrait);
-  vec2 calmRadii = mix(vec2(0.29, 0.23), vec2(0.58, 0.28), isPortrait);
+  vec2 calmCenter = mix(vec2(0.5, 0.64), vec2(0.5, 0.76), isPortrait);
+  vec2 calmRadii = mix(vec2(0.28, 0.22), vec2(0.54, 0.24), isPortrait);
   float hDist = length((sunUv - calmCenter) / calmRadii);
-  float calmMask = mix(1.0, smoothstep(0.26, 1.18, hDist), uCenterCalm);
-  float filamentWeight = mix(mix(0.20, 0.14, isPortrait), 1.0, calmMask);
+  float calmMask = mix(1.0, smoothstep(0.24, 1.14, hDist), uCenterCalm);
+  float filamentWeight = mix(mix(0.26, 0.18, isPortrait), 1.0, calmMask);
+
+  // Soft edge feather so caustics melt seamlessly beneath the navbar and footer
+  float edgeTop = 1.0 - smoothstep(0.86, 1.0, sunUv.y);
+  float edgeBottom = smoothstep(0.0, 0.14, sunUv.y);
+  float sheetFeather = edgeTop * edgeBottom;
 
   // Balance flanks symmetrically so left & right both gleam organically
-  float flankBoost = 0.86 + 0.28 * smoothstep(0.08, 0.50, abs(sunUv.x - 0.5));
-  float totalScale = uIntensity * filamentWeight * flankBoost;
+  float flankBoost = 0.92 + 0.28 * smoothstep(0.06, 0.48, abs(sunUv.x - 0.5));
+  float totalScale = uIntensity * filamentWeight * flankBoost * sheetFeather;
 
-  // Soft vertical illumination falloff
+  // Soft diagonal sunlit reading illumination falloff across the parchment sheet
   float windowLight = smoothstep(0.0, 1.0, sunUv.y * 0.55 + 0.25 + (1.0 - abs(sunUv.x - 0.5) * 1.4) * 0.2);
 
   if (uIsLight > 0.5) {
     // -------------------------------------------------------------------------
-    // Archival Cotton Paper & Mineral Sea-Glass Optical Caustics (light mode)
-    // Gossamer sunlit ivory ribbons + mineral teal web contours + faint warm
-    // brass chromatic prism lips across warm parchment & sea-glass basins.
+    // Warm Sunlit Cotton Paper & Amber-Glass Caustics (light mode)
+    // Rich warm #F3EAD9 parchment kissed by sculpted ivory light ribbons,
+    // toasted-linen wave shadows, and subtle brass/vermilion prism lips.
     // -------------------------------------------------------------------------
     float webPrimary = clamp(cPrimaryG.x, 0.0, 1.0);
     float webSecondary = clamp(cSec.x, 0.0, 1.0);
-    float webCombined = clamp(webPrimary * 0.86 + webSecondary * 0.68 + pointerRing * 0.45, 0.0, 1.0);
-    float ribbonBody = smoothstep(0.14, 0.60, webCombined);
-    float brightCore = smoothstep(0.46, 0.92, webCombined);
+    float webCombined = clamp(webPrimary * 0.92 + webSecondary * 0.62 + pointerRing * 0.46, 0.0, 1.0);
+    float ribbonBody = smoothstep(0.12, 0.56, webCombined);
+    float brightCore = smoothstep(0.38, 0.88, webCombined);
 
-    // Chromatic prism edges where R/B refraction indices diverge along each cusp
-    float warmLip = clamp((cPrimaryR.x - cPrimaryB.x) * 1.70, 0.0, 1.0);
-    float coolLip = clamp((cPrimaryB.x - cPrimaryR.x) * 1.70, 0.0, 1.0);
+    // Subtle sunlit prism warmth along caustic edges (echoes aged brass & vermilion)
+    float warmLip = clamp((cPrimaryR.x - cPrimaryB.x) * 1.65, 0.0, 1.0);
+    float goldLip = clamp((cPrimaryB.x - cPrimaryR.x) * 1.65, 0.0, 1.0);
 
-    // Soft tinted basin pools so luminous ivory filaments read crisply on parchment
+    // Sculpted warm linen & sandstone trough pools so ivory light crests pop unmistakably
     float poolWave = 0.5 + 0.5 * sin(p1.x * 0.44 - t * 0.20) * cos(p1.y * 0.40 + t * 0.16);
-    vec3 warmSand = mix(uBaseColor, vec3(0.83, 0.75, 0.63), 0.54);
-    vec3 seaGlassMist = mix(uBaseColor, uColors[0], 0.68);
-    vec3 basinTint = mix(warmSand, seaGlassMist, 0.46 + 0.44 * poolWave);
+    vec3 linenShadow = mix(uBaseColor, uColors[0], 0.82);
+    vec3 warmKraft = mix(uBaseColor, uColors[1], 0.34);
+    vec3 paperShade = mix(linenShadow, warmKraft, 0.38 + 0.36 * poolWave);
 
-    // Subtle depth wash in wave basins, quieter directly behind headline text
-    float basinAmount = (0.32 + 0.26 * (1.0 - webPrimary)) * mix(0.18, 1.0, calmMask) * clamp(uIntensity, 0.0, 1.3);
-    vec3 col = mix(uBaseColor, basinTint, clamp(basinAmount, 0.0, 0.68));
+    float troughAmount = (0.28 + 0.34 * (1.0 - webPrimary)) * (0.22 + 0.78 * calmMask) * sheetFeather * clamp(uIntensity, 0.0, 1.25);
+    vec3 col = mix(uBaseColor, paperShade, clamp(troughAmount, 0.0, 0.62));
 
-    // Delicate mineral teal-aquamarine caustic ribbons framing every bright crest
-    float tealMask = clamp((ribbonBody * 0.52 + coolLip * 0.48 + webSecondary * 0.26) * totalScale * 0.40, 0.0, 0.44);
-    vec3 mineralTeal = mix(uColors[1], uColors[2], 0.54);
-    col = mix(col, mineralTeal, tealMask);
+    // Delicate aged-brass & toasted-champagne caustic ribbon contour
+    float brassMask = clamp((ribbonBody * 0.50 + goldLip * 0.42 + webSecondary * 0.26) * totalScale * 0.40, 0.0, 0.40);
+    vec3 warmBrass = mix(uColors[1], uColors[2], 0.56);
+    col = mix(col, warmBrass, brassMask);
 
-    // Subtle warm aged-brass / honey-gold edge shimmer on the opposing prism lip
-    float brassMask = clamp((warmLip * 0.56 + webPrimary * 0.14) * totalScale * 0.34, 0.0, 0.34);
-    col = mix(col, uColors[3], brassMask * (1.0 - brightCore * 0.58));
+    // Whisper of burnt-sienna / vermilion sunlit shimmer on opposing prism lip
+    float siennaMask = clamp((warmLip * 0.52 + webPrimary * 0.12) * totalScale * 0.26, 0.0, 0.25);
+    col = mix(col, uColors[3], siennaMask * (1.0 - brightCore * 0.58));
 
-    // Crisp luminous sunlit ivory caustic focal filaments & star junctions
-    float coreLift = clamp((brightCore * 0.88 + pow(webCombined, 2.3) * 0.28 + pointerRing * 0.24) * (0.78 + 0.22 * windowLight) * mix(0.24, 1.0, calmMask), 0.0, 0.92);
+    // Crisp luminous sunlit ivory caustic focal filaments & glowing star junctions
+    float coreLift = clamp((brightCore * 0.96 + webCombined * webCombined * 0.38 + pointerRing * 0.28) * (0.80 + 0.20 * windowLight) * mix(0.30, 1.0, calmMask) * sheetFeather, 0.0, 0.94);
     col = mix(col, uColors[4], coreLift);
+
+    // Barely perceptible archival cotton paper dither
+    col += paperGrain(frag) * 0.008;
 
     outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
   } else {
