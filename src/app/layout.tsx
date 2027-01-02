@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
+import { SkillwickOpeningSplash } from "@/components/motion/SkillwickOpeningSplash";
 import { AppProviders } from "@/components/providers/AppProviders";
 import {
   getSiteUrl,
@@ -120,6 +121,7 @@ export default function RootLayout({
       <head />
       <body className="min-h-[100dvh] flex flex-col bg-canvas text-ink pb-[env(safe-area-inset-bottom)]">
         <AppProviders>
+          <SkillwickOpeningSplash />
           <Navbar />
           <main className="flex-1 flex flex-col w-full">{children}</main>
           <Footer />
