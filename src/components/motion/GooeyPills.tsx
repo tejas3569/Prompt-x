@@ -112,8 +112,12 @@ export function GooeyPills<T extends string>({
         }
       }
 
-      const el = itemRefs.current[activeId];
+      const el = activeId ? itemRefs.current[activeId] : undefined;
       if (!el || el.offsetWidth === 0 || el.offsetHeight === 0) {
+        window.clearTimeout(settleTimerRef.current);
+        initializedRef.current = false;
+        setIsMoving(false);
+        setHasRect(false);
         return;
       }
 
